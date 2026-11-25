@@ -1,0 +1,459 @@
+[
+  {
+    "row": "existing.h-500.condensing.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1500",
+      "iso_capacity": "500",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "500",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0"
+    }
+  },
+  {
+    "row": "existing.h-500.heating.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1500",
+      "iso_capacity": "500",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "500",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0",
+      "heat_ratio": "10",
+      "outgoing": "900",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.h-500.heating.heat",
+    "value": "38",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1500",
+      "iso_capacity": "500",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "design.h-500.condensing.power",
+    "value": "210",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1500",
+      "iso_capacity": "500",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.h-500.heating.power",
+    "value": "210",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1500",
+      "iso_capacity": "500",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.h-500.heating.heat",
+    "value": "38.5",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1500",
+      "iso_capacity": "500",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "existing.f-400.condensing.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "400",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "400",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0"
+    }
+  },
+  {
+    "row": "existing.f-400.heating.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "400",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "400",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0",
+      "heat_ratio": "10",
+      "outgoing": "900",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.f-400.heating.heat",
+    "value": "38",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "400",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "design.f-400.condensing.power",
+    "value": "215",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "400",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.f-400.heating.power",
+    "value": "215",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "400",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.f-400.heating.heat",
+    "value": "38.5",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "400",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "existing.f-300.condensing.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "300",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "300",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0"
+    }
+  },
+  {
+    "row": "existing.f-300.heating.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "300",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "300",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0",
+      "heat_ratio": "10",
+      "outgoing": "900",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.f-300.heating.heat",
+    "value": "38",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "300",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "design.f-300.condensing.power",
+    "value": "219",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "300",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.f-300.heating.power",
+    "value": "219",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "300",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.f-300.heating.heat",
+    "value": "38.5",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "300",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "existing.f-100.condensing.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "100",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0"
+    }
+  },
+  {
+    "row": "existing.f-100.heating.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "100",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0",
+      "heat_ratio": "10",
+      "outgoing": "900",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.f-100.heating.heat",
+    "value": "38",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "100",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "design.f-100.condensing.power",
+    "value": "232",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.f-100.heating.power",
+    "value": "232",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.f-100.heating.heat",
+    "value": "38.5",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1250",
+      "iso_capacity": "100",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "existing.e-100.condensing.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1100",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "100",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0"
+    }
+  },
+  {
+    "row": "existing.e-100.heating.power",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1100",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "moderate_power": "1000",
+      "warm_power": "0",
+      "cold_power": "0",
+      "carbon_hydrogen": "3.15",
+      "lhv": "50000",
+      "load": "80",
+      "starts": "0",
+      "nameplate": "100",
+      "cooling": "1",
+      "lift": "10",
+      "boost": "0",
+      "heat_ratio": "10",
+      "outgoing": "900",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.e-100.heating.heat",
+    "value": "38",
+    "expected": "1",
+    "conditions": {
+      "inlet_temp": "1100",
+      "iso_capacity": "100",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "design.e-100.condensing.power",
+    "value": "245",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1100",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.e-100.heating.power",
+    "value": "245",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1100",
+      "iso_capacity": "100",
+      "turbines": "1",
+      "air": "0"
+    }
+  },
+  {
+    "row": "design.e-100.heating.heat",
+    "value": "38.5",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1100",
+      "iso_capacity": "100",
+      "turbines": "1"
+    }
+  },
+  {
+    "row": "design.f-300.condensing.power",
+    "value": "224",
+    "expected": "达到",
+    "conditions": {
+      "inlet_temp": "1300",
+      "iso_capacity": "600",
+      "turbines": "2",
+      "air": "1"
+    }
+  },
+  {
+    "row": "design.f-300.condensing.power",
+    "value": "224.0000001",
+    "expected": "超过限额",
+    "conditions": {
+      "inlet_temp": "1300",
+      "iso_capacity": "600",
+      "turbines": "2",
+      "air": "1"
+    }
+  }
+]

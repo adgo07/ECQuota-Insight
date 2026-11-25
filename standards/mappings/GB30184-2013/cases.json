@@ -1,0 +1,137 @@
+[
+  {
+    "row": "sbs-app--existing",
+    "value": "219.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "sbs-app--existing",
+    "value": "220",
+    "expected": "达到"
+  },
+  {
+    "row": "sbs-app--existing",
+    "value": "220.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "self-adhesive-carrier--existing",
+    "value": "219.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-carrier--existing",
+    "value": "220",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-carrier--existing",
+    "value": "220.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "self-adhesive-no-carrier--existing",
+    "value": "129.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-no-carrier--existing",
+    "value": "130",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-no-carrier--existing",
+    "value": "130.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "sbs-app--admission",
+    "value": "199.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "sbs-app--admission",
+    "value": "200",
+    "expected": "达到"
+  },
+  {
+    "row": "sbs-app--admission",
+    "value": "200.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "self-adhesive-carrier--admission",
+    "value": "199.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-carrier--admission",
+    "value": "200",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-carrier--admission",
+    "value": "200.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "self-adhesive-no-carrier--admission",
+    "value": "99.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-no-carrier--admission",
+    "value": "100",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-no-carrier--admission",
+    "value": "100.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "sbs-app--advanced",
+    "value": "179.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "sbs-app--advanced",
+    "value": "180",
+    "expected": "达到"
+  },
+  {
+    "row": "sbs-app--advanced",
+    "value": "180.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "self-adhesive-carrier--advanced",
+    "value": "179.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-carrier--advanced",
+    "value": "180",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-carrier--advanced",
+    "value": "180.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "self-adhesive-no-carrier--advanced",
+    "value": "89.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-no-carrier--advanced",
+    "value": "90",
+    "expected": "达到"
+  },
+  {
+    "row": "self-adhesive-no-carrier--advanced",
+    "value": "90.000001",
+    "expected": "超过限额"
+  }
+]

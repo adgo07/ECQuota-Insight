@@ -1,0 +1,49 @@
+{
+  "standard_id": "gb-29438-2012",
+  "title": "聚甲醛单位产品能源消耗限额",
+  "source_sha256": "75abf68dd2f74b82c8e12576f93396b913879d13c25d3896dd4dd84ad3b050a1",
+  "rows": [
+    {
+      "key": "polyoxymethylene-existing",
+      "label": "聚甲醛（现有企业）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "2800"
+      ],
+      "basis": "以甲醇和乙二醇为主要原料，按现有生产企业的强制限定值比较。",
+      "reference": "4.1、5.1、5.2式（1）～（2）",
+      "criterion": "限定值"
+    },
+    {
+      "key": "polyoxymethylene-new",
+      "label": "聚甲醛（新建或改扩建装置）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "2100",
+        null
+      ],
+      "basis": "以甲醇和乙二醇为主要原料，按新建或改扩建装置的强制准入值比较。",
+      "reference": "4.2、5.1、5.2式（1）～（2）",
+      "criterion": "准入值"
+    },
+    {
+      "key": "polyoxymethylene-advanced",
+      "label": "聚甲醛（节能先进值比较）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "2000",
+        null,
+        null
+      ],
+      "basis": "以甲醇和乙二醇为主要原料，按鼓励通过技术和管理改进实现的先进值比较。",
+      "reference": "4.3、5.1、5.2式（1）～（2）",
+      "criterion": "先进值"
+    }
+  ]
+}

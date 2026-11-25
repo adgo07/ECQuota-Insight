@@ -89,6 +89,21 @@ OFFICIAL_SOURCE_PLATFORM_HOME: Final[str] = "https://std.samr.gov.cn/"
 #: Canonical standard id -> verified official page.  Fixed constants only; see
 #: the module docstring for each registration's verification evidence.
 OFFICIAL_SOURCE_URLS: dict[str, str] = {
+    "gb-21256-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=3BB9B7A579C230D931EF7F45E2DA5C05",
+    "gb-21258-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5ECDC8DD7CCBDCBA21C3103D8473A77F",
+    "gb-45247-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=3627D46BC09E598FDFBD4C3870A45CA4",
+    "gb-31335-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B985E2A3DA5542C77F6E914DA69908C4",
+    "gb-21350-2023": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=00D05C80DC378CB8ADE9C481234EDD8D",
+    "gb-21257-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=E49F11C43C31BD89386C871B3D75F054",
+    "gb-21343-2023": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF563286A9D6FB07A9EF006AC64EA266",
+    "gb-29140-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=443C1068D42AF5D7B5F73076352B5068",
+    "gb-29449-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=C7F141BA9B677EA49B85D0C3DFF7B10C",
+    "gb-29438-2012": "https://std.samr.gov.cn/gb/search/gbDetailed?id=71F772D7EC20D3A7E05397BE0A0AB82A",
+    "gb-21252-2023": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=9EC54F539227FD3DFEF723D8C2289457",
+    "gb-21340-2019": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5CB1DAEFA1CDE5510AB6E9943A0E6951",
+    "gb-30183-2013": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=0B1014ECF47D43A5F98DD1040B1F2785",
+    "gb-30184-2013": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=C385C88F3C0A7B94BB1F91BF80E32211",
+    "gb-36891-2018": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4F1E3481B46F90E16AA3BA67ACD26E96",
     # 2026-11-25 逐项核对国家标准平台题录、标准版本及现行状态。
     "gb-21341-2022": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=D9F02652C6E387DAC1B8E38456F479C8",
     "gb-21346-2022": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=26157DFF9B64E6DEAB76156105CE930E",

@@ -37,9 +37,12 @@ class WordReportWriter:
         for item in snapshot.results:
             document.add_heading(f"{item.label} · {item.metric}", level=2)
             document.add_paragraph(f"{item.actual} {item.unit}　{item.grade}")
-            limits = "　".join(f"{i}级 {v}" for i, v in enumerate(item.limits, 1) if v is not None)
+            limits = item.limits_text()
             document.add_paragraph(f"限额（{item.unit}）：{limits}")
-            if item.inputs:
+            if snapshot.calculator_version == "industry-benchmark-v2":
+                if reason := item.inputs.get("待补或待核"):
+                    document.add_paragraph(f"待补或待核：{reason}")
+            elif item.inputs:
                 document.add_paragraph("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
             document.add_paragraph(f"{item.reference}　{item.basis}")
         return self._save(document, path)

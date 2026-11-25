@@ -28,7 +28,7 @@ GB29446_ID = "gb-29446-2019"
 OFFICIAL_HOST = "std.samr.gov.cn"
 
 #: Real installed standards with no verified official page registered.
-UNREGISTERED_IDS = ("gb-21252-2023", "gb-21340-2019")
+UNREGISTERED_IDS = ("gb-21344-2023", "gb-25323-2023")
 
 #: Runtime address lookups this module must never contain (fixed constants only).
 FORBIDDEN_TOKENS = ("requests", "urllib", "httpx", "socket", "webbrowser.open")
@@ -155,7 +155,7 @@ def test_registry_does_not_claim_a_source_for_every_standard() -> None:
     """The registry is deliberately sparse; a filled-everything table would be a lie."""
     from uebench.application.industry_benchmark import STANDARDS
 
-    assert len(OFFICIAL_SOURCE_URLS) == 18
+    assert len(OFFICIAL_SOURCE_URLS) == 33
     assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025"} | STANDARDS
 
 

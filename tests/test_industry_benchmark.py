@@ -8,7 +8,7 @@ from docx import Document
 from PySide6.QtWidgets import QApplication
 
 from uebench.application.industry_benchmark import (
-    STANDARDS, IndustrySnapshot, adapter_for, assess, evaluate_metric, load_rules, product_groups,
+    BATCH_ONE, IndustrySnapshot, adapter_for, assess, evaluate_metric, load_rules, product_groups,
 )
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.infrastructure.word_report import WordReportWriter
@@ -23,7 +23,7 @@ def standard_for(sid):
     return StandardDefinition.model_validate_json((DEFINITIONS / (sid + ".json")).read_bytes())
 
 
-@pytest.mark.parametrize("sid", sorted(STANDARDS))
+@pytest.mark.parametrize("sid", sorted(BATCH_ONE))
 def test_mapped_cases_and_detail_fields(sid):
     standard = standard_for(sid)
     spec, digest = load_rules(standard)
@@ -44,7 +44,7 @@ def test_mapped_cases_and_detail_fields(sid):
         assert fields and len(dict(fields)) == len(fields)
 
 
-@pytest.mark.parametrize("sid", sorted(STANDARDS))
+@pytest.mark.parametrize("sid", sorted(BATCH_ONE))
 def test_desktop_snapshot_and_word(sid, tmp_path):
     app = QApplication.instance() or QApplication(["industry-test", "-platform", "offscreen"])
     standard = standard_for(sid)

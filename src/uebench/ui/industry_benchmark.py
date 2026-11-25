@@ -1,5 +1,5 @@
 """产业标准按指标试算；快照可独立保存、查看及导出。"""
-from decimal import DecimalException
+from decimal import DecimalException, localcontext
 from pathlib import Path
 
 from PySide6.QtCore import QIODevice, QSaveFile, QStringListModel, Qt
@@ -8,7 +8,9 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, load_rules, product_groups
+from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, context_fields, load_rules, product_groups
+from uebench.domain.models import parse_decimal
+from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from .wheel_safe_combo import WheelSafeComboBox
 
 
@@ -25,6 +27,26 @@ def field(form, label):
     editor.setAccessibleName(label)
     form.addRow(label, editor)
     return editor
+
+
+def input_field(form, label, choices):
+    if not choices:
+        return field(form, label)
+    editor = WheelSafeComboBox()
+    caption = label.split("（")[0]
+    editor.setAccessibleName(caption)
+    editor.setPlaceholderText("请选择")
+    for value, title in choices:
+        editor.addItem(title, value)
+    editor.setCurrentIndex(-1)
+    form.addRow(caption, editor)
+    return editor
+
+
+def input_value(editor):
+    if isinstance(editor, WheelSafeComboBox):
+        return editor.currentData() or ""
+    return editor.text().strip()
 
 
 class IndustryDialog(QDialog):
@@ -102,12 +124,24 @@ class IndustryDialog(QDialog):
         layout.addLayout(shared_form)
         shared_inputs = {}
         switches = []
+        self.conditions = {}
+        self.derived_inputs = {}
+        condition_inputs = {}
         for row in self.groups.get(group, []):
             layout.addWidget(note(row["basis"] + "（" + row["reference"] + "）"))
             form = QFormLayout()
             layout.addLayout(form)
             actual = field(form, f"{row['metric']}（{row['unit']}）")
             count = field(form, row["count_label"]) if "extra_per_count" in row else None
+            self.conditions[row["key"]] = {}
+            for key, label in context_fields(adapter, self.standard.id, row["key"]):
+                if (key, label) not in condition_inputs:
+                    option_provider = getattr(adapter, "context_options", None)
+                    choices = option_provider(self.standard.id, row["key"], key) if option_provider else []
+                    condition_inputs[key, label] = input_field(form, label, choices)
+                self.conditions[row["key"]][key] = condition_inputs[key, label]
+            bindings = getattr(adapter, "detail_from_conditions", None)
+            self.derived_inputs[row["key"]] = bindings(self.standard.id, row["key"]) if bindings else {}
             details = adapter.fields(self.standard.id, row["key"])
             switch = QCheckBox("从明细计算" + row["metric"])
             detail_inputs = {}
@@ -117,13 +151,17 @@ class IndustryDialog(QDialog):
                 detail_panel = QWidget()
                 detail_panel.setLayout(detail_form)
                 layout.addWidget(detail_panel)
+                option_provider = getattr(adapter, "detail_options", None)
                 for key, label in details:
+                    if key in self.derived_inputs[row["key"]]:
+                        continue
+                    choices = option_provider(self.standard.id, row["key"], key) if option_provider else []
                     if key in shared_keys:
                         if key not in shared_inputs:
-                            shared_inputs[key] = field(shared_form, label)
+                            shared_inputs[key] = input_field(shared_form, label, choices)
                         detail_inputs[key] = shared_inputs[key]
                     else:
-                        detail_inputs[key] = field(detail_form, label)
+                        detail_inputs[key] = input_field(detail_form, label, choices)
                 switches.append(switch)
                 detail_panel.hide()
                 switch.toggled.connect(detail_panel.setVisible)
@@ -144,9 +182,19 @@ class IndustryDialog(QDialog):
             return
         entries = {}
         for key, (actual, count, switch, detail) in self.editors.items():
-            entry = {"detail": {k: e.text().strip() for k, e in detail.items()}} if switch.isChecked() else {"value": actual.text().strip()}
+            entry = {"detail": {k: input_value(e) for k, e in detail.items()}} if switch.isChecked() else {"value": actual.text().strip()}
             if count is not None:
                 entry["count"] = count.text().strip()
+            entry["conditions"] = {k: input_value(e) for k, e in self.conditions[key].items()}
+            if switch.isChecked():
+                for name, (source, scale) in self.derived_inputs[key].items():
+                    raw = entry["conditions"][source]
+                    try:
+                        with localcontext(PROFILE.decimal_context()):
+                            raw = str(parse_decimal(raw, field_name="净供电量") * scale)
+                    except (ValueError, DecimalException):
+                        pass  # 留给计算层给出该指标的输入提示。
+                    entry["detail"][name] = raw
             entries[key] = entry
         try:
             result = assess(self.standard, self.product.currentData(), entries, confirmed=self.confirm.isChecked(),
@@ -183,10 +231,16 @@ class ResultDialog(QDialog):
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
         for item in record.results:
             content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual} {item.unit}　{item.grade}"))
-            limits = "　".join(f"{i}级 {v}" for i, v in enumerate(item.limits, 1) if v is not None)
+            limits = item.limits_text()
             content.addWidget(note(f"{limits}（{item.unit}）\n{item.reference}　{item.basis}"))
             if item.inputs:
-                content.addWidget(note("　".join(f"{k}：{v}" for k, v in item.inputs.items())))
+                details = note("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
+                if record.calculator_version == "industry-benchmark-v2" and item.grade != "暂不能判定":
+                    toggle = QCheckBox("查看本项计算输入")
+                    content.addWidget(toggle)
+                    details.hide()
+                    toggle.toggled.connect(details.setVisible)
+                content.addWidget(details)
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)

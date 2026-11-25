@@ -1,0 +1,92 @@
+[
+  {
+    "row": "sintered-mullite",
+    "value": "93.999999",
+    "expected": "1"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "94",
+    "expected": "1"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "94.000001",
+    "expected": "2"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "134.999999",
+    "expected": "2"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "135",
+    "expected": "2"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "135.000001",
+    "expected": "3"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "251.999999",
+    "expected": "3"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "252",
+    "expected": "3"
+  },
+  {
+    "row": "sintered-mullite",
+    "value": "252.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1319.999999",
+    "expected": "1"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1320",
+    "expected": "1"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1320.000001",
+    "expected": "2"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1399.999999",
+    "expected": "2"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1400",
+    "expected": "2"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1400.000001",
+    "expected": "3"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1599.999999",
+    "expected": "3"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1600",
+    "expected": "3"
+  },
+  {
+    "row": "fused-mullite",
+    "value": "1600.000001",
+    "expected": "超过限额"
+  }
+]
