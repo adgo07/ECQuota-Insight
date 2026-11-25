@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from docx import Document
 
+from uebench.application.cement_trial import trial_definition
 from uebench.application.evaluation_support import standard_confirmation_message, supports_formal_evaluation
 from uebench.application.industry_benchmark import IndustrySnapshot, assess, load_rules
 from uebench.domain.models import StandardDefinition
@@ -13,30 +14,43 @@ from uebench.ui.presentation import software_support_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# 逐标准标明验收层级。现有企业/新建情形不由文件 publication_status 决定。
+# 独立列举每个标准版本的产品入口，覆盖随包基线与配套目录。
 TRIAL = set("""21252-2023 21256-2025 21257-2024 21258-2024 21340-2019
-21341-2022 21343-2023 21346-2022 21347-2023 21350-2023 21351-2023 21370-2017
-25324-2022 29140-2024 29436-2023 29438-2012 29445-2025 29449-2024 29995-2024
-30180-2024 30183-2013 30184-2013 30526-2019 31335-2024 33654-2017 36888-2018
-36891-2018 36892-2018 38263-2019 45247-2025""".split())
+21341-2022 21343-2023 21344-2023 21345-2024 21346-2022 21347-2023 21350-2023
+21351-2023 21370-2017 25323-2023 25324-2022 29140-2024 29141-2012 29141-2024
+29145-2023 29435-2012 29435-2025 29436-2023 29438-2012 29445-2025 29447-2022
+29447-2026 29448-2022 29449-2024 29450-2012 29995-2024 30180-2024 30182-2013
+30183-2013 30184-2013 30185-2025 30251-2024 30526-2019 30530-2024 31335-2024
+31823-2021 31825-2024 31830-2024 32032-2024 32044-2015 32047-2025 32051-2024
+33654-2017 36887-2018 36888-2018 36889-2025 36890-2018 36891-2018 36892-2018
+38263-2019 40877-2021 40878-2021 45246-2025 45247-2025 45549-2025 46029-2025
+47835-2026""".split())
+CEMENT_TRIAL = {"16780-2021"}
 FORMAL = {"21342-2025", "29446-2019"}
-READ_ONLY = set("""16780-2021 21344-2023 21345-2024 25323-2023 29141-2012 29141-2024
-29145-2023 29435-2025 29447-2026 29448-2022 29450-2012 30182-2013 30185-2025 30251-2024
-30530-2024 31823-2021 31825-2024 31830-2024 32032-2024 32044-2015 32047-2025 32051-2024
-36887-2018 36889-2025 36890-2018 40877-2021 40878-2021 45246-2025 45549-2025 46029-2025
-47834-2026 47835-2026""".split())
+READ_ONLY = {"47834-2026"}
+DEFINITION_DIRS = (
+    ROOT / "data/definitions",
+    ROOT / "src/uebench/resources/edition_catalogue",
+)
 
 
 def definition(number):
-    return StandardDefinition.model_validate_json((ROOT / "data/definitions" / f"gb-{number}.json").read_bytes())
+    for directory in DEFINITION_DIRS:
+        path = directory / f"gb-{number}.json"
+        if path.is_file():
+            return StandardDefinition.model_validate_json(path.read_bytes())
+    pytest.fail(f"缺少 GB {number} 的标准定义")
 
 
 def test_review_inventory_matches_every_definition():
-    assert TRIAL.isdisjoint(FORMAL | READ_ONLY) and FORMAL.isdisjoint(READ_ONLY)
-    assert TRIAL | FORMAL | READ_ONLY == {p.stem[3:] for p in (ROOT / "data/definitions").glob("gb-*.json")}
+    inventory = [p.stem[3:] for directory in DEFINITION_DIRS for p in directory.glob("gb-*.json")]
+    expected = TRIAL | CEMENT_TRIAL | FORMAL | READ_ONLY
+    assert len(inventory) == len(expected) == 66
+    assert len(TRIAL) + len(CEMENT_TRIAL) + len(FORMAL) + len(READ_ONLY) == len(expected)
+    assert expected == set(inventory)
 
 
-@pytest.mark.parametrize("number", sorted(TRIAL | FORMAL | READ_ONLY))
+@pytest.mark.parametrize("number", sorted(TRIAL | CEMENT_TRIAL | FORMAL | READ_ONLY))
 def test_public_routes_and_status_are_consistent(number):
     std = definition(number)
     assert supports_formal_evaluation(std) == (number in FORMAL)
@@ -44,6 +58,14 @@ def test_public_routes_and_status_are_consistent(number):
         assert "试算" in software_support_text(std)
         assert "试算" in standard_confirmation_message(std)
         assert load_rules(std)[0]["source_sha256"] == std.source_sha256
+    elif number in CEMENT_TRIAL:
+        assert "试算" in software_support_text(std)
+        message = standard_confirmation_message(std)
+        assert "V1.2" in message and "分线试算" in message
+        candidate = trial_definition(std)
+        assert candidate.rule_revision == 3 and candidate.source_sha256 == std.source_sha256
+        with pytest.raises(ValueError, match="尚未提供"):
+            load_rules(std)
     elif number in READ_ONLY:
         assert software_support_text(std) == "未开放"
         with pytest.raises(ValueError, match="尚未提供"):

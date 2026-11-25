@@ -237,13 +237,14 @@ def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
     coal_message = standard_confirmation_message(SUPPORTED_ID)
     assert "当前已实现的业务核算能力已通过验收" in coal_message
     assert "软件交付与环境验收尚未全部完成" in coal_message
-    assert "软件接入及验收待完成" in standard_confirmation_message("gb-16780-2021")
-    pending_message = standard_confirmation_message(UNSUPPORTED_INSTALLED_IDS[1])
+    cement_message = standard_confirmation_message("gb-16780-2021")
+    assert "V1.2" in cement_message and "分线试算" in cement_message
+    assert "正式评价尚待验收" in cement_message
+    assert "业务映射待确认" in standard_confirmation_message(UNSUPPORTED_INSTALLED_IDS[1])
+    pending_message = standard_confirmation_message("gb-47834-2026")
     assert "业务映射待整理确认" in pending_message
     assert "旧规则未作为已验收依据" in pending_message
-    for standard_id in ("gb-16780-2021", UNSUPPORTED_INSTALLED_IDS[1]):
-        message = standard_confirmation_message(standard_id)
-        assert "产品/工序、指标、单位及限值明细暂不展示" in message
+    assert "产品/工序、指标、单位及限值明细暂不展示" in pending_message
 
 
 def test_approved_mapping_registry_agrees_with_current_mapping_entrances() -> None:

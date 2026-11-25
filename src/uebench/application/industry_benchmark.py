@@ -229,6 +229,10 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
         timing = "早于" if dates[1] < standard.effective_date else "跨越"
         edition_note = f"统计期{timing}本版实施日（{standard.effective_date}），实施日前的数据仅作试算。"
         period_note = " ".join(filter(None, (edition_note, period_note)))
+    if dates and standard.obsolete_date and dates[1] >= standard.obsolete_date:
+        timing = "跨越" if dates[0] < standard.obsolete_date else "已到达或晚于"
+        notice = f"统计期{timing}本版替代或废止日（{standard.obsolete_date}），请核对接替版本。"
+        period_note = " ".join(filter(None, (notice, period_note)))
     return IndustrySnapshot(format_version="uebench.industry.3", standard_id=standard.id,
                             group_key=group, period_note=period_note,
                             standard_number=standard.number, title=spec["title"], source_sha256=standard.source_sha256,

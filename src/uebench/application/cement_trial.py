@@ -3,7 +3,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from uebench.application.gb29446 import decode_period_notes
-from uebench.application.industry_benchmark import IndustrySnapshot, MetricSnapshot
+from uebench.application.industry_benchmark import IndustrySnapshot, MetricSnapshot, edition_notice
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.gb16780 import adopted
 from uebench.domain.models import Grade, GRADE_LABELS, StandardDefinition
@@ -23,6 +23,11 @@ def trial_definition(catalogue):
 def assess_cement(catalogue, request):
     definition = trial_definition(catalogue)
     result = EvaluationEngine().evaluate(definition, request)
+    comparisons = {
+        indicator.id: indicator.comparison.value
+        for product in definition.products if product.id == result.product_id
+        for indicator in product.indicators
+    }
     metrics = []
     for item in result.results:
         if item.grade == Grade.NOT_APPLICABLE:
@@ -35,17 +40,20 @@ def assess_cement(catalogue, request):
             grade="暂不能判定" if item.grade == Grade.INCOMPLETE else GRADE_LABELS[item.grade],
             reference="、".join(dict.fromkeys(s.table or s.clause or f"第{s.page}页" for s in item.source_references)),
             basis="按冻结映射 V1.2 分线核算，采用本线适用的修正限额。",
+            row_key=f"{item.line_id}:{item.indicator_id}", input_mode="detail",
+            comparison=comparisons[item.indicator_id],
             inputs={"待补或待核": "；".join(item.warnings)} if item.warnings else {},
         ))
     if not metrics:
         raise ValueError("未找到适用于所选生产方式的指标")
     period, custom, _ = decode_period_notes(request.notes)
-    return IndustrySnapshot(format_version="uebench.industry.2", standard_id=definition.id,
+    return IndustrySnapshot(format_version="uebench.industry.3", standard_id=definition.id,
         standard_number=definition.number, title=definition.title, source_sha256=definition.source_sha256,
         rule_revision=result.rule_snapshot_sha256, calculator_version=result.calculator_version,
         numeric_contract_version=result.numeric_contract_version, numeric_profile_id=result.numeric_profile_id,
         evaluated_at=result.evaluated_at.isoformat(), organization=request.organization_name or "",
-        period=custom if period == "自定义" else period,
+        period=custom if period == "自定义" else period, group_key="cement-lines",
+        edition_note=edition_notice(catalogue),
         calculation_record={"request": request.model_dump(mode="json"), "result": result.model_dump(mode="json")},
         results=metrics)
 

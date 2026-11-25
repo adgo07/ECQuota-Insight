@@ -27,7 +27,7 @@ MODULE = ROOT / "src" / "uebench" / "application" / "official_sources.py"
 GB29446_ID = "gb-29446-2019"
 OFFICIAL_HOST = "std.samr.gov.cn"
 
-#: Real installed standards with no verified official page registered.
+#: Unknown standard IDs without a registered official page.
 UNREGISTERED_IDS = ("gb-00000-1900", "gb-00001-1900")
 
 #: Runtime address lookups this module must never contain (fixed constants only).

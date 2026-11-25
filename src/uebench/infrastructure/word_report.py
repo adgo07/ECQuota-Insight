@@ -28,7 +28,14 @@ class WordReportWriter:
     def write_industry(self, snapshot, path: Path) -> Path:
         from docx import Document
 
+        from docx.shared import Cm, Pt
+
         document = Document()
+        section = document.sections[0]
+        section.top_margin = section.bottom_margin = Cm(1.7)
+        document.styles["Normal"].paragraph_format.space_after = Pt(3)
+        heading = document.styles["Heading 2"].paragraph_format
+        heading.space_before, heading.space_after = Pt(6), Pt(2)
         document.add_heading("能耗限额指标试算", 0)
         document.add_paragraph(f"{snapshot.standard_number}　{snapshot.title}")
         for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):

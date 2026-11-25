@@ -2,151 +2,241 @@
   {
     "row": "container",
     "value": "24",
-    "expected": "1"
+    "expected": "1",
+    "conditions": {
+      "scope": "非自动化专业集装箱码头"
+    }
   },
   {
     "row": "container",
     "value": "24.000001",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "非自动化专业集装箱码头"
+    }
   },
   {
     "row": "container",
     "value": "28",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "非自动化专业集装箱码头"
+    }
   },
   {
     "row": "container",
     "value": "28.000001",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "非自动化专业集装箱码头"
+    }
   },
   {
     "row": "container",
     "value": "45",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "非自动化专业集装箱码头"
+    }
   },
   {
     "row": "container",
     "value": "45.000001",
-    "expected": "超过限额"
+    "expected": "超过限额",
+    "conditions": {
+      "scope": "非自动化专业集装箱码头"
+    }
   },
   {
     "row": "bulk-share",
     "value": "1.8",
-    "expected": "1"
+    "expected": "1",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-share",
     "value": "1.800001",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-share",
     "value": "2.0",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-share",
     "value": "2.000001",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-share",
     "value": "2.7",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-share",
     "value": "2.700001",
-    "expected": "超过限额"
+    "expected": "超过限额",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-direct",
     "value": "1.8",
-    "expected": "1"
+    "expected": "1",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-direct",
     "value": "1.800001",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-direct",
     "value": "2.0",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-direct",
     "value": "2.000001",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-direct",
     "value": "2.7",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-direct",
     "value": "2.700001",
-    "expected": "超过限额"
+    "expected": "超过限额",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-gantry",
     "value": "1.8",
-    "expected": "1"
+    "expected": "1",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-gantry",
     "value": "1.800001",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-gantry",
     "value": "2.0",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-gantry",
     "value": "2.000001",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-gantry",
     "value": "2.7",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "bulk-gantry",
     "value": "2.700001",
-    "expected": "超过限额"
+    "expected": "超过限额",
+    "conditions": {
+      "scope": "专业化煤炭或矿石码头"
+    }
   },
   {
     "row": "oil",
     "value": "0.36",
-    "expected": "1"
+    "expected": "1",
+    "conditions": {
+      "scope": "专营原油"
+    }
   },
   {
     "row": "oil",
     "value": "0.360001",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专营原油"
+    }
   },
   {
     "row": "oil",
     "value": "0.51",
-    "expected": "2"
+    "expected": "2",
+    "conditions": {
+      "scope": "专营原油"
+    }
   },
   {
     "row": "oil",
     "value": "0.510001",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专营原油"
+    }
   },
   {
     "row": "oil",
     "value": "0.88",
-    "expected": "3"
+    "expected": "3",
+    "conditions": {
+      "scope": "专营原油"
+    }
   },
   {
     "row": "oil",
     "value": "0.880001",
-    "expected": "超过限额"
+    "expected": "超过限额",
+    "conditions": {
+      "scope": "专营原油"
+    }
   }
 ]

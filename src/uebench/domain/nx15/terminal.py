@@ -90,11 +90,15 @@ def calculate(standard_id, key, inputs):
             raise ValueError("请核对最长、最短运距并选择气候分区")
         distance = (d["long"] + d["short"]) / 2
         k = next((Decimal(f) for top, f in ((500,"1.1"),(1000,"1.05"),(1500,"1"),(2000,"0.95"),(3000,"0.9")) if distance <= top), Decimal("0.85"))
-        g = Decimal("1.3") if key == "bulk-direct" else Decimal(1)
+        handling = k * d["handling"]
+        if key == "bulk-direct":
+            handling *= Decimal("1.3")
         if key == "bulk-share":
-            w = d["share"] / 100
-            if w > 1:
+            share = d["share"]
+            if share > 100:
                 raise ValueError("卸船量占比应在0%至100%之间")
-            g = 1 / (Decimal("1.4") * w + Decimal("0.04") if w >= Decimal("0.5") else 1 - Decimal("0.53") * w)
+            w = share / 100
+            denominator = Decimal("1.4") * w + Decimal("0.04") if share >= 50 else 1 - Decimal("0.53") * w
+            handling /= denominator
         climate = Decimal("0.95") if d["cold"] else 1
-        return (g * k * d["handling"] + d["aux"]) / output * climate
+        return (handling + d["aux"]) / output * climate

@@ -33,6 +33,7 @@ __all__ = [
     "format_local_date",
     "format_local_datetime",
     "software_support_text",
+    "standard_status_text",
     "to_local",
 ]
 
@@ -43,6 +44,26 @@ DISPLAY_PLACEHOLDER: Final[str] = "—"
 #: Ordinary user-facing formats.  Seconds precision, no microseconds.
 DISPLAY_DATETIME_FORMAT: Final[str] = "%Y-%m-%d %H:%M:%S"
 DISPLAY_DATE_FORMAT: Final[str] = "%Y-%m-%d"
+
+
+def standard_status_text(standard, on_date: date) -> str:
+    """依据已登记的标准题录和日期显示效力，规则草稿仍可对应已发布标准。"""
+    from uebench.application.official_sources import official_source_url
+    from uebench.domain.models import LifecycleStatus, PublicationStatus
+
+    if on_date < standard.publication_date:
+        return "待确认"
+    if standard.publication_status is not PublicationStatus.PUBLISHED and not official_source_url(standard):
+        return "待确认"
+    if standard.obsolete_date is not None:
+        ended = on_date >= standard.obsolete_date
+    else:
+        ended = standard.lifecycle_status is LifecycleStatus.OBSOLETE
+    if ended:
+        return "已替代" if standard.replaced_by else "已废止"
+    if on_date < standard.effective_date:
+        return "尚未实施"
+    return "当前有效"
 
 
 def software_support_text(standard) -> str:

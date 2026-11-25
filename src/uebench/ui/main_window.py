@@ -104,7 +104,6 @@ from uebench.domain.models import (
     LifecycleStatus,
     InputMode,
     InputValue,
-    PublicationStatus,
     RECORD_CORRUPTED_LABEL,
     SelectionLevel,
     StandardSelectionMode,
@@ -114,7 +113,7 @@ from uebench.domain.models import (
     parse_decimal,
 )
 from uebench.application.reporting import PERIOD_LABEL, STATISTICS_SCOPE, build_report_view, gb29446_business_labels, render_gb29446_warning
-from uebench.ui.presentation import format_local_date, format_local_datetime, software_support_text
+from uebench.ui.presentation import format_local_date, format_local_datetime, software_support_text, standard_status_text
 from uebench.ui.settings_page import SettingsPage
 from uebench.ui.design_tokens import APP_STYLE
 from uebench.ui.responsive_fields import ResponsiveFields
@@ -1495,36 +1494,22 @@ class MainWindow(QMainWindow):
 
     def _refresh_standards_data(self) -> None:
         query = self.standard_search.text().strip().lower() if hasattr(self, "standard_search") else ""
-        # The library is a catalogue of the 63 in-scope standards, not only
-        # today's executable subset.  Draft/future entries remain visible so
-        # users can find them and see why formal evaluation is unavailable.
-        standards = [
-            item
-            for item in self.context.application.list_library_standards()
-        ]
+        standards = self.context.application.list_library_standards()
+        today = date.today()
+        selected_status = self.standard_status_filter.currentText()
         self.standard_table.setRowCount(0)
         for standard in standards:
             haystack = f"{standard.number} {standard.title} {standard_scope_line(standard.id)} {' '.join(p.name for p in standard.products)}".lower()
             if query and query not in haystack:
                 continue
+            status = standard_status_text(standard, today)
+            if selected_status == "历史/已替代":
+                if status not in {"已替代", "已废止"}:
+                    continue
+            elif selected_status != "全部标准状态" and selected_status != status:
+                continue
             row = self.standard_table.rowCount()
             self.standard_table.insertRow(row)
-            # 「标准状态」只描述标准文档本身的效力，不再用它表达软件能否正式评价；
-            # 软件评价支持状态是独立的一列，来源是正式评价范围注册表。
-            if standard.publication_status is not PublicationStatus.PUBLISHED:
-                status = "待确认"
-            elif standard.effective_date > date.today():
-                status = "尚未实施（仅预览）"
-            elif standard.is_effective_on(date.today()):
-                status = "当前有效"
-            else:
-                status = "历史/已替代"
-            if standard.lifecycle_status is LifecycleStatus.OBSOLETE:
-                status = "历史/已替代"
-            selected_status = self.standard_status_filter.currentText()
-            if selected_status != "全部标准状态" and not status.startswith(selected_status):
-                self.standard_table.removeRow(row)
-                continue
             values = [
                 standard.number,
                 standard.title,
@@ -1590,8 +1575,7 @@ class MainWindow(QMainWindow):
             self.refresh_formal_evaluation_readiness()
             return
         self.standard_detail_title.setText(f"{standard.number} {standard.title}")
-        state = next((self.standard_table.item(row, 2).text() for row in range(self.standard_table.rowCount())
-                      if self.standard_table.item(row, 0).data(Qt.ItemDataRole.UserRole) == standard.id), "")
+        state = standard_status_text(standard, date.today())
         self.standard_metadata.setText(f"标准编号：{standard.number}\n标准名称：{standard.title}\n标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
         supported = supports_formal_evaluation(standard.id)
         coke_bases = {}
