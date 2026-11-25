@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from uebench.application import remaining_standards
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
@@ -22,7 +23,7 @@ PROCESS_CHEMISTRY = {"gb-21257-2024", "gb-21343-2023", "gb-29140-2024", "gb-2944
 CONSTRUCTION = {"gb-21252-2023", "gb-21340-2019", "gb-30183-2013", "gb-30184-2013", "gb-36891-2018"}
 BATCH_ONE = frozenset(COAL | METALS | MATERIALS)
 BATCH_TWO = frozenset(POWER_METALS | PROCESS_CHEMISTRY | CONSTRUCTION)
-STANDARDS = BATCH_ONE | BATCH_TWO
+STANDARDS = BATCH_ONE | BATCH_TWO | remaining_standards.STANDARDS
 
 
 def load_rules(standard: StandardDefinition):
@@ -53,7 +54,7 @@ def adapter_for(standard_id):
     elif standard_id in CONSTRUCTION:
         from uebench.domain.nx15 import construction_products as adapter
     else:
-        raise ValueError("未知产业标准")
+        return remaining_standards.adapter_for(standard_id)
     return adapter
 
 
@@ -107,6 +108,8 @@ class IndustrySnapshot(BaseModel):
     evaluated_at: str
     organization: str
     period: str
+    calculation_record: dict | None = None
+    edition_note: str = ""
     results: list[MetricSnapshot] = Field(min_length=1)
 
 
@@ -132,6 +135,9 @@ def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None
                       for limit, step in zip(limits, row["extra_per_count"], strict=True)]
         if standard_id:
             adapter = adapter_for(standard_id)
+            prepare = getattr(adapter, "prepare_actual", None)
+            if prepare:
+                actual = prepare(standard_id, row["key"], actual)
             if context_fields(adapter, standard_id, row["key"]):
                 limits = adapter.evaluated_limits(standard_id, row["key"], limits, conditions or {})
         grade = EvaluationEngine._grade(actual, {f"LEVEL_{i}": limit for i, limit in enumerate(limits, 1)
@@ -173,6 +179,9 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
                     raise ValueError("存在不适用于本工艺的修正条件")
                 inputs.update({label: conditions[key] for key, label in expected_fields.items()
                                if key in conditions and conditions[key] != ""})
+                if row.get("rounding_source"):
+                    inputs["修约前数值"] = str(value)
+                    inputs["修约依据"] = str(row["rounding_source"])
                 actual, limits, grade = evaluate_metric(row, value, entry.get("count"),
                                                         standard_id=standard.id, conditions=conditions)
                 grade_label = GRADE_LABELS[grade]
@@ -196,11 +205,22 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
                                           basis=row["basis"], reference=row["reference"], inputs=inputs))
     if all(item.grade == "暂不能判定" for item in results):
         raise ValueError("；".join(f"{i.metric}：{i.inputs['待补或待核']}" for i in results))
-    version = "2" if standard.id in BATCH_TWO else "1"
+    version = "1" if standard.id in BATCH_ONE else "2"
     return IndustrySnapshot(format_version=f"uebench.industry.{version}", standard_id=standard.id,
                             standard_number=standard.number, title=spec["title"], source_sha256=standard.source_sha256,
                             rule_revision=revision, calculator_version=f"industry-benchmark-v{version}",
                             numeric_contract_version=PROFILE.numeric_contract_version,
                             numeric_profile_id=PROFILE.numeric_profile_id,
                             evaluated_at=datetime.now(timezone.utc).isoformat(),
-                            organization=organization, period=period, results=results)
+                            organization=organization, period=period,
+                            edition_note=edition_notice(standard), results=results)
+
+
+def edition_notice(standard):
+    from datetime import date
+    today = date.today()
+    if today < standard.effective_date:
+        return f"实施前试算。本版自{standard.effective_date.isoformat()}实施。"
+    if standard.obsolete_date:
+        return f"本版适用至{standard.obsolete_date.isoformat()}之前，请按统计期核对版本。"
+    return ""

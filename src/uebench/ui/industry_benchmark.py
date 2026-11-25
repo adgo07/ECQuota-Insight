@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, context_fields, load_rules, product_groups
+from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from .wheel_safe_combo import WheelSafeComboBox
@@ -59,6 +59,8 @@ class IndustryDialog(QDialog):
         self.resize(740, 650)
         layout = QVBoxLayout(self)
         layout.addWidget(note(standard.title))
+        if notice := edition_notice(standard):
+            layout.addWidget(note(notice))
         form = QFormLayout()
         if len(self.groups) > 12:
             search = field(form, "筛选工艺")
@@ -229,6 +231,8 @@ class ResultDialog(QDialog):
         content.addWidget(note(record.standard_number + " " + record.title))
         if record.organization or record.period:
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
+        if record.edition_note:
+            content.addWidget(note(record.edition_note))
         for item in record.results:
             content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}"))
             limits = item.limits_text()

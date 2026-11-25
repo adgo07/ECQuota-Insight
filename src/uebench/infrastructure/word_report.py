@@ -34,6 +34,8 @@ class WordReportWriter:
         for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):
             if value:
                 document.add_paragraph(f"{label}：{value}")
+        if snapshot.edition_note:
+            document.add_paragraph(snapshot.edition_note)
         for item in snapshot.results:
             document.add_heading(f"{item.label} · {item.metric}", level=2)
             document.add_paragraph(f"{item.actual_text} {item.unit}　{item.grade}")

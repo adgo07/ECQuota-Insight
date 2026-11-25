@@ -24,6 +24,13 @@ datas = [
     (str(project_root / STANDARD_PACKAGE_RELATIVE_PATH), "uebench/resources"),
 ]
 
+import json
+bundled = set(json.loads((project_root / "data/delivery-scope.json").read_bytes())["bundled_definition_ids"])
+datas.extend((str(path), "uebench/resources/quota_previews")
+             for path in sorted((project_root / "data/definitions").glob("*.json")) if path.stem not in bundled)
+datas.append((str(project_root / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json"),
+              "uebench/resources/cement_trial"))
+
 a = Analysis(
     [str(project_root / "run_uebench.py")],
     pathex=[str(project_root / "src")],

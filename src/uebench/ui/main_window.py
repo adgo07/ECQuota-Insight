@@ -1562,7 +1562,9 @@ class MainWindow(QMainWindow):
         if standard is None:
             return
         try:
-            dialog = IndustryDialog(standard, self.context.word_report_writer, self)
+            from .cement_trial import CementTrialDialog
+            trial = CementTrialDialog if standard.id == "gb-16780-2021" else IndustryDialog
+            dialog = trial(standard, self.context.word_report_writer, self)
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "试算规则不可用", str(exc))
             return
@@ -1577,7 +1579,7 @@ class MainWindow(QMainWindow):
         standard_id = self._selected_library_standard_id()
         standard = self._library_standard(standard_id)
         from uebench.application.industry_benchmark import STANDARDS
-        self.industry_button.setVisible(standard is not None and standard.id in STANDARDS)
+        self.industry_button.setVisible(standard is not None and (standard.id in STANDARDS or standard.id == "gb-16780-2021"))
         if standard is None:
             self.standard_detail_label.setText("选择标准后查看适用范围")
             self.standard_confirmation_label.setText("选择标准后查看业务映射与软件核算状态")
@@ -1605,6 +1607,10 @@ class MainWindow(QMainWindow):
             )
         elif standard.id == GB29446_STANDARD_ID:
             requirements = "选煤电力单耗三级上限如下。统计范围：" + _gb29446_statistics_scope_text()
+        elif standard.id == "gb-16780-2021":
+            requirements = "按指标试算可按冻结映射 V1.2 分线计算熟料、水泥和制备工段指标。"
+        elif standard.id == "gb-47834-2026":
+            requirements = "本项评价光伏组件和逆变器设备能效，保留标准目录及原文入口。"
         elif standard.id in STANDARDS:
             requirements = "按指标试算可查看各工艺的限额、统计条件和依据。"
         else:

@@ -157,7 +157,16 @@ class ApplicationFacade:
             return list(self._catalogue_cache)
         loaded: list[StandardDefinition] = []
         if self._catalogue_dir is not None and self._catalogue_dir.is_dir():
-            for path in sorted(self._catalogue_dir.glob("*.json")):
+            paths = sorted(self._catalogue_dir.glob("*.json"))
+            resources_dir = Path(__file__).resolve().parents[1] / "resources"
+            if self._catalogue_dir == (resources_dir / "catalogue").resolve():
+                from .remaining_standards import CATALOGUE_ONLY_IDS
+                paths.extend(sorted((resources_dir / "edition_catalogue").glob("*.json")))
+                definitions = resources_dir / "quota_previews"
+                if not definitions.is_dir():
+                    definitions = Path(__file__).resolve().parents[3] / "data" / "definitions"
+                paths.extend(definitions / (sid + ".json") for sid in CATALOGUE_ONLY_IDS)
+            for path in paths:
                 try:
                     loaded.append(StandardDefinition.model_validate_json(path.read_text(encoding="utf-8")))
                 except (OSError, ValueError):
