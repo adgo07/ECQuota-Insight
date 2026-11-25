@@ -240,7 +240,10 @@ def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
     cement_message = standard_confirmation_message("gb-16780-2021")
     assert "V1.2" in cement_message and "分线试算" in cement_message
     assert "正式评价尚待验收" in cement_message
-    assert "业务映射待确认" in standard_confirmation_message(UNSUPPORTED_INSTALLED_IDS[1])
+    trial_id = UNSUPPORTED_INSTALLED_IDS[1]
+    assert "可按指标试算" in standard_confirmation_message(trial_id)
+    assert "业务映射待确认" in standard_confirmation_message(trial_id)
+    assert not supports_formal_evaluation(trial_id)
     pending_message = standard_confirmation_message("gb-47834-2026")
     assert "业务映射待整理确认" in pending_message
     assert "旧规则未作为已验收依据" in pending_message
