@@ -227,3 +227,61 @@
 | ECQ-STD-GB30183-002 | GB 30183 §3.2／§3.4叙述基准酸度系数为1.4至1.6，表4把1.4归入折算系数1.20 | 基准文字与具体分档的端点不一致 | 采用式（2）、式（3）明确引用的表4分档，恰好1.4的产量用1.20 |
 | ECQ-STD-GB30183-003 | GB 30183 式（3）的Eₖ名称提及单位产品熔融焦耗，单位kgce | 按单位焦耗理解会使式（3）再次除产量，且与§3.3总量定义与单位不符 | 采用同报告期熔融焦炭耗用折标总量（kgce） |
 | ECQ-STD-GB30184-001 | GB 30184 表1至表3及式（2）用kgce/km²，式（2）同时明确“千平方米” | km²通常表平方千米，与原文单位说明不相容 | 保留限额数字，以kgce/千平方米显示，折算面积以m²计算后除以1000 |
+
+## 历史 PR 标准问题对照（2026-11-25）
+
+PR #22、#24、#25、#26、#27 的映射属于草稿。下表恢复历次核验中已登记但现行分支未收录的条目，状态 OPEN。链接锁定历史提交。原稿问题号与现行问题号按问题实质对应；保留先前已保存的现行编号。
+
+| 现行编号 | 历史核验载明的原文事实及位置 | 技术判断 | 当前软件处理及历史来源 |
+|---|---|---|---|
+| ECQ-STD-GB21351-004 | §7.2.1式（1）及变量说明，印刷13/PDF17；§7.2.2、附录B/C。式（1）分子为Σ(k_i·e_i)+E_FZ+E_FS−E_HW；k_i称折标系数，e_i称主要生产系统第i类能源实物量（含耗能工质消耗的能源），但单位写“千克标准煤（kgce）”；附录B/C折标系数含kgce/kg、kgce/m³等 | “实物量”与kgce单位及再乘折标系数之间存在量纲不一致，可能导致对已折标量重复折标；不能根据既有总能耗输入认定原文无歧义 | 按明细字段标注的实物或折标单位录入；不使用有疑义的参考单位换算。 [PR #22 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/4ba6dcc8a94605863fda47ba3116c8e0c7cdaced/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21351-005 | 附录C表C.1电石行，印刷18/PDF22。电石单位耗能工质耗能量列为60.92 MJ/kg，括号列14 550 kcal/m³；折标准煤系数为2.0786 kgce/kg | 主热值和折标系数均为质量基准，括号却为体积基准；数值60.92 MJ/kg和2.0786 kgce/kg本身近似相容，疑义集中在括号单位，不能无密度证据把m³与kg互换 | 按明细字段标注的实物或折标单位录入；不使用有疑义的参考单位换算。 [PR #22 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/4ba6dcc8a94605863fda47ba3116c8e0c7cdaced/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21341-005 | §4表1，炉料级铬铁行“入炉矿基准品位”；印刷2/PDF6。用户原PDF该格视觉呈现为“Cr₂O₂ 40%”；相邻高碳铬铁/中（低）碳铬铁为Cr₂O₃。SHA见关联映射§2 | 2026-10-13逐格视觉核验；[中国标准化研究院解读](https://www.cnis.ac.cn/ynbm/zhfy/kydt/202306/t20230626_55585.html)表1同格为Cr₂O₃ 40%。两者差异支持疑似笔误判断，但解读不是正式修改单 | 按确认的冶炼工艺和矿品位基准录入；疑义不作自动换算。 [PR #24 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/c0461fca36a1017611eab2914d5a60439284967c/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21341-003 | 前言a)印刷I/PDF3；§1印刷1/PDF5。前言新增范围叙述将“铁合金精炼电炉生产的微碳锰铁、低碳锰硅合金”相连；§1则把低碳锰硅合金列在矿热炉产品清单中，精炼电炉产品列微碳锰铁和中（低）碳铬铁 | 前言修订说明可能造成工艺归属不同理解；正文§1给出的当前适用范围更直接，但不应静默把前言改成与正文一致 | 按确认的冶炼工艺和矿品位基准录入；疑义不作自动换算。 [PR #24 草稿 003](https://github.com/adgo07/ECQuota-Insight/blob/c0461fca36a1017611eab2914d5a60439284967c/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21341-004 | 表2印刷2/PDF6；§6.1.1.1印刷3/PDF7；§6.2.1式(1)印刷4/PDF8。表2明确给高炉锰铁综合能耗三级限值；§6.1.1.1综合能耗统计段以“电炉铁合金生产企业”开始，式(1)则为一般铁合金综合能耗公式，其e_yd定义为冶炼电力耗用量；未另列高炉完整能源归属清单 | 不能因统计段称电炉而删除高炉综合能耗指标；高炉各能源投入、回收外供如何进入分项应结合引用GB/T2589及适用解释核实，不能用电炉计量条件代替高炉全部边界 | 按确认的冶炼工艺和矿品位基准录入；疑义不作自动换算。 [PR #24 草稿 004](https://github.com/adgo07/ECQuota-Insight/blob/c0461fca36a1017611eab2914d5a60439284967c/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21257-006 | 前言第二段，印刷Ⅰ / PDF第3页。GB 30527—2014 后的书名写作“聚乙烯树脂单位产品能源消耗限额”；封面列出的替代标准编号仍为 GB 30527—2014 | `TYPO` / `REFERENCE`；疑似漏“氯”字。官方 GB 30527—2014 元数据名称为“聚氯乙烯树脂单位产品能源消耗限额”，且确认被 GB 21257—2024 全部代替 | 现有试算采用已核定实物量/折标总量；争议字样或参考系数不作为默认转换。 [PR #25 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/bb3d08fe3fc04784ac00b9d4777271202a40a1be/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21257-003 | §7.3，印刷4 / PDF第8页；资料性表B.2，印刷10 / PDF第14页。§7.3要求按GB/T 2589折标，实测热值优先，无实测条件可参考附录B；表B.2同时列电力当量值0.1229与等价值“按上年电厂发电标准煤耗计算”，以及热力当量值0.03412与等价值“按供热煤耗计算” | `REFERENCE` / `AMBIGUITY`；本标准未在该表指定各产品正式等级评价应选择哪一列口径。需连同GB/T 2589的适用版本与条文核验，不能仅因常见做法就写成标准明文 | 现有试算采用已核定实物量/折标总量；争议字样或参考系数不作为默认转换。 [PR #25 草稿 003](https://github.com/adgo07/ECQuota-Insight/blob/bb3d08fe3fc04784ac00b9d4777271202a40a1be/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21257-004 | A.3.2.2式(A.10)、A.3.3.2式(A.12)，印刷8 / PDF第12页；§6.5、6.8及附录B/C。A.3的能源实物量单位仅列t或kW·h；A.1/A.2还列m³；§6.5要求各种能源总量、§6.8包括压缩空气等工质，B/C参考系数中存在kgce/m³ | `MISSING` / `AMBIGUITY`；可能为单位列举不完整，不能据此排除实际消耗的气体或工质，也不能未经说明把A.3原文改成含m³ | 现有试算采用已核定实物量/折标总量；争议字样或参考系数不作为默认转换。 [PR #25 草稿 004](https://github.com/adgo07/ECQuota-Insight/blob/bb3d08fe3fc04784ac00b9d4777271202a40a1be/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21257-005 | 资料性附录B表B.1，印刷9 / PDF第13页，焦炭行。放大图像可见名称为“焦炭（千全焦）”；该行平均低位发热量28470kJ/kg（6800kcal/kg），折标准煤系数0.9714kgce/kg | `TYPO` / `TERM`；“千全焦”疑为“干全焦”的笔误，但后者仅为技术判断，不是原文转录或官方勘误 | 现有试算采用已核定实物量/折标总量；争议字样或参考系数不作为默认转换。 [PR #25 草稿 005](https://github.com/adgo07/ECQuota-Insight/blob/bb3d08fe3fc04784ac00b9d4777271202a40a1be/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB21343-004 | GB 21343—2023，前言末部，印Ⅰ/PDF2。前言写GB21343“2008年首次发布，2014年第一次修订”；封面/前言列替代GB21343—2015。[官方2015版信息页](https://std.samr.gov.cn/gb/search/gbDetailed?id=71F772D80AD9D3A7E05397BE0A0AB82A)记发布日期2015-09-11、替代GB21343—2008 | 需确认“2014年修订”是否另指修订过程年份或印刷错误；仅凭发布日期不同不能断言勘误 | 保留原文事实与版本标识，不据前言的年份推断曾生效版本。 [PR #26 草稿 004](https://github.com/adgo07/ECQuota-Insight/blob/78b20b047e6c06c1974a3fa70722333f36352ec8/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB38263-003 | §6.3.2式(1)及变量说明（印刷p4/PDF p6）；§6.3.4.1式(3)(4)及变量说明（印刷p4—5/PDF p6—7）。式(1)将各能源实物量乘折标系数汇总为E（kgce），却把各能源实物量e_i统一标为kg；式(4)为能源实物量乘折标系数之和，而E′_M文字单位标为kg。这里只记录事实摘要，未复制原文全文 | 电力等实物量通常不以kg计量；折标系数需带对应实物单位。E′_M按公式应具有折标能耗量纲，不能简单当成原煤质量。不能把文字中的kg静默改成kgce并宣称官方勘误 | 按已核定折标总量输入；存在冬期修正的年度衔接仍待确认。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB46029-001 | 附录C.2式(C.1)，印刷p7/PDF11。公式f=H/29307.6；H说明为kJ/kg，f说明为kgce/t | 按该量纲直接相除得到的系数与kgce/t相差1000，不能静默补乘1000。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB46029-002 | 表B.1，印刷p5/PDF9。压缩空气折标系数0.0400的单位印为kgcel/m³，其他相邻条目使用kgce | 疑似多出字母l；可提出单位归一候选但不能宣称已有官方勘误。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB29141-001 | §6.2.4式(1)，印刷p5/PDF11。Ei、Ej被称为输入/输出能源实物量，单位说明却写kgce，公式仍乘对应折标系数 | 已折标kgce再乘折标系数可能二次折标；应明确原生实物量和标准煤量区别。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB29141-002 | 表B.1，印刷p7/PDF13。压缩空气一行给1.17MJ/m³，同时括号写280kcal/t | 体积与质量基准不一致，不得按二者等价做换算。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB47835-001 | §6.4.5式(2)，印刷p4/PDF8。求和下标i=1，被求和项及变量说明使用e_j、ρ_j | 数学上应对同一能源枚举索引求和，原式索引需解释；不将内部规范化称官方修正。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB29447-001 | §6.3.1、§6.3.5，PDF8—9；表A.1 PDF11。式(1)/(5)能源实物量说明列kg或m³，附录却含电力kWh和热力MJ | 原单位枚举未覆盖附录能源，正式输入须逐能源配对系数，不可把电力热力当kg或m³。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB47834-001 | §B.4.3式(B.5)，印刷p16/PDF22。求和下标t=1，被求和项η_k；N及η_k说明指不同MPP电压的加权总效率 | 意图可能为不同MPP电压效率算术平均，但应保留原式索引差异，不能静默宣布勘误。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB30251-001 | 表F.1及脚注，印刷p21/PDF25。PP-R低熔指1到11、高熔指大于12；PP-B中抗冲橡胶含量大于15、高抗冲大于25，中抗冲熔指分别小于1/大于1；气相法其他为横线 | PP-R的(11,12]未覆盖，PP-B可能重叠且等于1缺口；横线不等于零。分类不能靠行顺序优先或猜测区间。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB30251-002 | 表C.1，印刷p14/PDF18。相关分类分别使用收率小于40%和大于40%，未给等于40%项 | 不能自行把40%归入任一分类。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB30251-003 | 表C.1及脚注，印刷p15—17/PDF19—21。因数表达式含33×(1.3−X)及3.3×(1.3−X)，全文及该表全部脚注未找到X定义 | 缺少X含义、单位和范围，不能借现有数据或经验设默认值。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 003](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB30251-004 | §6.2.5，印刷p9/PDF13。Ei/Ej实物量单位列kg、kWh或m³；其中质量项为kg，而配套质量折标系数列kgce/t或kgoe/t | 直接相乘产生1000倍量纲差异；需明确实物量或系数基准，不能默补换算并称标准明文。 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 004](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+| ECQ-STD-GB29141-003 | 附录A表A.1，印刷p6/PDF12。蒸汽压力区间中P右上有数字2；本表没有相应脚注2或符号解释，也未明确表压/绝压 | 不能仅凭字形把压力平方用于MPa区间，亦不能借其他标准默认表压；参考表选档需要确认符号及压力基准 | 保留目录和原文记录；正式接入前需确定该条的软件处理。 [PR #27 草稿 003](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) |
+
+同一疑义已有现行条目时按下表追溯。
+
+| 历史来源及该标准原编号尾号 | 原题 | 现行编号 |
+|---|---|---|
+| [PR #22 草稿 003](https://github.com/adgo07/ECQuota-Insight/blob/4ba6dcc8a94605863fda47ba3116c8e0c7cdaced/STANDARD_ISSUES_REGISTER.md) | 表18自由锻件脚注的平均火次条件写为模锻件 | ECQ-STD-GB21351-001 |
+| [PR #24 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/c0461fca36a1017611eab2914d5a60439284967c/STANDARD_ISSUES_REGISTER.md) | 铬铁比低于备注条件时的限额修正未明确 | ECQ-STD-GB21341-001 |
+| [PR #25 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/bb3d08fe3fc04784ac00b9d4777271202a40a1be/STANDARD_ISSUES_REGISTER.md) | 液碱规格表述重叠，不能只靠浓度自动唯一选行 | ECQ-STD-GB21257-001 |
+| [PR #26 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/78b20b047e6c06c1974a3fa70722333f36352ec8/STANDARD_ISSUES_REGISTER.md) | 附录A部分能源单位与重复行疑点 | ECQ-STD-GB21343-002 |
+| [PR #26 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/78b20b047e6c06c1974a3fa70722333f36352ec8/STANDARD_ISSUES_REGISTER.md) | 1.0与0.7 MPa级蒸汽压力区间重复 | ECQ-STD-GB21343-002 |
+| [PR #26 草稿 003](https://github.com/adgo07/ECQuota-Insight/blob/78b20b047e6c06c1974a3fa70722333f36352ec8/STANDARD_ISSUES_REGISTER.md) | 电石式(4)小标题“折煤产量”与定义不一致 | ECQ-STD-GB21343-001 |
+| [PR #27 草稿 002](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) | 寒冷地区修正后的全年煤耗与综合能耗衔接 | ECQ-STD-GB38263-001 |
+| [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) | 附录能源系数的质量与体积单位不一致 | ECQ-STD-GB29438-001 |
+| [PR #27 草稿 001](https://github.com/adgo07/ECQuota-Insight/blob/0a4a33de0a8b18f59abaa122f550d60892982fdb/STANDARD_ISSUES_REGISTER.md) | 甲醇参考热值与折标系数不一致 | ECQ-STD-GB30180-001 |
+
+## 建材与目录复核补录（2026-11-25）
+
+目录问题依据原文图像定位，回归见 [原文表格边界测试](tests/test_audit_catalog_image_sources.py)。目录草案只保留核实的数据、来源及适用条件。
+
+| 问题编号 | 标准原文事实 | 技术判断 | 当前软件处理及状态 |
+|---|---|---|---|
+| ECQ-STD-GB36887-001 | 第5章表2在印刷第3页／PDF第5页。§8.1–8.3式（1）–（3）在印刷第4页／PDF第6页，§8.4–8.6式（4）–（7）在印刷第5页／PDF第7页。DMF回收标准品按20%标称浓度及实测废液浓度折算 | 原草案误指第4章产品分类，且将两项能耗折标求和描述为输入减输出。DMF合格实物量与标准品产量不能直接等同 | 已更正目录来源、折标汇总说明及DMF分母名称。浓度换算的明细入口待后续接入验收 |
+| ECQ-STD-GB36887-002 | 表2脚注a在印刷第3页／PDF第5页，规定合成革生产和DMF回收用能未单独计量时加76 kgce/tsl，脚注附于合成革3级各类限值 | 需核实该增量在实际评价中的作用位置及未分别计量的凭证要求 | OPEN。草案记录表列基值及脚注适用条件，未执行加项 |
+| ECQ-STD-GB36890-001 | 第4章表1–3在印刷第2页／PDF第4页。骨质瓷器和高石英瓷器二次及以上烧成三级上限为1040、1270、1500 kgce/t。各表脚注分别列烤花、电镀增加额和外购坯料、釉料扣除额。§7.2–7.3式（1）、（2）在印刷第3页／PDF第5页 | 普通日用瓷器行排除骨质瓷器和高石英瓷器。脚注适用时直接比较未修正基值会产生错误 | 已补齐分类和未修正基值并更正公式来源。明细修正的应用范围与组合留待接入核验 |
+| ECQ-STD-GB40877-001 | 第4章表1脚注a与§6.1.1.3在印刷第2页／PDF第4页。纤维表列值适用于甩丝，喷吹各等级加60 kgce/t。统计期为一个自然年。封面载2021-10-11发布、2022-11-01实施 | 甩丝和喷吹采用不同阈值，分类温度相同不能合并。原草案把发布日期同时填作实施日期 | 已更正目录实施日期，列明工艺分档、限值及自然年要求。统计期核验留待接入 |
+| ECQ-STD-GB40878-001 | 第4章表1在印刷第1页／PDF第3页。封面载2021-10-11发布、2022-11-01实施 | 原草案将表1误定位于PDF第4页，并把发布日期同时填作实施日期 | 已按原文更正目录来源与实施日期 |
+| ECQ-STD-GB21340-004 | §7.1.4在印刷第6–7页／PDF第8–9页，钢化玻璃要求按GB/T 36267规定的统计期，且按同一生产线、同厚度及同类别统计合格产量 | 试算所用日期范围不能证明满足引用标准的生产条件 | OPEN。钢化玻璃明细沿用同线同品种同厚度口径，引用标准的统计条件及相应数据入口待核。 [GB/T 36267—2018 官方题录](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5347265B286F09296EF4B3E474013500) |
+| ECQ-STD-GB30184-002 | §5.1.2.1及§5.1.2.3在印刷第3页／PDF第5页。能耗和产量按同一报告期统计，按季度、半年度和年度分别计算；全文未列特定起止月 | 可依据具名期间或完整的3、6、12个月起止日识别周期。不同管理口径的周期对齐需核实适用依据 | 试算支持上述完整期间，无法识别或期间不完整时显示不可据此作标准结论。保留输入期间供复核 |

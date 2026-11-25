@@ -34,12 +34,14 @@ class WordReportWriter:
         for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):
             if value:
                 document.add_paragraph(f"{label}：{value}")
+        if snapshot.period_note:
+            document.add_paragraph(snapshot.period_note)
         for item in snapshot.results:
             document.add_heading(f"{item.label} · {item.metric}", level=2)
             document.add_paragraph(f"{item.actual_text} {item.unit}　{item.grade}")
             limits = item.limits_text()
             document.add_paragraph(f"限额（{item.unit}）：{limits}")
-            if snapshot.calculator_version == "industry-benchmark-v2":
+            if snapshot.format_version != "uebench.industry.1":
                 if reason := item.inputs.get("待补或待核"):
                     document.add_paragraph(f"待补或待核：{reason}")
             elif item.inputs:

@@ -1,9 +1,11 @@
 """宁夏第二批建材标准的分项明细及限额修正。"""
 
-from decimal import Decimal, DecimalException, localcontext
+from decimal import Decimal, DecimalException, Inexact, localcontext
 
 from uebench.domain.models import parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
+
+from .reporting_period import date_range, full_month_count
 
 
 _CERAMIC = "gb-21252-2023"
@@ -106,7 +108,14 @@ def _parsed(data, input_fields):
 
 
 def _weighted_percentage(values, bands):
-    if any(values[key] > 100 for key, _, _ in bands) or sum(values[key] for key, _, _ in bands) != 100:
+    shares = [values[key] for key, _, _ in bands]
+    with localcontext() as validation:
+        # Preserve enough digits for any exact sum of these nonnegative shares to reach 100.
+        # An inexact sum must not be accepted merely because it rounded to 100.
+        validation.prec = max(validation.prec, 3 + sum(len(share.as_tuple().digits) for share in shares))
+        validation.clear_flags()
+        complete = sum(shares) == 100 and not validation.flags[Inexact]
+    if not complete:
         raise ValueError(f"{bands[0][1]}所在分档的合格品产量占比之和必须等于100%")
     return sum(values[key] * Decimal(factor) for key, _, factor in bands) / 100
 
@@ -207,6 +216,18 @@ def shared_fields(standard_id, group):
     if standard_id == _WOOL and group in _CRITERIA:
         return tuple(key for key, _, _, _ in _WOOL_OUTPUTS)
     return ()
+
+
+def period_note(standard_id: str, period: str) -> str:
+    if standard_id != _MEMBRANE:
+        return ""
+    dates = date_range(period)
+    if dates and full_month_count(*dates) in {3, 6, 12}:
+        return ""
+    return (
+        "填写的统计期无法确认覆盖完整的季度、半年度或年度。GB 30184—2013 第5.1.2.3条要求按上述周期分别计算，"
+        "本次结果仅供试算，不能据此作限定值、准入值或先进值结论。"
+    )
 
 
 def validate_group(standard_id: str, entries: dict) -> None:

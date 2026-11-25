@@ -7,11 +7,13 @@ from datetime import datetime, timezone
 from decimal import Decimal, DecimalException, localcontext
 from importlib.resources import files
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
+from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}
@@ -73,6 +75,9 @@ class MetricSnapshot(BaseModel):
     limits: list[str | None] = Field(min_length=3, max_length=3)
     criterion: str | None = None
     numeric_subprofile: str | None = None
+    row_key: str | None = None
+    input_mode: Literal["direct", "detail"] | None = None
+    comparison: Literal["lte", "gte"] | None = None
     grade: str
     basis: str
     reference: str
@@ -90,12 +95,13 @@ class MetricSnapshot(BaseModel):
         return self.actual
 
     def limits_text(self):
-        return "　".join(f"{self.criterion or str(i) + '级'} {value}"
+        operator = {"lte": "≤", "gte": "≥"}.get(self.comparison, "")
+        return "　".join(f"{self.criterion or str(i) + '级'} {operator}{value}"
                          for i, value in enumerate(self.limits, 1) if value is not None)
 
 
 class IndustrySnapshot(BaseModel):
-    format_version: str = Field(pattern=r"^uebench\.industry\.[12]$")
+    format_version: str = Field(pattern=r"^uebench\.industry\.[123]$")
     standard_id: str
     standard_number: str
     title: str
@@ -107,6 +113,8 @@ class IndustrySnapshot(BaseModel):
     evaluated_at: str
     organization: str
     period: str
+    group_key: str | None = None
+    period_note: str = ""
     results: list[MetricSnapshot] = Field(min_length=1)
 
 
@@ -157,13 +165,18 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
             detail = entry.get("detail")
             inputs = {}
             try:
+                if detail is not None and entry.get("value") is not None:
+                    raise ValueError("同一指标请只提供直接值或明细")
                 if detail is None:
                     value = entry.get("value")
                 else:
-                    fields = adapter.fields(standard.id, row["key"])
-                    if not fields or set(detail) != {key for key, _ in fields}:
+                    fields = dict(adapter.fields(standard.id, row["key"]))
+                    normalize_detail = getattr(adapter, "normalize_detail", None)
+                    if normalize_detail and detail.keys() != fields.keys():
+                        detail = normalize_detail(standard.id, row["key"], detail)
+                    if not fields or detail.keys() != fields.keys():
                         raise ValueError("明细计量项不完整")
-                    inputs.update({label: detail[key] for key, label in fields})
+                    inputs.update({label: detail[key] for key, label in fields.items()})
                     value = adapter.calculate(standard.id, row["key"], detail)
                 if "extra_per_count" in row:
                     inputs[row["count_label"]] = entry.get("count", "")
@@ -190,16 +203,27 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
                 inputs["待补或待核"] = reason
                 if detail is None:
                     inputs["录入值"] = str(entry.get("value", ""))
+            # 原始类型先经 Numeric 校验；仅将留存给人阅读的输入转成文字。
+            input_text = {label: "" if value is None else str(value) for label, value in inputs.items()}
             results.append(MetricSnapshot(label=row["label"], metric=row["metric"], unit=row["unit"],
                                           actual=actual, limits=limits, grade=grade_label,
+                                          row_key=row["key"], input_mode="detail" if detail is not None else "direct",
+                                          comparison=row.get("comparison", "lte"),
                                           criterion=row.get("criterion"), numeric_subprofile=row.get("numeric_subprofile"),
-                                          basis=row["basis"], reference=row["reference"], inputs=inputs))
+                                          basis=row["basis"], reference=row["reference"], inputs=input_text))
     if all(item.grade == "暂不能判定" for item in results):
         raise ValueError("；".join(f"{i.metric}：{i.inputs['待补或待核']}" for i in results))
-    version = "2" if standard.id in BATCH_TWO else "1"
-    return IndustrySnapshot(format_version=f"uebench.industry.{version}", standard_id=standard.id,
+    period_checker = getattr(adapter, "period_note", None)
+    period_note = period_checker(standard.id, period) if period_checker else ""
+    dates = date_range(period)
+    if dates and dates[0] < standard.effective_date:
+        timing = "早于" if dates[1] < standard.effective_date else "跨越"
+        edition_note = f"统计期{timing}本版实施日（{standard.effective_date}），实施日前的数据仅作试算。"
+        period_note = " ".join(filter(None, (edition_note, period_note)))
+    return IndustrySnapshot(format_version="uebench.industry.3", standard_id=standard.id,
+                            group_key=group, period_note=period_note,
                             standard_number=standard.number, title=spec["title"], source_sha256=standard.source_sha256,
-                            rule_revision=revision, calculator_version=f"industry-benchmark-v{version}",
+                            rule_revision=revision, calculator_version="industry-benchmark-v3",
                             numeric_contract_version=PROFILE.numeric_contract_version,
                             numeric_profile_id=PROFILE.numeric_profile_id,
                             evaluated_at=datetime.now(timezone.utc).isoformat(),

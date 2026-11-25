@@ -137,6 +137,9 @@ def standard_confirmation_message(standard_id: str | StandardDefinition) -> str:
     """Brief library explanation without changing evaluation capability."""
     mapping = mapping_confirmation(standard_id)
     if not mapping.confirmed:
+        from uebench.application.industry_benchmark import STANDARDS
+        if _standard_id_of(standard_id) in STANDARDS:
+            return "可按指标试算；业务映射待确认，结果用于核对。"
         return "业务映射待整理确认；旧规则未作为已验收依据。产品/工序、指标、单位及限值明细暂不展示。"
     mapping_part = f"业务映射已确认（{mapping.version}，{mapping.approved_on}）。"
     if _standard_id_of(standard_id) == "gb-21342-2025":
