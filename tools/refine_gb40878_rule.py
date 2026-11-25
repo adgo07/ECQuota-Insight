@@ -53,7 +53,7 @@ def refine(data_dir: Path) -> Path:
             "display_places": 2,
             "source_references": [
                 {"standard_number": number, "source_file": source_file, "source_sha256": source_sha,
-                 "page": 4, "clause": "4.1", "table": "表1",
+                 "page": 3, "clause": "第4章", "table": "表1",
                  "note": "按淀粉原料发酵、淀粉原料酶法或葡萄糖原料催化氧化工艺选择。"},
                 {"standard_number": number, "source_file": source_file, "source_sha256": source_sha,
                  "page": 5, "clause": "6.2.1～6.2.2", "table": "公式（1）、（2）",
@@ -66,6 +66,7 @@ def refine(data_dir: Path) -> Path:
                          "description": "葡萄糖酸钠产品按工艺路线和合格产量计。",
                          "input_definitions": [], "indicators": [indicator]})
     data["publication_status"] = "draft"
+    data["effective_date"] = "2022-11-01"  # 标准封面实施日期。
     data["products"] = products
     StandardDefinition.model_validate(data)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

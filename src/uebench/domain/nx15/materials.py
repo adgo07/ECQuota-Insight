@@ -5,6 +5,8 @@ from decimal import Decimal, DecimalException, localcontext
 from uebench.domain.models import parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
 
+from .reporting_period import covers_year, date_range
+
 
 _CEMENT_PRODUCTS = {
     "precast-pile", "concrete-pole", "drainage-pipe", "steel-cylinder-pipe",
@@ -71,6 +73,16 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
 
 def shared_fields(standard_id, group):
     return ("normal_output", "winter_output") if standard_id == "gb-36888-2018" and group == "concrete" else ()
+
+
+def period_note(standard_id: str, period: str) -> str:
+    if standard_id != "gb-36888-2018":
+        return ""
+    dates = date_range(period)
+    if dates and covers_year(*dates):
+        return ""
+    reason = "统计期不足一年" if dates else "填写的统计期无法核实是否覆盖一年"
+    return f"{reason}。GB 36888—2018 第6.2.2条要求考核周期不少于一年，本次结果仅供试算，不能用于该标准的考核。"
 
 
 def validate_group(standard_id: str, entries: dict) -> None:

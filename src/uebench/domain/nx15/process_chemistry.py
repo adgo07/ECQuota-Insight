@@ -17,6 +17,9 @@ _PVC = {
     for route in ("carbide", "ethylene", "combined", "jiang-zhong", "monomer")
     for kind in ("general", "paste")
 }
+_MONOMER_PVC = {"pvc-monomer-general", "pvc-monomer-paste"}
+_POLYMERIZATION = ("downstream_net", "该型树脂氯乙烯聚合单元折标净能耗（kgce）")
+_PVC_OUTPUT = ("output", "该型树脂合格产量（t）")
 _METHANE_RECYCLE = {"methane-chloride-methyl", "methane-chloride-chloroform"}
 _METHANE = _METHANE_RECYCLE | {"methane-chloride-no-entry"}
 _CARBIDE = {"calcium-carbide-energy", "calcium-carbide-electricity"}
@@ -78,11 +81,12 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
                 ("concentration", "该规格合格烧碱产量加权平均质量分数（%）"),
                 ("total_output", "报告期全部规格合格烧碱产量（t，折100%氢氧化钠）"),
             ]
+        if row_key in _MONOMER_PVC:
+            return [_POLYMERIZATION, _PVC_OUTPUT]
         if row_key in _PVC:
             return [
-                ("upstream_net", "氯乙烯生产单元折标净能耗（kgce，未生产单体填0）"),
-                ("downstream_net", "该型树脂氯乙烯聚合单元折标净能耗（kgce）"),
-                ("output", "该型树脂合格产量（t）"),
+                ("upstream_net", "氯乙烯生产单元折标净能耗（kgce）"),
+                _POLYMERIZATION, _PVC_OUTPUT,
                 ("total_output", "通用和糊用型树脂合格总产量（t，含该型）"),
             ]
         if row_key in _METHANE:
@@ -136,6 +140,19 @@ def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
     if standard_id == "gb-29449-2024" and group == "carbon-black":
         return "energy_in", "energy_out", *_CARBON_FACTORS
     return ()
+
+
+def normalize_detail(standard_id: str, row_key: str, detail: Mapping) -> Mapping:
+    """兼容旧单体法明细的零上游及合法总产量。"""
+    old_keys = {"upstream_net", "downstream_net", "output", "total_output"}
+    if standard_id != "gb-21257-2024" or row_key not in _MONOMER_PVC or set(detail) != old_keys:
+        return detail
+    if parse_decimal(detail["upstream_net"], field_name="氯乙烯生产用能") != 0:
+        raise ValueError("单体法生产界区从氯乙烯进入聚合单元开始，不能计入氯乙烯生产用能")
+    total = _positive(parse_decimal(detail["total_output"], field_name="全部合格产量"), "全部合格产量")
+    if parse_decimal(detail["output"], field_name=_PVC_OUTPUT[1]) > total:
+        raise ValueError("该型号的合格产量不可大于对应合格总产量")
+    return {"downstream_net": detail["downstream_net"], "output": detail["output"]}
 
 
 def _read_number(values: Mapping[str, str], key: str, label: str) -> Decimal:
@@ -225,6 +242,11 @@ def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Deci
         raise ValueError("所选评价对象暂无明细计算路径")
     numbers = {key: _read_number(values, key, label) for key, label in required}
     with localcontext(ECQUOTA_DECIMAL_FULL_VALUE_V1.decimal_context()):
+        if row_key in _MONOMER_PVC:
+            upstream = parse_decimal(values.get("upstream_net", "0"), field_name="氯乙烯生产用能")
+            if upstream != 0:
+                raise ValueError("单体法生产界区从氯乙烯进入聚合单元开始，不能计入氯乙烯生产用能")
+            return _specific(numbers["downstream_net"], numbers["output"])
         if row_key in _CAUSTIC_MINIMUM or row_key in _PVC:
             return _allocated_energy(row_key, numbers)
         if row_key in _CARBIDE:

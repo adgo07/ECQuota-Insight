@@ -71,7 +71,7 @@ def test_original_limits_and_all_rows_reach_application(number):
         ),
         (
             "gb-21257-2024", "pvc-monomer-general",
-            {"upstream_net": "0", "downstream_net": "15000", "output": "100", "total_output": "100"}, "150",
+            {"downstream_net": "15000", "output": "100"}, "150",
         ),
         (
             "gb-21257-2024", "methane-chloride-no-entry",
@@ -223,7 +223,7 @@ def test_pom_results_report_the_selected_criterion(row, criterion, value):
     standard = load_standard("29438-2012")
     result = assess(standard, row, {row: {"value": value}}, confirmed=True).results[0]
     assert result.criterion == criterion
-    assert result.limits_text() == f"{criterion} {value}"
+    assert result.limits_text() == f"{criterion} ≤{value}"
     assert result.grade == f"符合{criterion}"
     failed = assess(standard, row, {row: {"value": value + ".0000001"}}, confirmed=True).results[0]
     assert failed.grade == f"未达到{criterion}"

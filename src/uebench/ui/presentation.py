@@ -51,7 +51,10 @@ def software_support_text(standard) -> str:
         evaluation_support_label, FORMAL_EVALUATION_SUPPORTED_LABEL,
         FORMAL_EVALUATION_UNSUPPORTED_LABEL,
     )
+    from uebench.application.industry_benchmark import STANDARDS
     label = evaluation_support_label(standard)
+    if label == FORMAL_EVALUATION_UNSUPPORTED_LABEL and (getattr(standard, "id", standard) in STANDARDS or getattr(standard, "id", standard) == "gb-16780-2021"):
+        return "可按指标试算"
     return {FORMAL_EVALUATION_SUPPORTED_LABEL:"正式支持",
             FORMAL_EVALUATION_UNSUPPORTED_LABEL:"未开放"}.get(label, label)
 

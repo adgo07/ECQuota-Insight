@@ -54,6 +54,31 @@ _ACTIVATED_CARBON = {
     for kind in ("columnar", "briquetted", "raw-coal-crushed", "activated-coke")
     for scope in ("with", "without")
 }
+_CARBON_OUTPUT = ("output", "已按附录B折算的标准产品产量（t，与分档产量二选一）")
+_CARBON_FACTORS = tuple(zip(
+    (f"spec_{number:02d}" for number in range(1, 16)),
+    map(Decimal, ("1.82", "1.67", "1.54", "1.43", "1.18", "1.08", "1.00", "0.91",
+                  "0.80", "0.69", "0.61", "0.51", "0.44", "0.40", "0.38")),
+    strict=True,
+))
+_CARBON_ADSORPTION = tuple(range(30, 101, 5))
+_CARBON_IODINE = (600, *range(700, 1351, 50))
+
+
+def _activated_carbon_fields(row_key: str) -> list[tuple[str, str]]:
+    if row_key.startswith("activated-coke-"):
+        return [_NET, ("output", "合格活性焦实物产量（t，折算系数为1）")]
+    if row_key.startswith("columnar-"):
+        label, limits, unit = "四氯化碳吸附率", _CARBON_ADSORPTION, "%"
+    else:
+        label, limits, unit = "碘吸附值", _CARBON_IODINE, " mg/g"
+    intervals = [f"{low}≤{label}<{high}{unit}" for low, high in zip(limits, limits[1:])]
+    intervals.append(f"{label}≥{limits[-1]}{unit}")
+    return [
+        _NET, _CARBON_OUTPUT,
+        *((key, f"{interval}的合格产量（t，未生产可留空）")
+          for (key, _), interval in zip(_CARBON_FACTORS, intervals, strict=True)),
+    ]
 
 
 def _alloy_route(row_key: str) -> tuple[str, str] | None:
@@ -72,21 +97,27 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
         if row_key == "semi-coke":
             return [_NET, ("output", "合格兰炭产量（t）"), ("coal", "投入原料煤量（t）")]
         if row_key in _ACTIVATED_CARBON:
-            return [_NET, ("output", "按附录B折算的标准产品产量（t）")]
+            return _activated_carbon_fields(row_key)
     if standard_id == "gb-30180-2024":
         includes_feedstock = row_key in {"mto-with-feedstock", "mtp-with-feedstock"}
-        energy_out = (
-            ("energy_out", "乙烯、丙烯及其他能源产品输出折标总量（kgce，不含外供回收能量）")
-            if includes_feedstock
-            else ("energy_out", "输出能源折标总量（kgce，不含外供回收能量）")
-        )
-        balance = [_ENERGY_IN, energy_out, ("recovery", "按本路径扣除的实际外供回收能量（kgce）")]
+        if includes_feedstock:
+            balance = [
+                ("energy_in", "含原料的输入能源折标总量（kgce）"),
+                ("energy_out", "乙烯、丙烯及其他能源产品输出折标总量（kgce，不含外供回收）"),
+                ("recovery", "实际外供回收利用能量（kgce）"),
+            ]
+        else:
+            balance = [
+                ("energy_in", "输入能源折标总量（kgce，按附录D剔除非能源用途产品的原料用能）"),
+                ("energy_out", "非原料用能形成的输出能源折标量（kgce，不含外供回收）"),
+                ("recovery", "非原料用能形成且实际外供回收利用的能量（kgce）"),
+            ]
         if includes_feedstock or row_key in {"mto-without-feedstock", "mtp-without-feedstock"}:
             return [*balance, ("ethylene", "乙烯产量（t）"), ("propylene", "丙烯产量（t）")]
         if row_key == "synthetic-natural-gas":
             return [*balance, ("output", "合格煤制天然气产量（m³）")]
         if row_key in {"direct-liquefaction", "indirect-liquefaction"}:
-            return [*balance, ("output", "液化产品折算合计产量（toe）")]
+            return [*balance, ("output", "本路线规定的六项液化产品折算合计产量（toe）")]
     if standard_id == "gb-29436-2023":
         if row_key in _METHANOL:
             return [_ENERGY_IN, _ENERGY_OUT, ("output", "按附录D统计的合格甲醇产量（t）")]
@@ -128,6 +159,13 @@ def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
     if standard_id == "gb-21341-2022" and group in _ALLOYS:
         return "output", "composition"
     return ()
+
+
+def normalize_detail(standard_id: str, row_key: str, detail: Mapping) -> Mapping:
+    """兼容旧活性炭明细仅提交已折算产量的键集。"""
+    if standard_id == "gb-29995-2024" and row_key in _ACTIVATED_CARBON and set(detail) == {"net", "output"}:
+        return {**dict.fromkeys((key for key, _ in _CARBON_FACTORS), ""), **detail}
+    return detail
 
 
 def validate_group(standard_id: str, entries: Mapping[str, Mapping]) -> None:
@@ -212,10 +250,38 @@ def _mining(row_key: str, numbers: Mapping[str, Decimal]) -> Decimal:
 def _semi_coke(numbers: Mapping[str, Decimal]) -> Decimal:
     output = _positive(numbers["output"], "合格兰炭产量")
     coal = _positive(numbers["coal"], "投入原料煤量")
-    product_yield = output / coal * 100
-    correction = _step(product_yield, [("50", "15"), ("55", "12"), ("60", "9"),
-                                       ("65", "6"), ("70", "3")], "0")
+    # 表 C.1 在收率分界处换档。交叉乘积仅用于选档，保留输入的全部有效位。
+    with localcontext() as comparison:
+        comparison.prec = max(len(output.as_tuple().digits), len(coal.as_tuple().digits)) + 3
+        output_times_100 = output * 100
+        correction = next((deduction for percent, deduction in ((50, 15), (55, 12), (60, 9),
+                                                                 (65, 6), (70, 3))
+                           if output_times_100 < coal * percent), 0)
     return _unit_balance(numbers["net"], output) - correction
+
+
+def _activated_carbon(required: Sequence[tuple[str, str]], values: Mapping[str, str]) -> Decimal:
+    supplied = {
+        key: parse_decimal(values[key], field_name=label)
+        for key, label in required
+        if values.get(key) not in (None, "")
+    }
+    if any(value < 0 for value in supplied.values()):
+        raise ValueError("能耗与产量须为非负值")
+    if "net" not in supplied:
+        raise ValueError("请填写生产综合能耗")
+    if "output" in supplied:
+        if len(supplied) != 2:
+            raise ValueError("已折算标准产品产量与分档产量须择一填写")
+        output = supplied["output"]
+    elif len(required) == 2:
+        raise ValueError("请填写合格活性焦实物产量")
+    else:
+        masses = [(supplied[key], factor) for key, factor in _CARBON_FACTORS if key in supplied]
+        total = _positive(sum((mass for mass, _ in masses), Decimal(0)), "分档合格总产量")
+        average_factor = sum((mass * factor for mass, factor in masses), Decimal(0)) / total
+        output = total / average_factor
+    return _unit_balance(supplied["net"], output)
 
 
 def _alloy_composition(product: str, value: Decimal) -> Decimal:
@@ -244,6 +310,9 @@ def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Deci
     required = fields(standard_id, row_key)
     if not required:
         raise ValueError("所选评价对象暂无明细计算路径")
+    if standard_id == "gb-29995-2024" and row_key in _ACTIVATED_CARBON:
+        with localcontext(ECQUOTA_DECIMAL_FULL_VALUE_V1.decimal_context()):
+            return _activated_carbon(required, values)
     numbers = {key: parse_decimal(values.get(key), field_name=label) for key, label in required}
     for key, label in required:
         if numbers[key] < 0:
@@ -252,9 +321,7 @@ def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Deci
         if standard_id == "gb-29445-2025":
             return _mining(row_key, numbers)
         if standard_id == "gb-29995-2024":
-            if row_key == "semi-coke":
-                return _semi_coke(numbers)
-            return _unit_balance(numbers["net"], numbers["output"])
+            return _semi_coke(numbers)
         if standard_id == "gb-21341-2022":
             route = _alloy_route(row_key)
             assert route is not None

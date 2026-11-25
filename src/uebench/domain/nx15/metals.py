@@ -115,8 +115,12 @@ def _silicon_magnesium(is_silicon):
 
     def complete(values):
         if is_silicon:
-            fraction = _ratio(values["reductant"], values["total_reductant"])
-            if not Decimal("0.5") < fraction <= 1:
+            reductant = values["reductant"]
+            total_reductant = values["total_reductant"]
+            if total_reductant <= 0:
+                raise ValueError("计算分母必须大于零")
+            # 比较同量纲差值，避免先求占比时将临界值舍入到 50% 或 100%。
+            if reductant > total_reductant or reductant.fma(2, total_reductant.copy_negate()) <= 0:
                 raise ValueError("所选主还原剂占比必须大于50%且不超过100%")
         return _ratio(values["main"] + values["auxiliary"] + values["subsidiary"] - values["export"], values["output"])
 

@@ -233,13 +233,15 @@ class ResultDialog(QDialog):
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
         if record.edition_note:
             content.addWidget(note(record.edition_note))
+        if record.period_note:
+            content.addWidget(note(record.period_note))
         for item in record.results:
             content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}"))
             limits = item.limits_text()
             content.addWidget(note(f"{limits}（{item.unit}）\n{item.reference}　{item.basis}"))
             if item.inputs:
                 details = note("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
-                if record.calculator_version == "industry-benchmark-v2" and item.grade != "暂不能判定":
+                if record.format_version != "uebench.industry.1" and item.grade != "暂不能判定":
                     toggle = QCheckBox("查看本项计算输入")
                     content.addWidget(toggle)
                     details.hide()

@@ -229,7 +229,9 @@ def _check_power_class(standard_id, band, conditions):
             raise ValueError("燃气轮机台数必须是整数")
         gas_class = "h" if temperature >= 1500 else "f" if temperature >= 1250 else "e" if temperature >= 1100 else ""
         expected_class, low, high = _GAS_BANDS[band]
-        valid = expected_class == gas_class and _in_band(capacity / turbines, low, high)
+        # 比较整套容量与各档整套容量边界，避免相除将临界值舍入到边界。
+        valid = (expected_class == gas_class and not turbines.fma(-low, capacity).is_signed()
+                 and (high is None or turbines.fma(-high, capacity).is_signed()))
     if not valid:
         raise ValueError("所填机组参数与所选容量或类型档不符，须核实适用档次")
 
