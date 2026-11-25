@@ -36,7 +36,7 @@ class WordReportWriter:
                 document.add_paragraph(f"{label}：{value}")
         for item in snapshot.results:
             document.add_heading(f"{item.label} · {item.metric}", level=2)
-            document.add_paragraph(f"{item.actual} {item.unit}　{item.grade}")
+            document.add_paragraph(f"{item.actual_text} {item.unit}　{item.grade}")
             limits = item.limits_text()
             document.add_paragraph(f"限额（{item.unit}）：{limits}")
             if snapshot.calculator_version == "industry-benchmark-v2":

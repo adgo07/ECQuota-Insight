@@ -8,7 +8,7 @@ from docx import Document
 from PySide6.QtWidgets import QApplication, QComboBox
 
 from uebench.application.industry_benchmark import (
-    BATCH_TWO, IndustrySnapshot,
+    BATCH_TWO, IndustrySnapshot, MetricSnapshot,
     evaluate_metric, load_rules, product_groups,
 )
 from uebench.domain.models import Grade, StandardDefinition
@@ -84,7 +84,7 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
         paragraphs = [p.text for p in Document(writer.write_industry(saved, tmp_path / "试算.docx")).paragraphs]
         for item in saved.results:
             assert item.grade != "暂不能判定" and item.limits_text()
-            assert any(item.grade in line and item.actual in line for line in paragraphs)
+            assert any(item.grade in line and item.actual_text in line for line in paragraphs)
             assert any(item.limits_text() in line for line in paragraphs)
             if item.criterion:
                 assert item.grade in {"符合" + item.criterion, "未达到" + item.criterion}
@@ -131,3 +131,13 @@ def test_heating_detail_reuses_net_electricity(sid, monkeypatch):
         assert power.numeric_subprofile == "ECQUOTA_POWER_DECIMAL_EXP_V1"
     finally:
         dialog.close()
+
+
+def test_report_displays_ordinary_decimal_without_rounding():
+    item = MetricSnapshot(label="炭黑", metric="单位产品综合能耗", unit="kgce/t",
+                          actual="1.65E+3", limits=["1650", "1800", "2000"],
+                          grade="1级", basis="炭黑", reference="表2", inputs={})
+    assert item.actual == "1.65E+3" and item.actual_text == "1650"
+    assert item.model_copy(update={"actual": "1650.00000001"}).actual_text == "1650.00000001"
+    assert item.model_copy(update={"actual": "1E+900000"}).actual_text == "1E+900000"
+    assert item.model_copy(update={"actual": "—"}).actual_text == "—"

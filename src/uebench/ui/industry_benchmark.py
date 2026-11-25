@@ -230,7 +230,7 @@ class ResultDialog(QDialog):
         if record.organization or record.period:
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
         for item in record.results:
-            content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual} {item.unit}　{item.grade}"))
+            content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}"))
             limits = item.limits_text()
             content.addWidget(note(f"{limits}（{item.unit}）\n{item.reference}　{item.basis}"))
             if item.inputs:

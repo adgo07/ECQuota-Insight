@@ -78,6 +78,17 @@ class MetricSnapshot(BaseModel):
     reference: str
     inputs: dict[str, str]
 
+    @property
+    def actual_text(self):
+        if "e" in self.actual.lower():
+            try:
+                value = Decimal(self.actual)
+            except DecimalException:
+                return self.actual
+            if value.is_finite() and -6 <= value.adjusted() <= 12:
+                return format(value, "f")
+        return self.actual
+
     def limits_text(self):
         return "　".join(f"{self.criterion or str(i) + '级'} {value}"
                          for i, value in enumerate(self.limits, 1) if value is not None)
