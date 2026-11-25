@@ -1,0 +1,92 @@
+[
+  {
+    "row": "production",
+    "value": "0.299999",
+    "expected": "1"
+  },
+  {
+    "row": "production",
+    "value": "0.30",
+    "expected": "1"
+  },
+  {
+    "row": "production",
+    "value": "0.300001",
+    "expected": "2"
+  },
+  {
+    "row": "production",
+    "value": "0.699999",
+    "expected": "2"
+  },
+  {
+    "row": "production",
+    "value": "0.70",
+    "expected": "2"
+  },
+  {
+    "row": "production",
+    "value": "0.700001",
+    "expected": "3"
+  },
+  {
+    "row": "production",
+    "value": "1.099999",
+    "expected": "3"
+  },
+  {
+    "row": "production",
+    "value": "1.10",
+    "expected": "3"
+  },
+  {
+    "row": "production",
+    "value": "1.100001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "transport",
+    "value": "1.849999",
+    "expected": "1"
+  },
+  {
+    "row": "transport",
+    "value": "1.85",
+    "expected": "1"
+  },
+  {
+    "row": "transport",
+    "value": "1.850001",
+    "expected": "2"
+  },
+  {
+    "row": "transport",
+    "value": "2.649999",
+    "expected": "2"
+  },
+  {
+    "row": "transport",
+    "value": "2.65",
+    "expected": "2"
+  },
+  {
+    "row": "transport",
+    "value": "2.650001",
+    "expected": "3"
+  },
+  {
+    "row": "transport",
+    "value": "2.899999",
+    "expected": "3"
+  },
+  {
+    "row": "transport",
+    "value": "2.90",
+    "expected": "3"
+  },
+  {
+    "row": "transport",
+    "value": "2.900001",
+    "expected": "超过限额"
+  }
+]

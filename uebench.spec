@@ -18,6 +18,7 @@ STANDARD_PACKAGE_RELATIVE_PATH = (
 )
 
 datas = [
+    (str(project_root / "data/definitions/candidates"), "uebench/resources/industry_candidates"),
     (str(project_root / "migrations"), "migrations"),
     (str(project_root / "src" / "uebench" / "resources"), "uebench/resources"),
     (str(project_root / STANDARD_PACKAGE_RELATIVE_PATH), "uebench/resources"),

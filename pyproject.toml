@@ -40,6 +40,9 @@ uebench = "uebench.main:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/uebench"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"data/definitions/candidates" = "uebench/resources/industry_candidates"
+
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
 testpaths = ["tests"]

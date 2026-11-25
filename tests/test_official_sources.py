@@ -153,8 +153,10 @@ def test_shared_ui_labels_are_the_expected_chinese_constants() -> None:
 
 def test_registry_does_not_claim_a_source_for_every_standard() -> None:
     """The registry is deliberately sparse; a filled-everything table would be a lie."""
-    assert len(OFFICIAL_SOURCE_URLS) == 3
-    assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025"}
+    from uebench.application.industry_benchmark import STANDARDS
+
+    assert len(OFFICIAL_SOURCE_URLS) == 18
+    assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025"} | STANDARDS
 
 
 def test_cement_has_verified_exact_official_metadata_address():

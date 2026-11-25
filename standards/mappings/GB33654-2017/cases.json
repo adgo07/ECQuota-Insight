@@ -1,0 +1,47 @@
+[
+  {
+    "row": "gypsum-plaster",
+    "value": "29.999999",
+    "expected": "1"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "30.0",
+    "expected": "1"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "30.000001",
+    "expected": "2"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "38.999999",
+    "expected": "2"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "39.0",
+    "expected": "2"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "39.000001",
+    "expected": "3"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "42.999999",
+    "expected": "3"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "43.0",
+    "expected": "3"
+  },
+  {
+    "row": "gypsum-plaster",
+    "value": "43.000001",
+    "expected": "超过限额"
+  }
+]

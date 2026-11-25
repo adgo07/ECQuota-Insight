@@ -1,0 +1,20 @@
+[
+  {"row":"underground","value":"2.4999999","expected":"1"},
+  {"row":"underground","value":"2.5","expected":"1"},
+  {"row":"underground","value":"2.5000001","expected":"2"},
+  {"row":"underground","value":"6.1999999","expected":"2"},
+  {"row":"underground","value":"6.2","expected":"2"},
+  {"row":"underground","value":"6.2000001","expected":"3"},
+  {"row":"underground","value":"10.7999999","expected":"3"},
+  {"row":"underground","value":"10.8","expected":"3"},
+  {"row":"underground","value":"10.8000001","expected":"超过限额"},
+  {"row":"surface","value":"2.9999999","expected":"1"},
+  {"row":"surface","value":"3.0","expected":"1"},
+  {"row":"surface","value":"3.0000001","expected":"2"},
+  {"row":"surface","value":"5.3999999","expected":"2"},
+  {"row":"surface","value":"5.4","expected":"2"},
+  {"row":"surface","value":"5.4000001","expected":"3"},
+  {"row":"surface","value":"7.9999999","expected":"3"},
+  {"row":"surface","value":"8.0","expected":"3"},
+  {"row":"surface","value":"8.0000001","expected":"超过限额"}
+]

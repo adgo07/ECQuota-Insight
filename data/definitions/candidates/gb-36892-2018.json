@@ -1,0 +1,72 @@
+{
+  "standard_id": "gb-36892-2018",
+  "title": "刚玉单位产品能源消耗限额",
+  "source_sha256": "a0b12f0ceb0d2d1268c68d5893f8a729a467f24506fac2bb1fc681a7345b38f3",
+  "rows": [
+    {
+      "key": "brown-fused-alumina",
+      "label": "棕刚玉",
+      "metric": "单位产品电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        "2100",
+        "2300",
+        "2400"
+      ],
+      "reference": "表1、§6.1.1、§6.2.1",
+      "basis": "以高铝矾土为原料电熔，按生产工序用电量除以合格刚玉块产量。"
+    },
+    {
+      "key": "white-fused-alumina",
+      "label": "白刚玉",
+      "metric": "单位产品电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        "1200",
+        "1500",
+        "1680"
+      ],
+      "reference": "表1、§6.1.1、§6.2.1",
+      "basis": "以氧化铝粉为原料电熔，按生产工序用电量除以合格刚玉块产量。"
+    },
+    {
+      "key": "sub-white-fused-alumina",
+      "label": "亚白刚玉",
+      "metric": "单位产品电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        "2750",
+        "2800",
+        "2950"
+      ],
+      "reference": "表1、§6.1.1、§6.2.1",
+      "basis": "以高铝矾土为原料电熔，按生产工序用电量除以合格刚玉块产量。"
+    },
+    {
+      "key": "dense-fused-alumina",
+      "label": "致密刚玉",
+      "metric": "单位产品电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        "2300",
+        "2400",
+        "2600"
+      ],
+      "reference": "表1、§6.1.1、§6.2.1",
+      "basis": "以氧化铝粉为原料电熔，按生产工序用电量除以合格刚玉块产量。"
+    },
+    {
+      "key": "sintered-corundum",
+      "label": "烧结刚玉",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "94",
+        "109",
+        "202"
+      ],
+      "reference": "表2、§6.1.1、§6.2.2",
+      "basis": "以氧化铝粉为原料烧结，按生产工序能源折标量除以合格刚玉块产量，天然气折标系数为1.2143 kgce/m³。"
+    }
+  ]
+}

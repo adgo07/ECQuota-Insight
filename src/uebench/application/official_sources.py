@@ -89,6 +89,22 @@ OFFICIAL_SOURCE_PLATFORM_HOME: Final[str] = "https://std.samr.gov.cn/"
 #: Canonical standard id -> verified official page.  Fixed constants only; see
 #: the module docstring for each registration's verification evidence.
 OFFICIAL_SOURCE_URLS: dict[str, str] = {
+    # 2026-11-25 逐项核对国家标准平台题录、标准版本及现行状态。
+    "gb-21341-2022": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=D9F02652C6E387DAC1B8E38456F479C8",
+    "gb-21346-2022": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=26157DFF9B64E6DEAB76156105CE930E",
+    "gb-21347-2023": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=C754221E7C2AC90D25D239A7A77AF56A",
+    "gb-21351-2023": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BC1B167DC00C3975E4A9C90CC9F16EA6",
+    "gb-21370-2017": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=0918126625A53D297B2D083FE4E46BD6",
+    "gb-25324-2022": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF0F16A51CFC03A1BAEEC48DCAB49C15",
+    "gb-29436-2023": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B75FB04331D597D255E830175CAF6D15",
+    "gb-29445-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7043EB594BD5ABD2DFA696645B96B0CF",
+    "gb-29995-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5B85C53847B2E9A539178E125400CAA4",
+    "gb-30180-2024": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=6142C24B8C115E93984C89692BCBB70F",
+    "gb-30526-2019": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=6F51EED8D314AC04CFA4642EB9D519AC",
+    "gb-33654-2017": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=875B940432BBE9EA4FE6621EC78EFA58",
+    "gb-36888-2018": "https://std.samr.gov.cn/gb/search/gbDetailed?id=7AC3075CD354B4B1E05397BE0A0AC4DE",
+    "gb-36892-2018": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=E5D583F06BE74D216DBBF633B7B4988B",
+    "gb-38263-2019": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7C344F125FEDFB324891860636875FC2",
     "gb-21342-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A",
     "gb-16780-2021": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=A98F40B6D901C95820E0B5DFDC3FCFF9",
     "gb-29446-2019": (

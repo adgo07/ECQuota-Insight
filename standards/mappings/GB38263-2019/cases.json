@@ -1,0 +1,317 @@
+[
+  {
+    "row": "precast-pile",
+    "value": "32.299999",
+    "expected": "1"
+  },
+  {
+    "row": "precast-pile",
+    "value": "32.3",
+    "expected": "1"
+  },
+  {
+    "row": "precast-pile",
+    "value": "32.300001",
+    "expected": "2"
+  },
+  {
+    "row": "precast-pile",
+    "value": "38.799999",
+    "expected": "2"
+  },
+  {
+    "row": "precast-pile",
+    "value": "38.8",
+    "expected": "2"
+  },
+  {
+    "row": "precast-pile",
+    "value": "38.800001",
+    "expected": "3"
+  },
+  {
+    "row": "precast-pile",
+    "value": "56.599999",
+    "expected": "3"
+  },
+  {
+    "row": "precast-pile",
+    "value": "56.6",
+    "expected": "3"
+  },
+  {
+    "row": "precast-pile",
+    "value": "56.600001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "40.399999",
+    "expected": "1"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "40.4",
+    "expected": "1"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "40.400001",
+    "expected": "2"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "48.499999",
+    "expected": "2"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "48.5",
+    "expected": "2"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "48.500001",
+    "expected": "3"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "72.199999",
+    "expected": "3"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "72.2",
+    "expected": "3"
+  },
+  {
+    "row": "concrete-pole",
+    "value": "72.200001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "27.499999",
+    "expected": "1"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "27.5",
+    "expected": "1"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "27.500001",
+    "expected": "2"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "32.999999",
+    "expected": "2"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "33.0",
+    "expected": "2"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "33.000001",
+    "expected": "3"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "49.499999",
+    "expected": "3"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "49.5",
+    "expected": "3"
+  },
+  {
+    "row": "drainage-pipe",
+    "value": "49.500001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "37.499999",
+    "expected": "1"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "37.5",
+    "expected": "1"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "37.500001",
+    "expected": "2"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "44.999999",
+    "expected": "2"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "45.0",
+    "expected": "2"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "45.000001",
+    "expected": "3"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "66.399999",
+    "expected": "3"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "66.4",
+    "expected": "3"
+  },
+  {
+    "row": "steel-cylinder-pipe",
+    "value": "66.400001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "20.999999",
+    "expected": "1"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "21.0",
+    "expected": "1"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "21.000001",
+    "expected": "2"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "25.199999",
+    "expected": "2"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "25.2",
+    "expected": "2"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "25.200001",
+    "expected": "3"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "37.299999",
+    "expected": "3"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "37.3",
+    "expected": "3"
+  },
+  {
+    "row": "aerated-concrete",
+    "value": "37.300001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "77.499999",
+    "expected": "1"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "77.5",
+    "expected": "1"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "77.500001",
+    "expected": "2"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "92.999999",
+    "expected": "2"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "93.0",
+    "expected": "2"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "93.000001",
+    "expected": "3"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "130.999999",
+    "expected": "3"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "131.0",
+    "expected": "3"
+  },
+  {
+    "row": "calcium-silicate-board",
+    "value": "131.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "12.499999",
+    "expected": "1"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "12.5",
+    "expected": "1"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "12.500001",
+    "expected": "2"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "14.999999",
+    "expected": "2"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "15.0",
+    "expected": "2"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "15.000001",
+    "expected": "3"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "20.999999",
+    "expected": "3"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "21.0",
+    "expected": "3"
+  },
+  {
+    "row": "precast-lining-segment",
+    "value": "21.000001",
+    "expected": "超过限额"
+  }
+]

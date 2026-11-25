@@ -1,0 +1,317 @@
+[
+  {
+    "row": "perforated-masonry",
+    "value": "45.999999",
+    "expected": "1"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "46",
+    "expected": "1"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "46.000001",
+    "expected": "2"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "47.999999",
+    "expected": "2"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "48",
+    "expected": "2"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "48.000001",
+    "expected": "3"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "52.999999",
+    "expected": "3"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "53",
+    "expected": "3"
+  },
+  {
+    "row": "perforated-masonry",
+    "value": "53.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "46.999999",
+    "expected": "1"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "47",
+    "expected": "1"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "47.000001",
+    "expected": "2"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "49.999999",
+    "expected": "2"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "50",
+    "expected": "2"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "50.000001",
+    "expected": "3"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "54.999999",
+    "expected": "3"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "55",
+    "expected": "3"
+  },
+  {
+    "row": "hollow-masonry",
+    "value": "55.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "49.999999",
+    "expected": "1"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "50",
+    "expected": "1"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "50.000001",
+    "expected": "2"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "51.999999",
+    "expected": "2"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "52",
+    "expected": "2"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "52.000001",
+    "expected": "3"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "56.999999",
+    "expected": "3"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "57",
+    "expected": "3"
+  },
+  {
+    "row": "insulating-masonry",
+    "value": "57.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "43.999999",
+    "expected": "1"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "44",
+    "expected": "1"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "44.000001",
+    "expected": "2"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "45.999999",
+    "expected": "2"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "46",
+    "expected": "2"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "46.000001",
+    "expected": "3"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "50.999999",
+    "expected": "3"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "51",
+    "expected": "3"
+  },
+  {
+    "row": "solid-masonry",
+    "value": "51.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "glass-external",
+    "value": "359.999999",
+    "expected": "1"
+  },
+  {
+    "row": "glass-external",
+    "value": "360",
+    "expected": "1"
+  },
+  {
+    "row": "glass-external",
+    "value": "360.000001",
+    "expected": "2"
+  },
+  {
+    "row": "glass-external",
+    "value": "424.999999",
+    "expected": "2"
+  },
+  {
+    "row": "glass-external",
+    "value": "425",
+    "expected": "2"
+  },
+  {
+    "row": "glass-external",
+    "value": "425.000001",
+    "expected": "3"
+  },
+  {
+    "row": "glass-external",
+    "value": "479.999999",
+    "expected": "3"
+  },
+  {
+    "row": "glass-external",
+    "value": "480",
+    "expected": "3"
+  },
+  {
+    "row": "glass-external",
+    "value": "480.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "glass-internal",
+    "value": "519.999999",
+    "expected": "1"
+  },
+  {
+    "row": "glass-internal",
+    "value": "520",
+    "expected": "1"
+  },
+  {
+    "row": "glass-internal",
+    "value": "520.000001",
+    "expected": "2"
+  },
+  {
+    "row": "glass-internal",
+    "value": "634.999999",
+    "expected": "2"
+  },
+  {
+    "row": "glass-internal",
+    "value": "635",
+    "expected": "2"
+  },
+  {
+    "row": "glass-internal",
+    "value": "635.000001",
+    "expected": "3"
+  },
+  {
+    "row": "glass-internal",
+    "value": "729.999999",
+    "expected": "3"
+  },
+  {
+    "row": "glass-internal",
+    "value": "730",
+    "expected": "3"
+  },
+  {
+    "row": "glass-internal",
+    "value": "730.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "249.999999",
+    "expected": "1"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "250",
+    "expected": "1"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "250.000001",
+    "expected": "2"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "279.999999",
+    "expected": "2"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "280",
+    "expected": "2"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "280.000001",
+    "expected": "3"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "299.999999",
+    "expected": "3"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "300",
+    "expected": "3"
+  },
+  {
+    "row": "glass-type-ii",
+    "value": "300.000001",
+    "expected": "超过限额"
+  }
+]
