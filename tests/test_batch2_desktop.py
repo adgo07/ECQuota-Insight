@@ -1,6 +1,6 @@
 """第二批标准的桌面直填、历史快照、Word和限值边界。"""
 import json
-from decimal import localcontext
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 import pytest
@@ -124,6 +124,10 @@ def test_heating_detail_reuses_net_electricity(sid, monkeypatch):
         assert observed, dialog.error.text()
         assert all(item.grade != "暂不能判定" for item in observed[0].results)
         power = next(item for item in observed[0].results if item.metric.startswith("供电"))
-        assert power.inputs["同统计期净供电量（kW·h）"] != ""
+        net = Decimal(power.inputs["同统计期净供电量（kW·h）"])
+        scale = Decimal(1000 if sid == "gb-45247-2025" else 1)
+        assert net == Decimal(dialog.conditions[rows[0]["key"]]["outgoing"].text()) * scale
+        assert Decimal(power.actual) == 250000 / net
+        assert power.numeric_subprofile == "ECQUOTA_POWER_DECIMAL_EXP_V1"
     finally:
         dialog.close()
