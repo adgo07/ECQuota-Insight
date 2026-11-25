@@ -116,14 +116,19 @@ def manifest_of(path: Path) -> dict:
         return json.loads(archive.read("manifest.json"))
 
 
-def gb29446_revision_of(path: Path) -> int:
+def packaged_revisions(path: Path) -> set[tuple[str, int]]:
+    """从实际输入包取得标准与修订号，用于核对升级后的完整历史集合。"""
     with zipfile.ZipFile(path) as archive:
-        definitions = [
+        definitions = (
             json.loads(archive.read(name))
             for name in archive.namelist()
             if name.startswith("definitions/") and name.endswith(".json")
-        ]
-    revisions = [entry["rule_revision"] for entry in definitions if entry["id"] == GB29446]
+        )
+        return {(entry["id"], entry["rule_revision"]) for entry in definitions}
+
+
+def gb29446_revision_of(path: Path) -> int:
+    revisions = [revision for sid, revision in packaged_revisions(path) if sid == GB29446]
     assert len(revisions) == 1
     return revisions[0]
 
@@ -1248,7 +1253,9 @@ def test_archived_legacy_package_upgrades_to_pinned_package(context, tmp_path: P
         if item.id == GB29446
     )
     assert revisions == [1, current_revision], "升级必须新增现行修订而不是替换 r1"
-    assert len(context.application.list_all_standards()) == 49
+    retained = [(item.id, item.rule_revision) for item in context.application.list_all_standards()]
+    expected = packaged_revisions(OLD_PACKAGE) | packaged_revisions(CURRENT_PACKAGE)
+    assert sorted(retained) == sorted(expected)
     assert len(context.application.list_package_history(5)) == 2
 
 
