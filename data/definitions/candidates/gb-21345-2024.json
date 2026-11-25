@@ -1,0 +1,20 @@
+{
+  "standard_id": "gb-21345-2024",
+  "title": "黄磷单位产品能源消耗限额",
+  "source_sha256": "f27fc8b729bad51c7deccdc4c0654ce5c05bd66e563c005ab155da5ee8393c7d",
+  "rows": [
+    {
+      "key": "yellow-phosphorus-electric",
+      "label": "黄磷（电炉法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "2300",
+        "2450",
+        "2800"
+      ],
+      "basis": "按6.2.2核算黄磷综合能耗，含配合炉料成分对电炉电耗的修正及泥磷产量折算。",
+      "reference": "表1、5、6.1、6.2.2 式（1）～（10）"
+    }
+  ]
+}

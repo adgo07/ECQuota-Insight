@@ -1,0 +1,203 @@
+{
+  "standard_id": "gb-29450-2012",
+  "title": "玻璃纤维单位产品能源消耗限额",
+  "source_sha256": "0f6e10370a8b791d7d6a5e3ea03b668443200225a0a8bff91be1bcf59e920a19",
+  "rows": [
+    {
+      "key": "tank-fine--existing",
+      "label": "池窑法E玻璃纤维纱（细纱）（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "900"
+      ],
+      "basis": "纤维直径≤9 μm。单独生产细纱按式（3），混合型窑以主体产量为细纱时按式（5）。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "tank-fine--admission",
+      "label": "池窑法E玻璃纤维纱（细纱）（新建或新建生产线）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "750",
+        null
+      ],
+      "basis": "纤维直径≤9 μm。单独生产细纱按式（3），混合型窑以主体产量为细纱时按式（5）。",
+      "reference": "4.2、表2；5.1～5.2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "tank-fine--advanced",
+      "label": "池窑法E玻璃纤维纱（细纱）（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "750",
+        null,
+        null
+      ],
+      "basis": "纤维直径≤9 μm。单独生产细纱按式（3），混合型窑以主体产量为细纱时按式（5）。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "tank-coarse--existing",
+      "label": "池窑法E（ECR）玻璃纤维纱（粗纱）（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "700"
+      ],
+      "basis": "纤维直径＞9 μm。单独生产粗纱采用实际产量，混合型窑以主体产量为粗纱时按式（4）。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "tank-coarse--admission",
+      "label": "池窑法E（ECR）玻璃纤维纱（粗纱）（新建或新建生产线）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "550",
+        null
+      ],
+      "basis": "纤维直径＞9 μm。单独生产粗纱采用实际产量，混合型窑以主体产量为粗纱时按式（4）。",
+      "reference": "4.2、表2；5.1～5.2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "tank-coarse--advanced",
+      "label": "池窑法E（ECR）玻璃纤维纱（粗纱）（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "550",
+        null,
+        null
+      ],
+      "basis": "纤维直径＞9 μm。单独生产粗纱采用实际产量，混合型窑以主体产量为粗纱时按式（4）。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "tank-medium-alkali--existing",
+      "label": "池窑法中碱玻璃纤维纱（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "650"
+      ],
+      "basis": "按池窑法式（3）至式（5）中适用的口径核定合格产量。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "tank-medium-alkali--advanced",
+      "label": "池窑法中碱玻璃纤维纱（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "550",
+        null,
+        null
+      ],
+      "basis": "按池窑法式（3）至式（5）中适用的口径核定合格产量。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "crucible-alkali-free-ball--existing",
+      "label": "坩埚法制球·无碱玻璃球（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "580"
+      ],
+      "basis": "制球工序按玻璃球种类独立统计，多品种制球共同能耗按产量分摊。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "crucible-alkali-free-ball--advanced",
+      "label": "坩埚法制球·无碱玻璃球（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "400",
+        null,
+        null
+      ],
+      "basis": "制球工序按玻璃球种类独立统计，多品种制球共同能耗按产量分摊。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "crucible-medium-alkali-ball--existing",
+      "label": "坩埚法制球·中碱玻璃球（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "400"
+      ],
+      "basis": "制球工序按玻璃球种类独立统计，多品种制球共同能耗按产量分摊。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "crucible-medium-alkali-ball--advanced",
+      "label": "坩埚法制球·中碱玻璃球（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "300",
+        null,
+        null
+      ],
+      "basis": "制球工序按玻璃球种类独立统计，多品种制球共同能耗按产量分摊。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "crucible-yarn--existing",
+      "label": "坩埚法拉丝·玻璃纤维纱（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "430"
+      ],
+      "basis": "按表4线密度分档计算折算产量，制球与拉丝分别归集。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "crucible-yarn--advanced",
+      "label": "坩埚法拉丝·玻璃纤维纱（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "300",
+        null,
+        null
+      ],
+      "basis": "按表4线密度分档计算折算产量，制球与拉丝分别归集。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    }
+  ]
+}

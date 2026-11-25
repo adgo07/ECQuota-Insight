@@ -1,0 +1,1309 @@
+{
+  "standard_id": "gb-29435-2012",
+  "title": "稀土冶炼加工企业单位产品能源消耗限额",
+  "source_sha256": "f90ab3ab97b4f218eb33b770b98614e6b75c62483ad8a2ae10914ef7fe2e0906",
+  "rows": [
+    {
+      "key": "rare-earth-1-advanced",
+      "label": "氧化镧（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.19",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-1-entry",
+      "label": "氧化镧（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.31",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-1-existing",
+      "label": "氧化镧（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.54"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-2-advanced",
+      "label": "氧化铈（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.47",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-2-entry",
+      "label": "氧化铈（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.60",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-2-existing",
+      "label": "氧化铈（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.86"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-3-advanced",
+      "label": "氧化镨（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.49",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-3-entry",
+      "label": "氧化镨（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.62",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-3-existing",
+      "label": "氧化镨（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.88"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-4-advanced",
+      "label": "氧化钕（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.45",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-4-entry",
+      "label": "氧化钕（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.58",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-4-existing",
+      "label": "氧化钕（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.84"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-5-advanced",
+      "label": "氧化钐（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.25",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-5-entry",
+      "label": "氧化钐（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.37",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-5-existing",
+      "label": "氧化钐（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.61"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-6-advanced",
+      "label": "氧化铕（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.58",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-6-entry",
+      "label": "氧化铕（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.72",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-6-existing",
+      "label": "氧化铕（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.99"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-7-advanced",
+      "label": "氧化钆（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.94",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-7-entry",
+      "label": "氧化钆（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.04",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-7-existing",
+      "label": "氧化钆（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.25"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-8-advanced",
+      "label": "氧化铽（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.16",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-8-entry",
+      "label": "氧化铽（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.27",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-8-existing",
+      "label": "氧化铽（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.50"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-9-advanced",
+      "label": "氧化镝（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.16",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-9-entry",
+      "label": "氧化镝（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.27",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-9-existing",
+      "label": "氧化镝（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.50"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-10-advanced",
+      "label": "氧化钬（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.98",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-10-entry",
+      "label": "氧化钬（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.08",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-10-existing",
+      "label": "氧化钬（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.29"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-11-advanced",
+      "label": "氧化铒（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.97",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-11-entry",
+      "label": "氧化铒（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.07",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-11-existing",
+      "label": "氧化铒（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.27"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-12-advanced",
+      "label": "氧化铥（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.02",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-12-entry",
+      "label": "氧化铥（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.13",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-12-existing",
+      "label": "氧化铥（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.35"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-13-advanced",
+      "label": "氧化镱（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.09",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-13-entry",
+      "label": "氧化镱（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.20",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-13-existing",
+      "label": "氧化镱（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.41"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-14-red-advanced",
+      "label": "灯用稀土三基色荧光粉（红）（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "0.81",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-14-red-entry",
+      "label": "灯用稀土三基色荧光粉（红）（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "0.85",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-14-red-existing",
+      "label": "灯用稀土三基色荧光粉（红）（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "0.94"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-14-green-advanced",
+      "label": "灯用稀土三基色荧光粉（绿）（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.67",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-14-green-entry",
+      "label": "灯用稀土三基色荧光粉（绿）（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.81",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-14-green-existing",
+      "label": "灯用稀土三基色荧光粉（绿）（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "3.09"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-14-blue-advanced",
+      "label": "灯用稀土三基色荧光粉（蓝）（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "3.87",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-14-blue-entry",
+      "label": "灯用稀土三基色荧光粉（蓝）（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "4.07",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-14-blue-existing",
+      "label": "灯用稀土三基色荧光粉（蓝）（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "4.48"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-15-advanced",
+      "label": "氧化镥（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.18",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-15-entry",
+      "label": "氧化镥（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.29",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-15-existing",
+      "label": "氧化镥（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.52"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-16-advanced",
+      "label": "氧化钇（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.06",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-16-entry",
+      "label": "氧化钇（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.17",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-16-existing",
+      "label": "氧化钇（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.39"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-17-advanced",
+      "label": "荧光级氧化钇铕（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.96",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-17-entry",
+      "label": "荧光级氧化钇铕（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.06",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-17-existing",
+      "label": "荧光级氧化钇铕（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.26"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-18-advanced",
+      "label": "镨钕氧化物（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.35",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-18-entry",
+      "label": "镨钕氧化物（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.47",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-18-existing",
+      "label": "镨钕氧化物（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.71"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-19-advanced",
+      "label": "金属镧（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.32",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-19-entry",
+      "label": "金属镧（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.39",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-19-existing",
+      "label": "金属镧（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.53"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-20-advanced",
+      "label": "金属铈（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.10",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-20-entry",
+      "label": "金属铈（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.16",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-20-existing",
+      "label": "金属铈（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.28"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-21-advanced",
+      "label": "金属镨（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.23",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-21-entry",
+      "label": "金属镨（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.29",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-21-existing",
+      "label": "金属镨（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.42"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-22-advanced",
+      "label": "金属钕（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.15",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-22-entry",
+      "label": "金属钕（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.21",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-22-existing",
+      "label": "金属钕（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.33"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-23-advanced",
+      "label": "金属钐（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "3.15",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-23-entry",
+      "label": "金属钐（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "3.32",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-23-existing",
+      "label": "金属钐（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "3.65"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-24-advanced",
+      "label": "金属镝（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "2.24",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-24-entry",
+      "label": "金属镝（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "2.36",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-24-existing",
+      "label": "金属镝（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "2.60"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-25-advanced",
+      "label": "镨钕合金（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.23",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-25-entry",
+      "label": "镨钕合金（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.29",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-25-existing",
+      "label": "镨钕合金（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.42"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-26-advanced",
+      "label": "钆铁合金（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.31",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-26-entry",
+      "label": "钆铁合金（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.38",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-26-existing",
+      "label": "钆铁合金（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.52"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-27-advanced",
+      "label": "镝铁合金（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.37",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-27-entry",
+      "label": "镝铁合金（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.44",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-27-existing",
+      "label": "镝铁合金（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.58"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-28-advanced",
+      "label": "混合稀土金属（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.62",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-28-entry",
+      "label": "混合稀土金属（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.70",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-28-existing",
+      "label": "混合稀土金属（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.87"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    },
+    {
+      "key": "rare-earth-29-advanced",
+      "label": "稀土抛光粉（先进值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        "1.56",
+        null,
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.3、表3、5.1～5.3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "rare-earth-29-entry",
+      "label": "稀土抛光粉（准入值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        "1.64",
+        null
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.2、表2、5.1～5.3",
+      "criterion": "准入值"
+    },
+    {
+      "key": "rare-earth-29-existing",
+      "label": "稀土抛光粉（限定值）",
+      "metric": "单位产品综合能耗",
+      "unit": "tce/t",
+      "limits": [
+        null,
+        null,
+        "1.80"
+      ],
+      "basis": "按所选产品和标准条款确定生产边界并分摊间接综合能耗。",
+      "reference": "4.1、表1、5.1～5.3",
+      "criterion": "限定值"
+    }
+  ]
+}

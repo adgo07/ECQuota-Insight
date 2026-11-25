@@ -1,0 +1,85 @@
+{
+  "standard_id": "gb-45246-2025",
+  "title": "人造板类主要产品单位产品能源消耗限额",
+  "source_sha256": "c33114be53bbae592ade7049964266fec34cb8cefbc1521affc463a07bdb7be3",
+  "rows": [
+    {
+      "key": "mdf",
+      "label": "中密度纤维板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/m³",
+      "limits": [
+        "118",
+        "130",
+        "180"
+      ],
+      "basis": "符合GB/T 11718的木质材料产品。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "hdf",
+      "label": "高密度纤维板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/m³",
+      "limits": [
+        "200",
+        "230",
+        "260"
+      ],
+      "basis": "符合GB/T 31765的木质材料产品。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "plywood-full",
+      "label": "普通胶合板·全工序",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/m³",
+      "limits": [
+        "170",
+        "197",
+        "223"
+      ],
+      "basis": "具备全部工序时按最终产出考核，前后段能耗均按同一最终合格产量归集。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "plywood-front",
+      "label": "普通胶合板·前段工序",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/m³",
+      "limits": [
+        "110",
+        "130",
+        "150"
+      ],
+      "basis": "仅具备前段工序时，统计备料、旋切、单板干燥与整理等，按本段产出考核。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "plywood-back",
+      "label": "普通胶合板·后段工序",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/m³",
+      "limits": [
+        "60",
+        "67",
+        "73"
+      ],
+      "basis": "仅具备后段工序时，统计涂胶热压、锯边砂光、成品入库等，按本段产出考核。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "particleboard",
+      "label": "普通型刨花板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/m³",
+      "limits": [
+        "100",
+        "110",
+        "150"
+      ],
+      "basis": "符合GB/T 4897的木质材料产品。",
+      "reference": "表1、5、6"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {"row":"yellow-phosphorus-electric","value":"2300","expected":"1"},
+  {"row":"yellow-phosphorus-electric","value":"2450","expected":"2"},
+  {"row":"yellow-phosphorus-electric","value":"2800","expected":"3"},
+  {"row":"yellow-phosphorus-electric","value":"2800.0000001","expected":"超过限额"}
+]
