@@ -56,4 +56,3 @@ def assess_cement(catalogue, request):
         edition_note=edition_notice(catalogue),
         calculation_record={"request": request.model_dump(mode="json"), "result": result.model_dump(mode="json")},
         results=metrics)
-

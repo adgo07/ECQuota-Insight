@@ -36,4 +36,3 @@ class CementTrialDialog(QDialog):
             return
         self.error.clear()
         ResultDialog(result, self.writer, self).exec()
-
