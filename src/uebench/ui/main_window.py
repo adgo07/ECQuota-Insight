@@ -21,11 +21,7 @@ from .responsive_page import ResponsivePage
 from .message_box import ChineseMessageButtons
 from .record_table import RecordTable, StandardTable, HomeRecentTable
 from .wheel_safe_combo import WheelSafeComboBox
-from .gb16780_form import CementForm
-from .gb21342_form import CokeForm
-from .cement_presentation import result_html as cement_result_html
-from uebench.application.gb16780 import IncompleteCementEvaluationError
-from uebench.domain.gb16780 import adopted as cement_rule_adopted
+from .standard_ui import evaluation_editors, standard_adapter
 from .official_source_dialog import OfficialSourceDialog
 from .external_browser import external_browser_environment
 from .message_box_text import install_chinese_message_box_buttons
@@ -347,11 +343,7 @@ def gb29446_rule_is_compatible(definition) -> bool:
 #
 # 所有标准共用同一个「适用范围」字段与同一个位置。文字只能来自**已确认的标准元数据**：
 #
-# * GB 29446—2019 的适用范围已由 Owner 逐字确认，登记在
-#   :data:`STANDARD_SCOPE_TEXTS`，界面只做展示，不改一个字；
-# * 其余标准尚未重新梳理，没有可靠范围，只能如实显示
-#   :data:`STANDARD_SCOPE_PENDING_LABEL`。不得由界面或实现者根据旧规则、旧 Excel 或
-#   推测代写范围文字。
+# 已确认的文字来自标准的桌面适配器或下方登记。缺少确认文字时显示待整理。
 STANDARD_SCOPE_PENDING_LABEL = "适用范围尚待整理"
 
 #: Owner 已确认的「适用范围」原文（逐字登记，未登记的标准一律显示待整理）。
@@ -359,7 +351,6 @@ STANDARD_SCOPE_TEXTS: dict[str, str] = {
     GB29446_STANDARD_ID: (
         "适用于煤炭行业煤炭洗选过程选煤电力单耗的计算、考核，以及新建和改扩建企业的电力单耗控制。"
     ),
-    "gb-21342-2025": "适用于常规焦炉生产企业焦炭单位产品能耗的计算、考核及新建、改扩建项目的能耗控制。",
 }
 
 #: GB 29446 统计范围已确认文本（标准第5.1条），只用于「新建评价」的「统计范围说明」。
@@ -377,6 +368,9 @@ def standard_scope_text(standard_id: str | None) -> str:
 
     if not standard_id:
         return STANDARD_SCOPE_PENDING_LABEL
+    adapter = standard_adapter(standard_id)
+    if adapter is not None and adapter.scope_text:
+        return adapter.scope_text
     return STANDARD_SCOPE_TEXTS.get(standard_id, STANDARD_SCOPE_PENDING_LABEL)
 
 
@@ -399,6 +393,7 @@ class MainWindow(QMainWindow):
         self.context = context
         self.current_standard: StandardDefinition | None = None
         self.last_result_id: str | None = None
+        self._evaluation_editors = evaluation_editors()
         #: 当前加载的 GB 29446 规则是否满足正式 r2 结构；非 GB29446 标准恒为 True。
         self.gb29446_rule_compatible = True
         #: ECQ-RS05 M3：「评价记录」只在首次进入时加载（或在被标记为待刷新后重进时
@@ -949,14 +944,17 @@ class MainWindow(QMainWindow):
         self.eval_standard.hide()
         form_layout.addWidget(self.generic_form_container)
         form_layout.addWidget(self.gb29446_form_container)
-        self.cement_form = CementForm()
-        self.cement_form.changed.connect(self._cement_inputs_changed)
-        form_layout.addWidget(self.cement_form)
-        self.coke_form = CokeForm()
-        self.coke_form.changed.connect(self._coke_inputs_changed)
-        self.coke_form.view_record.clicked.connect(lambda: self.view_record(self.last_result_id) if self.last_result_id else None)
-        self.coke_form.export_word.clicked.connect(self.export_latest_word_report)
-        form_layout.addWidget(self.coke_form)
+        for editor in self._evaluation_editors.values():
+            form_layout.addWidget(editor.form)
+            editor.form.changed.connect(lambda linked=editor: self._editor_inputs_changed(linked))
+            editor.view_record.clicked.connect(
+                lambda _checked=False, linked=editor: self.view_record(linked.saved_id) if linked.saved_id else None
+            )
+            editor.export_word.clicked.connect(
+                lambda _checked=False, linked=editor: self.export_word_record(linked.saved_id) if linked.saved_id else None
+            )
+            for name, widget in editor.legacy_widgets.items():
+                setattr(self, name, getattr(editor, widget))
         # 规则数据不完整/版本不兼容时的显式中文提示；正常 r2 规则下始终隐藏。
         self.gb29446_incompatibility_message = QLabel(GB29446_RULE_INCOMPATIBLE_MESSAGE)
         self.gb29446_incompatibility_message.setObjectName("gb29446RuleIncompatibleMessage")
@@ -1027,25 +1025,9 @@ class MainWindow(QMainWindow):
         action_row.addStretch()
         action_row.addWidget(calculate)
         layout.addLayout(action_row)
-        self.cement_result_section, cement_result_layout = self._card()
-        self.cement_notice = QLabel("填写原始明细后计算等级")
-        self.cement_notice.setWordWrap(True)
-        self.cement_results = QTextEdit()
-        self.cement_results.setReadOnly(True)
-        self.cement_results.setMinimumHeight(300)
-        cement_result_layout.addWidget(self.cement_notice)
-        cement_result_layout.addWidget(self.cement_results)
-        cement_actions = QHBoxLayout()
-        cement_actions.addStretch()
-        self.cement_view_record = QPushButton("查看对标记录")
-        self.cement_export_word = QPushButton("导出报告（Word）")
-        self.cement_view_record.clicked.connect(lambda: self.view_record(self.last_result_id) if self.last_result_id else None)
-        self.cement_export_word.clicked.connect(self.export_latest_word_report)
-        for action in (self.cement_view_record, self.cement_export_word):
-            action.setEnabled(False)
-            cement_actions.addWidget(action)
-        cement_result_layout.addLayout(cement_actions)
-        layout.addWidget(self.cement_result_section)
+        for editor in self._evaluation_editors.values():
+            if editor.result_section is not None:
+                layout.addWidget(editor.result_section)
 
         self.generic_result_section, generic_result_layout = self._card()
         generic_result_layout.addWidget(QLabel("评价结果"))
@@ -1367,43 +1349,30 @@ class MainWindow(QMainWindow):
             has_evaluable_standard = (
                 self.eval_standard.count() > 0 if hasattr(self, "eval_standard") else False
             )
+            editor = self.evaluation_editor()
+            editor_ready = editor is None or (editor.check_ready(self.current_standard) and editor.saved_id is None)
             self.calculate_button.setEnabled(
-                self.gb29446_rule_compatible and message is None and has_evaluable_standard and not getattr(self, "_calculating", False)
+                self.gb29446_rule_compatible and message is None and has_evaluable_standard
+                and editor_ready and not getattr(self, "_calculating", False)
             )
-            if self._is_gb16780():
-                self.calculate_button.setEnabled(self.calculate_button.isEnabled()
-                    and cement_rule_adopted(self.current_standard) and self.last_result_id is None)
-            if self._is_gb21342():
-                from uebench.application.coke_records import is_adopted_snapshot
-                adopted = is_adopted_snapshot(self.current_standard)
-                self.calculate_button.setEnabled(self.calculate_button.isEnabled() and adopted and self.last_result_id is None)
-                if not adopted and self.last_result_id is None:
-                    self.coke_form.notice.setText("配套焦炭规则尚未采用新计算链，请等待完整配套版本。")
             self._sync_evaluation_actions()
 
     def _sync_evaluation_actions(self) -> None:
         """保存后的主要动作是查看；重算仍调用原正式用例，明确生成新记录。"""
         busy = getattr(self, "_calculating", False)
-        if self._is_gb21342():
+        editor = self.evaluation_editor()
+        if editor is not None:
+            saved = editor.saved_id is not None
             self.calculation_save_notice.setVisible(True)
-            self.calculation_save_notice.setText("最高等级可确定时自动生成一条对标记录")
-            self.calculate_button.setText("正在计算…" if busy else "已生成记录" if self.last_result_id else "计算并判级")
-            return
-        if self._is_gb16780():
-            self.calculation_save_notice.setVisible(True)
-            self.calculation_save_notice.setText("全部适用指标完整时自动生成一条对标记录")
-            self.calculate_button.setText("正在计算…" if busy else "已生成记录" if self.last_result_id else "计算等级")
-            role = "secondary" if self.last_result_id else "primary"
-            if self.calculate_button.property("role") != role:
-                self.calculate_button.setProperty("role", role)
-                self.calculate_button.style().unpolish(self.calculate_button)
-                self.calculate_button.style().polish(self.calculate_button)
-            return
-        self.calculation_save_notice.setText("计算成功后自动生成一条对标记录")
-        saved = self.last_result_id is not None and self._is_gb29446()
-        self.calculation_save_notice.setVisible(not saved)
+            self.calculation_save_notice.setText(editor.save_notice)
+            label = "已生成记录" if saved else editor.calculate_label
+        else:
+            saved = self.last_result_id is not None and self._is_gb29446()
+            self.calculation_save_notice.setText("计算成功后自动生成一条对标记录")
+            self.calculation_save_notice.setVisible(not saved)
+            label = "重新计算并生成新记录" if saved else "计算并判级"
         role = "secondary" if saved else "primary"
-        self.calculate_button.setText("正在计算…" if busy else "重新计算并生成新记录" if saved else "计算并判级")
+        self.calculate_button.setText("正在计算…" if busy else label)
         if self.calculate_button.property("role") != role:
             self.calculate_button.setProperty("role", role)
             self.calculate_button.style().unpolish(self.calculate_button)
@@ -1461,8 +1430,10 @@ class MainWindow(QMainWindow):
                     period, custom, _ = decode_period_notes(request.notes)
                     period = custom if period == PERIOD_CUSTOM else period
                     period = (period or "未记录") if (request.notes or "").startswith("核算周期：") else "未记录"
-                    if result.standard_id == "gb-16780-2021" and request.cement_lines:
-                        core = f"{len(request.cement_lines)} 条生产线 · 分项能耗等级"
+                    adapter = standard_adapter(result.standard_id)
+                    recent_result = adapter.recent_result(request) if adapter and adapter.recent_result else None
+                    if recent_result:
+                        core = recent_result
                     elif result.results:
                         item = result.results[0]
                         core = f"{self._format_result_number(item.actual_value)} {item.unit} · {self._gb29446_grade_label(item.grade)}"
@@ -1541,15 +1512,14 @@ class MainWindow(QMainWindow):
         return self.context.application.get_standard(standard_id)
 
     def open_industry_benchmark(self):
-        from .industry_benchmark import IndustryDialog
-
         standard = self._library_standard(self._selected_library_standard_id())
         if standard is None:
             return
+        adapter = standard_adapter(standard.id)
+        if adapter is None or adapter.trial_dialog is None:
+            return
         try:
-            from .cement_trial import CementTrialDialog
-            trial = CementTrialDialog if standard.id == "gb-16780-2021" else IndustryDialog
-            dialog = trial(standard, self.context.word_report_writer, self)
+            dialog = adapter.trial_dialog(standard, self.context.word_report_writer, self)
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "试算规则不可用", str(exc))
             return
@@ -1563,8 +1533,8 @@ class MainWindow(QMainWindow):
         self.standard_requirements_basis.clear()
         standard_id = self._selected_library_standard_id()
         standard = self._library_standard(standard_id)
-        from uebench.application.industry_benchmark import STANDARDS
-        self.industry_button.setVisible(standard is not None and (standard.id in STANDARDS or standard.id == "gb-16780-2021"))
+        adapter = standard_adapter(standard.id) if standard else None
+        self.industry_button.setVisible(adapter is not None and adapter.trial_dialog is not None)
         if standard is None:
             self.standard_detail_label.setText("选择标准后查看适用范围")
             self.standard_confirmation_label.setText("选择标准后查看业务映射与软件核算状态")
@@ -1575,34 +1545,22 @@ class MainWindow(QMainWindow):
             self.refresh_formal_evaluation_readiness()
             return
         self.standard_detail_title.setText(f"{standard.number} {standard.title}")
-        self.standard_indicator_table.horizontalHeaderItem(0).setText({
-            GB29446_STANDARD_ID: "选煤企业类型",
-            "gb-21342-2025": "焦炭产品类型",
-        }.get(standard.id, "产品类型"))
         state = standard_status_text(standard, date.today())
         self.standard_metadata.setText(f"标准编号：{standard.number}\n标准名称：{standard.title}\n标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
         supported = supports_formal_evaluation(standard.id)
-        coke_bases = {}
-        if standard.id == "gb-21342-2025":
-            from uebench.application.coke_records import PRODUCTS, is_adopted_snapshot
-            from uebench.domain.coke_rules import parse_rule_parameters
-
-            if is_adopted_snapshot(standard):
-                coke_bases = parse_rule_parameters(standard.coke_rule_parameters).assessment["ovens"]
-            requirements = (
-                "表1基本限值。焦炉条件和原料参数的修正按第5.3条计算。"
-                if coke_bases else "本机缺少配套焦炭规则，请安装完整的新版本。"
-            )
+        details = adapter.requirements(standard) if adapter and adapter.requirements else None
+        product_header = "产品类型"
+        if details is not None:
+            requirements = details.notice
+            product_header = details.product_header
         elif standard.id == GB29446_STANDARD_ID:
             requirements = "选煤电力单耗三级上限如下。统计范围：" + _gb29446_statistics_scope_text()
-        elif standard.id == "gb-16780-2021":
-            requirements = "按指标试算可按冻结映射 V1.2 分线计算熟料、水泥和制备工段指标。"
+            product_header = "选煤企业类型"
         elif standard.id == "gb-47834-2026":
             requirements = "本项评价光伏组件和逆变器设备能效，保留标准目录及原文入口。"
-        elif standard.id in STANDARDS:
-            requirements = "按指标试算可查看各工艺的限额、统计条件和依据。"
         else:
             requirements = "软件接入及验收尚未完成，暂不展示未经确认的限值明细。"
+        self.standard_indicator_table.horizontalHeaderItem(0).setText(product_header)
         self.standard_requirements_notice.setText(requirements)
         # 选中标准后只有一行：所有标准共用同一个「适用范围」字段与位置。
         self.standard_detail_label.setText(standard_scope_line(standard.id))
@@ -1614,7 +1572,8 @@ class MainWindow(QMainWindow):
             OFFICIAL_SOURCE_PLATFORM_NAME if official_url else NO_OFFICIAL_SOURCE_LABEL
         )
         # 未纳入正式评价范围的标准不提供可执行的评价入口。
-        show_limits = supported and (standard.id != "gb-21342-2025" or bool(coke_bases))
+        declared_rows = details.rows if details else None
+        show_limits = supported and (declared_rows is None or bool(declared_rows))
         self.standard_indicator_table.setVisible(show_limits)
         self.standard_evaluate_button.setEnabled(supported)
         self.standard_evaluate_button.setToolTip(
@@ -1629,15 +1588,14 @@ class MainWindow(QMainWindow):
             return expression.value if expression.op == "constant" else "公式/条件"
 
         requirement_basis = []
-        if show_limits:
+        rows = []
+        if show_limits and declared_rows is not None:
+            rows.extend(declared_rows)
+        elif show_limits:
             for product in standard.products:
                 for indicator in product.indicators:
-                    if coke_bases:
-                        oven = next(oven for oven, product_id in PRODUCTS.items() if product_id == product.id)
-                        limits = coke_bases[oven]["bases"]
-                    else:
-                        base = indicator.base_thresholds or indicator.thresholds
-                        limits = [limit_value(base.level_1), limit_value(base.level_2), limit_value(base.level_3)]
+                    base = indicator.base_thresholds or indicator.thresholds
+                    limits = [limit_value(base.level_1), limit_value(base.level_2), limit_value(base.level_3)]
                     # 「适用条件/说明」不再出现在普通标准库里：条件与内部备注代码都不再展示。
                     values = [
                         product.selection_values.get("coal_type", product.name),
@@ -1645,14 +1603,15 @@ class MainWindow(QMainWindow):
                         indicator.unit,
                         *limits,
                     ]
-                    detail_row = self.standard_indicator_table.rowCount()
-                    self.standard_indicator_table.insertRow(detail_row)
-                    for column, value in enumerate(values):
-                        self.standard_indicator_table.setItem(detail_row, column, _item(value))
+                    rows.append(values)
                     if standard.id == GB29446_STANDARD_ID:
                         for line in self._gb29446_basis_for_display(indicator).splitlines():
                             if line.startswith("等级依据："):
                                 requirement_basis.append(f"{values[0]}：{line}")
+        for detail_row, values in enumerate(rows):
+            self.standard_indicator_table.insertRow(detail_row)
+            for column, value in enumerate(values):
+                self.standard_indicator_table.setItem(detail_row, column, _item(value))
         self.standard_requirements_basis.setText("\n".join(dict.fromkeys(requirement_basis)))
         self.standard_requirements_basis.setVisible(bool(requirement_basis))
         self.standard_indicator_table.setFixedHeight(
@@ -1863,39 +1822,22 @@ class MainWindow(QMainWindow):
     def _is_gb29446(self) -> bool:
         return self.current_standard is not None and self.current_standard.id == GB29446_STANDARD_ID
 
-    def _is_gb16780(self) -> bool:
-        return self.current_standard is not None and self.current_standard.id == "gb-16780-2021"
+    def evaluation_editor(self, standard_id: str | None = None):
+        if standard_id is None and self.current_standard is not None:
+            standard_id = self.current_standard.id
+        return self._evaluation_editors.get(standard_id)
 
-    def _is_gb21342(self) -> bool:
-        return self.current_standard is not None and self.current_standard.id == "gb-21342-2025"
-
-    def _coke_inputs_changed(self):
-        if not self._is_gb21342():
+    def _editor_inputs_changed(self, editor):
+        if editor is not self.evaluation_editor():
             return
         self.last_result_id = None
-        self._coke_saved_request = None
-        self.coke_form.output.clear()
-        self.coke_form.details.clear()
-        self.coke_form.notice.setText("数据已修改，请重新计算；尚未生成新记录。")
-        self.coke_form.view_record.setEnabled(False)
-        self.coke_form.export_word.setEnabled(False)
-        oven = self.coke_form.choices["oven_type"].currentData()
-        from uebench.application.coke_records import PRODUCTS
-        index = self.eval_product.findData(PRODUCTS.get(oven))
-        if index >= 0:
-            self.eval_product.blockSignals(True)
-            self.eval_product.setCurrentIndex(index)
-            self.eval_product.blockSignals(False)
-        self.refresh_formal_evaluation_readiness()
-
-    def _cement_inputs_changed(self):
-        if not self._is_gb16780():
-            return
-        self.last_result_id = None
-        self.cement_results.clear()
-        self.cement_notice.setText("数据已修改，请重新计算；尚未生成新记录")
-        self.cement_view_record.setEnabled(False)
-        self.cement_export_word.setEnabled(False)
+        product_id = editor.invalidate()
+        if product_id is not None:
+            index = self.eval_product.findData(product_id)
+            if index >= 0:
+                self.eval_product.blockSignals(True)
+                self.eval_product.setCurrentIndex(index)
+                self.eval_product.blockSignals(False)
         self.refresh_formal_evaluation_readiness()
 
     def _gb29446_definition(self, standard_id: str) -> StandardDefinition | None:
@@ -1978,15 +1920,14 @@ class MainWindow(QMainWindow):
 
     def _set_evaluation_view(self) -> None:
         is_gb29446 = self._is_gb29446()
-        is_cement = self._is_gb16780()
-        is_coke = self._is_gb21342()
-        self.coke_form.setVisible(is_coke)
-        self.generic_form_container.setVisible(not is_gb29446 and not is_cement and not is_coke)
+        active_editor = self.evaluation_editor()
+        for editor in self._evaluation_editors.values():
+            editor.show(editor is active_editor)
+        show_generic = not is_gb29446 and active_editor is None
+        self.generic_form_container.setVisible(show_generic)
         self.gb29446_form_container.setVisible(is_gb29446)
-        self.cement_form.setVisible(is_cement)
-        self.cement_result_section.setVisible(is_cement)
-        self.input_controls_container.setVisible(not is_gb29446 and not is_cement and not is_coke)
-        self.generic_result_section.setVisible(not is_gb29446 and not is_cement and not is_coke)
+        self.input_controls_container.setVisible(show_generic)
+        self.generic_result_section.setVisible(show_generic)
         self.gb29446_result_section.setVisible(is_gb29446)
         self.gb29446_explanation_section.hide()
         self.gb29446_basis_section.hide()
@@ -2158,14 +2099,9 @@ class MainWindow(QMainWindow):
         self._rebuild_selection_widgets()
         self._set_evaluation_view()
         self._apply_gb29446_rule_compatibility()
-        if self._is_gb21342():
-            self._coke_inputs_changed()
-            return
-        if self._is_gb16780():
-            self._cement_inputs_changed()
-            if not cement_rule_adopted(self.current_standard):
-                self.cement_notice.setText("配套水泥规则尚未采用V1.2，不能计算；请等待完整配套版本。")
-            self.refresh_formal_evaluation_readiness()
+        editor = self.evaluation_editor()
+        if editor is not None:
+            self._editor_inputs_changed(editor)
             return
         if self._is_gb29446():
             if self.gb29446_rule_compatible:
@@ -2186,11 +2122,9 @@ class MainWindow(QMainWindow):
         self.refresh_formal_evaluation_readiness()
 
     def _product_changed(self) -> None:
-        if self._is_gb21342():
-            from uebench.application.coke_records import PRODUCTS
-            oven = next((key for key, product in PRODUCTS.items() if product == self.eval_product.currentData()), None)
-            combo = self.coke_form.choices["oven_type"]
-            combo.setCurrentIndex(combo.findData(oven))
+        editor = self.evaluation_editor()
+        if editor is not None:
+            editor.select_product(self.eval_product.currentData())
             return
         self._refresh_input_table()
 
@@ -2266,7 +2200,7 @@ class MainWindow(QMainWindow):
         if self._is_gb29446():
             self._refresh_gb29446_processes(product)
             return
-        if self._is_gb16780():
+        if self.evaluation_editor() is not None:
             return
         definitions = {definition.key: definition for definition in product.input_definitions if mode in definition.modes}
         for indicator in product.indicators:
@@ -2296,10 +2230,9 @@ class MainWindow(QMainWindow):
             raise ValueError("没有可用标准")
         if self._is_gb29446():
             return self._collect_gb29446_request()
-        if self._is_gb21342():
-            return self.coke_form.collect_request(self._selection_mode())
-        if self._is_gb16780():
-            return self.cement_form.collect(self._selection_mode())
+        editor = self.evaluation_editor()
+        if editor is not None:
+            return editor.collect_request(self._selection_mode())
         product = self._selected_product()
         definitions = {}
         if product is not None:
@@ -2504,11 +2437,18 @@ class MainWindow(QMainWindow):
             self.refresh_formal_evaluation_readiness()
 
     def _calculate_evaluation(self, request: EvaluationRequest | None) -> None:
-        if (request is not None and request.standard_id == "gb-21342-2025") or (request is None and self._is_gb21342()):
-            self._calculate_coke(request)
-            return
-        if (request is not None and request.standard_id == "gb-16780-2021") or (request is None and self._is_gb16780()):
-            self._calculate_cement(request)
+        editor = self.evaluation_editor(request.standard_id if request is not None else None)
+        if editor is not None:
+            previous_id = editor.saved_id
+            try:
+                target = editor.calculate(self.context.application, self.current_standard, self._selection_mode(), request)
+            finally:
+                self.last_result_id = editor.saved_id
+                if editor.saved_id is not None and editor.saved_id != previous_id:
+                    self.mark_records_dirty()
+                    self.refresh_home()
+            if target is not None:
+                self.evaluation_scroll.ensureWidgetVisible(target)
             return
         is_gb29446 = self._is_gb29446() if request is None else request.standard_id == GB29446_STANDARD_ID
         if is_gb29446:
@@ -2646,95 +2586,6 @@ class MainWindow(QMainWindow):
             self.mark_records_dirty()
         message = "预览完成：尚未实施标准仅供参考，未保存正式评价记录。" if is_preview else "单项判级已完成并保存。"
         QMessageBox.information(self, "预览完成" if is_preview else "计算完成", message)
-
-    def _calculate_coke(self, request=None):
-        from uebench.application.coke_records import IncompleteCokeEvaluationError, CokeRecordSaveError, snapshot_hash
-        form = self.coke_form
-        try:
-            request = request or form.collect_request(self._selection_mode())
-            fingerprint = request.model_dump_json()
-            if self.last_result_id and getattr(self, "_coke_saved_request", None) == fingerprint:
-                return
-            self.last_result_id = None
-            form.view_record.setEnabled(False)
-            form.export_word.setEnabled(False)
-            result = self.context.application.evaluate(request)
-        except IncompleteCokeEvaluationError as exc:
-            form.display_saved_result(exc.preview_result, request, exc.rule_snapshot)
-            form.notice.setText("预览完成，待确定或不适用，尚未生成记录。" + str(exc))
-            return
-        except CokeRecordSaveError as exc:
-            _LOGGER.exception("焦炭记录保存失败，保留本次计算预览")
-            form.display_saved_result(exc.preview_result, request, exc.rule_snapshot)
-            form.notice.setText("保存失败，未生成记录，可重试。")
-            self.evaluation_scroll.ensureWidgetVisible(form.notice)
-            return
-        except (ValueError, TypeError, LookupError) as exc:
-            form.output.clear()
-            form.details.clear()
-            form.notice.setText("未生成记录：" + str(exc))
-            target = form.locate_error(str(exc))
-            self.evaluation_scroll.ensureWidgetVisible(target if target is not None else form.notice)
-            return
-        except Exception:
-            _LOGGER.exception("焦炭计算或保存失败")
-            form.output.clear()
-            form.details.clear()
-            form.notice.setText("计算或保存失败，尚未生成记录，请重试。")
-            return
-        self.last_result_id = result.evaluation_id
-        self._coke_saved_request = fingerprint
-        form.view_record.setEnabled(True)
-        form.export_word.setEnabled(True)
-        form.notice.setText("最高等级已确定，已生成一条对标记录。")
-        snapshot = self.current_standard
-        if request.coke_payload.get("flows") and (
-            snapshot is None or snapshot_hash(snapshot) != result.rule_snapshot_sha256
-        ):
-            snapshot = None
-            try:
-                record = self.context.application.get_evaluation(result.evaluation_id)
-                if record is not None:
-                    request, _, snapshot = record
-            except Exception:
-                _LOGGER.exception("焦炭已保存能流依据读取失败：%s", result.evaluation_id)
-        form.display_saved_result(result, request, snapshot)
-        self.mark_records_dirty()
-        self.refresh_home()
-        self.evaluation_scroll.ensureWidgetVisible(form.notice)
-
-    def _calculate_cement(self, request=None):
-        try:
-            request = request or self.cement_form.collect(self._selection_mode())
-            fingerprint = request.model_dump_json()
-            if self.last_result_id and getattr(self, "_cement_saved_request", None) == fingerprint:
-                return  # 同一轮双击/重复信号不再创建第二条正式记录。
-            self.last_result_id = None
-            self.cement_view_record.setEnabled(False)
-            self.cement_export_word.setEnabled(False)
-            is_preview = request.selection_mode is StandardSelectionMode.FUTURE
-            result = (self.context.application.preview_evaluation(request) if is_preview
-                      else self.context.application.evaluate(request))
-        except IncompleteCementEvaluationError as exc:
-            self.cement_results.setHtml(cement_result_html(exc.preview_result))
-            self.cement_notice.setTextFormat(Qt.TextFormat.RichText)
-            self.cement_notice.setText(_rich_text("部分预览，尚未生成记录。" + "；".join(exc.problems)))
-            return
-        except (ValueError, TypeError, LookupError) as exc:
-            self.cement_results.clear()
-            self.cement_notice.setTextFormat(Qt.TextFormat.RichText)
-            self.cement_notice.setText(_rich_text(f"未生成记录：{exc}"))
-            return
-        self.cement_results.setHtml(cement_result_html(result))
-        self.last_result_id = None if is_preview else result.evaluation_id
-        self._cement_saved_request = fingerprint if self.last_result_id else None
-        self.cement_view_record.setEnabled(bool(self.last_result_id))
-        self.cement_export_word.setEnabled(bool(self.last_result_id))
-        self.cement_notice.setText("预览完成，未生成正式记录。" if is_preview else "各适用指标已完整判级，已生成一条对标记录。")
-        if not is_preview:
-            self.mark_records_dirty()
-            self.refresh_home()
-        self.evaluation_scroll.ensureWidgetVisible(self.cement_notice)
 
     @staticmethod
     def _format_result_number(value: Decimal | None, places: int = 2) -> str:
@@ -2930,7 +2781,9 @@ class MainWindow(QMainWindow):
             else:
                 view = None
                 reason = "该标准尚未开放 Word 报告。"
-                if loaded[1].standard_id in {GB29446_STANDARD_ID, "gb-16780-2021", "gb-21342-2025"}:
+                standard_id = loaded[1].standard_id
+                adapter = standard_adapter(standard_id)
+                if standard_id == GB29446_STANDARD_ID or (adapter and adapter.report_filename):
                     try:
                         view = self.context.application.get_report_view(evaluation_id)
                         reason = ""
@@ -3123,9 +2976,10 @@ class MainWindow(QMainWindow):
 
     def export_word_record(self, evaluation_id: str) -> None:
         loaded = self.context.application.get_evaluation(evaluation_id)
-        filename = {"gb-16780-2021": "水泥分线能耗等级评价报告.docx",
-                    "gb-21342-2025": "焦炭能耗对标报告.docx"}.get(
-                        loaded[1].standard_id if loaded else "", "选煤电力单耗等级评价报告.docx")
+        adapter = standard_adapter(loaded[1].standard_id) if loaded else None
+        filename = (
+            adapter.report_filename if adapter and adapter.report_filename else "选煤电力单耗等级评价报告.docx"
+        )
         path, _ = QFileDialog.getSaveFileName(
             self, "导出Word报告", filename, "Word文档 (*.docx)"
         )

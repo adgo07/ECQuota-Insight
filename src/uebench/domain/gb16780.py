@@ -8,16 +8,20 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from decimal import Decimal, DecimalException, localcontext
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from .engine import EvaluationContext, EvaluationValidationError
 from .numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
 from .models import (
+    CEMENT_STANDARD_ID as STANDARD_ID,
     CalculationStep, EvaluationRequest, EvaluationResult, Grade, IndicatorResult,
     InputMode, InputValue, StandardDefinition, parse_decimal,
 )
 
-STANDARD_ID = "gb-16780-2021"
+if TYPE_CHECKING:
+    from .engine import EvaluationEngine
+
 PRODUCT_ID = "cement-assessment"
 RULE_REVISION = 3
 MAPPING_SHA256 = "43d75b9724d8105ca27f0b3eeadd41de7dce1f92fa26965306c69cad5c17575c"
@@ -67,6 +71,20 @@ ACTUALS = {
 def adopted(standard: StandardDefinition) -> bool:
     return (standard.id == STANDARD_ID and standard.rule_revision == RULE_REVISION
             and ADOPTION_MARKER in standard.corrections)
+
+
+def evaluate_cement_revision(
+    engine: EvaluationEngine, standard: StandardDefinition, request: EvaluationRequest,
+) -> EvaluationResult | None:
+    if adopted(standard):
+        return evaluate_cement(engine, standard, request)
+    if (
+        standard.rule_revision >= 2 or ADOPTION_MARKER in standard.corrections
+        or request.cement_lines or request.cement_shared_energy
+    ):
+        raise EvaluationValidationError("水泥规则版本或映射采用身份不匹配，不能套用V1.2计算器")
+    # 已有 r1 使用通用规则，历史分线版本仍由只读历史适配器处理。
+    return None
 
 
 class NodeError(ValueError):
@@ -340,7 +358,9 @@ def _unique_trace(trace):
     return result
 
 
-def evaluate_cement(engine, standard: StandardDefinition, request: EvaluationRequest) -> EvaluationResult:
+def evaluate_cement(
+    engine: EvaluationEngine, standard: StandardDefinition, request: EvaluationRequest,
+) -> EvaluationResult:
     """内部入口；必须由EvaluationEngine的Profile-owned authoritative scope调用。"""
     if not adopted(standard) or request.product_id != PRODUCT_ID:
         raise EvaluationValidationError("水泥V1.2只接受明确采用映射的r3及配套评价产品")

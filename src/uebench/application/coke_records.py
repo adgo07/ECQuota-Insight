@@ -1,16 +1,14 @@
 """焦炭版本化记录适配。生产采用门禁独立于开发预览，历史读取不重算。"""
 from dataclasses import asdict
-from datetime import datetime, timezone
 from decimal import Decimal
 import hashlib
 import json
-from uuid import uuid4
 
 from uebench.domain.gb21342 import (
     CokeAssessmentInput, CokeEnergyInput, ASSESSMENT_CALCULATOR_VERSION,
     ASSESSMENT_RULE_REVISION, ASSESSMENT_NUMERIC_BEHAVIOR_VERSION, SOURCE_SHA256,
 )
-from uebench.domain.models import EvaluationResult, IndicatorResult, CalculationStep, Grade, InputMode
+from uebench.domain.models import Grade, InputMode
 from .gb21342 import preview_coke
 from uebench.domain.gb21342 import assess_coke
 from uebench.domain.coke_rules import parse_rule_parameters, verified_rule_payload
@@ -157,27 +155,9 @@ def require_binding(request, snapshot, *, verify_flows=True, historical_identity
 
 
 def calculate_record(request, snapshot):
-    assessment = require_binding(request, snapshot)
-    parameters = parse_rule_parameters(snapshot.coke_rule_parameters)
-    result = assess_coke(assessment, rule_parameters=parameters)
-    product = next(p for p in snapshot.products if p.id == request.product_id)
-    payload = {"version": PAYLOAD_VERSION, "rule_parameters_sha256": parameters.sha256, "assessment": json_data(asdict(result)),
-               "input_sha256": hashlib.sha256(json.dumps(request.coke_payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()}
-    indicator = IndicatorResult(indicator_id=request.product_id+".energy", indicator_name="焦炭单位产品能耗",
-        actual_value=result.energy.evaluation_energy_kgce_per_t, unit="kgce/t", grade=result.grade,
-        base_thresholds={v.grade.value:v.base_threshold for v in result.levels if v.base_threshold is not None},
-        corrected_thresholds={v.grade.value:v.threshold for v in result.levels if v.threshold is not None},
-        display_values={"actual_energy":result.energy.actual_energy_kgce_per_t,
-                        **({"external_adjustment":result.energy.adjustment_kgce_per_t} if result.energy.adjustment_kgce_per_t is not None else {})},
-        calculation_trace=[CalculationStep(sequence=s.sequence,label=s.label,operation="coke",expression=s.expression,value=s.value,unit=s.unit) for s in result.calculation_trace],
-        warnings=list(result.warnings))
-    return EvaluationResult(evaluation_id=str(uuid4()),evaluated_at=datetime.now(timezone.utc),
-        standard_id=snapshot.id,standard_number=snapshot.number,standard_title=snapshot.title,
-        standard_version=snapshot.version,standard_family_id=snapshot.standard_family_id,
-        rule_revision=snapshot.rule_revision, product_id=product.id,product_name=product.name,
-        numeric_contract_version=result.numeric_contract_version,numeric_profile_id=result.numeric_profile_id,
-        calculator_version=result.calculator_version,numeric_behavior_version=result.numeric_behavior_version,
-        rule_snapshot_sha256=snapshot_hash(snapshot),results=[indicator],coke_payload=payload,warnings=list(result.warnings))
+    from .standard_modules import get_standard_module
+
+    return get_standard_module(STANDARD_ID).calculate_record(request, snapshot)
 
 
 def require_complete(request, result, snapshot, *, historical=False):

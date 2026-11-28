@@ -431,6 +431,9 @@ class StandardDefinition(StrictModel):
         return self
 
 
+CEMENT_STANDARD_ID = "gb-16780-2021"
+
+
 class CementFuelInput(StrictModel):
     """原始燃料；缺失/非法十进制由依赖节点报告，不牵连独立电耗。"""
 

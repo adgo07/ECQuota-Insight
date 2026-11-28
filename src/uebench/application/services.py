@@ -17,6 +17,8 @@ from uebench.domain.models import (
 from .evaluation_support import evaluation_support_label, supports_formal_evaluation
 from .ports import EvaluationWriter
 from .record_query import RecordPage
+from .standard_modules import get_record_operations
+from .standard_record_operations import StandardRecordOperations
 
 
 class StandardRepository(Protocol):
@@ -114,11 +116,13 @@ class EvaluationService:
             raise ValueError(fallback.selection_warning(request.evaluation_date) or "所选标准不适用于当前评价日期。")
         return standard
 
-    def _calculate(self, request: EvaluationRequest, standard: StandardDefinition) -> EvaluationResult:
-        if request.standard_id == "gb-21342-2025" or request.coke_payload is not None:
-            from .coke_records import calculate_record
-
-            return calculate_record(request, standard)
+    def _calculate(
+        self, request: EvaluationRequest, standard: StandardDefinition, operations: StandardRecordOperations,
+    ) -> EvaluationResult:
+        if operations.calculate is not None:
+            return operations.calculate(request, standard)
+        if request.coke_payload is not None:
+            raise ValueError("焦炭输入载荷与所选标准不一致")
         result = self.engine.evaluate(
             standard,
             request,
@@ -148,7 +152,7 @@ class EvaluationService:
         formal-scope registry.
         """
         standard = self._resolve_standard(request)
-        return self._calculate(request, standard)
+        return self._calculate(request, standard, get_record_operations(standard.id))
 
     def evaluate(
         self,
@@ -175,31 +179,17 @@ class EvaluationService:
         if request.selection_mode is StandardSelectionMode.FUTURE:
             raise ValueError("尚未实施标准只能预览，不能形成正式判定或保存评价记录。")
         standard = self._resolve_standard(request)
-        if request.standard_id == "gb-16780-2021":
-            from .gb16780 import require_formal_request, calculated_ratio_request
-
-            require_formal_request(request, standard)
-            request = calculated_ratio_request(request)
-        result = self._calculate(request, standard)
-        if request.standard_id == "gb-21342-2025":
-            from .coke_records import require_complete, IncompleteCokeEvaluationError, COMPLETE_GRADES
-
-            if result.results[0].grade not in COMPLETE_GRADES:
-                raise IncompleteCokeEvaluationError(
-                    "焦炭结果尚未完整判级，未生成记录", preview_result=result, rule_snapshot=standard
-                )
-            require_complete(request, result, standard)
-        if request.standard_id == "gb-16780-2021":
-            from .gb16780 import require_complete
-
-            require_complete(request, result, standard)
+        operations = get_record_operations(standard.id)
+        if operations.prepare is not None:
+            request = operations.prepare(request, standard)
+        result = self._calculate(request, standard, operations)
+        if operations.validate is not None:
+            operations.validate(request, result, standard)
         try:
             writer = self.evaluations.save if save is None else save
             writer(request, result, standard)
         except Exception as exc:
-            if request.standard_id == "gb-21342-2025":
-                from .coke_records import CokeRecordSaveError
-
-                raise CokeRecordSaveError(preview_result=result, rule_snapshot=standard) from exc
+            if operations.save_error is not None:
+                raise operations.save_error(result, standard) from exc
             raise
         return result
