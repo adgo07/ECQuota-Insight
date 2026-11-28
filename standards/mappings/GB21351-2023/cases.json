@@ -1,0 +1,143 @@
+[
+  {
+    "row": "slab.molten-cast.i",
+    "value": "70",
+    "expected": "1"
+  },
+  {
+    "row": "slab.solid-homogenized.ii",
+    "value": "300",
+    "expected": "3"
+  },
+  {
+    "row": "building-billet.molten-cast.i",
+    "value": "30",
+    "expected": "2"
+  },
+  {
+    "row": "other-billet.solid-homogenized.ii",
+    "value": "280",
+    "expected": "3"
+  },
+  {
+    "row": "hollow-billet.homogenized.ii",
+    "value": "340",
+    "expected": "2"
+  },
+  {
+    "row": "hot-sheet.aged.ii",
+    "value": "360",
+    "expected": "3"
+  },
+  {
+    "row": "cold-sheet.solution.i",
+    "value": "200",
+    "expected": "1"
+  },
+  {
+    "row": "hot-strip.annealed.ii",
+    "value": "215",
+    "expected": "3"
+  },
+  {
+    "row": "cold-strip.aged.ii",
+    "value": "270",
+    "expected": "2"
+  },
+  {
+    "row": "cast-strip.solid.i",
+    "value": "180",
+    "expected": "3"
+  },
+  {
+    "row": "foil-double-zero.annealed.i",
+    "value": "270",
+    "expected": "3"
+  },
+  {
+    "row": "extruded-seamless.aged.ii",
+    "value": "430",
+    "expected": "2"
+  },
+  {
+    "row": "extruded-bar-plate-wire.plain.ii",
+    "value": "240",
+    "expected": "3"
+  },
+  {
+    "row": "extruded-seamed.annealed.i",
+    "value": "230",
+    "expected": "2"
+  },
+  {
+    "row": "extruded-building-profile.plain.i",
+    "value": "150",
+    "expected": "3"
+  },
+  {
+    "row": "drawn-tube.thin.aged",
+    "value": "380",
+    "expected": "2"
+  },
+  {
+    "row": "drawn-other.gt010-le025",
+    "value": "235.0000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "surface.anodizing",
+    "value": "115",
+    "expected": "1"
+  },
+  {
+    "row": "composite",
+    "value": "4",
+    "expected": "2"
+  },
+  {
+    "row": "surface-with-substrate.powder.extruded-building-profile.plain.i",
+    "value": "190",
+    "expected": "2"
+  },
+  {
+    "row": "composite-with-substrate.powder.extruded-building-profile.plain.i",
+    "value": "194",
+    "expected": "2"
+  },
+  {
+    "row": "forge-free.plain",
+    "value": "700",
+    "expected": "1",
+    "count": "2"
+  },
+  {
+    "row": "forge-free.plain",
+    "value": "700.0000001",
+    "expected": "2",
+    "count": "2"
+  },
+  {
+    "row": "forge-free.aged",
+    "value": "1070",
+    "expected": "3",
+    "count": "2"
+  },
+  {
+    "row": "forge-die.annealed",
+    "value": "815",
+    "expected": "3",
+    "count": "1.25"
+  },
+  {
+    "row": "forge-die.aged",
+    "value": "1195",
+    "expected": "3",
+    "count": "2"
+  },
+  {
+    "row": "forge-die.aged",
+    "value": "1195.0000001",
+    "expected": "超过限额",
+    "count": "2"
+  }
+]

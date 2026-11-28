@@ -1,0 +1,10 @@
+[
+  {"row":"single-crystal-bar","value":"1.90","expected":"1"},
+  {"row":"single-crystal-bar","value":"2.16","expected":"2"},
+  {"row":"single-crystal-bar","value":"2.58","expected":"3"},
+  {"row":"single-crystal-bar","value":"2.5800001","expected":"超过限额"},
+  {"row":"single-crystal-wafer","value":"5900","expected":"1"},
+  {"row":"single-crystal-wafer","value":"7005","expected":"2"},
+  {"row":"single-crystal-wafer","value":"9525","expected":"3"},
+  {"row":"single-crystal-wafer","value":"9525.0000001","expected":"超过限额"}
+]
