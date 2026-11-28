@@ -1374,7 +1374,7 @@ class MainWindow(QMainWindow):
                 from uebench.application.coke_records import is_adopted_snapshot
                 adopted = is_adopted_snapshot(self.current_standard)
                 self.calculate_button.setEnabled(self.calculate_button.isEnabled() and adopted and self.last_result_id is None)
-                if not adopted:
+                if not adopted and self.last_result_id is None:
                     self.coke_form.notice.setText("配套焦炭规则尚未采用新计算链，请等待完整配套版本。")
             self._sync_evaluation_actions()
 
