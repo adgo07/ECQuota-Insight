@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,12 +16,16 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from uebench.application import gb29446 as gb
+from uebench.application.ports import EvaluationWriter
 from uebench.domain.models import (
     EnergyLine,
     GRADE_LABELS,
     EvaluationRequest,
+    EvaluationResult,
     Grade,
     InputMode,
     InputValue,
@@ -28,7 +34,7 @@ from uebench.domain.models import (
     StandardSelectionMode,
 )
 
-from .database import DatabaseManager, ImportBatchRow
+from .database import AuditRow, DatabaseManager, ImportBatchRow
 from .repositories import AuditRepository, SqlEvaluationRepository
 
 
@@ -43,10 +49,8 @@ IMPORT_HEADERS = {
     "产量与分摊": ["行ID", "产品名称", "分类键", "产量", "单位", "折算系数", "是否合格", "数据来源/备注"],
 }
 
-# Import batch lifecycle.  ``evaluated`` means a formal record now exists;
-# ``committed`` is the legacy generic flow and stays supported for the other
-# standards, but the reference-standard path must not use it because a failed
-# evaluation would leave the batch unrecoverable.
+# The draft workflow advances to ``committed``. Formal submission advances a
+# validated or committed dedicated batch to ``evaluated`` with its record.
 STATUS_VALIDATED = "validated"
 STATUS_INVALID = "invalid"
 STATUS_COMMITTED = "committed"
@@ -151,14 +155,6 @@ class ImportReport(BaseModel):
 class EvaluationDraft(BaseModel):
     import_id: str
     request: EvaluationRequest
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _excel_value(value):
@@ -628,35 +624,44 @@ class WorkbookTemplateService:
 class WorkbookImportService:
     """Validate workbooks and hand a canonical request to the application layer.
 
-    This service never runs the evaluation engine and never creates a formal
-    record.  Formal calculation stays with ``EvaluationService``; the adapter
-    only reads a workbook and maps it onto ``EvaluationRequest``.
+    Formal calculation stays with ``EvaluationService``. The adapter verifies
+    the workbook and owns the transaction that stores the record and batch.
     """
 
-    def __init__(self, database: DatabaseManager, audit: AuditRepository | None = None, standards=None) -> None:
+    def __init__(
+        self,
+        database: DatabaseManager,
+        audit: AuditRepository | None = None,
+        standards=None,
+        *,
+        evaluations: SqlEvaluationRepository | None = None,
+    ) -> None:
         self.database = database
         self.audit = audit or AuditRepository(database)
         self.standards = standards
+        self.evaluations = evaluations or SqlEvaluationRepository(database, self.audit)
 
     # -- validation -------------------------------------------------------
     def validate(self, path: Path) -> ImportReport:
         import_id = str(uuid4())
         issues: list[ImportIssue] = []
         request: EvaluationRequest | None = None
+        standard: StandardDefinition | None = None
         profile = GENERIC_PROFILE
+        source_sha256 = "0" * 64
         path = path.resolve()
         try:
             # load_workbook is used without read_only here: the authoritative
             # ingress must read cell.data_type to detect formulas, and read-only
             # worksheets cannot report that reliably.  Structure correctness is
             # worth more than the memory saving.
-            workbook = load_workbook(path, data_only=False)
+            source = path.read_bytes()
+            source_sha256 = hashlib.sha256(source).hexdigest()
+            workbook = load_workbook(BytesIO(source), data_only=False)
             profile, sheet_ok = self._detect_profile(workbook, issues)
             if sheet_ok:
                 if profile.kind == "gb29446":
-                    self._validate_gb29446_structure(workbook, issues)
-                    if not _has_error(issues):
-                        request = self._parse_gb29446(workbook, issues)
+                    request, standard = self._parse_gb29446(workbook, issues)
                 else:
                     self._validate_fixed_structure(workbook, issues)
                     if not _has_error(issues):
@@ -664,13 +669,12 @@ class WorkbookImportService:
         except Exception as exc:
             issues.append(ImportIssue(severity="error", sheet="工作簿", cell="-", message=str(exc)))
         valid = request is not None and not _has_error(issues)
-        resolved = self._resolved_identity(profile, workbook) if valid else (None, None)
         report = ImportReport(
             import_id=import_id,
             valid=valid,
             profile_id=profile.profile_id,
-            standard_version=resolved[0],
-            rule_revision=resolved[1],
+            standard_version=standard.version if valid and standard is not None else None,
+            rule_revision=standard.rule_revision if valid and standard is not None else None,
             issues=issues,
             request=request if valid else None,
         )
@@ -679,7 +683,7 @@ class WorkbookImportService:
                 ImportBatchRow(
                     import_id=import_id,
                     source_file=str(path),
-                    source_sha256=_sha256(path) if path.exists() else "0" * 64,
+                    source_sha256=source_sha256,
                     status=STATUS_VALIDATED if valid else STATUS_INVALID,
                     payload_json=request.model_dump_json() if request is not None else "{}",
                     validation_json=report.model_dump_json(),
@@ -693,20 +697,6 @@ class WorkbookImportService:
                 session=session,
             )
         return report
-
-    def _resolved_identity(self, profile: WorkbookProfile, workbook) -> tuple[str | None, int | None]:
-        """Identity of the definition this workbook's evaluation would use.
-
-        Recorded at validation time so formal submission can detect that the
-        currently applicable rule revision changed in the meantime.
-        """
-        if profile.kind != "gb29446" or self.standards is None:
-            return None, None
-        issues: list[ImportIssue] = []
-        standard, _meta_values, _date = self._resolve_gb29446_standard(workbook, issues)
-        if standard is None:
-            return None, None
-        return standard.version, standard.rule_revision
 
     @staticmethod
     def _detect_profile(workbook, issues: list[ImportIssue]) -> tuple[WorkbookProfile, bool]:
@@ -801,121 +791,151 @@ class WorkbookImportService:
 
     # -- lifecycle --------------------------------------------------------
     def prepare(self, import_id: str) -> EvaluationDraft:
-        """Return the canonical request, re-verifying it before formal evaluation.
-
-        Two independent checks run here, and both must pass:
-
-        1. **source integrity** - the file still exists with the same SHA-256;
-        2. **applicable rule identity** - the workbook is re-parsed through the
-           formal resolver, so a standard/rule revision installed after
-           validation cannot be applied to a template that was generated for an
-           older revision.  An unchanged file hash does *not* prove that the
-           template still matches the definition that will actually run.
-
-        The batch status is deliberately left at ``validated``: only a successful
-        formal evaluation may advance it, so a failed evaluation stays retryable.
-        """
+        """Return the verified formal request without advancing the batch."""
         with self.database.session() as session:
-            row = session.get(ImportBatchRow, import_id)
-            if row is None:
-                raise LookupError("导入批次不存在")
-            if row.status not in (STATUS_VALIDATED, STATUS_COMMITTED):
-                raise ValueError("只有校验通过的导入批次可以评价")
-            self._verify_source(row)
-            self._verify_applicable_revision(row)
-            request = EvaluationRequest.model_validate_json(row.payload_json)
+            row = self._get_batch(session, import_id)
+            request, identity = self._validated_request(row)
+            self._verify_workbook(row, request, identity)
             return EvaluationDraft(import_id=import_id, request=request)
 
-    def _verify_applicable_revision(self, row: ImportBatchRow) -> None:
-        """Re-run the resolution + metadata gate immediately before evaluation.
+    def submit_for_evaluation(
+        self,
+        import_id: str,
+        evaluate: Callable[[EvaluationRequest, EvaluationWriter], EvaluationResult],
+    ) -> EvaluationResult:
+        with self.database.session() as session:
+            # Acquire the SQLite writer lock before reading the batch. A second
+            # submission observes the first commit (or rollback) before proceeding.
+            session.connection().exec_driver_sql("BEGIN IMMEDIATE")
+            row = self._get_batch(session, import_id)
+            request, identity = self._validated_request(row, allow_evaluated=True)
+            if row.status == STATUS_EVALUATED:
+                return self._saved_result(session, row, request, identity)
 
-        Uses the same ``_resolve_gb29446_standard`` helper as validation, so the
-        adapter still owns no second standard-selection rule.  The recorded
-        ``rule_revision`` is compared as well, which catches a definition swap
-        that left every other field equal.
-        """
-        profile = self._profile_of(row)
-        if profile is None or profile.kind != "gb29446":
-            return
-        recorded = self._validation_record(row)
-        issues: list[ImportIssue] = []
-        try:
-            workbook = load_workbook(Path(row.source_file), data_only=False)
-        except Exception as exc:  # pragma: no cover - unreadable file already rejected
-            raise ValueError("校验时使用的 Excel 文件已无法读取，请重新选择文件并重新校验。") from exc
-        standard, _meta_values, _date = self._resolve_gb29446_standard(workbook, issues)
-        if standard is None or _has_error(issues):
-            raise ValueError(
-                "该模板对应的标准/规则修订已不是当前本次评价适用版本，请重新生成模板后填写。"
+            self._verify_workbook(row, request, identity)
+
+            def save(
+                canonical: EvaluationRequest,
+                result: EvaluationResult,
+                standard: StandardDefinition,
+            ) -> None:
+                if (standard.id, standard.version, standard.rule_revision) != identity:
+                    raise ValueError("该模板对应的标准/规则修订已不是本次评价适用版本，请重新生成模板后填写。")
+                self.evaluations.save(canonical, result, standard, session=session)
+
+            result = evaluate(request, save)
+            row.status = STATUS_EVALUATED
+            self.audit.append(
+                "WORKBOOK_EVALUATION",
+                "import_batch",
+                import_id,
+                {
+                    "import_id": import_id,
+                    "evaluation_id": result.evaluation_id,
+                    "source_sha256": row.source_sha256,
+                    "profile_id": GB29446_PROFILE_ID,
+                },
+                session=session,
             )
-        if recorded.get("rule_revision") is not None and int(recorded["rule_revision"]) != standard.rule_revision:
-            raise ValueError(
-                "该模板对应的标准/规则修订已不是当前本次评价适用版本，请重新生成模板后填写。"
-            )
+            return result
 
     @staticmethod
-    def _validation_record(row: ImportBatchRow) -> dict:
+    def _get_batch(session: Session, import_id: str) -> ImportBatchRow:
+        row = session.get(ImportBatchRow, import_id)
+        if row is None:
+            raise LookupError("导入批次不存在")
+        return row
+
+    @staticmethod
+    def _validated_request(
+        row: ImportBatchRow, *, allow_evaluated: bool = False
+    ) -> tuple[EvaluationRequest, tuple[str, str, int]]:
+        if row.status not in (STATUS_VALIDATED, STATUS_COMMITTED) and not (
+            allow_evaluated and row.status == STATUS_EVALUATED
+        ):
+            raise ValueError("只有校验通过的导入批次可以评价")
         try:
-            return json.loads(row.validation_json)
+            recorded = json.loads(row.validation_json)
         except (TypeError, ValueError):
-            return {}
+            recorded = None
+        if not isinstance(recorded, dict) or recorded.get("profile_id") != GB29446_PROFILE_ID:
+            raise ValueError("正式 Excel 评价需要校验通过的 GB 29446—2019 选煤专用模板。")
+        version = recorded.get("standard_version")
+        revision = recorded.get("rule_revision")
+        if recorded.get("valid") is not True or not isinstance(version, str) or not version.strip() or type(revision) is not int:
+            raise ValueError("导入批次缺少有效的标准版本或规则修订，请重新校验专用模板。")
+        request = EvaluationRequest.model_validate_json(row.payload_json)
+        if request.standard_id != gb.GB29446_STANDARD_ID:
+            raise ValueError("导入批次的标准与选煤专用模板不一致，请重新校验。")
+        return request, (request.standard_id, version, revision)
 
-    def _profile_of(self, row: ImportBatchRow) -> WorkbookProfile | None:
-        profile_id = self._validation_record(row).get("profile_id")
-        if profile_id == GB29446_PROFILE.profile_id:
-            return GB29446_PROFILE
-        if profile_id == GENERIC_PROFILE.profile_id:
-            return GENERIC_PROFILE
-        return None
-
-    @staticmethod
-    def _verify_source(row: ImportBatchRow) -> None:
-        """Re-check that the validated file still exists with the same content.
-
-        ``source_file`` is only a locator; ``source_sha256`` is the content
-        identity.  A moved file cannot be rediscovered from the old locator, so
-        that case is rejected and the user is asked to re-select the file.  A
-        path change is never itself treated as a content change.
-        """
-        path = Path(row.source_file)
-        if not path.exists() or not path.is_file():
-            raise ValueError("校验时使用的 Excel 文件已不存在或无法读取，请重新选择文件并重新校验。")
+    def _verify_workbook(
+        self, row: ImportBatchRow, request: EvaluationRequest, identity: tuple[str, str, int]
+    ) -> None:
         try:
-            current = _sha256(path)
+            source = Path(row.source_file).read_bytes()
         except OSError as exc:
-            raise ValueError("校验时使用的 Excel 文件已无法读取，请重新选择文件并重新校验。") from exc
-        if current != row.source_sha256:
+            raise ValueError("校验时使用的 Excel 文件已不存在或无法读取，请重新选择文件并重新校验。") from exc
+        if hashlib.sha256(source).hexdigest() != row.source_sha256:
             raise ValueError("文件在校验后已发生变化，请重新校验。")
 
-    def mark_evaluated(self, import_id: str, evaluation_id: str) -> None:
-        with self.database.session() as session:
-            row = session.get(ImportBatchRow, import_id)
-            if row is None:
-                raise LookupError("导入批次不存在")
-            row.status = STATUS_EVALUATED
-            details = {
-                "import_id": import_id,
-                "evaluation_id": evaluation_id,
-                "source_sha256": row.source_sha256,
-                "profile_id": self._profile_id_for(row),
-            }
-            self.audit.append("WORKBOOK_EVALUATION", "import_batch", import_id, details, session=session)
+        try:
+            workbook = load_workbook(BytesIO(source), data_only=False)
+        except Exception as exc:
+            raise ValueError("校验时使用的 Excel 文件已无法读取，请重新选择文件并重新校验。") from exc
+        if tuple(workbook.sheetnames) != GB29446_PROFILE.sheet_names:
+            raise ValueError("正式 Excel 评价需要校验通过的 GB 29446—2019 选煤专用模板。")
+        issues: list[ImportIssue] = []
+        current_request, standard = self._parse_gb29446(workbook, issues)
+        if standard is None or (standard.id, standard.version, standard.rule_revision) != identity:
+            raise ValueError(
+                "该模板对应的标准/规则修订已不是当前本次评价适用版本，请重新生成模板后填写。"
+            )
+        if current_request != request:
+            raise ValueError("工作簿与导入批次校验的评价数据不一致，请重新校验。")
 
-    @staticmethod
-    def _profile_id_for(row: ImportBatchRow) -> str:
-        return WorkbookImportService._validation_record(row).get("profile_id") or GENERIC_PROFILE_ID
+    def _saved_result(
+        self,
+        session: Session,
+        row: ImportBatchRow,
+        request: EvaluationRequest,
+        identity: tuple[str, str, int],
+    ) -> EvaluationResult:
+        # Previously completed batches already link to the result through this audit event.
+        links = session.scalars(
+            select(AuditRow.details_json).where(
+                AuditRow.action == "WORKBOOK_EVALUATION",
+                AuditRow.entity_type == "import_batch",
+                AuditRow.entity_id == row.import_id,
+            ).limit(2)
+        ).all()
+        if len(links) != 1:
+            raise ValueError("已评价批次缺少唯一的评价记录关联，请在历史评价中核对。")
+        try:
+            details = json.loads(links[0])
+        except (TypeError, ValueError):
+            details = None
+        if (
+            not isinstance(details, dict)
+            or details.get("import_id") != row.import_id
+            or details.get("profile_id") != GB29446_PROFILE_ID
+            or details.get("source_sha256") != row.source_sha256
+            or not isinstance(details.get("evaluation_id"), str)
+        ):
+            raise ValueError("已评价批次的评价记录关联不完整，请在历史评价中核对。")
+        loaded = self.evaluations.get(details["evaluation_id"])
+        if loaded is None:
+            raise ValueError("该批次的评价记录已删除或不存在。")
+        saved_request, result, standard = loaded
+        if saved_request != request or (standard.id, standard.version, standard.rule_revision) != identity:
+            raise ValueError("已评价批次与关联的评价记录不一致，请在历史评价中核对。")
+        return result
 
     def commit(self, import_id: str) -> EvaluationDraft:
-        """Legacy generic submission path, retained for the other standards.
-
-        The reference-standard path uses :meth:`prepare` + :meth:`mark_evaluated`
-        instead, because marking ``committed`` before the evaluation succeeds
-        would strand the batch when the evaluation fails.
-        """
+        """Submit a validated batch as a draft."""
         with self.database.session() as session:
-            row = session.get(ImportBatchRow, import_id)
-            if row is None:
-                raise LookupError("导入批次不存在")
+            session.connection().exec_driver_sql("BEGIN IMMEDIATE")
+            row = self._get_batch(session, import_id)
             if row.status != STATUS_VALIDATED:
                 raise ValueError("只有验证通过的导入批次可以提交")
             row.status = STATUS_COMMITTED
@@ -950,7 +970,7 @@ class WorkbookImportService:
             return None, meta_values, None
 
         standard = self.standards.get_for_evaluation(
-            str(meta_values.get("standard_id") or gb.GB29446_STANDARD_ID),
+            gb.GB29446_STANDARD_ID,
             evaluation_date,
             StandardSelectionMode.CURRENT,
         )
@@ -970,13 +990,19 @@ class WorkbookImportService:
             return None, meta_values, evaluation_date
         return standard, meta_values, evaluation_date
 
-    def _parse_gb29446(self, workbook, issues: list[ImportIssue]) -> EvaluationRequest | None:
+    def _parse_gb29446(
+        self, workbook, issues: list[ImportIssue]
+    ) -> tuple[EvaluationRequest | None, StandardDefinition | None]:
+        self._validate_gb29446_structure(workbook, issues)
+        if _has_error(issues):
+            return None, None
+
         data = workbook[GB29446_DATA_SHEET]
         row_of = {label: index for index, (label, _hint) in enumerate(GB29446_DATA_ROWS, start=2)}
 
         standard, _meta_values, evaluation_date = self._resolve_gb29446_standard(workbook, issues)
         if standard is None or evaluation_date is None:
-            return None
+            return None, None
 
         period = self._read_gb29446_choice(
             data.cell(row=row_of[gb.FIELD_PERIOD], column=2),
@@ -1066,8 +1092,8 @@ class WorkbookImportService:
             cell_ref=f"B{row_of[gb.FIELD_RAW_COAL]}",
             issues=issues,
         )
-        if _has_error(issues) or product is None or evaluation_date is None:
-            return None
+        if _has_error(issues) or product is None:
+            return None, None
 
         inputs: dict[str, InputValue] = {}
         if process:
@@ -1078,7 +1104,7 @@ class WorkbookImportService:
             inputs[gb.INPUT_RAW_COAL] = InputValue(value=str(raw_coal), unit=gb.UNIT_RAW_COAL)
 
         try:
-            return EvaluationRequest(
+            request = EvaluationRequest(
                 evaluation_date=evaluation_date,
                 standard_id=standard.id,
                 product_id=product.id,
@@ -1090,7 +1116,8 @@ class WorkbookImportService:
             )
         except ValueError as exc:
             issues.append(ImportIssue(severity="error", sheet=GB29446_DATA_SHEET, cell="-", message=str(exc)))
-            return None
+            return None, None
+        return request, standard
 
     @staticmethod
     def _read_meta(meta, issues: list[ImportIssue]) -> dict[str, object]:

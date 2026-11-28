@@ -8,11 +8,12 @@ adapters can provide the same methods without changing use cases.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
-from uebench.domain.models import AuditEntry, EvaluationRequest, PackageHistoryEntry, StandardDefinition
+from uebench.domain.models import AuditEntry, EvaluationRequest, EvaluationResult, PackageHistoryEntry, StandardDefinition
 from uebench.application.reporting import ReportView, CementReportView
 
 
@@ -49,18 +50,19 @@ class EvaluationDraftPort(Protocol):
     request: EvaluationRequest
 
 
+EvaluationWriter = Callable[[EvaluationRequest, EvaluationResult, StandardDefinition], None]
+
+
 class WorkbookImportPort(Protocol):
     def validate(self, path: Path) -> ImportReportPort: ...
 
-    def prepare(self, import_id: str) -> EvaluationDraftPort:
-        """Return the canonical request for a validated batch.
-
-        Implementations must re-verify source integrity (path still readable and
-        content hash unchanged) and must leave the batch retryable on failure.
-        """
+    def submit_for_evaluation(
+        self,
+        import_id: str,
+        evaluate: Callable[[EvaluationRequest, EvaluationWriter], EvaluationResult],
+    ) -> EvaluationResult:
+        """Verify a formal template and commit its result and batch together."""
         ...
-
-    def mark_evaluated(self, import_id: str, evaluation_id: str) -> None: ...
 
     def commit(self, import_id: str) -> EvaluationDraftPort: ...
 

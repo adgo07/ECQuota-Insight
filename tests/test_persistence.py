@@ -917,29 +917,74 @@ def test_restore_initialize_failure_rolls_back_the_original_database(
         restarted.dispose()
 
 
-def test_restore_application_data_failure_rolls_back_the_original_database(
-    tmp_path: Path, monkeypatch
+@pytest.mark.parametrize("failure", ["copy", "initialize", "rollback_files", "rollback_database"])
+def test_full_restore_failure_rolls_back_database_and_application_data(
+    tmp_path: Path, monkeypatch, failure: str
 ) -> None:
-    """全环境备份恢复时合并应用数据失败 → 数据库同样回滚（H01 注入）。"""
     paths, database, audit = setup_database(tmp_path)
     standards = SqlStandardRepository(database, audit)
-    original = make_standard()
-    standards.install(original, "test-package")
-    (paths.standards / "source.pdf").write_bytes(b"pdf-placeholder")
+    standards.install(make_standard(), "test-package")
+    added = paths.imports / "added" / "workbook.xlsx"
+    added.parent.mkdir()
+    added.write_bytes(b"archive new file")
+    overwritten = paths.imports / "shared.xlsx"
+    overwritten.write_bytes(b"archive workbook")
+    retained = paths.imports / "other.xlsx"
     service = BackupService(paths, database, audit)
     backup = service.create_full_environment(tmp_path / "full.uebackup")
 
+    added.unlink()
+    added.parent.rmdir()
+    overwritten.write_bytes(b"current workbook")
+    retained.write_bytes(b"current other")
     with database.session() as session:
         session.query(StandardRow).delete()
     live_before = _installed_numbers(database)
 
-    def _denied(src, dst, *args, **kwargs):
-        raise PermissionError(13, "Access is denied")
+    real_copy = shutil.copy2
 
-    monkeypatch.setattr("uebench.infrastructure.backup.shutil.copytree", _denied)
-    with pytest.raises(RestoreSafetyError, match="已自动回滚"):
+    def inject_copy_failure(source, target, *args, **kwargs):
+        if Path(target) == overwritten:
+            if failure == "copy" and Path(source).read_bytes() == b"archive workbook":
+                assert added.read_bytes() == b"archive new file"
+                overwritten.write_bytes(b"partial write")
+                raise OSError("simulated mid-copy failure")
+            if failure == "rollback_files" and Path(source).read_bytes() == b"current workbook":
+                raise PermissionError("simulated file rollback failure")
+        return real_copy(source, target, *args, **kwargs)
+
+    def fail_initialize():
+        assert overwritten.read_bytes() == b"archive workbook"
+        assert added.read_bytes() == b"archive new file"
+        raise RuntimeError("simulated initialization failure")
+
+    monkeypatch.setattr(shutil, "copy2", inject_copy_failure)
+    if failure != "copy":
+        monkeypatch.setattr(database, "initialize", fail_initialize)
+    if failure == "rollback_database":
+        real_rollback = service._rollback_database
+
+        def fail_database_rollback(*args):
+            real_rollback(*args)
+            raise RuntimeError("simulated reconnect failure")
+
+        monkeypatch.setattr(service, "_rollback_database", fail_database_rollback)
+
+    message = {
+        "rollback_files": "无法自动回滚以下应用数据路径",
+        "rollback_database": "无法确认数据库已自动回滚",
+    }.get(failure, "已自动回滚")
+    with pytest.raises(RestoreSafetyError, match=message):
         service.restore(backup)
-    monkeypatch.undo()
-
     assert _installed_numbers(database) == live_before
+    assert retained.read_bytes() == b"current other"
+    assert not added.parent.exists()
     assert _leftover_restore_files(paths) == []
+    protected = list(paths.backups.glob("pre-restore-*.files"))
+    if failure == "rollback_files":
+        assert overwritten.read_bytes() == b"archive workbook"
+        assert len(protected) == 1
+        assert (protected[0] / "imports" / overwritten.name).read_bytes() == b"current workbook"
+    else:
+        assert overwritten.read_bytes() == b"current workbook"
+        assert protected == []

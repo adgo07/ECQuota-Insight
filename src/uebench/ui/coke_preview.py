@@ -1,4 +1,5 @@
 """焦炭隔离预览页。普通正式流程不注册此页，不写记录。"""
+from dataclasses import asdict
 from decimal import DecimalException, localcontext
 from html import escape
 
@@ -7,8 +8,9 @@ from PySide6.QtWidgets import (
     QPushButton, QScrollArea, QTextBrowser,
 )
 from .wheel_safe_combo import WheelSafeComboBox
+from uebench.application.coke_reporting import coke_flow_report_fields
 from uebench.application.gb21342 import preview_coke
-from uebench.domain.coke_flows import normalize_energy, REFERENCES
+from uebench.domain.coke_flows import normalize_energy, verified_flow_reference_payload
 from .coke_flows_form import CokeFlowsForm
 from uebench.domain.models import GRADE_LABELS
 from uebench.domain.gb21342 import (
@@ -238,29 +240,17 @@ class CokePreviewPage(QWidget):
         return CokeAssessmentInput(energy=energy, **parameters, mixed_gas_ratio=ratio,
             **{key: values[key] for key in ("dry_volatile_pct", "total_moisture_pct", "oven_age_years")})
 
-    def show_result(self, result):
+    def show_result(self, result, flows, flow_reference):
         self.result = result
-        flow_warnings = self.flow_result.warnings if self.flow_result else ()
+        flow_warnings = flows["warnings"] if flows else ()
         self.output.setHtml(result_html(self.result, flow_warnings))
         r = self.result
-        flow_details = []
-        if self.flow_result:
-            for row in self.flow_result.rows:
-                flow = row.flow
-                label = REFERENCES.get(flow.energy_id, ({"saturated_steam":"饱和蒸汽",
-                    "superheated_steam":"过热蒸汽", "standard_coal":"已折标能流"}.get(flow.energy_id,"其他能源或工质"),))[0]
-                flow_details.append(f"{LABELS[flow.component]} · {label}：{flow.quantity} {flow.unit} × "
-                    f"{row.coefficient} {row.coefficient_unit} = {row.energy_kgce} kgce；{row.coefficient_source}")
-                if row.conversion_trace:
-                    trace = row.conversion_trace
-                    flow_details.append(f"{trace['method']}：{trace['input_value']} {trace['input_unit']} ÷ "
-                        f"{trace['denominator_kj_per_kgce']} kJ/kgce = {trace['coefficient']} {row.coefficient_unit}；"
-                        f"{trace['basis']}；{trace['source']}；{trace['reference_version']}")
+        flow_fields = coke_flow_report_fields(flows, flow_reference)
         self.details.setPlainText("\n".join([
             r.source_location, f"数值配置：{r.numeric_profile_id}",
             f"计算器版本：{r.calculator_version}", f"规则版本：{r.rule_revision}",
             *[trace_text(r, s) for s in r.calculation_trace],
-            *flow_details,
+            *(f"{field.label}：{field.value} {field.unit}".rstrip() for field in flow_fields),
         ]))
 
     def run_preview(self):
@@ -270,7 +260,8 @@ class CokePreviewPage(QWidget):
         self.details.clear()
         try:
             self.result = self.preview(self.collect())
-            self.show_result(self.result)
+            flows = asdict(self.flow_result) if self.flow_result else None
+            self.show_result(self.result, flows, verified_flow_reference_payload() if flows else {})
             self.notice.setText("预览完成，不生成记录。")
         except ValueError as exc:
             self.notice.setText("请检查输入：" + str(exc))

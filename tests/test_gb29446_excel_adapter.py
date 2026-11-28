@@ -18,6 +18,8 @@ import re
 import subprocess
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from xml.etree import ElementTree as ET
 from datetime import date
 from decimal import Decimal
@@ -25,7 +27,7 @@ from pathlib import Path
 
 import pytest
 from openpyxl import load_workbook
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from uebench.application import gb29446 as gb
 from uebench.bootstrap import create_context
@@ -577,11 +579,11 @@ def test_failed_evaluation_keeps_batch_retryable(ctx, tmp_path):
     original = service.evaluate
     calls = {"n": 0}
 
-    def flaky(request):
+    def flaky(request, save):
         calls["n"] += 1
         if calls["n"] == 1:
             raise RuntimeError("注入的正式评价失败")
-        return original(request)
+        return original(request, save)
 
     service.evaluate = flaky
     try:
@@ -604,6 +606,168 @@ def test_failed_evaluation_keeps_batch_retryable(ctx, tmp_path):
             text("SELECT status FROM import_batches WHERE import_id=:i"), {"i": report.import_id}
         ).scalar_one()
     assert status == STATUS_EVALUATED
+
+
+def test_generic_coal_batch_can_only_be_submitted_as_draft(ctx, tmp_path):
+    standard = ctx.application.get_published_standard(STANDARD_ID)
+    product = standard.products[0]
+    path = ctx.application.create_template(tmp_path / "generic-coal.xlsx")
+    workbook = load_workbook(path)
+    info = workbook["评价信息"]
+    info["B3"] = EVALUATION_DATE
+    info["B4"] = STANDARD_ID
+    info["B5"] = product.id
+    info["B6"] = "DIRECT"
+    workbook["适用条件"].append([gb.INPUT_WASHING_PROCESS, "选煤工艺", "重介", "", ""])
+    workbook["实际值"].append([product.indicators[0].direct_input_key, "选煤电力单耗", 5, "kW·h/t", ""])
+    workbook.save(path)
+
+    report = validate(ctx, path)
+    assert report.valid, report.issues
+    assert report.profile_id == GENERIC_PROFILE_ID
+    assert report.rule_revision is None
+    with pytest.raises(ValueError, match="选煤专用模板"):
+        ctx.application.evaluate_workbook(report.import_id)
+
+    draft = ctx.application.commit_workbook(report.import_id)
+    assert draft.request == report.request
+    with pytest.raises(ValueError, match="选煤专用模板"):
+        ctx.application.evaluate_workbook(report.import_id)
+    assert ctx.application.count_evaluations() == 0
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("standard_version", None, "缺少有效的标准版本或规则修订"),
+        ("rule_revision", None, "缺少有效的标准版本或规则修订"),
+        ("standard_version", "wrong-version", "重新生成模板"),
+    ],
+)
+def test_formal_evaluation_requires_recorded_rule_identity(ctx, tmp_path, field, value, message):
+    report = validate(ctx, fill(make_template(ctx, tmp_path)))
+    assert report.valid, report.issues
+    recorded = report.model_dump(mode="json")
+    recorded[field] = value
+    with ctx.database.engine.begin() as connection:
+        connection.execute(
+            text("UPDATE import_batches SET validation_json=:data WHERE import_id=:batch"),
+            {"data": json.dumps(recorded), "batch": report.import_id},
+        )
+
+    with pytest.raises(ValueError, match=message):
+        ctx.application.evaluate_workbook(report.import_id)
+    assert ctx.application.count_evaluations() == 0
+
+
+@pytest.mark.parametrize("submit_draft", [False, True])
+def test_record_and_audit_roll_back_if_workbook_finalization_fails(ctx, tmp_path, monkeypatch, submit_draft):
+    report = validate(ctx, fill(make_template(ctx, tmp_path)))
+    assert report.valid, report.issues
+    if submit_draft:
+        ctx.application.commit_workbook(report.import_id)
+    append = ctx.audit.append
+
+    def fail_after_write(action, *args, **kwargs):
+        append(action, *args, **kwargs)
+        if action == "WORKBOOK_EVALUATION":
+            # Ensure the state and both audit/record inserts reached SQLite.
+            session = kwargs["session"]
+            session.flush()
+            assert session.execute(text("SELECT COUNT(*) FROM evaluations")).scalar_one() == 1
+            raise RuntimeError("注入的批次审计写入失败")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ctx.audit, "append", fail_after_write)
+        with pytest.raises(RuntimeError, match="批次审计写入失败"):
+            ctx.application.evaluate_workbook(report.import_id)
+
+    assert ctx.application.count_evaluations() == 0
+    with ctx.database.engine.connect() as connection:
+        status = connection.execute(
+            text("SELECT status FROM import_batches WHERE import_id=:batch"), {"batch": report.import_id}
+        ).scalar_one()
+    assert status == ("committed" if submit_draft else "validated")
+    formal_actions = {"EVALUATION_CREATE", "WORKBOOK_EVALUATION"}
+    assert [entry for entry in ctx.audit.list_recent() if entry.action in formal_actions] == []
+
+    result = ctx.application.evaluate_workbook(report.import_id)
+    assert ctx.application.evaluate_workbook(report.import_id) == result
+    assert ctx.application.count_evaluations() == 1
+    assert sorted(entry.action for entry in ctx.audit.list_recent() if entry.action in formal_actions) == sorted(
+        formal_actions
+    )
+
+
+def test_concurrent_submissions_use_same_record_across_connections(ctx, tmp_path, monkeypatch):
+    report = validate(ctx, fill(make_template(ctx, tmp_path)))
+    assert report.valid, report.issues
+    other = create_context(ctx.paths.root)
+    writer_entered = Event()
+    second_attempted_lock = Event()
+    release_writer = Event()
+    save = ctx.evaluations.save
+
+    def pause_first_writer(*args, **kwargs):
+        save(*args, **kwargs)
+        writer_entered.set()
+        assert release_writer.wait(timeout=5)
+
+    def witness_other_lock(_conn, _cursor, statement, *_args):
+        if statement == "BEGIN IMMEDIATE":
+            second_attempted_lock.set()
+
+    monkeypatch.setattr(ctx.evaluations, "save", pause_first_writer)
+    event.listen(other.database.engine, "before_cursor_execute", witness_other_lock)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(ctx.application.evaluate_workbook, report.import_id)
+            try:
+                assert writer_entered.wait(timeout=5)
+                second = executor.submit(other.application.evaluate_workbook, report.import_id)
+                assert second_attempted_lock.wait(timeout=5)
+                assert not second.done()
+            finally:
+                release_writer.set()
+            assert second.result(timeout=5) == first.result(timeout=5)
+        assert ctx.application.count_evaluations() == 1
+        assert len([entry for entry in ctx.audit.list_recent() if entry.action == "WORKBOOK_EVALUATION"]) == 1
+    finally:
+        other.database.dispose()
+
+
+def test_replays_historical_dedicated_batch_from_saved_audit(ctx, tmp_path):
+    path = fill(make_template(ctx, tmp_path))
+    report = validate(ctx, path)
+    assert report.valid, report.issues
+
+    # Reproduce a successful pre-fix batch using the old record/audit association.
+    result = ctx.application.evaluate(report.request)
+    with ctx.database.session() as session:
+        session.execute(
+            text("UPDATE import_batches SET status='evaluated' WHERE import_id=:batch"),
+            {"batch": report.import_id},
+        )
+        ctx.audit.append(
+            "WORKBOOK_EVALUATION",
+            "import_batch",
+            report.import_id,
+            {
+                "import_id": report.import_id,
+                "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "profile_id": GB29446_PROFILE_ID,
+                "evaluation_id": result.evaluation_id,
+            },
+            session=session,
+        )
+    path.unlink()
+
+    assert ctx.application.evaluate_workbook(report.import_id) == result
+    assert ctx.application.count_evaluations() == 1
+    assert ctx.application.delete_evaluation(result.evaluation_id)
+    with pytest.raises(ValueError, match="已删除或不存在"):
+        ctx.application.evaluate_workbook(report.import_id)
+    assert ctx.application.count_evaluations() == 0
 
 
 def test_prepare_keeps_batch_retryable(ctx, tmp_path):

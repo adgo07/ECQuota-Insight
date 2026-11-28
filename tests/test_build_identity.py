@@ -481,7 +481,6 @@ def test_readiness_message_classifies_reconciliation_outcomes(action: str, expec
 def test_application_and_excel_formal_paths_stop_before_engine_when_library_is_blocked(
     action: str, reason: str, message_kind: str
 ) -> None:
-    from types import SimpleNamespace
     from unittest.mock import Mock
 
     from uebench.application.facade import ApplicationFacade
@@ -520,7 +519,8 @@ def test_application_and_excel_formal_paths_stop_before_engine_when_library_is_b
         formal_evaluation_block=reconciliation.formal_evaluation_block_message,
     )
     importer = Mock()
-    importer.prepare.return_value = SimpleNamespace(request=request)
+    save = Mock()
+    importer.submit_for_evaluation.side_effect = lambda _import_id, evaluate: evaluate(request, save)
     facade = ApplicationFacade(
         standards=standards,
         evaluations=evaluations,
@@ -537,4 +537,4 @@ def test_application_and_excel_formal_paths_stop_before_engine_when_library_is_b
     standards.get_for_evaluation.assert_not_called()
     engine.evaluate.assert_not_called()
     evaluations.save.assert_not_called()
-    importer.mark_evaluated.assert_not_called()
+    save.assert_not_called()

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from uebench.application.facade import ApplicationFacade
 from uebench.application.package_reconciliation import PackageReconciliationService
+from uebench.application.self_check import locate_standard_package
 from uebench.application.services import EvaluationService
 from uebench.infrastructure.backup import BackupService
 from uebench.infrastructure.database import DatabaseManager
@@ -18,6 +19,14 @@ from uebench.infrastructure.repositories import AuditRepository, SqlEvaluationRe
 from uebench.infrastructure.word_report import WordReportWriter
 
 logger = logging.getLogger(__name__)
+
+
+def _bundled_package_directory() -> Path:
+    """解析当前源码检出或打包应用携带的标准库目录。"""
+    package = locate_standard_package()
+    if package is not None:
+        return package.parent
+    return Path(__file__).resolve().parent / "resources"
 
 
 @dataclass
@@ -59,7 +68,7 @@ def create_context(
     standards = SqlStandardRepository(database, audit)
     evaluations = SqlEvaluationRepository(database, audit)
     template_service = WorkbookTemplateService()
-    import_service = WorkbookImportService(database, audit, standards)
+    import_service = WorkbookImportService(database, audit, standards, evaluations=evaluations)
     export_service = WorkbookExportService(evaluations, audit)
     word_report_writer = WordReportWriter()
     backup_service = BackupService(paths, database, audit)
@@ -79,7 +88,11 @@ def create_context(
         package_service,
         data_version_key=_data_version_key,
     )
-    bundle_directory = bundled_package_directory or (Path(__file__).resolve().parent / "resources")
+    bundle_directory = (
+        bundled_package_directory
+        if bundled_package_directory is not None
+        else _bundled_package_directory()
+    ).resolve()
     enforce_readiness = (
         True if enforce_standard_library_readiness is None else enforce_standard_library_readiness
     )

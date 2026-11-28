@@ -1,8 +1,8 @@
 # HANDOFF — ECQuota 当前交接
 
-## 2026-11-18 焦炭 Stage D 当前状态
+## 2026-11-28 焦炭 Stage D 核验结论
 
-焦炭验收接续 [Stage D 验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。当前已核实签包、普通窗口键鼠、历史与 Word 导出、Microsoft Word 实排、126 项定向检查及 Windows 独立安装全链。接续核实同一运行源码的正式作业 `44320265653` 和最终文档 HEAD 的严格全量结果。同一运行源码的正式构建与严格全量通过、PR #41 合并后，焦炭支持状态生效为 SUPPORTED。水泥正式验收暂缓。
+GB 21342—2025 已完成 Stage D，状态为 **SUPPORTED**。正式评价范围为选煤和焦炭。配套包 `2026.11-published.1` 含选煤 r3 和焦炭 r2。正式 Windows 候选构建、严格全量及 Numeric 检查通过，PR #41 已合并。构建身份、工件哈希和验收范围见[验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。RS05 仍在进行，水泥 Stage D 暂缓，0.2.0 尚未正式发布。
 
 以下按日期保留前期记录。
 
