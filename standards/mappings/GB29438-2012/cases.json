@@ -1,0 +1,11 @@
+[
+  {"row":"polyoxymethylene-existing","value":"2799.9999999","expected":"3"},
+  {"row":"polyoxymethylene-existing","value":"2800","expected":"3"},
+  {"row":"polyoxymethylene-existing","value":"2800.0000001","expected":"超过限额"},
+  {"row":"polyoxymethylene-new","value":"2099.9999999","expected":"2"},
+  {"row":"polyoxymethylene-new","value":"2100","expected":"2"},
+  {"row":"polyoxymethylene-new","value":"2100.0000001","expected":"超过限额"},
+  {"row":"polyoxymethylene-advanced","value":"1999.9999999","expected":"1"},
+  {"row":"polyoxymethylene-advanced","value":"2000","expected":"1"},
+  {"row":"polyoxymethylene-advanced","value":"2000.0000001","expected":"超过限额"}
+]

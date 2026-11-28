@@ -1,0 +1,20 @@
+[
+  {"row": "formaldehyde-silver", "value": "679.9999999", "expected": "1"},
+  {"row": "formaldehyde-silver", "value": "680", "expected": "1"},
+  {"row": "formaldehyde-silver", "value": "680.0000001", "expected": "2"},
+  {"row": "formaldehyde-silver", "value": "699.9999999", "expected": "2"},
+  {"row": "formaldehyde-silver", "value": "700", "expected": "2"},
+  {"row": "formaldehyde-silver", "value": "700.0000001", "expected": "3"},
+  {"row": "formaldehyde-silver", "value": "739.9999999", "expected": "3"},
+  {"row": "formaldehyde-silver", "value": "740", "expected": "3"},
+  {"row": "formaldehyde-silver", "value": "740.0000001", "expected": "超过限额"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "614.9999999", "expected": "1"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "615", "expected": "1"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "615.0000001", "expected": "2"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "634.9999999", "expected": "2"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "635", "expected": "2"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "635.0000001", "expected": "3"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "669.9999999", "expected": "3"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "670", "expected": "3"},
+  {"row": "formaldehyde-iron-molybdenum", "value": "670.0000001", "expected": "超过限额"}
+]
