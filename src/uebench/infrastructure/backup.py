@@ -335,6 +335,75 @@ def _safe_member(name: str) -> bool:
     )
 
 
+class _ApplicationDataRestore:
+    """Keep originals for the files owned by this merge until it commits."""
+
+    def __init__(self, originals: Path) -> None:
+        self.originals = originals
+        self.directories: list[Path] = []
+        self.files: list[tuple[Path, Path, Path | None]] = []
+        self.created_directories: list[Path] = []
+        self.attempted_files: list[tuple[Path, Path | None]] = []
+
+    def prepare(self, restored_root: Path, target_root: Path) -> None:
+        if not restored_root.exists():
+            return
+        for source in (restored_root, *sorted(restored_root.rglob("*"))):
+            relative = source.relative_to(restored_root)
+            target = target_root / relative
+            if target.is_symlink() or target.resolve() != target:
+                raise RestoreSafetyError(f"恢复被拒绝：应用数据路径指向其他位置：{target}")
+            if source.is_dir():
+                if not target.exists():
+                    self.directories.append(target)
+                elif not target.is_dir():
+                    raise RestoreSafetyError(f"恢复被拒绝：应用数据目录与现有文件冲突：{target}")
+                continue
+            original = None
+            if target.exists():
+                if not target.is_file():
+                    raise RestoreSafetyError(f"恢复被拒绝：应用数据文件与现有路径冲突：{target}")
+                original = self.originals / restored_root.name / relative
+                original.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, original)
+            self.files.append((source, target, original))
+
+    def merge(self) -> None:
+        for directory in self.directories:
+            directory.mkdir()
+            self.created_directories.append(directory)
+        for source, target, original in self.files:
+            # copy2 can fail after truncating or partially writing its destination.
+            self.attempted_files.append((target, original))
+            shutil.copy2(source, target)
+
+    def rollback(self) -> list[Path]:
+        failed: list[Path] = []
+        for target, original in reversed(self.attempted_files):
+            try:
+                if original is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    shutil.copy2(original, target)
+            except OSError:
+                logger.exception("回滚应用数据文件失败：%s", target)
+                failed.append(target)
+        for directory in reversed(self.created_directories):
+            try:
+                directory.rmdir()
+            except OSError:
+                logger.exception("清除恢复时新增的目录失败：%s", directory)
+                failed.append(directory)
+        return failed
+
+    def discard_originals(self) -> None:
+        if self.originals.exists():
+            try:
+                shutil.rmtree(self.originals)
+            except OSError:
+                logger.warning("无法清理恢复前应用数据副本：%s", self.originals, exc_info=True)
+
+
 class BackupService:
     #: The rebuildable application subtrees: never core content of a safety
     #: backup, only ever added by an explicit full-environment backup.
@@ -544,20 +613,17 @@ class BackupService:
           rebuildable, and the startup legacy原文 cleanup already guarantees a
           live ``standards/`` tree stays free of full standard PDFs.
 
-        The pre-restore safety backup is a user-data (database) backup, for the
-        same reason: the only thing a restore overwrites irreversibly is the
-        database.
+        The pre-restore safety backup contains the database. Each application
+        file the merge can overwrite is separately copied before the switch.
 
         ECQ-RS05 M1 恢复链（顺序经过验证，不宜调换）::
 
             备份包校验 → 临时位置验证待恢复 SQLite（格式/完整性/身份/Schema）
             → 恢复期互斥 + 数据库排他条件（含 WAL/SHM 处理）→ 恢复前安全备份
-            → 原子切换 → 就地合并应用数据 → 重连并初始化/必要迁移
+            → 保全应用数据 → 原子切换 → 就地合并应用数据 → 重连并初始化/必要迁移
             → （门面层）标准库对账 → 界面刷新
 
-        **任何一步失败都不会破坏原数据库、不留半恢复状态、也不会被显示为成功**：
-        切换之前的失败原库一个字节都没动；切换之后的失败自动回滚成切换前的原库
-        并重新建立连接，最后以中文 ``RestoreSafetyError`` 抛出。
+        切换之后失败时分别回滚数据库和应用文件。回滚未完成时保留可用副本并报告原因。
         """
         manifest = self.validate(path)
         try:
@@ -616,7 +682,10 @@ class BackupService:
                     original_copy: Path | None = None
                     staged: Path | None = None
                     switched = False
+                    application_data = _ApplicationDataRestore(pre_restore.with_suffix(".files"))
                     try:
+                        for root_name in self.APPLICATION_DATA_ROOTS:
+                            application_data.prepare(temporary_path / root_name, getattr(self.paths, root_name))
                         # 原库自包含副本（排他条件已确认、WAL 已折叠），供切换之后失败时回滚。
                         original_copy = database_path.with_name(database_path.name + ".pre-restore-original")
                         # 候选库先落到目标**同目录**：跨卷 os.replace 在 Windows 上会失败。
@@ -638,22 +707,47 @@ class BackupService:
                         # Import workbooks and logs may be open in the running process, and
                         # the standards tree is rebuildable.  Merge in place rather than
                         # deleting locked files or a subtree this archive does not own.
-                        self._merge_application_data(temporary_path)
+                        application_data.merge()
                         self.database.reconnect()
                         self.database.initialize()
+                        self.audit.append(
+                            "BACKUP_RESTORE",
+                            "backup",
+                            str(path),
+                            {"backup_id": manifest["backup_id"], "scope": manifest["scope"]},
+                        )
                     except BaseException as exc:
-                        if staged is not None:
-                            staged.unlink(missing_ok=True)
                         if switched:
+                            rollback_errors: list[str] = []
                             try:
                                 self._rollback_database(original_copy, pre_restore)
                             except RestoreSafetyError as rollback_exc:
-                                raise rollback_exc from exc
-                            if isinstance(exc, RestoreSafetyError):
-                                raise
+                                rollback_errors.append(str(rollback_exc))
+                            except Exception:
+                                logger.exception("回滚数据库时发生异常")
+                                rollback_errors.append(
+                                    "恢复失败，且无法确认数据库已自动回滚。"
+                                    f"请勿继续写入，可用恢复前安全备份恢复：{pre_restore}"
+                                )
+                            failed_paths = application_data.rollback()
+                            if failed_paths:
+                                rollback_errors.append(
+                                    "恢复失败，且无法自动回滚以下应用数据路径："
+                                    + "、".join(str(path) for path in failed_paths)
+                                    + "。"
+                                )
+                                if application_data.originals.exists():
+                                    rollback_errors.append(f"恢复前文件副本保留于：{application_data.originals}")
+                            else:
+                                application_data.discard_originals()
+                            if rollback_errors:
+                                raise RestoreSafetyError(" ".join(rollback_errors)) from exc
                             raise RestoreSafetyError(
-                                "恢复失败：后续步骤未完成，已自动回滚为恢复前状态，原数据库未被修改。"
+                                "恢复失败：后续步骤未完成，数据库和应用数据已自动回滚。"
                             ) from exc
+                        application_data.discard_originals()
+                        if staged is not None:
+                            staged.unlink(missing_ok=True)
                         if original_copy is not None:
                             original_copy.unlink(missing_ok=True)
                         if isinstance(exc, RestoreSafetyError):
@@ -661,34 +755,19 @@ class BackupService:
                         raise RestoreSafetyError("恢复失败：原数据库未被修改。") from exc
                     # 切换与初始化都成功，回滚副本完成使命。
                     if original_copy is not None:
-                        original_copy.unlink(missing_ok=True)
+                        try:
+                            original_copy.unlink(missing_ok=True)
+                        except OSError:
+                            logger.warning("无法清理恢复前数据库副本：%s", original_copy, exc_info=True)
+                    application_data.discard_originals()
         except BaseException:
             # 无论在哪一步失败，本进程的连接都必须回到可用状态再抛出
             # （回滚路径自己已经重连过，这里是幂等兜底，保证每个出口一致）。
-            self.database.reconnect()
+            try:
+                self.database.reconnect()
+            except Exception:
+                logger.exception("恢复失败后无法重新连接数据库")
             raise
-        self.audit.append(
-            "BACKUP_RESTORE",
-            "backup",
-            str(path),
-            {
-                "backup_id": manifest["backup_id"],
-                # ``validate`` normalises this, including for historical
-                # archives written before the scope split.
-                "scope": manifest["scope"],
-            },
-        )
-
-    def _merge_application_data(self, temporary_path: Path) -> None:
-        """Merge the archive's application-data subtrees into the live directory (in place, additive only)."""
-
-        for root_name in self.APPLICATION_DATA_ROOTS:
-            restored_root = temporary_path / root_name
-            if not restored_root.exists():
-                continue
-            target_root = getattr(self.paths, root_name)
-            target_root.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(restored_root, target_root, dirs_exist_ok=True)
 
     def _rollback_database(self, original_copy: Path | None, pre_restore: Path) -> None:
         """切换之后任何一步失败：把活库恢复成切换前的原库，并重新建立连接。

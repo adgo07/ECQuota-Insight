@@ -116,16 +116,14 @@ def manifest_of(path: Path) -> dict:
         return json.loads(archive.read("manifest.json"))
 
 
-def gb29446_revision_of(path: Path) -> int:
+def standard_revisions_of(path: Path) -> set[tuple[str, str, int]]:
     with zipfile.ZipFile(path) as archive:
         definitions = [
             json.loads(archive.read(name))
             for name in archive.namelist()
             if name.startswith("definitions/") and name.endswith(".json")
         ]
-    revisions = [entry["rule_revision"] for entry in definitions if entry["id"] == GB29446]
-    assert len(revisions) == 1
-    return revisions[0]
+    return {(entry["id"], entry["version"], entry["rule_revision"]) for entry in definitions}
 
 
 def bundled_directory(tmp_path: Path, *entries: tuple[Path, str]) -> Path:
@@ -1223,12 +1221,20 @@ def test_archived_legacy_package_upgrades_to_pinned_package(context, tmp_path: P
     require_archived_old_package()
     old_manifest = manifest_of(OLD_PACKAGE)
     current_manifest = manifest_of(CURRENT_PACKAGE)
-    current_revision = gb29446_revision_of(CURRENT_PACKAGE)
+    old_revisions = standard_revisions_of(OLD_PACKAGE)
+    current_revisions = standard_revisions_of(CURRENT_PACKAGE)
     service = reconciler(context)
+
+    def installed_definitions():
+        return {
+            (item.id, item.version, item.rule_revision): item
+            for item in context.application.list_all_standards()
+        }
 
     old_directory = bundled_directory(tmp_path / "old", (OLD_PACKAGE, OLD_PACKAGE.name))
     assert service.reconcile(old_directory).action is ReconciliationAction.INSTALL
-    assert context.standards.get_published(GB29446).rule_revision == 1
+    before = installed_definitions()
+    assert before.keys() == old_revisions
 
     current_directory = bundled_directory(
         tmp_path / "current", (CURRENT_PACKAGE, CURRENT_PACKAGE.name)
@@ -1240,16 +1246,20 @@ def test_archived_legacy_package_upgrades_to_pinned_package(context, tmp_path: P
     assert outcome.installed_before.package_id == old_manifest["package_id"]
     assert outcome.installed_after is not None
     assert outcome.installed_after.package_id == current_manifest["package_id"]
-    # 现行修订加入，r1 仍然保留（历史评价必须可复算）。
-    assert context.standards.get_published(GB29446).rule_revision == current_revision
-    revisions = sorted(
-        item.rule_revision
-        for item in context.application.list_all_standards()
-        if item.id == GB29446
-    )
-    assert revisions == [1, current_revision], "升级必须新增现行修订而不是替换 r1"
-    assert len(context.application.list_all_standards()) == 49
-    assert len(context.application.list_package_history(5)) == 2
+    after = installed_definitions()
+    assert after.keys() == old_revisions | current_revisions
+    for identity in old_revisions - current_revisions:
+        assert after[identity] == before[identity], "历史规则定义必须保留"
+    for standard_id in (GB29446, "gb-21342-2025"):
+        old_identity, = [identity for identity in old_revisions if identity[0] == standard_id]
+        current_identity, = [identity for identity in current_revisions if identity[0] == standard_id]
+        assert old_identity != current_identity, "受测签包必须覆盖实际修订升级"
+        published = context.standards.get_published(standard_id)
+        assert published is not None
+        assert (published.id, published.version, published.rule_revision) == current_identity
+    assert {entry.package_id for entry in context.application.list_package_history(5)} == {
+        old_manifest["package_id"], current_manifest["package_id"],
+    }
 
 
 def test_reconciliation_without_package_service_is_unavailable(tmp_path: Path) -> None:
@@ -1387,6 +1397,43 @@ def test_restore_then_noop_still_passes_the_cleanup_gate(tmp_path: Path) -> None
             assert [
                 name for name in archive.namelist() if name.lower().endswith(".pdf")
             ], "历史备份的内容属于历史事实，不得被改写"
+    finally:
+        context.database.dispose()
+        close_logging()
+
+
+@pytest.mark.parametrize("layout", ["source", "bundle", "bundle-internal"])
+def test_restore_reuses_the_startup_library_for_formal_evaluation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    from .test_gb29446 import _request
+    from uebench.application.self_check import locate_public_key
+
+    require_pinned_packages()
+    if layout != "source":
+        bundle = tmp_path / "bundle"
+        resources_root = bundle if layout == "bundle" else bundle / "_internal"
+        resources = resources_root / "uebench" / "resources"
+        resources.mkdir(parents=True)
+        shutil.copy2(CURRENT_PACKAGE, resources / CURRENT_PACKAGE.name)
+        shutil.copy2(PUBLIC_KEY, resources / PUBLIC_KEY.name)
+        shutil.copytree(ROOT / "migrations", resources_root / "migrations")
+        monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+
+    context = create_context(tmp_path / "data", public_key_path=locate_public_key())
+    try:
+        reconcile_standard_package(context)
+        assert context.application.formal_evaluation_block_message() is None
+        standard = context.application.get_standard(GB29446)
+        request = _request(standard, "炼焦煤", process="重介", electricity="560", raw_coal="100")
+        original = context.application.evaluate(request)
+        backup = context.application.create_backup(tmp_path / "before-restore.uebackup")
+
+        context.application.restore_backup(backup)
+        assert context.application.formal_evaluation_block_message() is None
+        assert context.application.get_evaluation(original.evaluation_id) is not None
+        context.application.evaluate(request)
+        assert context.application.count_evaluations() == 2
     finally:
         context.database.dispose()
         close_logging()

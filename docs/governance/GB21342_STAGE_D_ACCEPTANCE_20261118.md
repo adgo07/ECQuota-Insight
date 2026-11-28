@@ -1,6 +1,6 @@
 # GB 21342—2025 Stage D 验收记录
 
-记录日期 2026-11-18。候选普通对标覆盖选煤与焦炭。已通过 Windows 原生 Qt 桌面、Microsoft Word 实开及 Windows 独立安装升级专项验收。候选已实施，正式构建与严格全量结果尚待核实。同一运行源码的正式构建与严格全量通过、PR #41 合并后，焦炭支持状态生效为 **SUPPORTED**。0.2.0 尚未发布，水泥正式验收继续暂缓。见 [PR #41](https://github.com/adgo07/ECQuota-Insight/pull/41)。
+记录日期 2026-11-18。候选普通对标覆盖选煤与焦炭。已通过 Windows 原生 Qt 桌面、Microsoft Word 实开及 Windows 独立安装升级专项验收。2026-11-28 复核正式构建、严格全量及 PR #41 合并记录，原批准条件均已满足，焦炭支持状态为 **SUPPORTED**。0.2.0 尚未发布，水泥正式验收继续暂缓。见 [PR #41](https://github.com/adgo07/ECQuota-Insight/pull/41)。
 
 ## 核对的源码身份
 
@@ -61,12 +61,21 @@
 
 证据工件 `UEBench-Installer-Diagnostics-8ea5a166cbc8dfc85a5585b0c0020385cecf1ef6` 包含机器摘要、安装及卸载日志。见 [Windows 独立安装验收证据](https://github.com/adgo07/ECQuota-Insight/actions/runs/44320245761/artifacts/14433849504)。
 
-## 待核实的交付门禁
+## 正式交付门禁复核（2026-11-28）
 
-| 项目 | 状态 | 收证要求 |
-|---|---|---|
-| 正式 Windows 候选构建 | 待核实 | 核对 [正式运行 44320265653](https://github.com/adgo07/ECQuota-Insight/actions/runs/44320265653) 的结论，并登记交付 EXE、安装包及配套包身份。 |
-| 严格全量及适用 CI | 待核实 | 核对与正式运行源码及最终文档 HEAD 对应的严格全量结果。 |
-| PR #41 合并 | 待办理 | 上述门禁通过后按 Owner 授权合并，焦炭支持状态生效为 SUPPORTED。 |
+| 项目 | 结果与证据 |
+|---|---|
+| 正式 Windows 候选构建 | `8ea5a166cbc8dfc85a5585b0c0020385cecf1ef6` 的 release-candidate 作业成功。[正式运行](https://github.com/adgo07/ECQuota-Insight/actions/runs/44320265653/job/134857034989) |
+| 严格全量和 Numeric | 最终 PR HEAD `24219641b30b618f83ad8380e328c283db37d235` 与候选仅差七份文档。[全量门禁](https://github.com/adgo07/ECQuota-Insight/actions/runs/44322599181)、[Numeric v1](https://github.com/adgo07/ECQuota-Insight/actions/runs/44322599430)、[N01-A](https://github.com/adgo07/ECQuota-Insight/actions/runs/44322599177) 均成功。 |
+| 主线合并 | 合并提交 `0507e2b807d4e64897ff53ec5e3bb90d196fed36` 与最终 PR HEAD 的 Git tree 均为 `f8ed716c90b15fa5aa2ed87b01dcc406b16cea05`。[PR #41](https://github.com/adgo07/ECQuota-Insight/pull/41) |
 
-在本记录续录正式门禁证据和结论。历史阶段详见 [Stage C 实施记录](GB21342_PRODUCT_IMPLEMENTATION_20261117.md)。
+正式工件取自 [UEBench-Candidate-0.2.0-rc-8ea5a16-win-x64](https://github.com/adgo07/ECQuota-Insight/actions/runs/44320265653/artifacts/14439575395)。复核 SHA256 如下。
+
+| 工件 | SHA256 |
+|---|---|
+| GitHub 工件 ZIP | `a94fce32fa1c9340905799e5bd83511154c52010c3e7cfca6ee16b99e67a433a` |
+| 便携包内 UEBench.exe | `844ca6d604ed5bc798f79f993d57c37bbdc6731e035117e7a4efedc8f532115f` |
+| UEBench-Setup-0.2.0-rc-8ea5a16-x64.exe | `26aee5d8c1fa667adf8fe17733475059683b28c547b2d4ddb0621be0489073ae` |
+| 配套标准包 2026.11-published.1 | `f649e085941b41e3c942c37038ab41d582797cf0473d49a26c860b1b9d609b2f` |
+
+此前的产品实施过程见 [Stage C 实施记录](GB21342_PRODUCT_IMPLEMENTATION_20261117.md)。

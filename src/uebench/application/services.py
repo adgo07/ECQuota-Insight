@@ -15,6 +15,7 @@ from uebench.domain.models import (
 )
 
 from .evaluation_support import evaluation_support_label, supports_formal_evaluation
+from .ports import EvaluationWriter
 from .record_query import RecordPage
 
 
@@ -149,7 +150,11 @@ class EvaluationService:
         standard = self._resolve_standard(request)
         return self._calculate(request, standard)
 
-    def evaluate(self, request: EvaluationRequest) -> EvaluationResult:
+    def evaluate(
+        self,
+        request: EvaluationRequest,
+        save: EvaluationWriter | None = None,
+    ) -> EvaluationResult:
         """Formal evaluation: the only path that writes an evaluation record.
 
         It is gated by the application-layer formal-scope registry
@@ -180,18 +185,21 @@ class EvaluationService:
             from .coke_records import require_complete, IncompleteCokeEvaluationError, COMPLETE_GRADES
 
             if result.results[0].grade not in COMPLETE_GRADES:
-                raise IncompleteCokeEvaluationError("焦炭结果尚未完整判级，未生成记录", preview_result=result)
+                raise IncompleteCokeEvaluationError(
+                    "焦炭结果尚未完整判级，未生成记录", preview_result=result, rule_snapshot=standard
+                )
             require_complete(request, result, standard)
         if request.standard_id == "gb-16780-2021":
             from .gb16780 import require_complete
 
             require_complete(request, result, standard)
         try:
-            self.evaluations.save(request, result, standard)
+            writer = self.evaluations.save if save is None else save
+            writer(request, result, standard)
         except Exception as exc:
             if request.standard_id == "gb-21342-2025":
                 from .coke_records import CokeRecordSaveError
 
-                raise CokeRecordSaveError(preview_result=result) from exc
+                raise CokeRecordSaveError(preview_result=result, rule_snapshot=standard) from exc
             raise
         return result

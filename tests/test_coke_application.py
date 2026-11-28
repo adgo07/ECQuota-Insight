@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 from contextlib import contextmanager
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from uebench.application.evaluation_support import development_evaluation_scope, supports_formal_evaluation, SUPPORTED_EVALUATION_STANDARD_IDS
 from uebench.coke_candidate import isolated_coke_context, prepare_isolated_root, STANDARD_ID
@@ -117,7 +118,8 @@ def test_required_product_metadata_errors_are_inline(window, key, label):
     assert window.calculate_button.isEnabled()
 
 
-def test_flow_mode_real_main_application_ignores_hidden_totals_and_syncs_oven(window):
+@pytest.mark.parametrize("snapshot_state", ["matching", "stale", "unreadable"])
+def test_flow_mode_real_main_application_ignores_hidden_totals_and_syncs_oven(window, monkeypatch, snapshot_state):
     form = window.coke_form
     oven = form.choices["oven_type"]
     oven.setCurrentIndex(oven.findData("stamp_charging"))
@@ -128,17 +130,46 @@ def test_flow_mode_real_main_application_ignores_hidden_totals_and_syncs_oven(wi
     form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))
     flows = form.flows_form
     flows.add()
-    for column,value in ((0,"processing_energy_kgce"),(1,"electricity"),(3,"kWh")):
+    for column,value in ((0,"processing_energy_kgce"),(1,"electricity"),(3,"MWh")):
         combo = flows.table.cellWidget(0,column)
         combo.setCurrentIndex(combo.findData(value))
-    flows.table.item(0,2).setText("1000")
+    flows.table.item(0,2).setText("1")
     for key,box in flows.zeros.items():
         box.setChecked(key != "processing_energy_kgce")
     form.fields["dry_coke_output_t"].setText("2")
+    app = window.context.application
+    load = app.get_evaluation
+    if snapshot_state != "matching":
+        window.current_standard = window.current_standard.model_copy(update={
+            "corrections": [*window.current_standard.corrections, "合成过期元数据"],
+        })
+    if snapshot_state == "unreadable":
+        def unavailable(_):
+            raise IOError("合成读回失败")
+
+        monkeypatch.setattr(app, "get_evaluation", unavailable)
     window.calculate_button.click()
-    result = window.context.application.get_evaluation(window.last_result_id)[1]
+    result = load(window.last_result_id)[1]
     assert str(result.results[0].actual_value) == "61.4500"
-    assert "0.1229" in form.details.toPlainText()
+    assert form.export_word.isEnabled()
+    assert "已生成一条对标记录" in form.notice.text()
+    if snapshot_state == "unreadable":
+        assert "能流折标依据暂时无法读取" in form.details.toPlainText()
+    else:
+        assert "1 MWh × (1000 kWh/MWh) × 0.1229 kgce/kWh = 122.9000 kgce" in form.details.toPlainText()
+
+
+def test_standard_limits_follow_selected_standard(window):
+    standards = window.standard_table
+    indicator_table = window.standard_indicator_table
+    coal = ("gb-29446-2019", "选煤企业类型", ["炼焦煤", "动力煤"])
+    coke = (STANDARD_ID, "焦炭产品类型", ["顶装焦炉焦炭", "捣固焦炉焦炭"])
+    for standard_id, header, products in (coal, coke, coal):
+        row = next(row for row in range(standards.rowCount())
+                   if standards.item(row, 0).data(Qt.ItemDataRole.UserRole) == standard_id)
+        standards.selectRow(row)
+        assert indicator_table.horizontalHeaderItem(0).text() == header
+        assert [indicator_table.item(i, 0).text() for i in range(indicator_table.rowCount())] == products
 
 
 def test_development_scope_restores_after_exception_and_never_changes_formal_set():

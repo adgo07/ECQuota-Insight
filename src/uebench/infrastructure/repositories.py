@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import nullcontext
 from datetime import date, datetime, timezone
 
 from sqlalchemy import desc, func, select, or_
+from sqlalchemy.orm import Session
 from uebench.application.record_query import RecordListItem, RecordPage, saved_record_projection
 
 from uebench.domain.models import (
@@ -294,12 +296,15 @@ class SqlEvaluationRepository:
         request: EvaluationRequest,
         result: EvaluationResult,
         standard_snapshot: StandardDefinition,
+        *,
+        session: Session | None = None,
     ) -> None:
         from uebench.domain.cement_history import HistoricalCementRequest, HistoricalCementStandard
         if isinstance(request, HistoricalCementRequest) or isinstance(standard_snapshot, HistoricalCementStandard):
             raise ValueError("历史水泥快照只读，不能重新保存或转换")
-        with self.database.session() as session:
-            session.add(
+        transaction = self.database.session() if session is None else nullcontext(session)
+        with transaction as target_session:
+            target_session.add(
                 EvaluationRow(
                     evaluation_id=result.evaluation_id,
                     created_at=result.evaluated_at,
@@ -319,7 +324,7 @@ class SqlEvaluationRepository:
                 "evaluation",
                 result.evaluation_id,
                 {"standard_number": result.standard_number, "product_id": result.product_id},
-                session=session,
+                session=target_session,
             )
 
     def get(self, evaluation_id: str) -> tuple[EvaluationRequest, EvaluationResult, StandardDefinition] | None:

@@ -57,11 +57,18 @@ class CokeForm(CokePreviewPage):
             inputs={}, organization_name=name, notes=period,
             coke_payload=input_payload(assessment, flow_result=self.flow_result))
 
-    def display_saved_result(self, result):
+    def display_saved_result(self, result, request, snapshot):
         saved = _saved_namespace(result.coke_payload["assessment"])
         saved.numeric_profile_id = result.numeric_profile_id
         saved.numeric_contract_version = result.numeric_contract_version
-        self.show_result(saved)
+        flows = request.coke_payload.get("flows")
+        if snapshot is None:
+            self.show_result(saved, None, {})
+            if flows:
+                self.details.append("能流折标依据暂时无法读取。")
+        else:
+            flow_reference = (snapshot.coke_rule_parameters or {}).get("flow_reference", {})
+            self.show_result(saved, flows, flow_reference)
 
     def locate_error(self, message):
         from uebench.domain.gb21342 import LABELS

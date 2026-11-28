@@ -140,12 +140,12 @@ def test_audit_failure_rolls_back_record(tmp_path, monkeypatch):
     context.database.dispose()
 
 
-def flow_sample():
+def flow_sample(energy_id="electricity", quantity="1000", unit="kWh", dry_output="2"):
     from uebench.domain.coke_flows import CokeFlow, aggregate_flows, COMPONENTS
     from uebench.application.coke_records import decode_input
     request, snapshot = sample()
-    flows = aggregate_flows([CokeFlow("raw-1", COMPONENTS[1], "electricity", "1000", "kWh")], zero_components=[k for k in COMPONENTS if k != COMPONENTS[1]])
-    assessment = replace(decode_input(request.coke_payload), energy=flows.energy_input("2", "included_or_not_external"))
+    flows = aggregate_flows([CokeFlow("raw-1", COMPONENTS[1], energy_id, quantity, unit)], zero_components=[k for k in COMPONENTS if k != COMPONENTS[1]])
+    assessment = replace(decode_input(request.coke_payload), energy=flows.energy_input(dry_output, "included_or_not_external"))
     request.coke_payload = input_payload(assessment, flow_result=flows)
     return request, snapshot
 
@@ -171,6 +171,45 @@ def test_flows_record_saved_readback_and_report(tmp_path, monkeypatch):
         assert context.application.query_evaluations().items[0].period == request.notes
     finally:
         context.database.dispose()
+
+
+def test_legacy_flow_report_reads_cross_unit_basis_without_current_rules(monkeypatch):
+    from hashlib import sha256
+    from uebench.application import coke_records
+    from uebench.application.coke_reporting import build_coke_report_view
+    from uebench.domain import coke_flows
+
+    request, snapshot = flow_sample("electricity", "1", "MWh")
+    result = calculate_record(request, snapshot)
+    version, calculator, rule, _, source = next(
+        identity for identity in coke_records.READABLE_IDENTITIES if identity[0] == "gb21342-record-v1"
+    )
+    request.coke_payload["version"] = version
+    flows = request.coke_payload["flows"]
+    flows["version"] = "gb21342-flows-unpublished-v1"
+    flows["rows"][0].pop("conversion_trace")
+    snapshot.coke_rule_parameters = None
+    snapshot.corrections = [f"gb21342-calculator-adoption:{calculator}:{rule}:{source}"]
+    result.rule_snapshot_sha256 = coke_records.snapshot_hash(snapshot)
+    result.calculator_version = calculator
+    payload = result.coke_payload
+    payload.pop("rule_parameters_sha256")
+    payload["version"] = version
+    payload["assessment"].update(calculator_version=calculator, rule_revision=rule)
+    raw_request = json.dumps(request.coke_payload, sort_keys=True, ensure_ascii=False)
+    payload["input_sha256"] = sha256(raw_request.encode()).hexdigest()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("历史报告不得依赖当前计算器或换算参数")
+
+    monkeypatch.setattr(coke_flows, "aggregate_flows", forbidden)
+    monkeypatch.setattr(coke_flows, "verified_flow_reference_payload", forbidden)
+    monkeypatch.setattr(coke_records, "assess_coke", forbidden)
+    view = build_coke_report_view(request, result, snapshot)
+    assert any(
+        field.value == "1 MWh × (1000 kWh/MWh) × 0.1229 kgce/kWh = 122.9000 kgce"
+        for field in view.lines[0].inputs
+    )
 
 
 @pytest.mark.parametrize("change", ["quantity", "coefficient", "source", "total", "assessment", "version"])
@@ -242,14 +281,20 @@ def test_historical_unknown_or_mismatched_identity_rejected(change):
         require_complete(request, result, snapshot, historical=True)
 
 
-def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("energy_id", "quantity", "unit", "equation"), [
+    ("electricity", "1000", "kWh", "1000 kWh × 0.1229 kgce/kWh = 122.9000 kgce"),
+    ("electricity", "1", "MWh", "1 MWh × (1000 kWh/MWh) × 0.1229 kgce/kWh = 122.9000 kgce"),
+    ("dry_clean_coal", "1", "t", "1 t × (1000 kg/t) × 1.0143 kgce/kg = 1014.3000 kgce"),
+    ("heat", "1", "GJ", "1 GJ × (1000 MJ/GJ) × 0.03412 kgce/MJ = 34.12000 kgce"),
+])
+def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch, energy_id, quantity, unit, equation):
     from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
     from uebench.bootstrap import create_context
     from uebench.ui.main_window import MainWindow
     from uebench.application import coke_records
     from docx import Document
     app = QApplication.instance() or QApplication([])
-    request, snapshot = flow_sample()
+    request, snapshot = flow_sample(energy_id, quantity, unit, dry_output="20")
     result = calculate_record(request, snapshot)
     context = create_context(tmp_path / "desktop", enforce_standard_library_readiness=False)
     context.evaluations.save(request, result, snapshot)
@@ -272,12 +317,13 @@ def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch
         assert "1级" in detail.result_content.toPlainText()
         text = detail.input_content.toPlainText()
         assert "原料煤携带有效能量" in text and "统计期" in detail.result_content.toPlainText()
-        assert "表A.2" in text
+        assert equation in text
         detail.export_button.click()
         assert filenames == ["焦炭能耗对标报告.docx"]
         document = Document(target)
         content = "\n".join(p.text for p in document.paragraphs) + str([[c.text for c in row.cells] for t in document.tables for row in t.rows])
         assert "焦炭能耗对标报告" in content and "原料煤携带有效能量" in content
+        assert equation in content
     finally:
         win.close()
         context.database.dispose()

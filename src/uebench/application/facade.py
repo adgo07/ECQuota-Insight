@@ -278,21 +278,10 @@ class ApplicationFacade:
         return self._import.commit(import_id)
 
     def evaluate_workbook(self, import_id: str) -> EvaluationResult:
-        """Formal Excel evaluation use case.
-
-        This is the reference-standard entry point: the adapter supplies a
-        canonical request, the application layer re-verifies source integrity,
-        and formal calculation still happens in ``EvaluationService`` (and
-        therefore in the shared engine).  The batch only advances to
-        ``evaluated`` after the evaluation and its record succeed, so a failed
-        attempt stays retryable.
-        """
+        """Evaluate a validated workbook through the shared formal use case."""
         if self._import is None:
             raise RuntimeError("Excel导入服务未配置")
-        draft = self._import.prepare(import_id)
-        result = self._evaluation.evaluate(draft.request)
-        self._import.mark_evaluated(import_id, result.evaluation_id)
-        return result
+        return self._import.submit_for_evaluation(import_id, self._evaluation.evaluate)
 
     def export_evaluation(self, evaluation_id: str, path: Path) -> Path:
         if self._export is None:

@@ -6,6 +6,64 @@ from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import LABELS
 
 
+# 早期能流快照没有规则参数。此表来自保存版本的换算定义。
+_LEGACY_UNIT_CONVERSIONS = (
+    ("t", "kg", "1000"), ("kg", "t", "0.001"), ("tce", "kgce", "1000"),
+    ("MWh", "kWh", "1000"), ("GJ", "MJ", "1000"),
+)
+_LEGACY_FLOW_NAMES = {
+    "dry_clean_coal": "干洗精煤", "dry_coke": "干全焦", "coal_tar": "高温煤焦油（干基）",
+    "crude_benzene": "粗苯", "coke_oven_gas": "焦炉煤气", "blast_furnace_gas": "高炉煤气",
+    "converter_gas": "转炉煤气", "natural_gas": "天然气", "diesel": "柴油", "gasoline": "汽油",
+    "electricity": "电力（当量值）", "heat": "热力（当量值）", "fresh_water": "新水", "soft_water": "软化水",
+    "compressed_air": "压缩空气", "oxygen": "氧气", "nitrogen_byproduct": "氮气（做副产品）",
+    "nitrogen_main": "氮气（做主产品）",
+    "saturated_steam": "饱和蒸汽", "superheated_steam": "过热蒸汽", "standard_coal": "已折标能流",
+}
+
+
+def coke_flow_report_fields(flows, flow_reference):
+    """投影保存时能流、单位换算与折标依据。"""
+    if not flows:
+        return ()
+    conversion_rows = flow_reference.get("unit_conversions", _LEGACY_UNIT_CONVERSIONS)
+    conversions = {(source, target): factor for source, target, factor in conversion_rows}
+    references = flow_reference.get("references", {})
+    fields = []
+    for row in flows["rows"]:
+        flow = row["flow"]
+        energy_id = flow["energy_id"]
+        name = references.get(energy_id, (_LEGACY_FLOW_NAMES.get(energy_id, "其他能源或工质"),))[0]
+        label = f"{LABELS[flow['component']]} · {name}"
+        quantity = f"{flow['quantity']} {flow['unit']}"
+        if row["energy_kgce"] is None:
+            value = row["reason"] or "折标量待确定"
+        else:
+            coefficient_unit = row["coefficient_unit"]
+            base = coefficient_unit.removeprefix("kgce/")
+            factor = conversions.get((flow["unit"], base))
+            if flow["unit"] == base:
+                value = f"{quantity} × {row['coefficient']} {coefficient_unit} = {row['energy_kgce']} kgce"
+            elif factor is not None:
+                value = (f"{quantity} × ({factor} {base}/{flow['unit']}) × "
+                         f"{row['coefficient']} {coefficient_unit} = {row['energy_kgce']} kgce")
+            else:
+                value = f"{quantity}；折标量 {row['energy_kgce']} kgce；换算依据未记录"
+        fields.append(ReportField("", label, value, ""))
+        if row["coefficient_source"]:
+            fields.append(ReportField("", "系数来源", row["coefficient_source"], ""))
+        trace = row.get("conversion_trace")
+        if trace:
+            fields.extend((
+                ReportField("", trace["method"], trace["input_value"], trace["input_unit"]),
+                ReportField("", "实测折标换算",
+                            f"{trace['input_value']} {trace['input_unit']} ÷ "
+                            f"{trace['denominator_kj_per_kgce']} kJ/kgce = {trace['coefficient']} {row['coefficient_unit']}", ""),
+                ReportField("", "换算依据", trace["basis"], ""),
+            ))
+    return tuple(fields)
+
+
 @dataclass(frozen=True)
 class CokeReportView(CementReportView):
     """焦炭保存快照的报告视图。"""
@@ -50,26 +108,8 @@ def build_coke_report_view(request, result, snapshot):
         match = level["matched"]
         calculations.append(GRADE_LABELS[Grade(level["grade"])]+"："+("待确定" if match is None else "满足" if match else "不满足")
                             + ("；"+"；".join(level["undetermined_reasons"]) if level["undetermined_reasons"] else ""))
-    flows = request.coke_payload.get("flows")
-    if flows:
-        # v2名称取保存参数；旧v1采用固定展示字典，不随当前系数表改名。
-        legacy_names = {"dry_clean_coal":"干洗精煤", "dry_coke":"干全焦", "coal_tar":"高温煤焦油（干基）",
-                        "crude_benzene":"粗苯", "coke_oven_gas":"焦炉煤气", "blast_furnace_gas":"高炉煤气",
-                        "converter_gas":"转炉煤气", "natural_gas":"天然气", "diesel":"柴油", "gasoline":"汽油",
-                        "electricity":"电力（当量值）", "heat":"热力（当量值）", "fresh_water":"新水", "soft_water":"软化水",
-                        "compressed_air":"压缩空气", "oxygen":"氧气", "nitrogen_byproduct":"氮气（做副产品）", "nitrogen_main":"氮气（做主产品）"}
-        saved_references = (snapshot.coke_rule_parameters or {}).get("flow_reference", {}).get("references", {})
-        for row in flows["rows"]:
-            flow = row["flow"]
-            name = saved_references.get(flow["energy_id"], (legacy_names.get(flow["energy_id"], "蒸汽或其他能流"),))[0]
-            inputs.append(field(LABELS[flow["component"]]+" · "+name,
-                f"{flow['quantity']} {flow['unit']} × {row['coefficient']} {row['coefficient_unit']} = {row['energy_kgce']} kgce"))
-            inputs.append(field("系数来源",row["coefficient_source"]))
-            trace = row.get("conversion_trace")
-            if trace:
-                inputs.append(field(trace["method"], trace["input_value"], trace["input_unit"]))
-                inputs.append(field("实测折标换算", f"{trace['expression']} = {trace['coefficient']} {row['coefficient_unit']}"))
-                inputs.append(field("换算依据", trace["basis"]))
+    flow_reference = (snapshot.coke_rule_parameters or {}).get("flow_reference", {})
+    inputs.extend(coke_flow_report_fields(request.coke_payload.get("flows"), flow_reference))
     oven = "顶装焦炉" if values["oven_type"] == "top_charging" else "捣固焦炉"
     basis = ("GB 21342—2025 §4表1、§5.3表2、§6.1.1及§6.2式（3）",)
     return CokeReportView(result.evaluation_id,"焦炭能耗对标报告",information,

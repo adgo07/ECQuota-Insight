@@ -49,18 +49,6 @@ def configure_application_font(application: "QApplication") -> None:  # noqa: F8
             return
 
 
-def bundled_package_directory() -> Path:
-    """返回当前软件携带的标准库目录。
-
-    PyInstaller 会把发布包收集到 uebench/resources。源码运行时则从仓库
-    release/standard-packages 读取，便于开发版与无头自检使用同一对账规则。
-    """
-    from .application.self_check import locate_standard_package
-
-    package = locate_standard_package()
-    if package is not None:
-        return package.parent
-    return Path(__file__).resolve().parent / "resources"
 def reconcile_standard_package(context, bundled_directory: Path | None = None):
     """ECQ-RS05 启动对账：每次正常启动都比对内置包与已安装包（原一次性初始化）。
 
@@ -71,9 +59,7 @@ def reconcile_standard_package(context, bundled_directory: Path | None = None):
     真正的 I/O / 校验异常会向上传播（``StandardPackageService.install`` 已保证
     失败回滚、不留半安装状态），由调用方决定如何提示。
     """
-    return context.application.reconcile_standard_library(
-        bundled_directory or bundled_package_directory()
-    )
+    return context.application.reconcile_standard_library(bundled_directory)
 
 
 # ---------------------------------------------------------------------------

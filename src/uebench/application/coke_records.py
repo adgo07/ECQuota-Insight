@@ -34,16 +34,18 @@ COMPLETE_GRADES = {Grade.LEVEL_1, Grade.LEVEL_2, Grade.LEVEL_3, Grade.NOT_QUALIF
 
 class IncompleteCokeEvaluationError(ValueError):
     """单次计算结果可供显示，但尚不能形成记录。"""
-    def __init__(self, message, *, preview_result):
+    def __init__(self, message, *, preview_result, rule_snapshot):
         super().__init__(message)
         self.preview_result = preview_result
+        self.rule_snapshot = rule_snapshot
 
 
 class CokeRecordSaveError(RuntimeError):
     """计算已完成但记录事务失败；携带预览，异常cause供技术日志追踪。"""
-    def __init__(self, *, preview_result):
+    def __init__(self, *, preview_result, rule_snapshot):
         super().__init__("保存失败，未生成记录，可重试。")
         self.preview_result = preview_result
+        self.rule_snapshot = rule_snapshot
 
 
 def candidate_snapshot(base_definition):

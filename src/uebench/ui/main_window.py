@@ -727,7 +727,7 @@ class MainWindow(QMainWindow):
         self.standard_detail_label = QLabel("")
         self.standard_requirements_notice = QLabel("")
         self.standard_indicator_table = QTableWidget(0, 6)
-        self.standard_indicator_table.setHorizontalHeaderLabels(["选煤企业类型", "指标", "单位", "1级上限", "2级上限", "3级上限"])
+        self.standard_indicator_table.setHorizontalHeaderLabels(["产品类型", "指标", "单位", "1级上限", "2级上限", "3级上限"])
         self._configure_table(self.standard_indicator_table)
         self.standard_indicator_table.horizontalHeader().setStretchLastSection(False)
         self.standard_indicator_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -1569,6 +1569,10 @@ class MainWindow(QMainWindow):
             self.refresh_formal_evaluation_readiness()
             return
         self.standard_detail_title.setText(f"{standard.number} {standard.title}")
+        self.standard_indicator_table.horizontalHeaderItem(0).setText({
+            GB29446_STANDARD_ID: "选煤企业类型",
+            "gb-21342-2025": "焦炭产品类型",
+        }.get(standard.id, "产品类型"))
         state = next((self.standard_table.item(row, 2).text() for row in range(self.standard_table.rowCount())
                       if self.standard_table.item(row, 0).data(Qt.ItemDataRole.UserRole) == standard.id), "")
         self.standard_metadata.setText(f"标准编号：{standard.number}\n标准名称：{standard.title}\n标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
@@ -2633,7 +2637,7 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "预览完成" if is_preview else "计算完成", message)
 
     def _calculate_coke(self, request=None):
-        from uebench.application.coke_records import IncompleteCokeEvaluationError, CokeRecordSaveError
+        from uebench.application.coke_records import IncompleteCokeEvaluationError, CokeRecordSaveError, snapshot_hash
         form = self.coke_form
         try:
             request = request or form.collect_request(self._selection_mode())
@@ -2645,12 +2649,12 @@ class MainWindow(QMainWindow):
             form.export_word.setEnabled(False)
             result = self.context.application.evaluate(request)
         except IncompleteCokeEvaluationError as exc:
-            form.display_saved_result(exc.preview_result)
+            form.display_saved_result(exc.preview_result, request, exc.rule_snapshot)
             form.notice.setText("预览完成，待确定或不适用，尚未生成记录。" + str(exc))
             return
         except CokeRecordSaveError as exc:
             _LOGGER.exception("焦炭记录保存失败，保留本次计算预览")
-            form.display_saved_result(exc.preview_result)
+            form.display_saved_result(exc.preview_result, request, exc.rule_snapshot)
             form.notice.setText("保存失败，未生成记录，可重试。")
             self.evaluation_scroll.ensureWidgetVisible(form.notice)
             return
@@ -2667,12 +2671,23 @@ class MainWindow(QMainWindow):
             form.details.clear()
             form.notice.setText("计算或保存失败，尚未生成记录，请重试。")
             return
-        form.display_saved_result(result)
         self.last_result_id = result.evaluation_id
         self._coke_saved_request = fingerprint
         form.view_record.setEnabled(True)
         form.export_word.setEnabled(True)
         form.notice.setText("最高等级已确定，已生成一条对标记录。")
+        snapshot = self.current_standard
+        if request.coke_payload.get("flows") and (
+            snapshot is None or snapshot_hash(snapshot) != result.rule_snapshot_sha256
+        ):
+            snapshot = None
+            try:
+                record = self.context.application.get_evaluation(result.evaluation_id)
+                if record is not None:
+                    request, _, snapshot = record
+            except Exception:
+                _LOGGER.exception("焦炭已保存能流依据读取失败：%s", result.evaluation_id)
+        form.display_saved_result(result, request, snapshot)
         self.mark_records_dirty()
         self.refresh_home()
         self.evaluation_scroll.ensureWidgetVisible(form.notice)
