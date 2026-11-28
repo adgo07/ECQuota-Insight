@@ -1,0 +1,47 @@
+[
+  {
+    "row": "liquid-ac",
+    "value": "12950",
+    "expected": "1"
+  },
+  {
+    "row": "liquid-ac",
+    "value": "13000.0000001",
+    "expected": "3"
+  },
+  {
+    "row": "liquid-comprehensive-ac",
+    "value": "13701",
+    "expected": "超过限额"
+  },
+  {
+    "row": "ingot-comprehensive-ac",
+    "value": "13400",
+    "expected": "2"
+  },
+  {
+    "row": "ingot-comprehensive-energy",
+    "value": "1720",
+    "expected": "3"
+  },
+  {
+    "row": "bayer-process",
+    "value": "360",
+    "expected": "2"
+  },
+  {
+    "row": "bayer-comprehensive",
+    "value": "340",
+    "expected": "1"
+  },
+  {
+    "row": "other-process",
+    "value": "650",
+    "expected": "3"
+  },
+  {
+    "row": "other-comprehensive",
+    "value": "700.0000001",
+    "expected": "超过限额"
+  }
+]

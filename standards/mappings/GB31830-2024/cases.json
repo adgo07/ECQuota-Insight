@@ -1,0 +1,20 @@
+[
+  {"row": "tdi", "value": "339.9999999", "expected": "1"},
+  {"row": "tdi", "value": "340", "expected": "1"},
+  {"row": "tdi", "value": "340.0000001", "expected": "2"},
+  {"row": "tdi", "value": "499.9999999", "expected": "2"},
+  {"row": "tdi", "value": "500", "expected": "2"},
+  {"row": "tdi", "value": "500.0000001", "expected": "3"},
+  {"row": "tdi", "value": "949.9999999", "expected": "3"},
+  {"row": "tdi", "value": "950", "expected": "3"},
+  {"row": "tdi", "value": "950.0000001", "expected": "超过限额"},
+  {"row": "mdi", "value": "174.9999999", "expected": "1"},
+  {"row": "mdi", "value": "175", "expected": "1"},
+  {"row": "mdi", "value": "175.0000001", "expected": "2"},
+  {"row": "mdi", "value": "179.9999999", "expected": "2"},
+  {"row": "mdi", "value": "180", "expected": "2"},
+  {"row": "mdi", "value": "180.0000001", "expected": "3"},
+  {"row": "mdi", "value": "189.9999999", "expected": "3"},
+  {"row": "mdi", "value": "190", "expected": "3"},
+  {"row": "mdi", "value": "190.0000001", "expected": "超过限额"}
+]

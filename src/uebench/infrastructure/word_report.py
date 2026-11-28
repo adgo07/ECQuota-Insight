@@ -25,6 +25,39 @@ def _row(table, field: ReportField) -> None:
 class WordReportWriter:
     """创建文件时先写同目录临时文件，成功后原子替换目标。"""
 
+    def write_industry(self, snapshot, path: Path) -> Path:
+        from docx import Document
+
+        from docx.shared import Cm, Pt
+
+        document = Document()
+        section = document.sections[0]
+        section.top_margin = section.bottom_margin = Cm(1.7)
+        document.styles["Normal"].paragraph_format.space_after = Pt(3)
+        heading = document.styles["Heading 2"].paragraph_format
+        heading.space_before, heading.space_after = Pt(6), Pt(2)
+        document.add_heading("能耗限额指标试算", 0)
+        document.add_paragraph(f"{snapshot.standard_number}　{snapshot.title}")
+        for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):
+            if value:
+                document.add_paragraph(f"{label}：{value}")
+        if snapshot.edition_note:
+            document.add_paragraph(snapshot.edition_note)
+        if snapshot.period_note:
+            document.add_paragraph(snapshot.period_note)
+        for item in snapshot.results:
+            document.add_heading(f"{item.label} · {item.metric}", level=2)
+            document.add_paragraph(f"{item.actual_text} {item.unit}　{item.grade}")
+            limits = item.limits_text()
+            document.add_paragraph(f"限额（{item.unit}）：{limits}")
+            if snapshot.format_version != "uebench.industry.1":
+                if reason := item.inputs.get("待补或待核"):
+                    document.add_paragraph(f"待补或待核：{reason}")
+            elif item.inputs:
+                document.add_paragraph("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
+            document.add_paragraph(f"{item.reference}　{item.basis}")
+        return self._save(document, path)
+
     def write(self, view: ReportView | CementReportView, path: Path) -> Path:
         if isinstance(view, CementReportView):
             from .cement_word_report import write_cement_report
@@ -112,6 +145,10 @@ class WordReportWriter:
         # 历史记录不得宣称原评价已采用后来批准的映射。
         document.add_paragraph(view.mapping_adoption)
 
+        return self._save(document, path)
+
+    @staticmethod
+    def _save(document, path: Path) -> Path:
         temporary: Path | None = None
         try:
             with tempfile.NamedTemporaryFile(prefix=f".{path.stem}-", suffix=".docx", dir=path.parent, delete=False) as handle:

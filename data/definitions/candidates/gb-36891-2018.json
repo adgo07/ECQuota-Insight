@@ -1,0 +1,33 @@
+{
+  "standard_id": "gb-36891-2018",
+  "title": "莫来石单位产品能源消耗限额",
+  "source_sha256": "2ce2df86a28d0283cac5585ec95d78c6323f3eba87a4ada1e4e545d1f43855f3",
+  "rows": [
+    {
+      "key": "sintered-mullite",
+      "label": "烧结莫来石",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "94",
+        "135",
+        "252"
+      ],
+      "reference": "表1、§6.1、§6.2.1",
+      "basis": "原料进入生产线后至合格莫来石块的实际用能。天然气实测优先，无实测时采用1.2143 kgce/m³。"
+    },
+    {
+      "key": "fused-mullite",
+      "label": "电熔莫来石",
+      "metric": "单位产品电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        "1320",
+        "1400",
+        "1600"
+      ],
+      "reference": "表2、§6.1、§6.2.2",
+      "basis": "原料进入生产线后至合格莫来石块的实际用电。分母为同统计期合格莫来石产量。"
+    }
+  ]
+}

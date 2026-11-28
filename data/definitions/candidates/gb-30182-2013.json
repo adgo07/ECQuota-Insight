@@ -1,0 +1,97 @@
+{
+  "standard_id": "gb-30182-2013",
+  "title": "摩擦材料单位产品能源消耗限额",
+  "source_sha256": "ef70821861ffd7ba9ab19ce3c1efed55a82be8daa3cae59e7cf7da28fb7764a0",
+  "rows": [
+    {
+      "key": "friction-energy--admission",
+      "label": "模压型摩擦材料（新建或新建生产线）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "135",
+        null
+      ],
+      "basis": "仅适用于不带钢背或蹄铁的模压型摩擦材料。综合能耗与电耗使用同报告期、同统计边界的合格产量。",
+      "reference": "4.2、表2；5.1～5.3",
+      "criterion": "准入值",
+      "group": "friction--admission"
+    },
+    {
+      "key": "friction-electricity--admission",
+      "label": "模压型摩擦材料（新建或新建生产线）",
+      "metric": "单位产品综合电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        null,
+        "1000",
+        null
+      ],
+      "basis": "仅适用于不带钢背或蹄铁的模压型摩擦材料。综合能耗与电耗使用同报告期、同统计边界的合格产量。",
+      "reference": "4.2、表2；5.1～5.3",
+      "criterion": "准入值",
+      "group": "friction--admission"
+    },
+    {
+      "key": "friction-energy--advanced",
+      "label": "模压型摩擦材料（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "115",
+        null,
+        null
+      ],
+      "basis": "仅适用于不带钢背或蹄铁的模压型摩擦材料。综合能耗与电耗使用同报告期、同统计边界的合格产量。",
+      "reference": "4.3、表3；5.1～5.3",
+      "criterion": "先进值",
+      "group": "friction--advanced"
+    },
+    {
+      "key": "friction-electricity--advanced",
+      "label": "模压型摩擦材料（节能先进值比较）",
+      "metric": "单位产品综合电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        "800",
+        null,
+        null
+      ],
+      "basis": "仅适用于不带钢背或蹄铁的模压型摩擦材料。综合能耗与电耗使用同报告期、同统计边界的合格产量。",
+      "reference": "4.3、表3；5.1～5.3",
+      "criterion": "先进值",
+      "group": "friction--advanced"
+    },
+    {
+      "key": "friction-energy--existing",
+      "label": "模压型摩擦材料（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "175"
+      ],
+      "basis": "仅适用于不带钢背或蹄铁的模压型摩擦材料。综合能耗与电耗使用同报告期、同统计边界的合格产量。",
+      "reference": "4.1、表1；5.1～5.3",
+      "criterion": "限定值",
+      "group": "friction--existing"
+    },
+    {
+      "key": "friction-electricity--existing",
+      "label": "模压型摩擦材料（现有企业）",
+      "metric": "单位产品综合电耗",
+      "unit": "kW·h/t",
+      "limits": [
+        null,
+        null,
+        "1300"
+      ],
+      "basis": "仅适用于不带钢背或蹄铁的模压型摩擦材料。综合能耗与电耗使用同报告期、同统计边界的合格产量。",
+      "reference": "4.1、表1；5.1～5.3",
+      "criterion": "限定值",
+      "group": "friction--existing"
+    }
+  ]
+}

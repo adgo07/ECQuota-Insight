@@ -1,0 +1,125 @@
+{
+  "standard_id": "gb-29995-2024",
+  "title": "煤基活性炭和兰炭单位产品能源消耗限额",
+  "source_sha256": "5323e5028c48aa7aafa5e2766e496d4acb542c994ce25a3ca4e0e3c634138ef6",
+  "rows": [
+    {
+      "key": "columnar-without-feedstock",
+      "label": "柱状活性炭（不含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1300",
+        "1400",
+        "1650"
+      ],
+      "basis": "原料用能不计入，回用于系统的余热余能计入，明细可按表B.1的四氯化碳吸附率分档填入合格实际产量，也可填已折算的标准产品产量。",
+      "reference": "表1、6.1.4式（1）、附录B"
+    },
+    {
+      "key": "columnar-with-feedstock",
+      "label": "柱状活性炭（含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "3800",
+        "4000",
+        "4350"
+      ],
+      "basis": "纳入原料用能，系统余热余能不计入，明细可按表B.1的四氯化碳吸附率分档填入合格实际产量，也可填已折算的标准产品产量。",
+      "reference": "表A.1、A.3式（A.1）、附录B"
+    },
+    {
+      "key": "briquetted-without-feedstock",
+      "label": "压块活性炭（不含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1250",
+        "1350",
+        "1600"
+      ],
+      "basis": "原料用能不计入，回用于系统的余热余能计入，明细可按表B.2的碘吸附值分档填入合格实际产量，也可填已折算的标准产品产量。",
+      "reference": "表1、6.1.4式（1）、附录B"
+    },
+    {
+      "key": "briquetted-with-feedstock",
+      "label": "压块活性炭（含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "3900",
+        "4250",
+        "4450"
+      ],
+      "basis": "纳入原料用能，系统余热余能不计入，明细可按表B.2的碘吸附值分档填入合格实际产量，也可填已折算的标准产品产量。",
+      "reference": "表A.1、A.3式（A.1）、附录B"
+    },
+    {
+      "key": "raw-coal-crushed-without-feedstock",
+      "label": "原煤破碎活性炭（不含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1200",
+        "1300",
+        "1500"
+      ],
+      "basis": "原料用能不计入，回用于系统的余热余能计入，明细可按表B.2的碘吸附值分档填入合格实际产量，也可填已折算的标准产品产量。",
+      "reference": "表1、6.1.4式（1）、附录B"
+    },
+    {
+      "key": "raw-coal-crushed-with-feedstock",
+      "label": "原煤破碎活性炭（含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "3750",
+        "3900",
+        "4250"
+      ],
+      "basis": "纳入原料用能，系统余热余能不计入，明细可按表B.2的碘吸附值分档填入合格实际产量，也可填已折算的标准产品产量。",
+      "reference": "表A.1、A.3式（A.1）、附录B"
+    },
+    {
+      "key": "activated-coke-without-feedstock",
+      "label": "活性焦（不含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "650",
+        "680",
+        "750"
+      ],
+      "basis": "原料用能不计入，回用于系统的余热余能计入，按附录B以系数1计合格产品产量，填入相应单位产品能耗。",
+      "reference": "表1、6.1.4式（1）、附录B"
+    },
+    {
+      "key": "activated-coke-with-feedstock",
+      "label": "活性焦（含原料用能）",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1900",
+        "2100",
+        "2200"
+      ],
+      "basis": "纳入原料用能，系统余热余能不计入，按附录B以系数1计合格产品产量，填入相应单位产品能耗。",
+      "reference": "表A.1、A.3式（A.1）、附录B"
+    },
+    {
+      "key": "semi-coke",
+      "label": "兰炭",
+      "metric": "单位产品能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "160",
+        "180",
+        "210"
+      ],
+      "basis": "符合GB/T 25211的兰炭，填入已按合格兰炭产量计算且扣除表C.1得率修正值后的单位产品能耗。",
+      "reference": "表2、6.2.3式（2）、附录C",
+      "minimum_actual": "-15"
+    }
+  ]
+}

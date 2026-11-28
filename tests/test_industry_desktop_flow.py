@@ -1,0 +1,200 @@
+"""从签名库启动真实主窗口，并验证候选试算和历史导出的内容。"""
+
+from decimal import Decimal
+import json
+import os
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest
+from docx import Document
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLabel, QLineEdit, QPushButton
+
+from uebench.application.package_reconciliation import ReconciliationAction
+from uebench.bootstrap import create_context
+from uebench.main import configure_application_font, reconcile_standard_package
+from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
+from uebench.ui.main_window import create_main_window
+
+
+_ROOT = Path(__file__).resolve().parents[1]
+_PACKAGE_DIRECTORY = _ROOT / "release" / "standard-packages"
+_VERIFYING_KEY = _ROOT / "src" / "uebench" / "resources" / "update_public_key.pem"
+
+
+@pytest.fixture(scope="module")
+def qt_application():
+    application = QApplication.instance() or QApplication([])
+    configure_application_font(application)
+    return application
+
+
+@pytest.fixture
+def desktop(qt_application, tmp_path):
+    context = create_context(
+        tmp_path / "appdata", public_key_path=_VERIFYING_KEY,
+        enforce_standard_library_readiness=True,
+    )
+    try:
+        outcome = reconcile_standard_package(context, _PACKAGE_DIRECTORY)
+        pin = json.loads((_PACKAGE_DIRECTORY / "PIN.json").read_text(encoding="utf-8"))
+        assert outcome is not None
+        assert outcome.action == ReconciliationAction.INSTALL and outcome.executed, outcome
+        assert outcome.standards_installed == pin["standard_count"]
+        assert outcome.installed.package_sha256 == pin["sha256"]
+        window = create_main_window(context)
+        try:
+            window.show()
+            QApplication.processEvents()
+            yield window
+        finally:
+            window.close()
+    finally:
+        context.database.dispose()
+
+
+def _click(widget):
+    assert widget.isVisible() and widget.isEnabled()
+    QTest.mouseClick(widget, Qt.MouseButton.LeftButton)
+
+
+def _button(parent, text):
+    return next(widget for widget in parent.findChildren(QPushButton) if widget.text() == text and widget.isVisible())
+
+
+def _fill(editor, value):
+    editor.setFocus()
+    QTest.keyClicks(editor, value)
+    assert editor.text() == value
+
+
+def _fill_named(parent, name, value):
+    editor = next(widget for widget in parent.findChildren(QLineEdit) if widget.accessibleName() == name)
+    _fill(editor, value)
+
+
+def _interact_with_modal(button, expected_type, interact):
+    visited = []
+    errors = []
+
+    def visit():
+        modal = QApplication.activeModalWidget()
+        try:
+            assert isinstance(modal, expected_type), f"预期对话框为 {expected_type.__name__}，实际为 {modal}"
+            visited.append(modal)
+            interact(modal)
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            if modal is not None:
+                modal.reject()
+
+    timer = QTimer()
+    timer.setSingleShot(True)
+    timer.timeout.connect(visit)
+    timer.start(0)
+    _click(button)
+    timer.stop()
+    if errors:
+        raise errors[0]
+    assert visited, "点击后未进入应有对话框"
+
+
+@pytest.mark.parametrize(("standard_number", "product", "expected"), [
+    ("GB 36888-2018", "预拌混凝土", [
+        ("单位产品生产能耗", Decimal("0.8"), "kgce/m³", "3级"),
+        ("单位产品运输能耗", Decimal("2.65"), "kgce/m³", "2级"),
+    ]),
+    ("GB 38263-2019", "硅酸钙板", [
+        ("单位产品综合能耗", Decimal("93"), "kgce/m³", "2级"),
+    ]),
+])
+def test_trial_from_library_to_json_history_and_word(
+    desktop, tmp_path, monkeypatch, standard_number, product, expected,
+):
+    record_path = tmp_path / "指标试算.json"
+    report_path = tmp_path / "历史试算导出.docx"
+
+    # 只替换系统文件选择框的路径选择，保留真实保存、回读和 Word 写入。
+    def save_path(_parent, title, _suggested_name, file_filter):
+        path_by_title = {"保存试算记录": record_path, "导出试算结果": report_path}
+        return str(path_by_title[title]), file_filter
+
+    def open_path(_parent, title, _directory, file_filter):
+        assert title == "打开试算记录"
+        return str(record_path), file_filter
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(save_path))
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", staticmethod(open_path))
+
+    _click(desktop.home_task_buttons["standards"])
+    _fill(desktop.standard_search, standard_number)
+    table = desktop.standard_table
+    assert table.rowCount() == 1
+    assert table.item(0, 0).text() == standard_number
+    position = table.visualItemRect(table.item(0, 0)).center()
+    QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, pos=position)
+    assert standard_number in desktop.standard_detail_title.text()
+    assert desktop.pages.currentWidget() is desktop.page_widgets["standard_detail"]
+
+    rendered_result = None
+
+    def verify_and_save(result):
+        nonlocal rendered_result
+        labels = [label.text() for label in result.findChildren(QLabel)]
+        for metric, value, unit, grade in expected:
+            text = f"{product} · {metric}\n{value} {unit}　{grade}"
+            assert text in labels
+        rendered_result = labels
+        _click(_button(result, "保存试算记录"))
+        assert record_path.is_file()
+
+    def reopen_and_export(result):
+        assert [label.text() for label in result.findChildren(QLabel)] == rendered_result
+        _click(_button(result, "导出 Word"))
+        assert report_path.is_file()
+
+    def exercise_trial(trial):
+        _fill_named(trial, "评价对象（选填）", "Desktop QA")
+        _fill_named(trial, "统计期（选填）", "2025")
+        if len(expected) == 2:
+            _fill_named(trial, "单位产品生产能耗（kgce/m³）", "0.8")
+            _fill_named(trial, "单位产品运输能耗（kgce/m³）", "2.65")
+        else:
+            target = trial.product.findText(product)
+            assert target >= 0
+            QTest.keyClick(trial.product, Qt.Key.Key_Home)
+            for _ in range(target):
+                QTest.keyClick(trial.product, Qt.Key.Key_Down)
+            assert trial.product.currentText() == product
+            detail = next(widget for widget in trial.findChildren(QCheckBox) if widget.text() == "从明细计算单位产品综合能耗")
+            QTest.keyClick(detail, Qt.Key.Key_Space)
+            assert detail.isChecked()
+            _fill_named(trial, "已核定综合能耗总量 E（kgce，寒冷地区先完成适用冬期煤耗修正）", "9300")
+            _fill_named(trial, "同品种合格产品折算产量（m³）", "100")
+        QTest.keyClick(trial.confirm, Qt.Key.Key_Space)
+        assert trial.confirm.isChecked()
+        _interact_with_modal(_button(trial, "计算并查看结果"), ResultDialog, verify_and_save)
+        _interact_with_modal(_button(trial, "打开已保存试算"), ResultDialog, reopen_and_export)
+
+    _interact_with_modal(desktop.industry_button, IndustryDialog, exercise_trial)
+
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    assert record["standard_number"] == standard_number
+    assert (record["organization"], record["period"]) == ("Desktop QA", "2025")
+    assert len(record["results"]) == len(expected)
+    assert [
+        (row["metric"], Decimal(row["actual"]), row["unit"], row["grade"])
+        for row in record["results"]
+    ] == expected
+
+    paragraphs = [paragraph.text for paragraph in Document(report_path).paragraphs]
+    assert any(standard_number in paragraph for paragraph in paragraphs)
+    assert "评价对象：Desktop QA" in paragraphs
+    assert "统计期：2025" in paragraphs
+    for metric, value, unit, grade in expected:
+        assert f"{product} · {metric}" in paragraphs
+        assert f"{value} {unit}　{grade}" in paragraphs

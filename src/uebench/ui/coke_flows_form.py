@@ -14,11 +14,11 @@ class CokeFlowsForm(QWidget):
     def __init__(self):
         super().__init__()
         body = QVBoxLayout(self)
-        hint = QLabel("干洗精煤、干全焦采用附录A；其他燃料可选实测有效系数或收到基低位热值，蒸汽可选实测热焓，三种渠道互斥；未填时采用表列参考。蒸汽查表使用绝对压力，每股能流只计一次。驰/弛放气对应关系待确认，暂不自动提供表列系数；请选其他并填写有效系数及来源。")
+        hint = QLabel("干洗精煤、干全焦采用附录A；其他燃料可选实测有效系数或收到基低位热值，蒸汽可选实测热焓，三种渠道互斥；未填时采用表列参考。蒸汽查表使用绝对压力，每股能流只计一次。驰/弛放气对应关系待确认，暂不自动提供表列系数；请选“其他”并填写有效系数。")
         hint.setWordWrap(True)
         body.addWidget(hint)
         self.table = QTableWidget(0, 14)
-        self.table.setHorizontalHeaderLabels(["分量", "能源/工质", "数量", "单位", "实测系数", "系数单位", "实测来源", "绝对压力（MPa）", "温度（℃）", "压力基准", "蒸汽表列节点", "实测收到基低位热值", "热值单位", "实测蒸汽热焓（kJ/kg）"])
+        self.table.setHorizontalHeaderLabels(["分量", "能源/工质", "数量", "单位", "实测系数", "系数单位", "实测来源（选填）", "绝对压力（MPa）", "温度（℃）", "压力基准", "蒸汽表列节点", "实测收到基低位热值", "热值单位", "实测蒸汽热焓（kJ/kg）"])
         self.table.setColumnWidth(10, 215)
         for col in (11, 12, 13):
             self.table.setColumnWidth(col, 175)

@@ -1,0 +1,343 @@
+{
+  "standard_id": "gb-32032-2024",
+  "title": "金矿开采、选冶和金精炼单位产品能源消耗限额",
+  "source_sha256": "8d856c98e8d456faf0f06f577dfc998f4aa74eac03eedd9ae9a851c83b8882f6",
+  "rows": [
+    {
+      "key": "mining-open",
+      "label": "金矿露天开采",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "0.45",
+        "0.85",
+        "1.05"
+      ],
+      "basis": "以出矿量为分母；按附录C核定适用修正系数后，除以1加系数之和。",
+      "reference": "表1、5、6.1、6.2.1、附录C",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "mining-underground-small",
+      "label": "金矿地下开采（＜3万t/a）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "6.30",
+        "14.10",
+        "16.60"
+      ],
+      "basis": "以出矿量为分母；按附录C核定适用修正系数后，除以1加系数之和。",
+      "reference": "表1、5、6.1、6.2.1、附录C",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "mining-underground-medium",
+      "label": "金矿地下开采（3万～6万t/a）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "5.00",
+        "10.20",
+        "12.80"
+      ],
+      "basis": "以出矿量为分母；按附录C核定适用修正系数后，除以1加系数之和。",
+      "reference": "表1、5、6.1、6.2.1、附录C",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "mining-underground-large",
+      "label": "金矿地下开采（＞6万t/a）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "3.10",
+        "7.65",
+        "9.55"
+      ],
+      "basis": "以出矿量为分母；按附录C核定适用修正系数后，除以1加系数之和。",
+      "reference": "表1、5、6.1、6.2.1、附录C",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-heap-leach",
+      "label": "金矿选冶（堆浸）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "0.60",
+        "0.85",
+        "0.95"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-flotation",
+      "label": "金矿选冶（浮选）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "2.25",
+        "4.50",
+        "5.30"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-ore-cyanide",
+      "label": "金矿选冶（原矿全泥氰化）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "4.30",
+        "5.15",
+        "5.80"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-concentrate-cyanide",
+      "label": "金矿选冶（金精矿氰化）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "11.20",
+        "13.30",
+        "14.00"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-ore-roasting",
+      "label": "金矿选冶（原矿焙烧）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "22.50",
+        "27.00",
+        "30.00"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-concentrate-roasting",
+      "label": "金矿选冶（金精矿焙烧）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "22.00",
+        "24.75",
+        "27.50"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-matte",
+      "label": "金矿选冶（造锍捕金）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "26.10",
+        "32.50",
+        "36.55"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-bio-oxidation",
+      "label": "金矿选冶（生物氧化）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "52.00",
+        "60.35",
+        "65.60"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "processing-pressure-oxidation",
+      "label": "金矿选冶（压力氧化）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "53.70",
+        "61.15",
+        "67.20"
+      ],
+      "basis": "以处理矿量为分母；按附录D核定适用修正系数后，除以1加系数之和。",
+      "reference": "表2、5、6.1、6.2.2、附录D",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "refining-chemistry",
+      "label": "金精炼（化学法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "4.20",
+        "4.85",
+        "5.40"
+      ],
+      "basis": "以合格金锭质量为分母；人工铸锭系数1、全自动设备铸锭系数1.10。",
+      "reference": "表3、5、6.1、6.2.3",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "refining-extraction",
+      "label": "金精炼（萃取法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "4.50",
+        "5.25",
+        "5.85"
+      ],
+      "basis": "以合格金锭质量为分母；人工铸锭系数1、全自动设备铸锭系数1.10。",
+      "reference": "表3、5、6.1、6.2.3",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    },
+    {
+      "key": "refining-electrolysis",
+      "label": "金精炼（电解法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "4.10",
+        "4.35",
+        "4.55"
+      ],
+      "basis": "以合格金锭质量为分母；人工铸锭系数1、全自动设备铸锭系数1.10。",
+      "reference": "表3、5、6.1、6.2.3",
+      "numeric_subprofile": "GB32032_GBT8170_2DP_HALF_EVEN",
+      "rounding_source": {
+        "stage": "pre_comparison",
+        "places": 2,
+        "rounding_mode": "ROUND_HALF_EVEN",
+        "purpose": "将按各工艺系数调整后的单位产品综合能耗修约至两位后进行等级比较",
+        "source": "GB 32032—2024 §6.2.1～6.2.3、GB/T 8170"
+      }
+    }
+  ]
+}

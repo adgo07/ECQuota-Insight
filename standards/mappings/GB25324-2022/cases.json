@@ -1,0 +1,52 @@
+[
+  {
+    "row": "anode.calcination",
+    "value": "190",
+    "expected": "1"
+  },
+  {
+    "row": "anode.forming",
+    "value": "10",
+    "expected": "2"
+  },
+  {
+    "row": "anode.baking.assembly",
+    "value": "245",
+    "expected": "3"
+  },
+  {
+    "row": "anode.calcination.forming.baking.assembly",
+    "value": "376",
+    "expected": "1"
+  },
+  {
+    "row": "anode.calcination.forming.baking.assembly",
+    "value": "376.0000001",
+    "expected": "2"
+  },
+  {
+    "row": "graphitic-cathode.calcination.forming-baking-machining",
+    "value": "630",
+    "expected": "2"
+  },
+  {
+    "row": "graphitized-cathode.calcination.graphitizing-machining",
+    "value": "780",
+    "expected": "2"
+  },
+  {
+    "row": "graphitized-cathode.calcination.forming-baking.graphitizing-machining",
+    "value": "1431",
+    "expected": "超过限额"
+  },
+  {
+    "row": "paste.calcination.mixing",
+    "value": "285",
+    "expected": "1"
+  },
+  {
+    "row": "paste.mixing",
+    "value": "32",
+    "expected": "3"
+  }
+]

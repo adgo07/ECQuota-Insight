@@ -1,0 +1,11 @@
+[
+  {"row": "dimethylsiloxane", "value": "649.9999999", "expected": "1"},
+  {"row": "dimethylsiloxane", "value": "650", "expected": "1"},
+  {"row": "dimethylsiloxane", "value": "650.0000001", "expected": "2"},
+  {"row": "dimethylsiloxane", "value": "749.9999999", "expected": "2"},
+  {"row": "dimethylsiloxane", "value": "750", "expected": "2"},
+  {"row": "dimethylsiloxane", "value": "750.0000001", "expected": "3"},
+  {"row": "dimethylsiloxane", "value": "999.9999999", "expected": "3"},
+  {"row": "dimethylsiloxane", "value": "1000", "expected": "3"},
+  {"row": "dimethylsiloxane", "value": "1000.0000001", "expected": "超过限额"}
+]

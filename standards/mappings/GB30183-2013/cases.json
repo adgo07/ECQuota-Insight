@@ -1,0 +1,97 @@
+[
+  {
+    "row": "comparable-energy--existing",
+    "value": "489.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--existing",
+    "value": "260.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-energy--existing",
+    "value": "490.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-energy--existing",
+    "value": "490.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "comparable-coke--existing",
+    "value": "259.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--existing",
+    "value": "260.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--existing",
+    "value": "260.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "comparable-energy--admission",
+    "value": "449.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-energy--admission",
+    "value": "450.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-energy--admission",
+    "value": "450.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "comparable-coke--admission",
+    "value": "239.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--admission",
+    "value": "240.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--admission",
+    "value": "240.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "comparable-energy--advanced",
+    "value": "399.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-energy--advanced",
+    "value": "400.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-energy--advanced",
+    "value": "400.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "comparable-coke--advanced",
+    "value": "209.999999",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--advanced",
+    "value": "210.0",
+    "expected": "达到"
+  },
+  {
+    "row": "comparable-coke--advanced",
+    "value": "210.000001",
+    "expected": "超过限额"
+  }
+]

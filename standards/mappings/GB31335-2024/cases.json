@@ -1,0 +1,62 @@
+[
+  {
+    "row": "surface-medium-plus",
+    "value": "0.28",
+    "expected": "1"
+  },
+  {
+    "row": "surface-small",
+    "value": "0.36",
+    "expected": "1"
+  },
+  {
+    "row": "underground-medium-plus",
+    "value": "1.45",
+    "expected": "1"
+  },
+  {
+    "row": "underground-small",
+    "value": "1.89",
+    "expected": "1"
+  },
+  {
+    "row": "beneficiation-weak-magnetic",
+    "value": "1.80",
+    "expected": "1"
+  },
+  {
+    "row": "beneficiation-combined",
+    "value": "2.42",
+    "expected": "1"
+  },
+  {
+    "row": "roasting-rotary-kiln",
+    "value": "49.70",
+    "expected": "1"
+  },
+  {
+    "row": "roasting-shaft-furnace",
+    "value": "42.00",
+    "expected": "1"
+  },
+  {
+    "row": "roasting-fluidized",
+    "value": "40.00",
+    "expected": "1"
+  },
+  {
+    "row": "surface-medium-plus",
+    "value": "0.689999999",
+    "expected": "3"
+  },
+  {
+    "row": "surface-medium-plus",
+    "value": "0.69",
+    "expected": "3"
+  },
+  {
+    "row": "surface-medium-plus",
+    "value": "0.690000001",
+    "expected": "超过限额"
+  }
+]

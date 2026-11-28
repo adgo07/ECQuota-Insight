@@ -1,0 +1,133 @@
+{
+  "standard_id": "gb-32044-2015",
+  "title": "糖单位产品能源消耗限额",
+  "source_sha256": "cd23495739c1fbd73a6b424698c8ca73a337c69b6cfcecfbaccdc960430177d5",
+  "rows": [
+    {
+      "key": "cane--existing",
+      "label": "甘蔗制糖（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "550"
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "cane--admission",
+      "label": "甘蔗制糖（新建或改扩建企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "320",
+        null
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.2、表2；5.1～5.2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "cane--advanced",
+      "label": "甘蔗制糖（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "225",
+        null,
+        null
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "beet--existing",
+      "label": "甜菜制糖（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "630"
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "beet--admission",
+      "label": "甜菜制糖（新建或改扩建企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "360",
+        null
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.2、表2；5.1～5.2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "beet--advanced",
+      "label": "甜菜制糖（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "318",
+        null,
+        null
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    },
+    {
+      "key": "refining--existing",
+      "label": "炼糖（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        null,
+        "320"
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.1、表1；5.1～5.2",
+      "criterion": "限定值"
+    },
+    {
+      "key": "refining--admission",
+      "label": "炼糖（新建或改扩建企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        null,
+        "220",
+        null
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.2、表2；5.1～5.2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "refining--advanced",
+      "label": "炼糖（节能先进值比较）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "200",
+        null,
+        null
+      ],
+      "basis": "按GB/T 9289核定等折一级白砂糖产量；合格品应符合GB 317或GB 1445。",
+      "reference": "4.3、表3；5.1～5.2",
+      "criterion": "先进值"
+    }
+  ]
+}

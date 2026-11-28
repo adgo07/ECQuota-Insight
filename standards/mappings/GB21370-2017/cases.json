@@ -1,0 +1,72 @@
+[
+  {
+    "row": "graphite-rp",
+    "value": "2060",
+    "expected": "1"
+  },
+  {
+    "row": "graphite-rp-electricity",
+    "value": "5800",
+    "expected": "2"
+  },
+  {
+    "row": "graphite-uhp-electricity",
+    "value": "7260",
+    "expected": "3"
+  },
+  {
+    "row": "carbon-electrode-small",
+    "value": "895.0000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "carbon-electrode-large",
+    "value": "1325",
+    "expected": "1"
+  },
+  {
+    "row": "semigraphitic-block",
+    "value": "1200",
+    "expected": "2"
+  },
+  {
+    "row": "microporous-block",
+    "value": "1500",
+    "expected": "3"
+  },
+  {
+    "row": "baking-small",
+    "value": "385",
+    "expected": "1"
+  },
+  {
+    "row": "baking-medium",
+    "value": "525",
+    "expected": "2"
+  },
+  {
+    "row": "baking-large",
+    "value": "1260",
+    "expected": "3"
+  },
+  {
+    "row": "graphitizing-rp-electricity",
+    "value": "4080",
+    "expected": "1"
+  },
+  {
+    "row": "graphitizing-hp-electricity",
+    "value": "4765",
+    "expected": "2"
+  },
+  {
+    "row": "graphitizing-uhp",
+    "value": "1345",
+    "expected": "3"
+  },
+  {
+    "row": "graphitizing-uhp-electricity",
+    "value": "5480.0000001",
+    "expected": "超过限额"
+  }
+]

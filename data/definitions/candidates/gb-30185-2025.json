@@ -1,0 +1,98 @@
+{
+  "standard_id": "gb-30185-2025",
+  "title": "铝(塑)复合板单位产品能源消耗限额",
+  "source_sha256": "df17399c4a348be26fa0ed57f6f02e3a8869cd4116202668d35d02ad467021f7",
+  "rows": [
+    {
+      "key": "decorative-hot-press",
+      "label": "铝塑复合板·装饰板·热压复合",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "2400",
+        "3000",
+        "4400"
+      ],
+      "basis": "按复合线归集；同线生产铝蜂窝板、铝波纹芯复合铝板时，其产量和能耗均纳入。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "decorative-coated",
+      "label": "铝塑复合板·装饰板·化成涂装和热压复合",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "3500",
+        "5000",
+        "6500"
+      ],
+      "basis": "包括化成涂装；同线生产铝蜂窝板、铝波纹芯复合铝板时，其产量和能耗均纳入。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "curtain-wall-hot-press",
+      "label": "铝塑复合板·幕墙板·热压复合",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "2700",
+        "3200",
+        "4800"
+      ],
+      "basis": "按复合线归集；同线生产铝蜂窝板、铝波纹芯复合铝板时，其产量和能耗均纳入。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "curtain-wall-coated",
+      "label": "铝塑复合板·幕墙板·化成涂装和热压复合",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "4400",
+        "5600",
+        "7600"
+      ],
+      "basis": "包括化成涂装；同线生产铝蜂窝板、铝波纹芯复合铝板时，其产量和能耗均纳入。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "noncombustible-aluminum",
+      "label": "不燃铝复合板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "3200",
+        "3900",
+        "5400"
+      ],
+      "basis": "包括搅拌混料、烘干定型、热压复合成型、成品修边等用能。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "single-aluminum-powder",
+      "label": "装饰用铝单板·粉末喷涂",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "7000",
+        "8500",
+        "10200"
+      ],
+      "basis": "包括钣金、前处理、粉末喷涂、烘烤和包装等用能。",
+      "reference": "表1、5、6"
+    },
+    {
+      "key": "single-aluminum-liquid",
+      "label": "装饰用铝单板·液体喷涂",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/万m²",
+      "limits": [
+        "12000",
+        "14000",
+        "17200"
+      ],
+      "basis": "包括钣金、前处理、液体喷涂、烘烤和包装等用能。",
+      "reference": "表1、5、6"
+    }
+  ]
+}

@@ -61,8 +61,8 @@ python -m venv .venv
 
 ## 当前交付范围
 
-- 唯一可编辑机器定义源为 `data/definitions/`（64 项，含 16 项原样 `draft`）；`data/delivery-scope.json` 选择随软件配套的 48 项标准、765 条规则（含 1 项历史标准）。`standards/development/scope-63` 和 `scope-65` 均只作只读历史快照，不是发布输入。
-- 本候选版的对标入口包括 GB 29446—2019《选煤电力消耗限额》和 GB 21342—2025《焦炭单位产品能源消耗限额》。焦炭正式验收状态见 [TASK_STATE](TASK_STATE.md)。其余标准可在标准库中作为目录和参考信息查看。
+- 签包机器定义源为 `data/definitions/`（64 项，含 16 项原样 `draft`）；`data/delivery-scope.json` 选择随软件配套的 48 项标准、765 条规则（含 1 项历史标准）。`standards/development/scope-63` 和 `scope-65` 均只作只读历史快照，不是发布输入。
+- 本候选版的对标入口包括 GB 29446—2019《选煤电力消耗限额》和 GB 21342—2025《焦炭单位产品能源消耗限额》。焦炭正式验收状态见 [TASK_STATE](TASK_STATE.md)。桌面目录共 66 个标准版本，另有 62 个按指标试算、水泥分线试算及 1 个设备能效参考条目。两项补充旧版题录在 `src/uebench/resources/edition_catalogue/`。详见[全范围接入与验收](docs/governance/全范围能耗限额接入验收.md)。
 - 标准原文不随软件分发、也不保存在软件数据目录；普通界面通过已登记的官方网页查看。
 - 普通用户不安装、不导入、不扫描也不维护标准包；标准规则确认表为 `LEGACY_REFERENCE_ONLY`，不作为发布正确性依据。
 

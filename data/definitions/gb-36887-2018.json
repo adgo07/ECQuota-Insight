@@ -163,19 +163,19 @@
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 4,
-              "clause": "4.1～4.5",
-              "table": "表1～表5",
-              "note": "按合成革类别或DMF回收产品选择相应三等级限额。"
+              "page": 5,
+              "clause": "第5章",
+              "table": "表2",
+              "note": "表列基值；合成革与DMF回收未单独计量时应核对三级合成革限值脚注中的76 kgce/tsl条款。"
             },
             {
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 7,
-              "clause": "8.1～8.4",
-              "table": "公式（1）～（4）",
-              "note": "综合能耗按输入能源折标量减输出能源折标量，再按对应产品产量折算。"
+              "page": 6,
+              "clause": "8.1～8.3",
+              "table": "公式（1）～（3）",
+              "note": "综合能耗为各能源折标量的合计；DMF回收分母为折算后的标准品合格产量。"
             }
           ],
           "notes": [
@@ -338,19 +338,19 @@
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 4,
-              "clause": "4.1～4.5",
-              "table": "表1～表5",
-              "note": "按合成革类别或DMF回收产品选择相应三等级限额。"
+              "page": 5,
+              "clause": "第5章",
+              "table": "表2",
+              "note": "表列基值；合成革与DMF回收未单独计量时应核对三级合成革限值脚注中的76 kgce/tsl条款。"
             },
             {
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 7,
-              "clause": "8.1～8.4",
-              "table": "公式（1）～（4）",
-              "note": "综合能耗按输入能源折标量减输出能源折标量，再按对应产品产量折算。"
+              "page": 6,
+              "clause": "8.1～8.3",
+              "table": "公式（1）～（3）",
+              "note": "综合能耗为各能源折标量的合计；DMF回收分母为折算后的标准品合格产量。"
             }
           ],
           "notes": [
@@ -513,19 +513,19 @@
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 4,
-              "clause": "4.1～4.5",
-              "table": "表1～表5",
-              "note": "按合成革类别或DMF回收产品选择相应三等级限额。"
+              "page": 5,
+              "clause": "第5章",
+              "table": "表2",
+              "note": "表列基值；合成革与DMF回收未单独计量时应核对三级合成革限值脚注中的76 kgce/tsl条款。"
             },
             {
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 7,
-              "clause": "8.1～8.4",
-              "table": "公式（1）～（4）",
-              "note": "综合能耗按输入能源折标量减输出能源折标量，再按对应产品产量折算。"
+              "page": 6,
+              "clause": "8.1～8.3",
+              "table": "公式（1）～（3）",
+              "note": "综合能耗为各能源折标量的合计；DMF回收分母为折算后的标准品合格产量。"
             }
           ],
           "notes": [
@@ -688,19 +688,19 @@
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 4,
-              "clause": "4.1～4.5",
-              "table": "表1～表5",
-              "note": "按合成革类别或DMF回收产品选择相应三等级限额。"
+              "page": 5,
+              "clause": "第5章",
+              "table": "表2",
+              "note": "表列基值；合成革与DMF回收未单独计量时应核对三级合成革限值脚注中的76 kgce/tsl条款。"
             },
             {
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 7,
-              "clause": "8.1～8.4",
-              "table": "公式（1）～（4）",
-              "note": "综合能耗按输入能源折标量减输出能源折标量，再按对应产品产量折算。"
+              "page": 6,
+              "clause": "8.1～8.3",
+              "table": "公式（1）～（3）",
+              "note": "综合能耗为各能源折标量的合计；DMF回收分母为折算后的标准品合格产量。"
             }
           ],
           "notes": [
@@ -863,19 +863,19 @@
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 4,
-              "clause": "4.1～4.5",
-              "table": "表1～表5",
-              "note": "按合成革类别或DMF回收产品选择相应三等级限额。"
+              "page": 5,
+              "clause": "第5章",
+              "table": "表2",
+              "note": "表列基值；合成革与DMF回收未单独计量时应核对三级合成革限值脚注中的76 kgce/tsl条款。"
             },
             {
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 7,
-              "clause": "8.1～8.4",
-              "table": "公式（1）～（4）",
-              "note": "综合能耗按输入能源折标量减输出能源折标量，再按对应产品产量折算。"
+              "page": 6,
+              "clause": "8.1～8.3",
+              "table": "公式（1）～（3）",
+              "note": "综合能耗为各能源折标量的合计；DMF回收分母为折算后的标准品合格产量。"
             }
           ],
           "notes": [
@@ -1038,19 +1038,19 @@
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
-              "page": 4,
-              "clause": "4.1～4.5",
-              "table": "表1～表5",
-              "note": "按合成革类别或DMF回收产品选择相应三等级限额。"
+              "page": 5,
+              "clause": "第5章",
+              "table": "表2",
+              "note": "表列基值；合成革与DMF回收未单独计量时应核对三级合成革限值脚注中的76 kgce/tsl条款。"
             },
             {
               "standard_number": "GB 36887-2018",
               "source_file": "51.GB 36887-2018合成革单位产品能源消耗限额.pdf",
               "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
               "page": 7,
-              "clause": "8.1～8.4",
-              "table": "公式（1）～（4）",
-              "note": "综合能耗按输入能源折标量减输出能源折标量，再按对应产品产量折算。"
+              "clause": "8.4～8.6",
+              "table": "公式（4）～（7）",
+              "note": "综合能耗为各能源折标量的合计；DMF回收分母为折算后的标准品合格产量。"
             }
           ],
           "notes": [

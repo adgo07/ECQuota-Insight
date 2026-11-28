@@ -1,0 +1,632 @@
+{
+  "standard_id": "gb-21258-2024",
+  "title": "燃煤发电机组单位产品能源消耗限额",
+  "source_sha256": "fd411f6cc35f2cb6fc42746618b1000630710116abb67aaa09166748476908b9",
+  "rows": [
+    {
+      "key": "existing.usc-1000.condensing.power",
+      "label": "超超临界 · ≥1000 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "268",
+        null,
+        "283"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.usc-1000.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.usc-1000.heating.power",
+      "label": "超超临界 · ≥1000 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "268",
+        null,
+        "283"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.usc-1000.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.usc-1000.heating.heat",
+      "label": "超超临界 · ≥1000 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.usc-1000.heating"
+    },
+    {
+      "key": "design.usc-1000.condensing.power",
+      "label": "超超临界 · ≥1000 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "276",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.usc-1000.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.usc-1000.heating.power",
+      "label": "超超临界 · ≥1000 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "276",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.usc-1000.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.usc-1000.heating.heat",
+      "label": "超超临界 · ≥1000 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.usc-1000.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.usc-600.condensing.power",
+      "label": "超超临界 · 600至不足1000 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "275",
+        null,
+        "291"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.usc-600.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.usc-600.heating.power",
+      "label": "超超临界 · 600至不足1000 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "275",
+        null,
+        "291"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.usc-600.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.usc-600.heating.heat",
+      "label": "超超临界 · 600至不足1000 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.usc-600.heating"
+    },
+    {
+      "key": "design.usc-600.condensing.power",
+      "label": "超超临界 · 600至不足1000 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "282",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.usc-600.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.usc-600.heating.power",
+      "label": "超超临界 · 600至不足1000 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "282",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.usc-600.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.usc-600.heating.heat",
+      "label": "超超临界 · 600至不足1000 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.usc-600.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.sc-600.condensing.power",
+      "label": "超临界 · ≥600 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "286",
+        null,
+        "299"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sc-600.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sc-600.heating.power",
+      "label": "超临界 · ≥600 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "286",
+        null,
+        "299"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sc-600.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sc-600.heating.heat",
+      "label": "超临界 · ≥600 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sc-600.heating"
+    },
+    {
+      "key": "design.sc-600.condensing.power",
+      "label": "超临界 · ≥600 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sc-600.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sc-600.heating.power",
+      "label": "超临界 · ≥600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sc-600.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sc-600.heating.heat",
+      "label": "超临界 · ≥600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sc-600.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.sc-300.condensing.power",
+      "label": "超临界 · 300至不足600 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "290",
+        null,
+        "308"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sc-300.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sc-300.heating.power",
+      "label": "超临界 · 300至不足600 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "290",
+        null,
+        "308"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sc-300.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sc-300.heating.heat",
+      "label": "超临界 · 300至不足600 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sc-300.heating"
+    },
+    {
+      "key": "design.sc-300.condensing.power",
+      "label": "超临界 · 300至不足600 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sc-300.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sc-300.heating.power",
+      "label": "超临界 · 300至不足600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sc-300.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sc-300.heating.heat",
+      "label": "超临界 · 300至不足600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sc-300.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.sub-600.condensing.power",
+      "label": "亚临界 · ≥600 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "303",
+        null,
+        "312"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sub-600.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sub-600.heating.power",
+      "label": "亚临界 · ≥600 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "303",
+        null,
+        "312"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sub-600.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sub-600.heating.heat",
+      "label": "亚临界 · ≥600 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42.5"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sub-600.heating"
+    },
+    {
+      "key": "design.sub-600.condensing.power",
+      "label": "亚临界 · ≥600 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sub-600.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sub-600.heating.power",
+      "label": "亚临界 · ≥600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sub-600.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sub-600.heating.heat",
+      "label": "亚临界 · ≥600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sub-600.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.sub-300.condensing.power",
+      "label": "亚临界 · 300至不足600 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "309",
+        null,
+        "321"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sub-300.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sub-300.heating.power",
+      "label": "亚临界 · 300至不足600 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "309",
+        null,
+        "321"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sub-300.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.sub-300.heating.heat",
+      "label": "亚临界 · 300至不足600 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42.5"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.sub-300.heating"
+    },
+    {
+      "key": "design.sub-300.condensing.power",
+      "label": "亚临界 · 300至不足600 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sub-300.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sub-300.heating.power",
+      "label": "亚临界 · 300至不足600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sub-300.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.sub-300.heating.heat",
+      "label": "亚临界 · 300至不足600 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.sub-300.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.hp.condensing.power",
+      "label": "超高压 · 200 MW档（含以下及参照该低档） · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        null,
+        "352"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.hp.condensing",
+      "criterion": "3级限额",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.hp.heating.power",
+      "label": "超高压 · 200 MW档（含以下及参照该低档） · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        null,
+        "352"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.hp.heating",
+      "criterion": "3级限额",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.hp.heating.heat",
+      "label": "超高压 · 200 MW档（含以下及参照该低档） · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "40",
+        null,
+        "42.5"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.hp.heating"
+    },
+    {
+      "key": "design.hp.condensing.power",
+      "label": "超高压 · 200 MW档（含以下及参照该低档） · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.hp.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.hp.heating.power",
+      "label": "超高压 · 200 MW档（含以下及参照该低档） · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "285",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.hp.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.hp.heating.heat",
+      "label": "超高压 · 200 MW档（含以下及参照该低档） · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "40.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。背压、资源综合利用机组除外。供电2级285限大电网覆盖范围。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.hp.heating",
+      "criterion": "2级限额"
+    }
+  ]
+}

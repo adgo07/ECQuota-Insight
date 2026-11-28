@@ -1,0 +1,133 @@
+{
+  "standard_id": "gb-30184-2013",
+  "title": "沥青基防水卷材单位产品能源消耗限额",
+  "source_sha256": "cddca954967ffe2dadfa4cacd11b1193221fbd56251619160b1f66649d2e2d94",
+  "rows": [
+    {
+      "key": "sbs-app--existing",
+      "label": "SBS或APP改性沥青防水卷材（有胎）（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "220",
+        null,
+        null
+      ],
+      "reference": "表1、§4.1、§5.1–5.2、表A.1",
+      "basis": "PY或G胎、PE/S/M上表面材料，按3.0 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "限定值"
+    },
+    {
+      "key": "self-adhesive-carrier--existing",
+      "label": "自粘聚合物改性沥青防水卷材（有胎）（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "220",
+        null,
+        null
+      ],
+      "reference": "表1、§4.1、§5.1–5.2、表A.1",
+      "basis": "PY胎、PE/S/D上表面材料，按3.0 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "限定值"
+    },
+    {
+      "key": "self-adhesive-no-carrier--existing",
+      "label": "自粘聚合物改性沥青防水卷材（无胎）（现有企业）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "130",
+        null,
+        null
+      ],
+      "reference": "表1、§4.1、§5.1–5.2、表A.1",
+      "basis": "N类无胎、PE/PET/D上表面材料，按1.5 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "限定值"
+    },
+    {
+      "key": "sbs-app--admission",
+      "label": "SBS或APP改性沥青防水卷材（有胎）（新建企业／新建或技术改造生产线）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "200",
+        null,
+        null
+      ],
+      "reference": "表2、§4.2、§5.1–5.2、表A.1",
+      "basis": "PY或G胎、PE/S/M上表面材料，按3.0 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "准入值"
+    },
+    {
+      "key": "self-adhesive-carrier--admission",
+      "label": "自粘聚合物改性沥青防水卷材（有胎）（新建企业／新建或技术改造生产线）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "200",
+        null,
+        null
+      ],
+      "reference": "表2、§4.2、§5.1–5.2、表A.1",
+      "basis": "PY胎、PE/S/D上表面材料，按3.0 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "准入值"
+    },
+    {
+      "key": "self-adhesive-no-carrier--admission",
+      "label": "自粘聚合物改性沥青防水卷材（无胎）（新建企业／新建或技术改造生产线）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "100",
+        null,
+        null
+      ],
+      "reference": "表2、§4.2、§5.1–5.2、表A.1",
+      "basis": "N类无胎、PE/PET/D上表面材料，按1.5 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "准入值"
+    },
+    {
+      "key": "sbs-app--advanced",
+      "label": "SBS或APP改性沥青防水卷材（有胎）（节能改造及管理对标）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "180",
+        null,
+        null
+      ],
+      "reference": "表3、§4.3、§5.1–5.2、表A.1",
+      "basis": "PY或G胎、PE/S/M上表面材料，按3.0 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "先进值"
+    },
+    {
+      "key": "self-adhesive-carrier--advanced",
+      "label": "自粘聚合物改性沥青防水卷材（有胎）（节能改造及管理对标）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "180",
+        null,
+        null
+      ],
+      "reference": "表3、§4.3、§5.1–5.2、表A.1",
+      "basis": "PY胎、PE/S/D上表面材料，按3.0 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "先进值"
+    },
+    {
+      "key": "self-adhesive-no-carrier--advanced",
+      "label": "自粘聚合物改性沥青防水卷材（无胎）（节能改造及管理对标）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/千平方米",
+      "limits": [
+        "90",
+        null,
+        null
+      ],
+      "reference": "表3、§4.3、§5.1–5.2、表A.1",
+      "basis": "N类无胎、PE/PET/D上表面材料，按1.5 mm折算。采用表A.1列明规格。燃耗、电耗及合格品面积按同季度、半年度或年度统计。",
+      "criterion": "先进值"
+    }
+  ]
+}

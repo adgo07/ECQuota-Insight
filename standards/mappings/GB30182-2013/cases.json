@@ -1,0 +1,20 @@
+[
+  {"row":"friction-energy--admission","value":"134.9999999","expected":"2"},
+  {"row":"friction-energy--admission","value":"135","expected":"2"},
+  {"row":"friction-energy--admission","value":"135.0000001","expected":"超过限额"},
+  {"row":"friction-electricity--admission","value":"999.9999999","expected":"2"},
+  {"row":"friction-electricity--admission","value":"1000","expected":"2"},
+  {"row":"friction-electricity--admission","value":"1000.0000001","expected":"超过限额"},
+  {"row":"friction-energy--advanced","value":"114.9999999","expected":"1"},
+  {"row":"friction-energy--advanced","value":"115","expected":"1"},
+  {"row":"friction-energy--advanced","value":"115.0000001","expected":"超过限额"},
+  {"row":"friction-electricity--advanced","value":"799.9999999","expected":"1"},
+  {"row":"friction-electricity--advanced","value":"800","expected":"1"},
+  {"row":"friction-electricity--advanced","value":"800.0000001","expected":"超过限额"},
+  {"row":"friction-energy--existing","value":"174.9999999","expected":"3"},
+  {"row":"friction-energy--existing","value":"175","expected":"3"},
+  {"row":"friction-energy--existing","value":"175.0000001","expected":"超过限额"},
+  {"row":"friction-electricity--existing","value":"1299.9999999","expected":"3"},
+  {"row":"friction-electricity--existing","value":"1300","expected":"3"},
+  {"row":"friction-electricity--existing","value":"1300.0000001","expected":"超过限额"}
+]

@@ -665,7 +665,7 @@
       "lifecycle_status": "active",
       "scope": "draft",
       "definition_path": "data/definitions/gb-36887-2018.json",
-      "definition_sha256": "f028b143ad9deee20161adcb5f23b5ec6f55dcaa987b240c6ac0be962ed311bc"
+      "definition_sha256": "2e6c0765e34a5e21ba7133d667ac23d4ced8c31fe30e7183f4abec86bad74485"
     },
     {
       "number": "GB 36888-2018",
@@ -704,7 +704,7 @@
       "lifecycle_status": "active",
       "scope": "draft",
       "definition_path": "data/definitions/gb-36890-2018.json",
-      "definition_sha256": "5174840f3eaffe3cfda414fff75893031c1453a7a0cb91b35379bb6fc7ce19fe"
+      "definition_sha256": "55fd8a5f537898ad78e4da2c84e22d97d1f917533aae54131b54093fbbf5fa7e"
     },
     {
       "number": "GB 36891-2018",
@@ -756,7 +756,7 @@
       "lifecycle_status": "active",
       "scope": "draft",
       "definition_path": "data/definitions/gb-40877-2021.json",
-      "definition_sha256": "60ef550723d32c218f166b34de14994f7972df97d70c1edfe85dcd0b992a339e"
+      "definition_sha256": "57bb4d7b0cf2492746e9db3045f9679e259b2b8a23d7161448dfde5fc5035b88"
     },
     {
       "number": "GB 40878-2021",
@@ -769,7 +769,7 @@
       "lifecycle_status": "active",
       "scope": "draft",
       "definition_path": "data/definitions/gb-40878-2021.json",
-      "definition_sha256": "bb862046e27cdcdfcd4a5bbb97c7b75e8f35a61458a913e858ebf55e68d73da2"
+      "definition_sha256": "c5b79d6a2b6cc82d812807ce3d285f0f330295e99d7b520b36658c1a2811a68a"
     },
     {
       "number": "GB 45246-2025",

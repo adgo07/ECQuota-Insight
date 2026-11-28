@@ -1,0 +1,371 @@
+{
+  "standard_id": "gb-25324-2022",
+  "title": "铝用炭素单位产品能源消耗限额",
+  "source_sha256": "e92ec9e51655a0fbdfa7970f731783b2a86a0bfa462cfe0f5137c09698c1d270",
+  "rows": [
+    {
+      "key": "anode.calcination",
+      "label": "铝电解用预焙阳极 · 煅烧",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "190",
+        "210",
+        "250"
+      ],
+      "basis": "实际拥有的工序为煅烧；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.forming",
+      "label": "铝电解用预焙阳极 · 成型",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "7",
+        "10",
+        "20"
+      ],
+      "basis": "实际拥有的工序为成型；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.baking",
+      "label": "铝电解用预焙阳极 · 焙烧",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "170",
+        "180",
+        "230"
+      ],
+      "basis": "实际拥有的工序为焙烧；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.assembly",
+      "label": "铝电解用预焙阳极 · 组装",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "9",
+        "11",
+        "15"
+      ],
+      "basis": "实际拥有的工序为组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.forming",
+      "label": "铝电解用预焙阳极 · 煅烧＋成型",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "197",
+        "220",
+        "270"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.baking",
+      "label": "铝电解用预焙阳极 · 煅烧＋焙烧",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "360",
+        "390",
+        "480"
+      ],
+      "basis": "实际拥有的工序为煅烧＋焙烧；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.assembly",
+      "label": "铝电解用预焙阳极 · 煅烧＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "199",
+        "221",
+        "265"
+      ],
+      "basis": "实际拥有的工序为煅烧＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.forming.baking",
+      "label": "铝电解用预焙阳极 · 成型＋焙烧",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "177",
+        "190",
+        "250"
+      ],
+      "basis": "实际拥有的工序为成型＋焙烧；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.forming.assembly",
+      "label": "铝电解用预焙阳极 · 成型＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "16",
+        "21",
+        "35"
+      ],
+      "basis": "实际拥有的工序为成型＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.baking.assembly",
+      "label": "铝电解用预焙阳极 · 焙烧＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "179",
+        "191",
+        "245"
+      ],
+      "basis": "实际拥有的工序为焙烧＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.forming.baking",
+      "label": "铝电解用预焙阳极 · 煅烧＋成型＋焙烧",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "367",
+        "400",
+        "500"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型＋焙烧；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.forming.assembly",
+      "label": "铝电解用预焙阳极 · 煅烧＋成型＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "206",
+        "231",
+        "285"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.baking.assembly",
+      "label": "铝电解用预焙阳极 · 煅烧＋焙烧＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "369",
+        "401",
+        "495"
+      ],
+      "basis": "实际拥有的工序为煅烧＋焙烧＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.forming.baking.assembly",
+      "label": "铝电解用预焙阳极 · 成型＋焙烧＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "186",
+        "201",
+        "265"
+      ],
+      "basis": "实际拥有的工序为成型＋焙烧＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "anode.calcination.forming.baking.assembly",
+      "label": "铝电解用预焙阳极 · 煅烧＋成型＋焙烧＋组装",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "376",
+        "411",
+        "515"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型＋焙烧＋组装；产品符合 YS/T 285。各工序先按附录A以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表1、第6.1条、附录A"
+    },
+    {
+      "key": "graphitic-cathode.calcination",
+      "label": "铝电解用石墨质阴极炭块 · 煅烧",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "230",
+        "290",
+        "350"
+      ],
+      "basis": "实际拥有的工序为煅烧；产品符合 YS/T 623。各工序先按附录B以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表2、第6.2条、附录B"
+    },
+    {
+      "key": "graphitic-cathode.forming-baking-machining",
+      "label": "铝电解用石墨质阴极炭块 · 成型焙烧加工",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "290",
+        "340",
+        "400"
+      ],
+      "basis": "实际拥有的工序为成型焙烧加工；产品符合 YS/T 623。各工序先按附录B以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表2、第6.2条、附录B"
+    },
+    {
+      "key": "graphitic-cathode.calcination.forming-baking-machining",
+      "label": "铝电解用石墨质阴极炭块 · 煅烧＋成型焙烧加工",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "520",
+        "630",
+        "750"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型焙烧加工；产品符合 YS/T 623。各工序先按附录B以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表2、第6.2条、附录B"
+    },
+    {
+      "key": "graphitized-cathode.calcination",
+      "label": "铝电解用石墨化阴极炭块 · 煅烧",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "200",
+        "300",
+        "370"
+      ],
+      "basis": "实际拥有的工序为煅烧；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "graphitized-cathode.forming-baking",
+      "label": "铝电解用石墨化阴极炭块 · 成型焙烧",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "220",
+        "260",
+        "400"
+      ],
+      "basis": "实际拥有的工序为成型焙烧；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "graphitized-cathode.graphitizing-machining",
+      "label": "铝电解用石墨化阴极炭块 · 石墨化加工",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "460",
+        "480",
+        "660"
+      ],
+      "basis": "实际拥有的工序为石墨化加工；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "graphitized-cathode.calcination.forming-baking",
+      "label": "铝电解用石墨化阴极炭块 · 煅烧＋成型焙烧",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "420",
+        "560",
+        "770"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型焙烧；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "graphitized-cathode.calcination.graphitizing-machining",
+      "label": "铝电解用石墨化阴极炭块 · 煅烧＋石墨化加工",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "660",
+        "780",
+        "1030"
+      ],
+      "basis": "实际拥有的工序为煅烧＋石墨化加工；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "graphitized-cathode.forming-baking.graphitizing-machining",
+      "label": "铝电解用石墨化阴极炭块 · 成型焙烧＋石墨化加工",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "680",
+        "740",
+        "1060"
+      ],
+      "basis": "实际拥有的工序为成型焙烧＋石墨化加工；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "graphitized-cathode.calcination.forming-baking.graphitizing-machining",
+      "label": "铝电解用石墨化阴极炭块 · 煅烧＋成型焙烧＋石墨化加工",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "880",
+        "1040",
+        "1430"
+      ],
+      "basis": "实际拥有的工序为煅烧＋成型焙烧＋石墨化加工；产品符合 YS/T 699。各工序先按附录C以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表3、第6.3条、附录C"
+    },
+    {
+      "key": "paste.calcination",
+      "label": "铝电解用阴极糊 · 煅烧",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "270",
+        "290",
+        "350"
+      ],
+      "basis": "实际拥有的工序为煅烧；产品符合 YS/T 65。各工序先按附录D以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表4、第6.4条、附录D"
+    },
+    {
+      "key": "paste.mixing",
+      "label": "铝电解用阴极糊 · 混捏",
+      "metric": "工序单位产品综合能源消耗",
+      "unit": "kgce/t",
+      "limits": [
+        "15",
+        "18",
+        "32"
+      ],
+      "basis": "实际拥有的工序为混捏；产品符合 YS/T 65。各工序先按附录D以各自合格产量核算。录入该工序单位产品能耗。",
+      "reference": "表4、第6.4条、附录D"
+    },
+    {
+      "key": "paste.calcination.mixing",
+      "label": "铝电解用阴极糊 · 煅烧＋混捏",
+      "metric": "工序综合能源消耗加和值",
+      "unit": "kgce/t",
+      "limits": [
+        "285",
+        "308",
+        "382"
+      ],
+      "basis": "实际拥有的工序为煅烧＋混捏；产品符合 YS/T 65。各工序先按附录D以各自合格产量核算。将所列工序单位产品能耗相加。",
+      "reference": "表4、第6.4条、附录D"
+    }
+  ]
+}
