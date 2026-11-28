@@ -27,8 +27,8 @@ MODULE = ROOT / "src" / "uebench" / "application" / "official_sources.py"
 GB29446_ID = "gb-29446-2019"
 OFFICIAL_HOST = "std.samr.gov.cn"
 
-#: Real installed standards with no verified official page registered.
-UNREGISTERED_IDS = ("gb-21252-2023", "gb-21340-2019")
+#: Unknown standard IDs without a registered official page.
+UNREGISTERED_IDS = ("gb-00000-1900", "gb-00001-1900")
 
 #: Runtime address lookups this module must never contain (fixed constants only).
 FORBIDDEN_TOKENS = ("requests", "urllib", "httpx", "socket", "webbrowser.open")
@@ -138,7 +138,7 @@ def test_module_opens_no_browser_and_holds_no_search_endpoint() -> None:
     assert "webbrowser" not in source
     assert "search?" not in source
     # Only the fixed detail-page form is registered.
-    assert all("/gb/search/gbDetailed?" in url or "/bzgk/std/newGbInfo?hcno=" in url for url in OFFICIAL_SOURCE_URLS.values())
+    assert all("/gb/search/gbDetailed?" in url or "/gb/search/gbDetailedCNF?" in url or "/bzgk/std/newGbInfo?hcno=" in url for url in OFFICIAL_SOURCE_URLS.values())
 
 
 # ---------------------------------------------------------------------------
@@ -151,10 +151,12 @@ def test_shared_ui_labels_are_the_expected_chinese_constants() -> None:
     assert NO_OFFICIAL_SOURCE_LABEL == "官方来源地址尚未登记"
 
 
-def test_registry_does_not_claim_a_source_for_every_standard() -> None:
+def test_registered_sources_cover_the_current_catalogue() -> None:
     """The registry is deliberately sparse; a filled-everything table would be a lie."""
-    assert len(OFFICIAL_SOURCE_URLS) == 3
-    assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025"}
+    from uebench.application.industry_benchmark import STANDARDS
+
+    assert len(OFFICIAL_SOURCE_URLS) == 66
+    assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025", "gb-47834-2026"} | STANDARDS
 
 
 def test_cement_has_verified_exact_official_metadata_address():

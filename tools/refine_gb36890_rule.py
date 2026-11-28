@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Refine the five product/temperature rows in GB 36890-2018 Table 1."""
+"""Record the unadjusted product limits in GB 36890-2018 Tables 1–3."""
 
 import argparse
 import json
@@ -25,9 +25,10 @@ def refine(data_dir: Path) -> Path:
         raise ValueError(f"规则文件标准号不符：{data.get('number')}")
     source_file, source_sha = data["source_file"], data["source_sha256"]
     rows = [
-        ("daily-porcelain-single-le1280", "日用瓷一次（烧成温度≤1280℃）", ("500", "630", "740")),
-        ("daily-porcelain-single-gt1280", "日用瓷一次（烧成温度＞1280℃）", ("600", "730", "860")),
-        ("daily-porcelain-multi", "日用瓷二次（含二次以上）", ("740", "890", "1050")),
+        ("daily-porcelain-single-le1280", "普通日用瓷器一次烧成（≤1280℃）", ("500", "630", "740")),
+        ("daily-porcelain-single-gt1280", "普通日用瓷器一次烧成（＞1280℃）", ("600", "730", "860")),
+        ("daily-porcelain-multi", "普通日用瓷器二次及以上烧成", ("740", "890", "1050")),
+        ("bone-or-high-quartz-porcelain-multi", "骨质瓷器、高石英瓷器二次及以上烧成", ("1040", "1270", "1500")),
         ("daily-pottery-single-le1280", "日用陶器一次（烧成温度≤1280℃）", ("430", "550", "640")),
         ("daily-pottery-multi", "日用陶器二次（含二次以上）", ("660", "830", "980")),
     ]
@@ -54,17 +55,18 @@ def refine(data_dir: Path) -> Path:
             "display_places": 2,
             "source_references": [
                 {"standard_number": number, "source_file": source_file, "source_sha256": source_sha,
-                 "page": 4, "clause": "4.1～4.3", "table": "表1、表2、表3",
-                 "note": "按产品类型、烧成次数和烧成温度条件对应表中三等级限额。"},
+                 "page": 4, "clause": "第4章", "table": "表1、表2、表3",
+                 "note": "普通日用瓷器不含骨质瓷器、高石英瓷器。脚注列烤花、电镀增加额105/130/150 kgce/t，"
+                         "外购坯料、釉料的扣除额各为25/30/35 kgce/t。目录阈值为未修正基值。"},
                 {"standard_number": number, "source_file": source_file, "source_sha256": source_sha,
-                 "page": 5, "clause": "7.1～7.4", "table": "公式（1）～（3）",
-                 "note": "综合能耗按输入能源减输出能源后除以合格产品产量。"},
+                 "page": 5, "clause": "7.2～7.3", "table": "公式（1）、（2）",
+                 "note": "综合能耗为煤、油、气、电各自折标量之和；按产品类别除以对应合格产品产量。"},
             ],
             "notes": ["candidate_from_original_pdf", "not_for_formal_evaluation", "requires_independent_review",
                       "temperature_and_firing_count_are_encoded_in_product_name_and_must_be_confirmed"],
         }
         products.append({"id": product_id, "name": name,
-                         "description": "日用陶瓷产品按标准表1的烧成条件和合格产量计。",
+                         "description": "按原文分类记录未修正基值；有烤花、电镀或外购坯料、釉料时须另核表脚注。",
                          "input_definitions": [], "indicators": [indicator]})
     data["publication_status"] = "draft"
     data["products"] = products

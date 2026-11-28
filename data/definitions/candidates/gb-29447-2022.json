@@ -1,0 +1,72 @@
+{
+  "standard_id": "gb-29447-2022",
+  "title": "多晶硅和锗单位产品能源消耗限额",
+  "source_sha256": "591535e116a4b51a1331608b37fc94de8d010ac649a6b94f63f3f15a0bf43a7c",
+  "rows": [
+    {
+      "key": "polysilicon-trichlorosilane",
+      "label": "光伏用多晶硅（三氯氢硅还原法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "7.5",
+        "8.5",
+        "10.5"
+      ],
+      "basis": "以高纯氢气还原三氯氢硅。按全边界核算，加外购基准折标量，扣外售实际折标量。",
+      "reference": "表1、5、6.1.1、6.2.1～6.2.5"
+    },
+    {
+      "key": "germanium-tetrachloride",
+      "label": "高纯四氯化锗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "5.2",
+        "5.5",
+        "9.3"
+      ],
+      "basis": "分母为合格产品所含锗金属量，按原料至入成品库或出厂界区核算。",
+      "reference": "表2、5、6.1.2、6.2.6～6.2.7"
+    },
+    {
+      "key": "germanium-dioxide",
+      "label": "高纯二氧化锗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "0.92",
+        "1.1",
+        "1.7"
+      ],
+      "basis": "分母为合格产品所含锗金属量，按原料至入成品库或出厂界区核算。",
+      "reference": "表2、5、6.1.2、6.2.6～6.2.7"
+    },
+    {
+      "key": "germanium-zone-melt",
+      "label": "区熔锗锭",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "7.8",
+        "9.5",
+        "18.9"
+      ],
+      "basis": "分母为合格产品所含锗金属量，按原料至入成品库或出厂界区核算。",
+      "reference": "表2、5、6.1.2、6.2.6～6.2.7"
+    },
+    {
+      "key": "germanium-crystal",
+      "label": "锗单晶",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/kg",
+      "limits": [
+        "6.0",
+        "6.5",
+        "10.0"
+      ],
+      "basis": "分母为合格产品所含锗金属量，按原料至入成品库或出厂界区核算。",
+      "reference": "表2、5、6.1.2、6.2.6～6.2.7"
+    }
+  ]
+}

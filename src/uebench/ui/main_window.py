@@ -104,7 +104,6 @@ from uebench.domain.models import (
     LifecycleStatus,
     InputMode,
     InputValue,
-    PublicationStatus,
     RECORD_CORRUPTED_LABEL,
     SelectionLevel,
     StandardSelectionMode,
@@ -114,7 +113,7 @@ from uebench.domain.models import (
     parse_decimal,
 )
 from uebench.application.reporting import PERIOD_LABEL, STATISTICS_SCOPE, build_report_view, gb29446_business_labels, render_gb29446_warning
-from uebench.ui.presentation import format_local_date, format_local_datetime, software_support_text
+from uebench.ui.presentation import format_local_date, format_local_datetime, software_support_text, standard_status_text
 from uebench.ui.settings_page import SettingsPage
 from uebench.ui.design_tokens import APP_STYLE
 from uebench.ui.responsive_fields import ResponsiveFields
@@ -714,6 +713,10 @@ class MainWindow(QMainWindow):
         self.standard_evaluate_button.clicked.connect(self.start_evaluation_for_selected_standard)
         actions.addWidget(self.standard_official_status)
         actions.addWidget(self.standard_official_button)
+        self.industry_button = QPushButton("按指标试算")
+        self.industry_button.hide()
+        self.industry_button.clicked.connect(self.open_industry_benchmark)
+        actions.addWidget(self.industry_button)
         actions.addWidget(self.standard_evaluate_button)
         layout.addLayout(actions)
         scroll = QScrollArea()
@@ -1491,36 +1494,22 @@ class MainWindow(QMainWindow):
 
     def _refresh_standards_data(self) -> None:
         query = self.standard_search.text().strip().lower() if hasattr(self, "standard_search") else ""
-        # The library is a catalogue of the 63 in-scope standards, not only
-        # today's executable subset.  Draft/future entries remain visible so
-        # users can find them and see why formal evaluation is unavailable.
-        standards = [
-            item
-            for item in self.context.application.list_library_standards()
-        ]
+        standards = self.context.application.list_library_standards()
+        today = date.today()
+        selected_status = self.standard_status_filter.currentText()
         self.standard_table.setRowCount(0)
         for standard in standards:
             haystack = f"{standard.number} {standard.title} {standard_scope_line(standard.id)} {' '.join(p.name for p in standard.products)}".lower()
             if query and query not in haystack:
                 continue
+            status = standard_status_text(standard, today)
+            if selected_status == "历史/已替代":
+                if status not in {"已替代", "已废止"}:
+                    continue
+            elif selected_status != "全部标准状态" and selected_status != status:
+                continue
             row = self.standard_table.rowCount()
             self.standard_table.insertRow(row)
-            # 「标准状态」只描述标准文档本身的效力，不再用它表达软件能否正式评价；
-            # 软件评价支持状态是独立的一列，来源是正式评价范围注册表。
-            if standard.publication_status is not PublicationStatus.PUBLISHED:
-                status = "待确认"
-            elif standard.effective_date > date.today():
-                status = "尚未实施（仅预览）"
-            elif standard.is_effective_on(date.today()):
-                status = "当前有效"
-            else:
-                status = "历史/已替代"
-            if standard.lifecycle_status is LifecycleStatus.OBSOLETE:
-                status = "历史/已替代"
-            selected_status = self.standard_status_filter.currentText()
-            if selected_status != "全部标准状态" and not status.startswith(selected_status):
-                self.standard_table.removeRow(row)
-                continue
             values = [
                 standard.number,
                 standard.title,
@@ -1551,6 +1540,21 @@ class MainWindow(QMainWindow):
         # 只读取被选中的那一个标准：原本为了取一条而重建整个标准库。
         return self.context.application.get_standard(standard_id)
 
+    def open_industry_benchmark(self):
+        from .industry_benchmark import IndustryDialog
+
+        standard = self._library_standard(self._selected_library_standard_id())
+        if standard is None:
+            return
+        try:
+            from .cement_trial import CementTrialDialog
+            trial = CementTrialDialog if standard.id == "gb-16780-2021" else IndustryDialog
+            dialog = trial(standard, self.context.word_report_writer, self)
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, "试算规则不可用", str(exc))
+            return
+        dialog.exec()
+
     def refresh_standard_detail(self) -> None:
         """Show the selected standard's 适用范围 line, then its limits."""
         if not hasattr(self, "standard_indicator_table"):
@@ -1559,6 +1563,8 @@ class MainWindow(QMainWindow):
         self.standard_requirements_basis.clear()
         standard_id = self._selected_library_standard_id()
         standard = self._library_standard(standard_id)
+        from uebench.application.industry_benchmark import STANDARDS
+        self.industry_button.setVisible(standard is not None and (standard.id in STANDARDS or standard.id == "gb-16780-2021"))
         if standard is None:
             self.standard_detail_label.setText("选择标准后查看适用范围")
             self.standard_confirmation_label.setText("选择标准后查看业务映射与软件核算状态")
@@ -1573,8 +1579,7 @@ class MainWindow(QMainWindow):
             GB29446_STANDARD_ID: "选煤企业类型",
             "gb-21342-2025": "焦炭产品类型",
         }.get(standard.id, "产品类型"))
-        state = next((self.standard_table.item(row, 2).text() for row in range(self.standard_table.rowCount())
-                      if self.standard_table.item(row, 0).data(Qt.ItemDataRole.UserRole) == standard.id), "")
+        state = standard_status_text(standard, date.today())
         self.standard_metadata.setText(f"标准编号：{standard.number}\n标准名称：{standard.title}\n标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
         supported = supports_formal_evaluation(standard.id)
         coke_bases = {}
@@ -1590,6 +1595,12 @@ class MainWindow(QMainWindow):
             )
         elif standard.id == GB29446_STANDARD_ID:
             requirements = "选煤电力单耗三级上限如下。统计范围：" + _gb29446_statistics_scope_text()
+        elif standard.id == "gb-16780-2021":
+            requirements = "按指标试算可按冻结映射 V1.2 分线计算熟料、水泥和制备工段指标。"
+        elif standard.id == "gb-47834-2026":
+            requirements = "本项评价光伏组件和逆变器设备能效，保留标准目录及原文入口。"
+        elif standard.id in STANDARDS:
+            requirements = "按指标试算可查看各工艺的限额、统计条件和依据。"
         else:
             requirements = "软件接入及验收尚未完成，暂不展示未经确认的限值明细。"
         self.standard_requirements_notice.setText(requirements)

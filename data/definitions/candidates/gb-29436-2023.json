@@ -1,0 +1,137 @@
+{
+  "standard_id": "gb-29436-2023",
+  "title": "甲醇、乙二醇和二甲醚单位产品能源消耗限额",
+  "source_sha256": "ad97a97d5de07e4853cd68d4630d4fa4d321b8eaaa740e965f05102e10feced4",
+  "rows": [
+    {
+      "key": "methanol-bituminous",
+      "label": "烟煤制甲醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1380",
+        "1400",
+        "1800"
+      ],
+      "basis": "原料煤符合GB/T 5751的烟煤分类。按甲醇生产边界统计能耗，分母为按附录D统计的合格甲醇产量。",
+      "reference": "表1、6.2.3、6.2.6–6.2.7、附录C/D"
+    },
+    {
+      "key": "methanol-anthracite-continuous",
+      "label": "无烟煤制甲醇（连续加压）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1380",
+        "1400",
+        "1800"
+      ],
+      "basis": "无烟煤且采用连续加压煤气化。执行烟煤能耗限额，分母为按附录D统计的合格甲醇产量。",
+      "reference": "表1脚注b、6.2.6–6.2.7、附录C/D"
+    },
+    {
+      "key": "methanol-anthracite-intermittent",
+      "label": "无烟煤制甲醇（常压间歇固定床）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1200",
+        "1250",
+        "1500"
+      ],
+      "basis": "无烟煤且采用常压间歇固定床煤气化，分母为按附录D统计的合格甲醇产量。",
+      "reference": "表1脚注b、6.2.6–6.2.7、附录C/D"
+    },
+    {
+      "key": "methanol-lignite",
+      "label": "褐煤制甲醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1750",
+        "1800",
+        "2000"
+      ],
+      "basis": "原料煤符合GB/T 5751的褐煤分类。分母为按附录D统计的合格甲醇产量。",
+      "reference": "表1、6.2.6–6.2.7、附录C/D"
+    },
+    {
+      "key": "methanol-natural-gas",
+      "label": "天然气制甲醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1130",
+        "1150",
+        "1380"
+      ],
+      "basis": "以天然气为原料。分母为按附录D统计的合格甲醇产量。",
+      "reference": "表1、6.2.6–6.2.7、附录C/D"
+    },
+    {
+      "key": "methanol-coke-oven-gas",
+      "label": "焦炉煤气制甲醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1280",
+        "1400",
+        "1500"
+      ],
+      "basis": "以脱焦油和粗脱硫后的焦炉煤气为原料。分母为按附录D统计的合格甲醇产量。",
+      "reference": "第1章、表1、6.2.6–6.2.7、附录C/D"
+    },
+    {
+      "key": "ethylene-glycol-ethylene",
+      "label": "乙烯制乙二醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "335",
+        "375",
+        "470"
+      ],
+      "basis": "乙烯原料用能不计入。按完整催化剂使用周期核定累计净能耗和当量环氧乙烷产量，计算该周期的单位产品综合能耗。",
+      "reference": "表2注1、6.2.4、6.2.6–6.2.7、附录E"
+    },
+    {
+      "key": "ethylene-glycol-syngas",
+      "label": "合成气制乙二醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "850",
+        "1000",
+        "1300"
+      ],
+      "basis": "合成气原料用能及原料气精制分离工序能耗不计入。按品质达到工业级及以上规格的合格乙二醇实物量计。",
+      "reference": "表2注1、6.1.2.2 a）、6.2.6–6.2.7"
+    },
+    {
+      "key": "ethylene-glycol-coal",
+      "label": "煤制乙二醇",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "2450",
+        "2850",
+        "3100"
+      ],
+      "basis": "煤原料不含褐煤。按生产边界统计能耗，按品质达到工业级及以上规格的合格乙二醇实物量计。",
+      "reference": "表2注2、6.1.2.2 b）、6.2.6–6.2.7"
+    },
+    {
+      "key": "dimethyl-ether",
+      "label": "甲醇制二甲醚",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1120",
+        "1140",
+        "1200"
+      ],
+      "basis": "以甲醇为原料，按100%甲醇量和0.6794 kgce/kg计入输入，二甲醚产品不计入输出能源，分母用合格产量。",
+      "reference": "表3、6.1.2.3、6.2.5–6.2.7"
+    }
+  ]
+}

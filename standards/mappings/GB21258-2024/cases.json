@@ -1,0 +1,619 @@
+[
+  {
+    "row": "existing.usc-1000.condensing.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "1000",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.usc-1000.heating.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "1000",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.usc-1000.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "1000",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.usc-1000.condensing.power",
+    "value": "276",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "1000",
+      "air": "0",
+      "boiler": "0"
+    }
+  },
+  {
+    "row": "design.usc-1000.heating.power",
+    "value": "276",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "1000",
+      "air": "0",
+      "boiler": "0"
+    }
+  },
+  {
+    "row": "design.usc-1000.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "1000"
+    }
+  },
+  {
+    "row": "existing.usc-600.condensing.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.usc-600.heating.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.usc-600.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.usc-600.condensing.power",
+    "value": "282",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600",
+      "air": "0",
+      "boiler": "0"
+    }
+  },
+  {
+    "row": "design.usc-600.heating.power",
+    "value": "282",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600",
+      "air": "0",
+      "boiler": "0"
+    }
+  },
+  {
+    "row": "design.usc-600.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600"
+    }
+  },
+  {
+    "row": "existing.sc-600.condensing.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.sc-600.heating.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.sc-600.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.sc-600.condensing.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sc-600.heating.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sc-600.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600"
+    }
+  },
+  {
+    "row": "existing.sc-300.condensing.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "300",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.sc-300.heating.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "300",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.sc-300.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "300",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.sc-300.condensing.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sc-300.heating.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sc-300.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300"
+    }
+  },
+  {
+    "row": "existing.sub-600.condensing.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.sub-600.heating.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.sub-600.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "600",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.sub-600.condensing.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sub-600.heating.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sub-600.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "600"
+    }
+  },
+  {
+    "row": "existing.sub-300.condensing.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "300",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.sub-300.heating.power",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "capacity": "300",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.sub-300.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "300",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.sub-300.condensing.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sub-300.heating.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sub-300.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300"
+    }
+  },
+  {
+    "row": "existing.hp.condensing.power",
+    "value": "250",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "200",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999"
+    }
+  },
+  {
+    "row": "existing.hp.heating.power",
+    "value": "250",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "200",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000",
+      "boiler": "0",
+      "cooling": "1",
+      "lift": "10",
+      "coldest": "-5",
+      "load": "100",
+      "altitude": "1999",
+      "heat_ratio": "10",
+      "outgoing": "900000",
+      "extractions": "1:180"
+    }
+  },
+  {
+    "row": "existing.hp.heating.heat",
+    "value": "40",
+    "expected": "1",
+    "conditions": {
+      "capacity": "200",
+      "volatility": "20",
+      "ash": "30",
+      "sulfur": "1",
+      "moisture": "20",
+      "lhv": "20000"
+    }
+  },
+  {
+    "row": "design.hp.condensing.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "200",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.hp.heating.power",
+    "value": "285",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "200",
+      "air": "0",
+      "boiler": "0",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.hp.heating.heat",
+    "value": "40.5",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "200"
+    }
+  },
+  {
+    "row": "design.sc-300.condensing.power",
+    "value": "309.9999999",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300",
+      "boiler": "2",
+      "air": "1",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sc-300.condensing.power",
+    "value": "310",
+    "expected": "达到",
+    "conditions": {
+      "capacity": "300",
+      "boiler": "2",
+      "air": "1",
+      "large_grid": "1"
+    }
+  },
+  {
+    "row": "design.sc-300.condensing.power",
+    "value": "310.0000001",
+    "expected": "超过限额",
+    "conditions": {
+      "capacity": "300",
+      "boiler": "2",
+      "air": "1",
+      "large_grid": "1"
+    }
+  }
+]

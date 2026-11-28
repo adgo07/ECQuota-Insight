@@ -1,0 +1,452 @@
+{
+  "standard_id": "gb-45247-2025",
+  "title": "燃气-蒸汽联合循环发电机组单位产品能源消耗限额",
+  "source_sha256": "6c88d94764717dcb19fbad9e2fb9c5f8281ade7b5ff069df05fa01db2289e2c2",
+  "rows": [
+    {
+      "key": "existing.h-500.condensing.power",
+      "label": "H级 · ≥500 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "201",
+        "210",
+        "215"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.h-500.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.h-500.heating.power",
+      "label": "H级 · ≥500 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "201",
+        "210",
+        "215"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.h-500.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.h-500.heating.heat",
+      "label": "H级 · ≥500 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "38",
+        "38.5",
+        "39"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.h-500.heating"
+    },
+    {
+      "key": "design.h-500.condensing.power",
+      "label": "H级 · ≥500 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "210",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.h-500.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.h-500.heating.power",
+      "label": "H级 · ≥500 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "210",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.h-500.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.h-500.heating.heat",
+      "label": "H级 · ≥500 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "38.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.h-500.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.f-400.condensing.power",
+      "label": "F级 · ≥400 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "203",
+        "215",
+        "223"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-400.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.f-400.heating.power",
+      "label": "F级 · ≥400 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "203",
+        "215",
+        "223"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-400.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.f-400.heating.heat",
+      "label": "F级 · ≥400 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "38",
+        "38.5",
+        "39"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-400.heating"
+    },
+    {
+      "key": "design.f-400.condensing.power",
+      "label": "F级 · ≥400 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "215",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-400.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.f-400.heating.power",
+      "label": "F级 · ≥400 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "215",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-400.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.f-400.heating.heat",
+      "label": "F级 · ≥400 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "38.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-400.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.f-300.condensing.power",
+      "label": "F级 · 300至不足400 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "206",
+        "219",
+        "227"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-300.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.f-300.heating.power",
+      "label": "F级 · 300至不足400 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "206",
+        "219",
+        "227"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-300.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.f-300.heating.heat",
+      "label": "F级 · 300至不足400 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "38",
+        "38.5",
+        "39"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-300.heating"
+    },
+    {
+      "key": "design.f-300.condensing.power",
+      "label": "F级 · 300至不足400 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "219",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-300.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.f-300.heating.power",
+      "label": "F级 · 300至不足400 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "219",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-300.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.f-300.heating.heat",
+      "label": "F级 · 300至不足400 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "38.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-300.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.f-100.condensing.power",
+      "label": "F级 · 100至不足300 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "220",
+        "232",
+        "241"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-100.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.f-100.heating.power",
+      "label": "F级 · 100至不足300 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "220",
+        "232",
+        "241"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-100.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.f-100.heating.heat",
+      "label": "F级 · 100至不足300 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "38",
+        "38.5",
+        "39"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.f-100.heating"
+    },
+    {
+      "key": "design.f-100.condensing.power",
+      "label": "F级 · 100至不足300 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "232",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-100.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.f-100.heating.power",
+      "label": "F级 · 100至不足300 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "232",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-100.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.f-100.heating.heat",
+      "label": "F级 · 100至不足300 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "38.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.f-100.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "existing.e-100.condensing.power",
+      "label": "E级 · ≥100 MW · 现役 · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "232",
+        "245",
+        "259"
+      ],
+      "basis": "现役 · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.e-100.condensing",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.e-100.heating.power",
+      "label": "E级 · ≥100 MW · 现役 · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        "232",
+        "245",
+        "259"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.e-100.heating",
+      "numeric_subprofile": "ECQUOTA_POWER_DECIMAL_EXP_V1"
+    },
+    {
+      "key": "existing.e-100.heating.heat",
+      "label": "E级 · ≥100 MW · 现役 · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        "38",
+        "38.5",
+        "39"
+      ],
+      "basis": "现役 · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.1、5.3与第6章",
+      "group": "existing.e-100.heating"
+    },
+    {
+      "key": "design.e-100.condensing.power",
+      "label": "E级 · ≥100 MW · 设计准入（100%额定负荷） · 仅供电",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "245",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 仅供电。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.e-100.condensing",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.e-100.heating.power",
+      "label": "E级 · ≥100 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供电煤耗率",
+      "unit": "gce/(kW·h)",
+      "limits": [
+        null,
+        "245",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.e-100.heating",
+      "criterion": "2级限额"
+    },
+    {
+      "key": "design.e-100.heating.heat",
+      "label": "E级 · ≥100 MW · 设计准入（100%额定负荷） · 供电供热",
+      "metric": "供热煤耗率",
+      "unit": "kgce/GJ",
+      "limits": [
+        null,
+        "38.5",
+        null
+      ],
+      "basis": "设计准入（100%额定负荷） · 供电供热。采用按电力行业标准分摊后的折标煤耗及对应净供电量或供热量。按ISO装机容量和燃气轮机台数核验档次，分布式燃气项目除外。",
+      "reference": "表1、5.2与第6章",
+      "group": "design.e-100.heating",
+      "criterion": "2级限额"
+    }
+  ]
+}

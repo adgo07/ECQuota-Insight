@@ -1,0 +1,33 @@
+{
+  "standard_id": "gb-46029-2025",
+  "title": "甲醛单位产品能源消耗限额",
+  "source_sha256": "3809133f4d2ebd345b9b5fd2d41cd06e6a64866e36d1984860623e0e7323da7c",
+  "rows": [
+    {
+      "key": "formaldehyde-silver",
+      "label": "甲醛 · 银法",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "680",
+        "700",
+        "740"
+      ],
+      "basis": "原料甲醇计入输入能源，扣除有效外供能源，以符合GB/T 9009、折100%的甲醛产量为分母。",
+      "reference": "表1、6章、7章公式（1）及（2）、附录C"
+    },
+    {
+      "key": "formaldehyde-iron-molybdenum",
+      "label": "甲醛 · 铁钼法",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "615",
+        "635",
+        "670"
+      ],
+      "basis": "原料甲醇计入输入能源，扣除有效外供能源，以符合GB/T 9009、折100%的甲醛产量为分母。",
+      "reference": "表1、6章、7章公式（1）及（2）、附录C"
+    }
+  ]
+}

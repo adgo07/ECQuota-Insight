@@ -40,6 +40,27 @@ uebench = "uebench.main:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/uebench"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"data/definitions/candidates" = "uebench/resources/industry_candidates"
+
+"data/definitions/gb-21345-2024.json" = "uebench/resources/quota_previews/gb-21345-2024.json"
+"data/definitions/gb-29145-2023.json" = "uebench/resources/quota_previews/gb-29145-2023.json"
+"data/definitions/gb-29450-2012.json" = "uebench/resources/quota_previews/gb-29450-2012.json"
+"data/definitions/gb-30182-2013.json" = "uebench/resources/quota_previews/gb-30182-2013.json"
+"data/definitions/gb-30185-2025.json" = "uebench/resources/quota_previews/gb-30185-2025.json"
+"data/definitions/gb-30530-2024.json" = "uebench/resources/quota_previews/gb-30530-2024.json"
+"data/definitions/gb-31823-2021.json" = "uebench/resources/quota_previews/gb-31823-2021.json"
+"data/definitions/gb-31830-2024.json" = "uebench/resources/quota_previews/gb-31830-2024.json"
+"data/definitions/gb-32032-2024.json" = "uebench/resources/quota_previews/gb-32032-2024.json"
+"data/definitions/gb-32044-2015.json" = "uebench/resources/quota_previews/gb-32044-2015.json"
+"data/definitions/gb-32051-2024.json" = "uebench/resources/quota_previews/gb-32051-2024.json"
+"data/definitions/gb-36887-2018.json" = "uebench/resources/quota_previews/gb-36887-2018.json"
+"data/definitions/gb-36890-2018.json" = "uebench/resources/quota_previews/gb-36890-2018.json"
+"data/definitions/gb-40877-2021.json" = "uebench/resources/quota_previews/gb-40877-2021.json"
+"data/definitions/gb-40878-2021.json" = "uebench/resources/quota_previews/gb-40878-2021.json"
+"data/definitions/gb-45246-2025.json" = "uebench/resources/quota_previews/gb-45246-2025.json"
+"standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json" = "uebench/resources/cement_trial/gb-16780-2021-r3-candidate.json"
+
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
 testpaths = ["tests"]

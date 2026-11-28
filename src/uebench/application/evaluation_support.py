@@ -137,12 +137,17 @@ def standard_confirmation_message(standard_id: str | StandardDefinition) -> str:
     """Brief library explanation without changing evaluation capability."""
     mapping = mapping_confirmation(standard_id)
     if not mapping.confirmed:
+        from uebench.application.industry_benchmark import STANDARDS
+        if _standard_id_of(standard_id) in STANDARDS:
+            return "可按指标试算；业务映射待确认，结果用于核对。"
         return "业务映射待整理确认；旧规则未作为已验收依据。产品/工序、指标、单位及限值明细暂不展示。"
     mapping_part = f"业务映射已确认（{mapping.version}，{mapping.approved_on}）。"
     if _standard_id_of(standard_id) == "gb-21342-2025":
         return mapping_part + "配套规则提供顶装和捣固常规焦炉的能耗计算与最高等级判定。"
     if supports_formal_evaluation(standard_id):
         return mapping_part + "当前已实现的业务核算能力已通过验收；软件交付与环境验收尚未全部完成。"
+    if _standard_id_of(standard_id) == "gb-16780-2021":
+        return mapping_part + "可按冻结映射分线试算熟料、水泥和制备工段指标。正式评价尚待验收。"
     return mapping_part + "软件接入及验收待完成。产品/工序、指标、单位及限值明细暂不展示。"
 
 

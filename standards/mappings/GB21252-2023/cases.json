@@ -1,0 +1,1061 @@
+[
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "4.499999",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "4.5",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "4.500001",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "5.499999",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "5.5",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "5.500001",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "6.999999",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "7.0",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "7.000001",
+    "expected": "超过限额",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "3.999999",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "4.0",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "4.000001",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "4.899999",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "4.9",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "4.900001",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "6.499999",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "6.5",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-2-le-0-5",
+    "value": "6.500001",
+    "expected": "超过限额",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "3.399999",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "3.4",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "3.400001",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "3.699999",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "3.7",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "3.700001",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "4.599999",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "4.6",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-0-5-le-10",
+    "value": "4.600001",
+    "expected": "超过限额",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "3.199999",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "3.2",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "3.200001",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "3.499999",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "3.5",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "3.500001",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "4.499999",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "4.5",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-tile-gt-10",
+    "value": "4.500001",
+    "expected": "超过限额",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "4.499999",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "4.5",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "4.500001",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "5.499999",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "5.5",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "5.500001",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "6.999999",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "7.0",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-le-0-2",
+    "value": "7.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "3.999999",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "4.0",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "4.000001",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "4.899999",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "4.9",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "4.900001",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "6.499999",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "6.5",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-2-le-0-5",
+    "value": "6.500001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "3.399999",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "3.4",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "3.400001",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "3.699999",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "3.7",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "3.700001",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "4.599999",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "4.6",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-0-5-le-10",
+    "value": "4.600001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "3.199999",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "3.2",
+    "expected": "1"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "3.200001",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "3.499999",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "3.5",
+    "expected": "2"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "3.500001",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "4.499999",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "4.5",
+    "expected": "3"
+  },
+  {
+    "row": "dry-pressed-roof-tile-gt-10",
+    "value": "4.500001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "ceramic-board",
+    "value": "5.999999",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "6.0",
+    "expected": "1",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "6.000001",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "8.699999",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "8.7",
+    "expected": "2",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "8.700001",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "13.199999",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "13.2",
+    "expected": "3",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "ceramic-board",
+    "value": "13.200001",
+    "expected": "超过限额",
+    "conditions": {
+      "lt15": "100",
+      "15to18": "0",
+      "18to20": "0",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "0"
+    }
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "225.999999",
+    "expected": "1"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "226",
+    "expected": "1"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "226.000001",
+    "expected": "2"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "237.999999",
+    "expected": "2"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "238",
+    "expected": "2"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "238.000001",
+    "expected": "3"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "252.999999",
+    "expected": "3"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "253",
+    "expected": "3"
+  },
+  {
+    "row": "dry-hung-hollow-board",
+    "value": "253.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "225.999999",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "226",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "226.000001",
+    "expected": "2"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "237.999999",
+    "expected": "2"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "238",
+    "expected": "2"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "238.000001",
+    "expected": "3"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "252.999999",
+    "expected": "3"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "253",
+    "expected": "3"
+  },
+  {
+    "row": "extruded-roof-tile",
+    "value": "253.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "349.999999",
+    "expected": "1"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "350",
+    "expected": "1"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "350.000001",
+    "expected": "2"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "499.999999",
+    "expected": "2"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "500",
+    "expected": "2"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "500.000001",
+    "expected": "3"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "629.999999",
+    "expected": "3"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "630",
+    "expected": "3"
+  },
+  {
+    "row": "sanitary-ware-le-0-3",
+    "value": "630.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "299.999999",
+    "expected": "1"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "300",
+    "expected": "1"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "300.000001",
+    "expected": "2"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "459.999999",
+    "expected": "2"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "460",
+    "expected": "2"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "460.000001",
+    "expected": "3"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "609.999999",
+    "expected": "3"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "610",
+    "expected": "3"
+  },
+  {
+    "row": "sanitary-ware-gt-0-3",
+    "value": "610.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "294.999999",
+    "expected": "1",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "295",
+    "expected": "1",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "295.000001",
+    "expected": "2",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "319.999999",
+    "expected": "2",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "320",
+    "expected": "2",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "320.000001",
+    "expected": "3",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "369.999999",
+    "expected": "3",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "370",
+    "expected": "3",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "370.000001",
+    "expected": "超过限额",
+    "conditions": {
+      "alumina": "90"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "6.08625",
+    "expected": "1",
+    "conditions": {
+      "lt15": "25",
+      "15to18": "25",
+      "18to20": "25",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "25"
+    }
+  },
+  {
+    "row": "ceramic-tile-le-0-2",
+    "value": "6.086250001",
+    "expected": "2",
+    "conditions": {
+      "lt15": "25",
+      "15to18": "25",
+      "18to20": "25",
+      "20to25": "0",
+      "25to30": "0",
+      "ge30": "25"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "407",
+    "expected": "3",
+    "conditions": {
+      "alumina": "95"
+    }
+  },
+  {
+    "row": "alumina-grinding-ball-90-series",
+    "value": "407.000001",
+    "expected": "超过限额",
+    "conditions": {
+      "alumina": "95"
+    }
+  }
+]

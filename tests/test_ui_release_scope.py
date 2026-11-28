@@ -334,7 +334,8 @@ def test_library_confirmation_and_limits_follow_selected_standard(window) -> Non
 
     window.standard_table.selectRow(_library_row(window, cement_id))
     assert "V1.2 已批准版" in window.standard_confirmation_label.text()
-    assert "软件接入及验收待完成" in window.standard_confirmation_label.text()
+    assert "分线试算" in window.standard_confirmation_label.text()
+    assert "正式评价尚待验收" in window.standard_confirmation_label.text()
     assert window.standard_indicator_table.rowCount() == 0
     assert window.standard_indicator_table.isHidden()
     assert not window.standard_evaluate_button.isEnabled()

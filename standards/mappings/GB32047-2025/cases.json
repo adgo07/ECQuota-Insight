@@ -1,0 +1,11 @@
+[
+  {"row":"beer","value":"25.9999999","expected":"1"},
+  {"row":"beer","value":"26","expected":"1"},
+  {"row":"beer","value":"26.0000001","expected":"2"},
+  {"row":"beer","value":"34.9999999","expected":"2"},
+  {"row":"beer","value":"35","expected":"2"},
+  {"row":"beer","value":"35.0000001","expected":"3"},
+  {"row":"beer","value":"59.9999999","expected":"3"},
+  {"row":"beer","value":"60","expected":"3"},
+  {"row":"beer","value":"60.0000001","expected":"超过限额"}
+]

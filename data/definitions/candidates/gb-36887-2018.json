@@ -1,0 +1,150 @@
+{
+  "standard_id": "gb-36887-2018",
+  "title": "合成革单位产品能源消耗限额",
+  "source_sha256": "958d9b2cd637add0dd694721cc92ddb476e84ddf3b448da9c96a67c697b5a11a",
+  "rows": [
+    {
+      "key": "leather-1",
+      "label": "第1类合成革（湿法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        "250",
+        "275",
+        "400"
+      ],
+      "basis": "独立统计合成革生产用能和合格成品入库产量。",
+      "reference": "表1、表2、6～8"
+    },
+    {
+      "key": "leather-1-joint",
+      "label": "第1类合成革（湿法）（含未单独计量的DMF回收）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        null,
+        null,
+        "476"
+      ],
+      "basis": "3级限额含表2脚注a的76 kgce/tsl增量，录入包括DMF回收的合并用能。",
+      "reference": "表2脚注a、6.1、7、8.1～8.3"
+    },
+    {
+      "key": "leather-2",
+      "label": "第2类合成革（干法）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        "200",
+        "220",
+        "320"
+      ],
+      "basis": "独立统计合成革生产用能和合格成品入库产量。",
+      "reference": "表1、表2、6～8"
+    },
+    {
+      "key": "leather-2-joint",
+      "label": "第2类合成革（干法）（含未单独计量的DMF回收）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        null,
+        null,
+        "396"
+      ],
+      "basis": "3级限额含表2脚注a的76 kgce/tsl增量，录入包括DMF回收的合并用能。",
+      "reference": "表2脚注a、6.1、7、8.1～8.3"
+    },
+    {
+      "key": "leather-3",
+      "label": "第3类合成革（后处理）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        "50",
+        "55",
+        "80"
+      ],
+      "basis": "独立统计合成革生产用能和合格成品入库产量。",
+      "reference": "表1、表2、6～8"
+    },
+    {
+      "key": "leather-3-joint",
+      "label": "第3类合成革（后处理）（含未单独计量的DMF回收）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        null,
+        null,
+        "156"
+      ],
+      "basis": "3级限额含表2脚注a的76 kgce/tsl增量，录入包括DMF回收的合并用能。",
+      "reference": "表2脚注a、6.1、7、8.1～8.3"
+    },
+    {
+      "key": "leather-4",
+      "label": "第4类合成革（干法及后处理）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        "250",
+        "275",
+        "400"
+      ],
+      "basis": "独立统计合成革生产用能和合格成品入库产量。",
+      "reference": "表1、表2、6～8"
+    },
+    {
+      "key": "leather-4-joint",
+      "label": "第4类合成革（干法及后处理）（含未单独计量的DMF回收）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        null,
+        null,
+        "476"
+      ],
+      "basis": "3级限额含表2脚注a的76 kgce/tsl增量，录入包括DMF回收的合并用能。",
+      "reference": "表2脚注a、6.1、7、8.1～8.3"
+    },
+    {
+      "key": "leather-5",
+      "label": "第5类合成革（湿法、干法及后处理；或水性、无溶剂等工艺）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        "500",
+        "550",
+        "800"
+      ],
+      "basis": "独立统计合成革生产用能和合格成品入库产量。",
+      "reference": "表1、表2、6～8"
+    },
+    {
+      "key": "leather-5-joint",
+      "label": "第5类合成革（湿法、干法及后处理；或水性、无溶剂等工艺）（含未单独计量的DMF回收）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tsl",
+      "limits": [
+        null,
+        null,
+        "876"
+      ],
+      "basis": "3级限额含表2脚注a的76 kgce/tsl增量，录入包括DMF回收的合并用能。",
+      "reference": "表2脚注a、6.1、7、8.1～8.3"
+    },
+    {
+      "key": "dmf",
+      "label": "DMF回收（独立计量）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/tdmf",
+      "limits": [
+        "350",
+        "380",
+        "500"
+      ],
+      "basis": "对合格回收DMF按原废液浓度折算，标准品基准20%，回收品含水量≤500 mg/kg。",
+      "reference": "表1、表2、6～8"
+    }
+  ]
+}

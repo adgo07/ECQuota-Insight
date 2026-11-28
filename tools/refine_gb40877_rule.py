@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Refine the five GB 40877-2021 product rows in Table 1."""
+"""Record GB 40877-2021 Table 1 limits for spun and blown fibers and products."""
 
 import argparse
 import json
@@ -25,8 +25,10 @@ def refine(data_dir: Path) -> Path:
         raise ValueError(f"规则文件标准号不符：{data.get('number')}")
     source_file, source_sha = data["source_file"], data["source_sha256"]
     rows = [
-        ("aluminosilicate-fiber-1000-1250", "硅酸铝纤维（1000℃、1200℃、1250℃）", ("208", "228", "263")),
-        ("aluminosilicate-fiber-1350-1500", "硅酸铝纤维（1350℃、1400℃、1500℃）", ("245", "256", "311")),
+        ("aluminosilicate-fiber-1000-1250", "甩丝硅酸铝纤维（1000℃、1200℃、1250℃）", ("208", "228", "263")),
+        ("aluminosilicate-fiber-1350-1500", "甩丝硅酸铝纤维（1350℃、1400℃、1500℃）", ("245", "256", "311")),
+        ("aluminosilicate-blown-fiber-1000-1250", "喷吹硅酸铝纤维（1000℃、1200℃、1250℃）", ("268", "288", "323")),
+        ("aluminosilicate-blown-fiber-1350-1500", "喷吹硅酸铝纤维（1350℃、1400℃、1500℃）", ("305", "316", "371")),
         ("needle-punched-blanket", "硅酸铝纤维制品—针刺毯", ("65", "77", "85")),
         ("wet-continuous-rolled", "硅酸铝纤维制品—湿法制品（连续轧制）", ("410", "465", "486")),
         ("wet-vacuum-filtered", "硅酸铝纤维制品—湿法制品（真空吸滤）", ("750", "780", "836")),
@@ -54,19 +56,20 @@ def refine(data_dir: Path) -> Path:
             "display_places": 2,
             "source_references": [
                 {"standard_number": number, "source_file": source_file, "source_sha256": source_sha,
-                 "page": 4, "clause": "4.1", "table": "表1",
-                 "note": "按纤维使用温度或制品成型工艺选择三等级限额。"},
+                 "page": 4, "clause": "第4章、6.1.1.3", "table": "表1",
+                 "note": "表列纤维基值适用于甩丝工艺，喷吹工艺各等级加60 kgce/t。统计期为一个自然年。"},
                 {"standard_number": number, "source_file": source_file, "source_sha256": source_sha,
-                 "page": 6, "clause": "6.2.1～6.2.2", "table": "公式（1）、（2）",
+                 "page": 5, "clause": "6.3.2～6.3.3", "table": "公式（1）、（2）",
                  "note": "综合能耗按输入能源折标量求和后除以合格产品产量。"},
             ],
             "notes": ["candidate_from_original_pdf", "not_for_formal_evaluation", "requires_independent_review",
                       "temperature_or_forming_process_is_encoded_in_product_name_and_must_be_confirmed"],
         }
         products.append({"id": product_id, "name": name,
-                         "description": "按GB 40877-2021表1产品类型和合格产量计。",
+                         "description": "按GB 40877-2021表1产品类型、工艺及同一自然年合格产量计。",
                          "input_definitions": [], "indicators": [indicator]})
     data["publication_status"] = "draft"
+    data["effective_date"] = "2022-11-01"  # 标准封面实施日期。
     data["products"] = products
     StandardDefinition.model_validate(data)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

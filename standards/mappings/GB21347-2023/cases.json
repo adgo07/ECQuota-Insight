@@ -1,0 +1,32 @@
+[
+  {
+    "row": "silicon-charcoal",
+    "value": "2500",
+    "expected": "1"
+  },
+  {
+    "row": "silicon-charcoal",
+    "value": "2800.0000001",
+    "expected": "3"
+  },
+  {
+    "row": "silicon-petcoke-coal",
+    "value": "3000",
+    "expected": "2"
+  },
+  {
+    "row": "silicon-coal",
+    "value": "3600",
+    "expected": "3"
+  },
+  {
+    "row": "magnesium-thermal",
+    "value": "4000",
+    "expected": "2"
+  },
+  {
+    "row": "magnesium-thermal",
+    "value": "5000.0000001",
+    "expected": "超过限额"
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "row": "sintering",
+    "value": "43",
+    "expected": "1",
+    "conditions": {
+      "rare_earth": "0",
+      "vanadium_titanium": "0",
+      "laterite_nickel": "0"
+    }
+  },
+  {
+    "row": "pellets",
+    "value": "15",
+    "expected": "1",
+    "conditions": {
+      "rare_earth": "0",
+      "vanadium_titanium": "0",
+      "laterite_nickel": "0"
+    }
+  },
+  {
+    "row": "blast",
+    "value": "361",
+    "expected": "1",
+    "conditions": {
+      "rare_earth": "0",
+      "vanadium_titanium": "0",
+      "laterite_nickel": "0",
+      "ore_grade": "62"
+    }
+  },
+  {
+    "row": "converter",
+    "value": "-30",
+    "expected": "1",
+    "conditions": {
+      "scrap": "0",
+      "steel_type": "0"
+    }
+  },
+  {
+    "row": "arc-small",
+    "value": "61",
+    "expected": "1",
+    "conditions": {
+      "hot_metal": "0",
+      "steel_type": "0",
+      "furnace_tonnes": "45"
+    }
+  },
+  {
+    "row": "arc-mid",
+    "value": "61",
+    "expected": "1",
+    "conditions": {
+      "hot_metal": "0",
+      "steel_type": "0",
+      "furnace_tonnes": "50"
+    }
+  },
+  {
+    "row": "arc-large",
+    "value": "61",
+    "expected": "1",
+    "conditions": {
+      "hot_metal": "0",
+      "steel_type": "0",
+      "furnace_tonnes": "70"
+    }
+  },
+  {
+    "row": "blast",
+    "value": "407.05",
+    "expected": "3",
+    "conditions": {
+      "rare_earth": "0",
+      "vanadium_titanium": "0",
+      "laterite_nickel": "0",
+      "ore_grade": "56"
+    }
+  },
+  {
+    "row": "converter",
+    "value": "-28.00000001",
+    "expected": "2",
+    "conditions": {
+      "scrap": "0",
+      "steel_type": "0"
+    }
+  },
+  {
+    "row": "converter",
+    "value": "-11.99999999",
+    "expected": "超过限额",
+    "conditions": {
+      "scrap": "0",
+      "steel_type": "0"
+    }
+  }
+]

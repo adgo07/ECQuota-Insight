@@ -1,0 +1,565 @@
+{
+  "standard_id": "gb-29141-2012",
+  "title": "工业硫酸单位产品能源消耗限额",
+  "source_sha256": "96b494bda0aaa5f1acf1102c557ab36acaf9f3577a52b71c22d5fe7488759f0b",
+  "rows": [
+    {
+      "key": "sulfur-1-energy",
+      "label": "硫磺 · 限定值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-115",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表1、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "sulfur-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "sulfur-1-electricity",
+      "label": "硫磺 · 限定值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "85",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表1、附录A、附录B",
+      "group": "sulfur-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "sulfur-2-energy",
+      "label": "硫磺 · 准入值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-140",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表2、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "sulfur-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "sulfur-2-electricity",
+      "label": "硫磺 · 准入值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "70",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表2、附录A、附录B",
+      "group": "sulfur-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "sulfur-3-energy",
+      "label": "硫磺 · 先进值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-180",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表3、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "sulfur-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "sulfur-3-electricity",
+      "label": "硫磺 · 先进值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "60",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表3、附录A、附录B",
+      "group": "sulfur-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "pyrite-1-energy",
+      "label": "硫铁矿 · 限定值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-100",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表1、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "pyrite-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "pyrite-1-electricity",
+      "label": "硫铁矿 · 限定值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "130",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表1、附录A、附录B",
+      "group": "pyrite-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "pyrite-2-energy",
+      "label": "硫铁矿 · 准入值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-120",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表2、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "pyrite-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "pyrite-2-electricity",
+      "label": "硫铁矿 · 准入值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "120",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表2、附录A、附录B",
+      "group": "pyrite-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "pyrite-3-energy",
+      "label": "硫铁矿 · 先进值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-135",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表3、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "pyrite-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "pyrite-3-electricity",
+      "label": "硫铁矿 · 先进值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "110",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表3、附录A、附录B",
+      "group": "pyrite-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "copper-nickel-1-energy",
+      "label": "铜、镍冶炼烟气 · 限定值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "16",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表1、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "copper-nickel-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "copper-nickel-1-electricity",
+      "label": "铜、镍冶炼烟气 · 限定值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "130",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表1、附录A、附录B",
+      "group": "copper-nickel-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "copper-nickel-2-energy",
+      "label": "铜、镍冶炼烟气 · 准入值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "3",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表2、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "copper-nickel-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "copper-nickel-2-electricity",
+      "label": "铜、镍冶炼烟气 · 准入值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "110",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表2、附录A、附录B",
+      "group": "copper-nickel-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "copper-nickel-3-energy",
+      "label": "铜、镍冶炼烟气 · 先进值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-30",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表3、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "copper-nickel-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "copper-nickel-3-electricity",
+      "label": "铜、镍冶炼烟气 · 先进值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "100",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表3、附录A、附录B",
+      "group": "copper-nickel-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "lead-1-energy",
+      "label": "铅冶炼烟气 · 限定值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "22",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表1、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "lead-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "lead-1-electricity",
+      "label": "铅冶炼烟气 · 限定值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "180",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表1、附录A、附录B",
+      "group": "lead-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "lead-2-energy",
+      "label": "铅冶炼烟气 · 准入值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "19",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表2、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "lead-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "lead-2-electricity",
+      "label": "铅冶炼烟气 · 准入值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "150",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表2、附录A、附录B",
+      "group": "lead-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "lead-3-energy",
+      "label": "铅冶炼烟气 · 先进值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "5",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表3、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "lead-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "lead-3-electricity",
+      "label": "铅冶炼烟气 · 先进值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "130",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表3、附录A、附录B",
+      "group": "lead-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "zinc-1-energy",
+      "label": "锌冶炼烟气 · 限定值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-85",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表1、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "zinc-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "zinc-1-electricity",
+      "label": "锌冶炼烟气 · 限定值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "130",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表1、附录A、附录B",
+      "group": "zinc-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "zinc-2-energy",
+      "label": "锌冶炼烟气 · 准入值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-95",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表2、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "zinc-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "zinc-2-electricity",
+      "label": "锌冶炼烟气 · 准入值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "120",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表2、附录A、附录B",
+      "group": "zinc-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "zinc-3-energy",
+      "label": "锌冶炼烟气 · 先进值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-120",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表3、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "zinc-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "zinc-3-electricity",
+      "label": "锌冶炼烟气 · 先进值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "110",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表3、附录A、附录B",
+      "group": "zinc-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "other-smelting-1-energy",
+      "label": "其他有色金属冶炼烟气 · 限定值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "34",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表1、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "other-smelting-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "other-smelting-1-electricity",
+      "label": "其他有色金属冶炼烟气 · 限定值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "270",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表1、附录A、附录B",
+      "group": "other-smelting-1",
+      "criterion": "限定值"
+    },
+    {
+      "key": "other-smelting-2-energy",
+      "label": "其他有色金属冶炼烟气 · 准入值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-4",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表2、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "other-smelting-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "other-smelting-2-electricity",
+      "label": "其他有色金属冶炼烟气 · 准入值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "240",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表2、附录A、附录B",
+      "group": "other-smelting-2",
+      "criterion": "准入值"
+    },
+    {
+      "key": "other-smelting-3-energy",
+      "label": "其他有色金属冶炼烟气 · 先进值 · 综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "-42",
+        null,
+        null
+      ],
+      "basis": "输入能源减实际输出能源，按折100%硫酸的合格产品产量核算。",
+      "reference": "表3、5.1、5.2及附录A",
+      "allow_negative": true,
+      "group": "other-smelting-3",
+      "criterion": "先进值"
+    },
+    {
+      "key": "other-smelting-3-electricity",
+      "label": "其他有色金属冶炼烟气 · 先进值 · 耗电",
+      "metric": "单位产品耗电",
+      "unit": "kWh/t",
+      "limits": [
+        "210",
+        null,
+        null
+      ],
+      "basis": "按附录B口径统计生产、辅助、附属与贮运电量，自发电量不计入，除以折100%硫酸产量。",
+      "reference": "表3、附录A、附录B",
+      "group": "other-smelting-3",
+      "criterion": "先进值"
+    }
+  ]
+}

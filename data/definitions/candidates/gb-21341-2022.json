@@ -1,0 +1,268 @@
+{
+  "standard_id": "gb-21341-2022",
+  "title": "铁合金单位产品能源消耗限额",
+  "source_sha256": "2e2047c96119fbc574839b92f34c796d7df8f4127b50ab51b6a4fbcfe98012f5",
+  "rows": [
+    {
+      "key": "ferrosilicon-electricity",
+      "label": "硅铁 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "8050",
+        "8300",
+        "8400"
+      ],
+      "basis": "矿热炉生产。按产品主要元素Si 75%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位SiO₂ 98%对应值。入炉矿品位每升高1个百分点，实际值加40 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "ferrosilicon",
+      "minimum_actual": "-3920"
+    },
+    {
+      "key": "ferrosilicon-comprehensive",
+      "label": "硅铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1700",
+        "1770",
+        "1850"
+      ],
+      "basis": "矿热炉生产。按产品主要元素Si 75%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "ferrosilicon"
+    },
+    {
+      "key": "high-carbon-ferromanganese-electric-electricity",
+      "label": "电炉高碳锰铁 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "2100",
+        "2400",
+        "2550"
+      ],
+      "basis": "矿热炉无熔剂法冶炼。按产品主要元素Mn 65%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位Mn 39%对应值。入炉矿品位每升高1个百分点，实际值加50 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "high-carbon-ferromanganese-electric",
+      "minimum_actual": "-1950"
+    },
+    {
+      "key": "high-carbon-ferromanganese-electric-comprehensive",
+      "label": "电炉高碳锰铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "610",
+        "660",
+        "700"
+      ],
+      "basis": "矿热炉无熔剂法冶炼。按产品主要元素Mn 65%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "high-carbon-ferromanganese-electric"
+    },
+    {
+      "key": "ferromanganese-silicon-electricity",
+      "label": "锰硅合金 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "3800",
+        "4000",
+        "4250"
+      ],
+      "basis": "矿热炉生产。按产品主要元素Mn＋Si 82%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位Mn 36%对应值。入炉矿品位每升高1个百分点，实际值加100 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "ferromanganese-silicon",
+      "minimum_actual": "-3600"
+    },
+    {
+      "key": "ferromanganese-silicon-comprehensive",
+      "label": "锰硅合金 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "850",
+        "860",
+        "950"
+      ],
+      "basis": "矿热炉生产。按产品主要元素Mn＋Si 82%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "ferromanganese-silicon"
+    },
+    {
+      "key": "low-carbon-ferromanganese-silicon-electricity",
+      "label": "低碳锰硅合金 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "4650",
+        "4900",
+        "4990"
+      ],
+      "basis": "矿热炉生产，碳含量不大于0.3%。按产品主要元素Mn＋Si 87%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位Mn 38%对应值。入炉矿品位每升高1个百分点，实际值加100 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "low-carbon-ferromanganese-silicon",
+      "minimum_actual": "-3800"
+    },
+    {
+      "key": "low-carbon-ferromanganese-silicon-comprehensive",
+      "label": "低碳锰硅合金 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "1180",
+        "1200",
+        "1230"
+      ],
+      "basis": "矿热炉生产，碳含量不大于0.3%。按产品主要元素Mn＋Si 87%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "low-carbon-ferromanganese-silicon"
+    },
+    {
+      "key": "micro-carbon-ferromanganese-electricity",
+      "label": "微碳锰铁 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "1050",
+        "1100",
+        "1140"
+      ],
+      "basis": "精炼电炉生产。按产品主要元素Mn 78%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位Mn 44%对应值。入炉矿品位每升高1个百分点，实际值加30 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "micro-carbon-ferromanganese",
+      "minimum_actual": "-1320"
+    },
+    {
+      "key": "micro-carbon-ferromanganese-comprehensive",
+      "label": "微碳锰铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "150",
+        "160",
+        "170"
+      ],
+      "basis": "精炼电炉生产。按产品主要元素Mn 78%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "micro-carbon-ferromanganese"
+    },
+    {
+      "key": "high-carbon-ferrochromium-electricity",
+      "label": "高碳铬铁 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "3100",
+        "3300",
+        "3500"
+      ],
+      "basis": "矿热炉生产且入炉矿铬铁比≥2.2。按产品主要元素Cr 50%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位Cr₂O₃ 40%对应值。入炉矿品位每升高1个百分点，实际值加80 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "high-carbon-ferrochromium",
+      "minimum_actual": "-3200"
+    },
+    {
+      "key": "high-carbon-ferrochromium-comprehensive",
+      "label": "高碳铬铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "800",
+        "850",
+        "900"
+      ],
+      "basis": "矿热炉生产。按产品主要元素Cr 50%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "high-carbon-ferrochromium"
+    },
+    {
+      "key": "charge-ferrochromium-electricity",
+      "label": "炉料级铬铁 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "3200",
+        "3500",
+        "3650"
+      ],
+      "basis": "矿热炉生产，铬含量45%～52%，碳含量在10%以下且入炉矿铬铁比≥1.5。按成品Cr 50%折算基准产量。表1原文的入炉矿基准品位为Cr₂O₂ 40%，中国标准化研究院解读列为Cr₂O₃ 40%。请核对品位依据（ECQ-STD-GB21341-005），软件按确认口径的品位数值与40%之差修正，每百分点80 kWh/t，无化学品位自动换算。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "charge-ferrochromium",
+      "minimum_actual": "-3200"
+    },
+    {
+      "key": "charge-ferrochromium-comprehensive",
+      "label": "炉料级铬铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "830",
+        "910",
+        "940"
+      ],
+      "basis": "矿热炉生产，铬含量45%～52%，碳含量在10%以下。按产品主要元素Cr 50%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "charge-ferrochromium"
+    },
+    {
+      "key": "medium-low-carbon-ferrochromium-electricity",
+      "label": "中（低）碳铬铁 · 单位产品基准品位等效冶炼电耗",
+      "metric": "单位产品基准品位等效冶炼电耗",
+      "unit": "kWh/t",
+      "limits": [
+        "1650",
+        "1800",
+        "1950"
+      ],
+      "basis": "精炼电炉生产。按产品主要元素Cr 50%折算基准产量，再把实际单位产品冶炼电耗换算为入炉矿基准品位Cr₂O₃ 48%对应值。入炉矿品位每升高1个百分点，实际值加35 kWh/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表1备注、6.2.1式（2）、6.2.2式（3）、表B.1",
+      "group": "medium-low-carbon-ferrochromium",
+      "minimum_actual": "-1680"
+    },
+    {
+      "key": "medium-low-carbon-ferrochromium-comprehensive",
+      "label": "中（低）碳铬铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "220",
+        "240",
+        "260"
+      ],
+      "basis": "精炼电炉生产。按产品主要元素Cr 50%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表1、6.2.1式（1）与式（2）、表B.1",
+      "group": "medium-low-carbon-ferrochromium"
+    },
+    {
+      "key": "blast-furnace-ferromanganese-coke",
+      "label": "高炉锰铁 · 单位产品基准品位等效焦炭消耗",
+      "metric": "单位产品基准品位等效焦炭消耗",
+      "unit": "kg/t",
+      "limits": [
+        "1280",
+        "1320",
+        "1350"
+      ],
+      "basis": "高炉生产。按产品主要元素Mn 65%折算基准产量，再把实际单位产品焦炭消耗换算为入炉矿基准品位Mn 37%对应值。入炉矿品位每升高1个百分点，实际值加30 kg/t后对比表列上限，降低时反向修正。",
+      "reference": "第1章、第4章表2备注、6.2.1式（2）、6.2.3式（4）、表B.1",
+      "group": "blast-furnace-ferromanganese",
+      "minimum_actual": "-1110"
+    },
+    {
+      "key": "blast-furnace-ferromanganese-comprehensive",
+      "label": "高炉锰铁 · 单位产品综合能耗",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "800",
+        "950",
+        "1050"
+      ],
+      "basis": "高炉生产。按产品主要元素Mn 65%折算基准产量后计算综合能耗。本指标不采用入炉矿品位修正。",
+      "reference": "第1章、第4章表2、6.2.1式（1）与式（2）、表B.1",
+      "group": "blast-furnace-ferromanganese"
+    }
+  ]
+}

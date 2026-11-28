@@ -1,0 +1,2485 @@
+[
+  {
+    "row": "flat-lt-500",
+    "value": "13.999999",
+    "expected": "3"
+  },
+  {
+    "row": "flat-lt-500",
+    "value": "14.0",
+    "expected": "3"
+  },
+  {
+    "row": "flat-lt-500",
+    "value": "14.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "9.499999",
+    "expected": "1"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "9.5",
+    "expected": "1"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "9.500001",
+    "expected": "2"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "11.499999",
+    "expected": "2"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "11.5",
+    "expected": "2"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "11.500001",
+    "expected": "3"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "13.999999",
+    "expected": "3"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "14.0",
+    "expected": "3"
+  },
+  {
+    "row": "flat-eq-500",
+    "value": "14.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "9.499999",
+    "expected": "1"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "9.5",
+    "expected": "1"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "9.500001",
+    "expected": "2"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "11.499999",
+    "expected": "2"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "11.5",
+    "expected": "2"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "11.500001",
+    "expected": "3"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "13.499999",
+    "expected": "3"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "13.5",
+    "expected": "3"
+  },
+  {
+    "row": "flat-gt-500-le-800",
+    "value": "13.500001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "7.999999",
+    "expected": "1"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "8.0",
+    "expected": "1"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "8.000001",
+    "expected": "2"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "9.999999",
+    "expected": "2"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "10.0",
+    "expected": "2"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "10.000001",
+    "expected": "3"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "11.999999",
+    "expected": "3"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "12.0",
+    "expected": "3"
+  },
+  {
+    "row": "flat-gt-800",
+    "value": "12.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "auto-flat-lt-500",
+    "value": "13.999999",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-lt-500",
+    "value": "14.0",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-lt-500",
+    "value": "14.000001",
+    "expected": "超过限额",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "9.499999",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "9.5",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "9.500001",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "11.499999",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "11.5",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "11.500001",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "13.999999",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "14.0",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "14.000001",
+    "expected": "超过限额",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "9.499999",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "9.5",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "9.500001",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "11.499999",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "11.5",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "11.500001",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "13.499999",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "13.5",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-500-le-800",
+    "value": "13.500001",
+    "expected": "超过限额",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "7.999999",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "8.0",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "8.000001",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "9.999999",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "10.0",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "10.000001",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "11.999999",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "12.0",
+    "expected": "3",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "auto-flat-gt-800",
+    "value": "12.000001",
+    "expected": "超过限额",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "86",
+      "abnormal_days": "0",
+      "lt1_6": "0",
+      "1_6to1_8": "0",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "100",
+      "lt0_45": "100",
+      "0_45to1": "0",
+      "ge1": "0"
+    }
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "2.199999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "2.20",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "2.200001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "2.749999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "2.75",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "2.750001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "3.459999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "3.46",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-3",
+    "value": "3.460001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "2.299999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "2.30",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "2.300001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "2.869999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "2.87",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "2.870001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "3.579999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "3.58",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-4",
+    "value": "3.580001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "2.639999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "2.64",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "2.640001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "3.299999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "3.30",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "3.300001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "3.979999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "3.98",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-5",
+    "value": "3.980001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "3.219999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "3.22",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "3.220001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "4.019999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "4.02",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "4.020001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "4.389999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "4.39",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-6",
+    "value": "4.390001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "3.999999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "4.00",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "4.000001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "4.999999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "5.00",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "5.000001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "5.949999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "5.95",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-8",
+    "value": "5.950001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "5.379999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "5.38",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "5.380001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "6.729999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "6.73",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "6.730001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "7.429999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "7.43",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-10",
+    "value": "7.430001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "5.979999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "5.98",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "5.980001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "7.479999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "7.48",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "7.480001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "8.509999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "8.51",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-12",
+    "value": "8.510001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "7.179999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "7.18",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "7.180001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "8.979999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "8.98",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "8.980001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "10.009999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "10.01",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-15",
+    "value": "10.010001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "10.379999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "10.38",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "10.380001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "12.969999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "12.97",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "12.970001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "14.219999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "14.22",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-common-19",
+    "value": "14.220001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "2.729999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "2.73",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "2.730001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "3.409999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "3.41",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "3.410001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "4.289999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "4.29",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-3",
+    "value": "4.290001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "2.849999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "2.85",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "2.850001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "3.559999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "3.56",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "3.560001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "4.439999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "4.44",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-4",
+    "value": "4.440001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "3.269999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "3.27",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "3.270001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "4.089999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "4.09",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "4.090001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "4.939999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "4.94",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-5",
+    "value": "4.940001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "3.989999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "3.99",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "3.990001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "4.979999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "4.98",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "4.980001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "5.439999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "5.44",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-6",
+    "value": "5.440001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "4.959999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "4.96",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "4.960001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "6.199999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "6.20",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "6.200001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "7.379999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "7.38",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-8",
+    "value": "7.380001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "6.669999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "6.67",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "6.670001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "8.349999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "8.35",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "8.350001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "9.209999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "9.21",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-10",
+    "value": "9.210001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "7.419999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "7.42",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "7.420001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "9.279999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "9.28",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "9.280001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "10.549999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "10.55",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-12",
+    "value": "10.550001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "8.899999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "8.90",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "8.900001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "11.139999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "11.14",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "11.140001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "12.409999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "12.41",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-15",
+    "value": "12.410001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "12.869999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "12.87",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "12.870001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "16.079999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "16.08",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "16.080001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "17.629999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "17.63",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-flat-low-e-19",
+    "value": "17.630001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "2.879999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "2.88",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "2.880001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "3.599999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "3.60",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "3.600001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "4.529999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "4.53",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-3",
+    "value": "4.530001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "3.009999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "3.01",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "3.010001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "3.759999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "3.76",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "3.760001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "4.689999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "4.69",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-4",
+    "value": "4.690001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "3.459999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "3.46",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "3.460001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "4.319999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "4.32",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "4.320001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "5.209999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "5.21",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-5",
+    "value": "5.210001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "4.219999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "4.22",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "4.220001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "5.269999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "5.27",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "5.270001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "5.749999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "5.75",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-6",
+    "value": "5.750001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "5.239999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "5.24",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "5.240001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "6.549999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "6.55",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "6.550001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "7.789999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "7.79",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-8",
+    "value": "7.790001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "7.049999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "7.05",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "7.050001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "8.819999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "8.82",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "8.820001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "9.729999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "9.73",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-10",
+    "value": "9.730001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "7.829999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "7.83",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "7.830001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "9.799999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "9.80",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "9.800001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "11.149999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "11.15",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-12",
+    "value": "11.150001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "9.409999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "9.41",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "9.410001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "11.759999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "11.76",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "11.760001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "13.109999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "13.11",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-15",
+    "value": "13.110001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "13.599999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "13.60",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "13.600001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "16.989999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "16.99",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "16.990001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "18.629999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "18.63",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-common-19",
+    "value": "18.630001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "3.559999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "3.56",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "3.560001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "4.459999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "4.46",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "4.460001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "5.609999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "5.61",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-3",
+    "value": "5.610001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "3.729999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "3.73",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "3.730001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "4.649999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "4.65",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "4.650001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "5.799999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "5.80",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-4",
+    "value": "5.800001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "4.279999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "4.28",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "4.280001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "5.349999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "5.35",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "5.350001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "6.449999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "6.45",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-5",
+    "value": "6.450001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "5.219999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "5.22",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "5.220001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "6.509999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "6.51",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "6.510001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "7.109999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "7.11",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-6",
+    "value": "7.110001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "6.479999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "6.48",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "6.480001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "8.099999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "8.10",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "8.100001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "9.639999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "9.64",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-8",
+    "value": "9.640001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "8.719999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "8.72",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "8.720001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "10.899999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "10.90",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "10.900001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "12.039999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "12.04",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-10",
+    "value": "12.040001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "9.689999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "9.69",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "9.690001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "12.119999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "12.12",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "12.120001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "13.789999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "13.79",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-12",
+    "value": "13.790001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "11.629999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "11.63",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "11.630001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "14.549999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "14.55",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "14.550001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "16.219999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "16.22",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-15",
+    "value": "16.220001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "16.819999",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "16.82",
+    "expected": "1"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "16.820001",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "21.009999",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "21.01",
+    "expected": "2"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "21.010001",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "23.039999",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "23.04",
+    "expected": "3"
+  },
+  {
+    "row": "tempered-curved-low-e-19",
+    "value": "23.040001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "rolled-solar-le-300",
+    "value": "299.999999",
+    "expected": "1"
+  },
+  {
+    "row": "rolled-solar-le-300",
+    "value": "300",
+    "expected": "1"
+  },
+  {
+    "row": "rolled-solar-le-300",
+    "value": "300.000001",
+    "expected": "3"
+  },
+  {
+    "row": "rolled-solar-le-300",
+    "value": "399.999999",
+    "expected": "3"
+  },
+  {
+    "row": "rolled-solar-le-300",
+    "value": "400",
+    "expected": "3"
+  },
+  {
+    "row": "rolled-solar-le-300",
+    "value": "400.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "rolled-solar-gt-300",
+    "value": "259.999999",
+    "expected": "1"
+  },
+  {
+    "row": "rolled-solar-gt-300",
+    "value": "260",
+    "expected": "1"
+  },
+  {
+    "row": "rolled-solar-gt-300",
+    "value": "260.000001",
+    "expected": "3"
+  },
+  {
+    "row": "rolled-solar-gt-300",
+    "value": "369.999999",
+    "expected": "3"
+  },
+  {
+    "row": "rolled-solar-gt-300",
+    "value": "370",
+    "expected": "3"
+  },
+  {
+    "row": "rolled-solar-gt-300",
+    "value": "370.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "cast-stone",
+    "value": "539.999999",
+    "expected": "1"
+  },
+  {
+    "row": "cast-stone",
+    "value": "540",
+    "expected": "1"
+  },
+  {
+    "row": "cast-stone",
+    "value": "540.000001",
+    "expected": "2"
+  },
+  {
+    "row": "cast-stone",
+    "value": "699.999999",
+    "expected": "2"
+  },
+  {
+    "row": "cast-stone",
+    "value": "700",
+    "expected": "2"
+  },
+  {
+    "row": "cast-stone",
+    "value": "700.000001",
+    "expected": "3"
+  },
+  {
+    "row": "cast-stone",
+    "value": "799.999999",
+    "expected": "3"
+  },
+  {
+    "row": "cast-stone",
+    "value": "800",
+    "expected": "3"
+  },
+  {
+    "row": "cast-stone",
+    "value": "800.000001",
+    "expected": "超过限额"
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "18.50695",
+    "expected": "1",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "85",
+      "abnormal_days": "20",
+      "lt1_6": "0",
+      "1_6to1_8": "50",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "50",
+      "lt0_45": "50",
+      "0_45to1": "0",
+      "ge1": "50"
+    }
+  },
+  {
+    "row": "auto-flat-eq-500",
+    "value": "18.506950001",
+    "expected": "2",
+    "conditions": {
+      "vehicle_share": "90",
+      "capacity_use": "85",
+      "abnormal_days": "20",
+      "lt1_6": "0",
+      "1_6to1_8": "50",
+      "gt1_8to2_1": "0",
+      "gt2_1to3": "0",
+      "gt3to4": "0",
+      "gt4": "50",
+      "lt0_45": "50",
+      "0_45to1": "0",
+      "ge1": "50"
+    }
+  }
+]

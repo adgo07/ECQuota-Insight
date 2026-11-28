@@ -1,0 +1,501 @@
+{
+  "standard_id": "gb-31825-2024",
+  "title": "制浆造纸单位产品能源消耗限额",
+  "source_sha256": "c8c9ccaaf6c2f0cfe35b2d8e2c371c698c37a9c8a6761e58f5ceaa0fa5591b8d",
+  "rows": [
+    {
+      "key": "pulp-bleached-chemical-wood-self",
+      "label": "漂白化学木浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "180",
+        "220",
+        "260"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-bleached-chemical-wood-market",
+      "label": "漂白化学木浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "300",
+        "340",
+        "380"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-unbleached-chemical-wood-self",
+      "label": "未漂化学木浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "130",
+        "160",
+        "200"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。同原料类别的半化学未漂浆参照本项。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-unbleached-chemical-wood-market",
+      "label": "未漂化学木浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "250",
+        "280",
+        "320"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。同原料类别的半化学未漂浆参照本项。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-bleached-chemical-nonwood-self",
+      "label": "漂白化学非木浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "250",
+        "280",
+        "370"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-bleached-chemical-nonwood-market",
+      "label": "漂白化学非木浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "370",
+        "400",
+        "490"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-unbleached-chemical-nonwood-self",
+      "label": "未漂化学非木浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "200",
+        "230",
+        "320"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。同原料类别的半化学未漂浆参照本项。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-unbleached-chemical-nonwood-market",
+      "label": "未漂化学非木浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "320",
+        "350",
+        "440"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。同原料类别的半化学未漂浆参照本项。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-chemical-mechanical-self",
+      "label": "化学机械浆及机械浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "200",
+        "250",
+        "300"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-chemical-mechanical-market",
+      "label": "化学机械浆及机械浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "320",
+        "370",
+        "420"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-dissolving-wood-self",
+      "label": "溶解木浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "250",
+        "310",
+        "360"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-dissolving-wood-market",
+      "label": "溶解木浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "380",
+        "430",
+        "480"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-dissolving-nonwood-self",
+      "label": "溶解非木浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "330",
+        "390",
+        "440"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-dissolving-nonwood-market",
+      "label": "溶解非木浆（干燥商品浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "450",
+        "510",
+        "560"
+      ],
+      "basis": "包含碱回收系统。未干燥湿态商品浆执行自用浆限额。",
+      "reference": "表1、6.1、6.2.1、6.4、附录C"
+    },
+    {
+      "key": "pulp-non-deinked",
+      "label": "未脱墨废纸浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "40",
+        "55",
+        "70"
+      ],
+      "basis": "湿态浆按自用浆考核，独立核算废纸浆生产系统。",
+      "reference": "表1、6.1、6.2.1.3、6.4"
+    },
+    {
+      "key": "pulp-deinked",
+      "label": "脱墨废纸浆（自用浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/Adt",
+      "limits": [
+        "100",
+        "120",
+        "140"
+      ],
+      "basis": "湿态浆按自用浆考核，独立核算废纸浆生产系统。",
+      "reference": "表1、6.1、6.2.1.3、6.4"
+    },
+    {
+      "key": "paper-newsprint",
+      "label": "新闻纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "210",
+        "240",
+        "270"
+      ],
+      "basis": "以脱墨废纸浆为主要原料，排除以机械浆为主要原料的新闻纸。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-uncoated-printing",
+      "label": "非涂布印刷书写纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "300",
+        "360",
+        "430"
+      ],
+      "basis": "未涂布的印刷、书写用纸。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-coated-printing",
+      "label": "涂布印刷纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "300",
+        "350",
+        "410"
+      ],
+      "basis": "经过涂布处理的印刷用纸。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-tissue-wood",
+      "label": "卫生纸原纸、纸巾原纸、吸水衬纸（木浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "380",
+        "450",
+        "520"
+      ],
+      "basis": "废纸浆执行木浆类。表2脚注a，TAD限额加320，类TAD限额加100 kgce/t。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-tissue-nonwood",
+      "label": "卫生纸原纸、纸巾原纸、吸水衬纸（非木浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "420",
+        "510",
+        "560"
+      ],
+      "basis": "混合浆执行非木浆类。表2脚注a，TAD限额加320，类TAD限额加100 kgce/t。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-wiping-wood",
+      "label": "擦拭用纸（木浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "360",
+        "430",
+        "500"
+      ],
+      "basis": "废纸浆执行木浆类。表2脚注a，TAD限额加320，类TAD限额加100 kgce/t。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-wiping-nonwood",
+      "label": "擦拭用纸（非木浆）",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "400",
+        "470",
+        "540"
+      ],
+      "basis": "混合浆执行非木浆类。表2脚注a，TAD限额加320，类TAD限额加100 kgce/t。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-white-grey-board",
+      "label": "白纸板、灰板纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "220",
+        "270",
+        "320"
+      ],
+      "basis": "白纸板对应附录C的未涂布产品。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-liner-gypsum-board",
+      "label": "箱纸板、石膏板护面纸板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "210",
+        "240",
+        "280"
+      ],
+      "basis": "符合相应产品类别。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-corrugating-tube-board",
+      "label": "瓦楞原纸、纸管纸板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "200",
+        "230",
+        "260"
+      ],
+      "basis": "表2列第1级200；§6.1.8的瓦楞原纸示例有数值冲突。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-coated-board",
+      "label": "涂布纸板",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "230",
+        "280",
+        "330"
+      ],
+      "basis": "包括涂布白纸板、涂布白卡纸和涂布箱纸板。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-paper-bag",
+      "label": "纸袋纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "320",
+        "380",
+        "440"
+      ],
+      "basis": "包括纸袋纸、伸性纸袋纸、牛皮纸，不含薄型纸。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-decorative-wallpaper",
+      "label": "装饰原纸、壁纸原纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "450",
+        "500",
+        "530"
+      ],
+      "basis": "符合相应产品类别。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-glassine",
+      "label": "格拉辛纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "420",
+        "460",
+        "500"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-cigarette",
+      "label": "卷烟纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "800",
+        "850",
+        "900"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-watermarked",
+      "label": "水松原纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "500",
+        "600",
+        "700"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-aluminum-foil-liner",
+      "label": "铝箔衬纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "350",
+        "400",
+        "450"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-stainless-liner",
+      "label": "不锈钢衬纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "520",
+        "600",
+        "680"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-thermal-carbon",
+      "label": "热敏原纸、无碳复写纸原纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "400",
+        "450",
+        "500"
+      ],
+      "basis": "同时生产相应成纸时按表2脚注b增加200 kgce/t。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-medical-packaging",
+      "label": "医用包装纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "570",
+        "600",
+        "630"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-fruit-bag",
+      "label": "育果袋纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "550",
+        "580",
+        "620"
+      ],
+      "basis": "以机制纸产品统计。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    },
+    {
+      "key": "paper-sublimation-transfer",
+      "label": "热升华转印原纸",
+      "metric": "单位产品综合能耗",
+      "unit": "kgce/t",
+      "limits": [
+        "430",
+        "460",
+        "500"
+      ],
+      "basis": "同时生产相应成纸时按表2脚注b增加200 kgce/t。 使用废纸浆造纸且两个生产系统不能分开核算时可合并考核。",
+      "reference": "表2、6.1.7～6.1.8、6.2.2、6.4、附录C"
+    }
+  ]
+}

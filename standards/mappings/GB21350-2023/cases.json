@@ -1,0 +1,790 @@
+[
+  {
+    "row": "tube.copper.cast",
+    "value": "55",
+    "expected": "1"
+  },
+  {
+    "row": "tube.copper.process",
+    "value": "120",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0",
+      "extruded": "0"
+    }
+  },
+  {
+    "row": "tube.copper.full",
+    "value": "190",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0",
+      "extruded": "0"
+    }
+  },
+  {
+    "row": "tube.brass.cast",
+    "value": "60",
+    "expected": "1"
+  },
+  {
+    "row": "tube.brass.process",
+    "value": "155",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.brass.full",
+    "value": "270",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.complex-brass.cast",
+    "value": "90",
+    "expected": "1"
+  },
+  {
+    "row": "tube.complex-brass.process",
+    "value": "195",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.complex-brass.full",
+    "value": "400",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.bronze-high-copper.cast",
+    "value": "98",
+    "expected": "1"
+  },
+  {
+    "row": "tube.bronze-high-copper.process",
+    "value": "158",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.bronze-high-copper.full",
+    "value": "480",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.cupronickel.cast",
+    "value": "90",
+    "expected": "1"
+  },
+  {
+    "row": "tube.cupronickel.process",
+    "value": "195",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "tube.cupronickel.full",
+    "value": "430",
+    "expected": "1",
+    "conditions": {
+      "diameter": "5",
+      "finned": "0"
+    }
+  },
+  {
+    "row": "extruded-bar.copper.cast",
+    "value": "68",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-bar.copper.process",
+    "value": "117",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.copper.full",
+    "value": "199",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.brass.cast",
+    "value": "58",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-bar.brass.process",
+    "value": "134",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.brass.full",
+    "value": "197",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.complex-brass.cast",
+    "value": "64",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-bar.complex-brass.process",
+    "value": "134",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.complex-brass.full",
+    "value": "211",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.bronze-high-copper.cast",
+    "value": "110",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-bar.bronze-high-copper.process",
+    "value": "218",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.bronze-high-copper.full",
+    "value": "340",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.cupronickel.cast",
+    "value": "112",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-bar.cupronickel.process",
+    "value": "200",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-bar.cupronickel.full",
+    "value": "318",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.copper.cast",
+    "value": "68",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-wire.copper.process",
+    "value": "34",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.copper.full",
+    "value": "106",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.brass.cast",
+    "value": "58",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-wire.brass.process",
+    "value": "125",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.brass.full",
+    "value": "179",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.complex-brass.cast",
+    "value": "45",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-wire.complex-brass.process",
+    "value": "72",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.complex-brass.full",
+    "value": "135",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.bronze-high-copper.cast",
+    "value": "67",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-wire.bronze-high-copper.process",
+    "value": "120",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.bronze-high-copper.full",
+    "value": "194",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.cupronickel.cast",
+    "value": "90",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-wire.cupronickel.process",
+    "value": "108",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "extruded-wire.cupronickel.full",
+    "value": "203",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.copper.cast",
+    "value": "41",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-bar.copper.process",
+    "value": "26",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.copper.full",
+    "value": "70",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.brass.cast",
+    "value": "45",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-bar.brass.process",
+    "value": "31",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.brass.full",
+    "value": "91",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.complex-brass.cast",
+    "value": "41",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-bar.complex-brass.process",
+    "value": "35",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.complex-brass.full",
+    "value": "91",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.bronze.cast",
+    "value": "95",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-bar.bronze.process",
+    "value": "66",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.bronze.full",
+    "value": "172",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.cupronickel.cast",
+    "value": "74",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-bar.cupronickel.process",
+    "value": "76",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-bar.cupronickel.full",
+    "value": "159",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.copper.cast",
+    "value": "45",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-wire.copper.process",
+    "value": "43",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.copper.full",
+    "value": "100",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.brass.cast",
+    "value": "50",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-wire.brass.process",
+    "value": "71",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.brass.full",
+    "value": "130",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.complex-brass.cast",
+    "value": "45",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-wire.complex-brass.process",
+    "value": "78",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.complex-brass.full",
+    "value": "130",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.bronze.cast",
+    "value": "106",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-wire.bronze.process",
+    "value": "94",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.bronze.full",
+    "value": "229",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.cupronickel.cast",
+    "value": "82",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-wire.cupronickel.process",
+    "value": "109",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "continuous-wire.cupronickel.full",
+    "value": "199",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4"
+    }
+  },
+  {
+    "row": "hot-roll.copper.cast",
+    "value": "58",
+    "expected": "1"
+  },
+  {
+    "row": "hot-roll.copper.process",
+    "value": "115",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.copper.full",
+    "value": "190",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.brass.cast",
+    "value": "53",
+    "expected": "1"
+  },
+  {
+    "row": "hot-roll.brass.process",
+    "value": "210",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.brass.full",
+    "value": "280",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.complex-brass.cast",
+    "value": "77",
+    "expected": "1"
+  },
+  {
+    "row": "hot-roll.complex-brass.process",
+    "value": "280",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.complex-brass.full",
+    "value": "460",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.bronze-high-copper.cast",
+    "value": "133",
+    "expected": "1"
+  },
+  {
+    "row": "hot-roll.bronze-high-copper.process",
+    "value": "275",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.bronze-high-copper.full",
+    "value": "540",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.cupronickel.cast",
+    "value": "133",
+    "expected": "1"
+  },
+  {
+    "row": "hot-roll.cupronickel.process",
+    "value": "270",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "hot-roll.cupronickel.full",
+    "value": "500",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.copper.cast",
+    "value": "53",
+    "expected": "1"
+  },
+  {
+    "row": "horizontal-cast.copper.process",
+    "value": "100",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.copper.full",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.brass.cast",
+    "value": "45",
+    "expected": "1"
+  },
+  {
+    "row": "horizontal-cast.brass.process",
+    "value": "110",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.brass.full",
+    "value": "170",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.bronze.cast",
+    "value": "90",
+    "expected": "1"
+  },
+  {
+    "row": "horizontal-cast.bronze.process",
+    "value": "210",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.bronze.full",
+    "value": "370",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.cupronickel.cast",
+    "value": "90",
+    "expected": "1"
+  },
+  {
+    "row": "horizontal-cast.cupronickel.process",
+    "value": "230",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "horizontal-cast.cupronickel.full",
+    "value": "430",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "continuous-extrusion.copper.cast",
+    "value": "40",
+    "expected": "1"
+  },
+  {
+    "row": "continuous-extrusion.copper.process",
+    "value": "110",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "continuous-extrusion.copper.full",
+    "value": "160",
+    "expected": "1",
+    "conditions": {
+      "foil": "0"
+    }
+  },
+  {
+    "row": "electric.upcast",
+    "value": "45",
+    "expected": "1"
+  },
+  {
+    "row": "electric.continuous-cathode",
+    "value": "54",
+    "expected": "1"
+  },
+  {
+    "row": "electric.continuous-recycled",
+    "value": "100",
+    "expected": "1"
+  },
+  {
+    "row": "extruded-wire.copper.process",
+    "value": "81.6",
+    "expected": "1",
+    "conditions": {
+      "diameter": "0.8"
+    }
+  },
+  {
+    "row": "extruded-wire.copper.process",
+    "value": "81.60000001",
+    "expected": "2",
+    "conditions": {
+      "diameter": "0.8"
+    }
+  },
+  {
+    "row": "tube.copper.process",
+    "value": "144",
+    "expected": "1",
+    "conditions": {
+      "diameter": "4",
+      "finned": "0",
+      "extruded": "0"
+    }
+  }
+]
