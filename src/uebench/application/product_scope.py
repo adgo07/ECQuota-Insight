@@ -23,7 +23,10 @@ def is_in_product_scope(standard: StandardDefinition | str) -> bool:
         return standard not in _EXCLUDED_IDS
     number = _standard_number(standard.number)
     title = _standard_title(standard.title)
-    if standard.id in _EXCLUDED_IDS or number is None or _has_excluded_title(title):
+    if (
+        standard.id in _EXCLUDED_IDS or number is None
+        or _national_standard_id(number) in _EXCLUDED_IDS or _has_excluded_title(title)
+    ):
         return False
     if number["number"] == "29446" and not number["recommended"]:
         return title == "选煤电力消耗限额"
@@ -38,7 +41,7 @@ def is_trial_identity_in_product_scope(standard_id: str, number: str, title: str
         standard_id not in _EXCLUDED_IDS
         and match is not None
         and not match["recommended"]
-        and standard_id == f"gb-{match['number']}-{match['year']}"
+        and standard_id == _national_standard_id(match)
         and not _has_excluded_title(title)
         and (_QUOTA_TITLE.search(title) is not None or (legacy_title and (standard_id, title) in _LEGACY_TRIAL_TITLES))
     )
@@ -46,6 +49,10 @@ def is_trial_identity_in_product_scope(standard_id: str, number: str, title: str
 
 def _standard_number(number: str) -> re.Match[str] | None:
     return _NATIONAL_STANDARD.fullmatch(normalize("NFKC", number).strip())
+
+
+def _national_standard_id(number: re.Match[str]) -> str:
+    return f"gb-{number['number']}-{number['year']}"
 
 
 def _standard_title(title: str) -> str:

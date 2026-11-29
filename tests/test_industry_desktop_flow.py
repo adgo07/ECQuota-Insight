@@ -36,9 +36,10 @@ def qt_application():
 
 
 @pytest.fixture
-def desktop(qt_application, tmp_path):
+def desktop(qt_application, tmp_path, monkeypatch):
+    monkeypatch.setenv("UEBENCH_DATA_DIR", str(tmp_path / "appdata"))
     context = create_context(
-        tmp_path / "appdata", public_key_path=_VERIFYING_KEY,
+        public_key_path=_VERIFYING_KEY,
         enforce_standard_library_readiness=True,
     )
     try:
@@ -147,6 +148,10 @@ def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
 
 
 def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
+    table_base_conditions = {
+        "gb-36890-2018": {"decoration": "无", "body": "无", "glaze": "无"},
+        "gb-40877-2021": {"blowing": "甩丝"},
+    }
     standards = [standard for standard in desktop.context.application.list_library_standards() if standard.id in STANDARDS]
     assert {standard.id for standard in standards} == STANDARDS
     for standard in standards:
@@ -169,7 +174,8 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
                 actual.setText(case["value"])
                 if count is not None:
                     count.setText(case.get("count", row["count_base"]))
-                for name, value in case.get("conditions", {}).items():
+                conditions = case.get("conditions", table_base_conditions.get(standard.id, {}))
+                for name, value in conditions.items():
                     editor = dialog.conditions[key][name]
                     if isinstance(editor, QLineEdit):
                         editor.setText(value)
@@ -184,9 +190,15 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
             def verify(result):
                 assert result.record.standard_id == standard.id
                 assert result.record.group_key == group
-                for item in result.record.results:
+                assert {item.row_key for item in result.record.results} == set(dialog.editors)
+                for item, row in zip(result.record.results, dialog.groups[group], strict=True):
+                    assert item.row_key == row["key"]
                     expected = first_by_row[item.row_key]["expected"]
-                    grade = f"{expected}级" if expected.isdecimal() else f"符合{item.criterion}"
+                    if criterion := row.get("criterion"):
+                        prefix = "未达到" if expected == "超过限额" else "符合"
+                        grade = prefix + criterion
+                    else:
+                        grade = "未达3级" if expected == "超过限额" else f"{expected}级"
                     assert item.grade == grade, (standard.number, item.row_key, item.grade, expected)
 
             _interact_with_modal(_button(dialog, "计算并查看结果"), ResultDialog, verify)
