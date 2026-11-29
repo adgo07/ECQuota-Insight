@@ -329,7 +329,7 @@ Stage A 标准整理
 
 其他标准已有规则是**遗留待映射重审的工程基线**，不是已批准业务真值源；这不等于逐条断言现有规则错误。用户逐项批准映射后，按“批准映射 → 差异清单 → Stage B 设计 → Stage C 实现 → 独立 Golden → Stage D 验收”重整核算、判定及展示。该重审描述不是新增软件支持状态，五态枚举仍按第 6 节。历史评价及其规则快照不自动重算。
 
-**2026-11-11 水泥本次有限发布阶段隔离例外：**因水泥 Stage D（含原生桌面与报告验收）尚未完成，水泥r3唯一未发布候选存于`standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json`，只由显式测试/开发者隔离验收夹具读取，允许在该单一候选文件编辑；不是正式运行源或第二套长期发布源。`data/definitions/gb-16780-2021.json`恢复298a966已签名配套r1源原字节并保持只读，不将候选同时编辑/回写到生产data。2026-11-17 已核验既有签名私钥与产品公钥匹配。签名与正式验收条件齐备后，一次性原字节/规范化校验提升候选至data、签包并移除候选；其余标准的唯一可编辑生产机器源原则不变，scope-63/65仍只读。不得以此例外跳过交付一致性门禁、换公钥、造正式签名或提前开放水泥。身份与过程见[候选入口](standards/development/GB16780-2021/README.md)及[密钥匹配核验](docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md#已消除的历史外部缺口与待确认项)。
+**2026-11-29 水泥候选隔离结项。** 2026-11-11 批准的临时隔离已随 r3 签包和 Windows Stage D 业务验收结束。水泥规则仅在 `data/definitions/gb-16780-2021.json` 维护。现行配套包为 `2026.11-published.3`；开发基线与历史包只作追溯。参见[水泥规则入口](standards/development/GB16780-2021/README.md)、[Stage D 验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md)及[历史隔离决定](docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md)。
 
 仅显式开发或隔离验收入口可启用 `development_evaluation_scope`。此作用域在正常退出或异常时均须恢复调用者的状态。生产路径不得依赖该作用域，也不得通过改写正式评价集合来启用开发能力。
 
