@@ -135,7 +135,6 @@ OFFICIAL_SOURCE_URLS: dict[str, str] = {
     "gb-45246-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=414C651F4237CDBA21C70AB30480A56E",
     "gb-45549-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=065164EA34C008A87E8890885F5A1DCA",
     "gb-46029-2025": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=48412ECEBF7578E4EDFA26F06CC3DF37",
-    "gb-47834-2026": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=225627E1DC4E7B5E174A7380130B4D30",
     "gb-47835-2026": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=A2E81D5AC2AF63D51C603E31C61DE7C5",
     # 2026-11-25 逐项核对国家标准平台题录、标准版本及现行状态。
     "gb-21341-2022": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=D9F02652C6E387DAC1B8E38456F479C8",

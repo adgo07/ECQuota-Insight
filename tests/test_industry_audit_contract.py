@@ -8,6 +8,7 @@ from docx import Document
 from uebench.application.cement_trial import trial_definition
 from uebench.application.evaluation_support import standard_confirmation_message, supports_formal_evaluation
 from uebench.application.industry_benchmark import IndustrySnapshot, assess, load_rules
+from uebench.application.product_scope import is_in_product_scope
 from uebench.domain.models import StandardDefinition
 from uebench.infrastructure.word_report import WordReportWriter
 from uebench.ui.presentation import software_support_text
@@ -27,7 +28,7 @@ TRIAL = set("""21252-2023 21256-2025 21257-2024 21258-2024 21340-2019
 47835-2026""".split())
 CEMENT_TRIAL = {"16780-2021"}
 FORMAL = {"21342-2025", "29446-2019"}
-READ_ONLY = {"47834-2026"}
+LEGACY_PACKAGE_ONLY = {"47834-2026"}
 DEFINITION_DIRS = (
     ROOT / "data/definitions",
     ROOT / "src/uebench/resources/edition_catalogue",
@@ -44,13 +45,13 @@ def definition(number):
 
 def test_review_inventory_matches_every_definition():
     inventory = [p.stem[3:] for directory in DEFINITION_DIRS for p in directory.glob("gb-*.json")]
-    expected = TRIAL | CEMENT_TRIAL | FORMAL | READ_ONLY
-    assert len(inventory) == len(expected) == 66
-    assert len(TRIAL) + len(CEMENT_TRIAL) + len(FORMAL) + len(READ_ONLY) == len(expected)
-    assert expected == set(inventory)
+    expected = TRIAL | CEMENT_TRIAL | FORMAL
+    assert len(inventory) == 66 and set(inventory) == expected | LEGACY_PACKAGE_ONLY
+    assert len(TRIAL) + len(CEMENT_TRIAL) + len(FORMAL) == len(expected) == 65
+    assert {number for number in inventory if is_in_product_scope(definition(number))} == expected
 
 
-@pytest.mark.parametrize("number", sorted(TRIAL | CEMENT_TRIAL | FORMAL | READ_ONLY))
+@pytest.mark.parametrize("number", sorted(TRIAL | CEMENT_TRIAL | FORMAL))
 def test_public_routes_and_status_are_consistent(number):
     std = definition(number)
     assert supports_formal_evaluation(std) == (number in FORMAL)
@@ -64,10 +65,6 @@ def test_public_routes_and_status_are_consistent(number):
         assert "V1.2" in message and "分线试算" in message
         candidate = trial_definition(std)
         assert candidate.rule_revision == 3 and candidate.source_sha256 == std.source_sha256
-        with pytest.raises(ValueError, match="尚未提供"):
-            load_rules(std)
-    elif number in READ_ONLY:
-        assert software_support_text(std) == "未开放"
         with pytest.raises(ValueError, match="尚未提供"):
             load_rules(std)
     else:

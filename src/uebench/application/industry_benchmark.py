@@ -12,6 +12,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from uebench.application import remaining_standards
+from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
 from uebench.domain.nx15.reporting_period import date_range
@@ -30,6 +31,9 @@ STANDARDS = BATCH_ONE | BATCH_TWO | remaining_standards.STANDARDS
 
 def load_rules(standard: StandardDefinition):
     from .standard_modules import get_standard_module
+
+    if not is_in_product_scope(standard):
+        raise ValueError(OUTSIDE_SCOPE_MESSAGE)
 
     operation = getattr(get_standard_module(standard.id), "load_trial_rules", None)
     if operation is not None:

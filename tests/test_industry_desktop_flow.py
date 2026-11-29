@@ -107,9 +107,9 @@ def _interact_with_modal(button, expected_type, interact):
 
 def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
     standard = desktop.context.standards.get_published("gb-21342-2025").model_copy(update={
-        "id": "test-desktop-trial-2026",
-        "number": "TEST 99999-2026",
-        "title": "合成试算标准",
+        "id": "gb-99999-2026",
+        "number": "GB 99999-2026",
+        "title": "试算产品单位产品能源消耗限额",
         "version": "2026",
         "standard_family_id": None,
         "products": [],

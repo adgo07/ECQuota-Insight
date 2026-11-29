@@ -568,8 +568,9 @@ def test_gb29446_source_open_verifies_test_file_hash(tmp_path: Path, monkeypatch
             # 未登记官方来源的标准：控件禁用、如实显示未登记，并且不打开任何地址。
             unregistered = standard.model_copy(deep=True, update={
                 "id": "gb-29446-2019-unregistered-source",
-                "number": "GB 29446-2019（未登记官方来源）",
-                "standard_family_id": "GB 29446-UNREGISTERED",
+                "number": "GB 99999-2019",
+                "title": "测试产品单位产品能源消耗限额",
+                "standard_family_id": "GB 99999",
             })
             context.standards.install(unregistered)
             window.refresh_standards()

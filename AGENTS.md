@@ -10,10 +10,13 @@
 | 产品名称 | 单位产品能耗限额评价软件（程序包名 `uebench`） |
 | 当前 Reference Standard | `GB 29446—2019 选煤电力消耗限额` |
 | 当前产品阶段 | 参考标准 `GB 29446—2019` 产品闭环；当前阶段状态见 `TASK_STATE.md` 与 `参考标准开发路线.md`（RS01–RS06） |
-| 当前交付范围 | 单源机器定义 64 项（含 16 项原样 `draft`）；随包清单仅 48 项（含 1 项历史标准）；正式评价范围为 GB 29446—2019 和 GB 21342—2025，焦炭 SUPPORTED 依据见[验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。`standards/development/scope-63` 为既有开发范围/历史资料，不决定交付或正式评价范围 |
+| 当前产品范围 | 中国国家标准规定的单位产品能耗限额。桌面目录覆盖 65 个标准版本。正式评价为 GB 29446—2019 和 GB 21342—2025，焦炭 SUPPORTED 依据见[验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md) |
+| 旧签包兼容 | 已锁定的 `2026.11-published.1` 保留 48 项标准、765 条规则的物理包身份。GB 47834—2026 只作历史兼容资料，后续新签包排除该项。`standards/development/scope-63` 与 `scope-65` 是开发范围的历史快照 |
 | Canonical repository | `https://github.com/adgo07/ECQuota-Insight.git` |
 
 本仓仍独立开发、独立安装、独立升级、独立离线运行。
+
+设备能效标准和碳排放核算、碳排放评价均在本产品范围之外。生产标准库、试算和正式评价只接入国家标准规定的单位产品能耗限额。
 
 ### 1.1 仓库身份与本地执行环境
 

@@ -109,7 +109,7 @@ def _unsupported_definition(index: int) -> StandardDefinition:
             "id": f"gb-0000{index}-2026",
             "number": f"GB 0000{index}-2026",
             "version": "2026",
-            "title": f"未梳理对照标准{index}",
+            "title": f"对照产品{index}单位产品能源消耗限额",
             "standard_family_id": f"GB 0000{index}",
             "rule_revision": 1,
             "publication_status": "published",

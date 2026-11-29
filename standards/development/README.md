@@ -4,8 +4,8 @@
 
 - `scope-63`：只读历史快照（原63项及4项退休版本），供旧测试和迁移证据使用。
 - `scope-65`：更早的只读对照快照，仍含已被替代的旧版标准。
-- `library-index.json`：从 `data/definitions/` 与 `data/delivery-scope.json` 派生的索引，记录64项现行机器定义、各文件哈希、48项随包范围及16项草稿。运行 `python tools/build_development_manifest.py --check` 校验。
-- `data/delivery-scope.json` 明确选择随包48项（含历史GB29141—2012）和唯一正式评价标准GB29446—2019；目录存在、`published`状态或历史测试通过都不自动扩大评价范围。
+- `library-index.json`：从 `data/definitions/` 与 `data/delivery-scope.json` 派生，记录机器定义、文件哈希、历史签包配套范围及草稿。运行 `python tools/build_development_manifest.py --check` 校验。
+- 已锁定的配套签包保留 48 项标准的物理身份。生产标准库仅涵盖国家标准规定的单位产品能耗限额，历史设备能效定义供旧签包兼容，后续新签包排除该项。正式评价范围为 GB 29446—2019 和 GB 21342—2025。
 - 原始标准 PDF 不存放在这里，仍按项目数据治理流程保管。
 - 现行定义修改应从批准映射出发，在 `data/definitions/` 内进行，并通过索引、交付范围与相关测试校验。
 - `work` 只用于可随时删除并重新生成的中间文件。

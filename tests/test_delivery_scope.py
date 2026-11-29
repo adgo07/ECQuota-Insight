@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -15,6 +17,26 @@ def test_current_signed_package_matches_explicit_bundled_scope() -> None:
     result = validate_scope(package_path=PINNED_PACKAGE)
     assert result["bundled_count"] == 48
     assert result["formal_evaluation_count"] == 2
+
+
+def test_new_package_cannot_carry_legacy_equipment_efficiency_definition(tmp_path):
+    package = tmp_path / "new.uebench"
+    shutil.copyfile(PINNED_PACKAGE, package)
+    with zipfile.ZipFile(package, "a") as archive:
+        archive.comment = b"new package bytes"
+    with pytest.raises(ValueError, match="新签包仅接受国家单位产品能耗限额标准"):
+        validate_scope(package_path=package)
+
+
+def test_development_definition_requires_a_product_energy_quota(tmp_path):
+    copied = tmp_path / "definitions"
+    shutil.copytree(DEFINITIONS, copied)
+    path = copied / "gb-21345-2024.json"
+    definition = json.loads(path.read_bytes())
+    definition["title"] = "用能单位能源计量器具配备和管理通则"
+    path.write_text(json.dumps(definition, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="开发标准不属于国家单位产品能耗限额"):
+        validate_scope(definitions_dir=copied)
 
 
 def test_preview_catalogue_is_derived_from_definition() -> None:

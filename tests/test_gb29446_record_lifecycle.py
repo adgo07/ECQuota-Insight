@@ -137,7 +137,7 @@ def record_trace(window, evaluation_id):
 
 
 def install_r3(context, standard):
-    r3 = standard.model_copy(deep=True, update={"rule_revision": 3, "title": "测试新版标准标题"})
+    r3 = standard.model_copy(deep=True, update={"rule_revision": 3, "title": "选煤 电力消耗限额"})
     r3.products[0].name = "测试新版煤种名称"
     r3.products[0].indicators[0].thresholds.level_1.value = "6.5"
     r3.source_file = "r3.pdf"

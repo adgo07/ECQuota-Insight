@@ -294,3 +294,24 @@ def test_library_details_and_filter_follow_the_legal_edition_boundary(desktop, m
             assert table.item(0, 0).text() == f"GB {family}-{previous}"
         else:
             assert table.rowCount() == 0
+
+
+def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
+    legacy_id = "gb-47834-2026"
+    # 兼容已发行签包的物理内容，产品目录按能耗限额口径展示。
+    assert len(desktop.context.standards.list_all()) == 48
+    assert desktop.context.standards.get_published(legacy_id) is not None
+    application = desktop.context.application
+    assert len(application.list_all_standards()) == 47
+    assert len(application.list_library_standards()) == 65
+    assert application.get_standard(legacy_id) is None
+
+    _click(desktop.home_task_buttons["standards"])
+    desktop.standard_search.setText("GB 47834-2026")
+    assert desktop.standard_table.rowCount() == 0
+    assert not desktop.industry_button.isVisible()
+    assert not desktop.standard_official_button.isEnabled()
+
+    desktop.standard_search.setText("GB 47835-2026")
+    assert desktop.standard_table.rowCount() == 1
+    assert desktop.standard_table.item(0, 0).text() == "GB 47835-2026"

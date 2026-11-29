@@ -155,8 +155,9 @@ def test_registered_sources_cover_the_current_catalogue() -> None:
     """The registry is deliberately sparse; a filled-everything table would be a lie."""
     from uebench.application.industry_benchmark import STANDARDS
 
-    assert len(OFFICIAL_SOURCE_URLS) == 66
-    assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025", "gb-47834-2026"} | STANDARDS
+    assert len(OFFICIAL_SOURCE_URLS) == 65
+    assert set(OFFICIAL_SOURCE_URLS) == {GB29446_ID, "gb-16780-2021", "gb-21342-2025"} | STANDARDS
+    assert official_source_url("gb-47834-2026") is None
 
 
 def test_cement_has_verified_exact_official_metadata_address():

@@ -15,6 +15,7 @@ from uebench.domain.models import (
 )
 
 from .evaluation_support import evaluation_support_label, supports_formal_evaluation
+from .product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from .ports import EvaluationWriter
 from .record_query import RecordPage
 from .standard_modules import get_record_operations
@@ -70,16 +71,32 @@ class StandardCatalogService:
     def __init__(self, standards: StandardRepository) -> None:
         self.standards = standards
 
+    def list_all(self) -> list[StandardDefinition]:
+        return [item for item in self.standards.list_all() if is_in_product_scope(item)]
+
+    def list_by_id(self, standard_id: str) -> list[StandardDefinition]:
+        if not is_in_product_scope(standard_id):
+            return []
+        return [item for item in self.standards.list_by_id(standard_id) if is_in_product_scope(item)]
+
+    def get_published(self, standard_id: str) -> StandardDefinition | None:
+        if not is_in_product_scope(standard_id):
+            return None
+        standard = self.standards.get_published(standard_id)
+        return standard if standard is not None and is_in_product_scope(standard) else None
+
     def list_for_selection(
         self,
         evaluation_date: date,
         selection_mode: StandardSelectionMode = StandardSelectionMode.CURRENT,
     ) -> list[StandardDefinition]:
         if selection_mode is StandardSelectionMode.HISTORICAL:
-            return self.standards.list_historical()
-        if selection_mode is StandardSelectionMode.FUTURE:
-            return self.standards.list_future(evaluation_date)
-        return self.standards.list_current(evaluation_date)
+            standards = self.standards.list_historical()
+        elif selection_mode is StandardSelectionMode.FUTURE:
+            standards = self.standards.list_future(evaluation_date)
+        else:
+            standards = self.standards.list_current(evaluation_date)
+        return [item for item in standards if is_in_product_scope(item)]
 
     def resolve(
         self,
@@ -87,7 +104,10 @@ class StandardCatalogService:
         evaluation_date: date,
         selection_mode: StandardSelectionMode = StandardSelectionMode.CURRENT,
     ) -> StandardDefinition | None:
-        return self.standards.get_for_evaluation(standard_id, evaluation_date, selection_mode)
+        if not is_in_product_scope(standard_id):
+            return None
+        standard = self.standards.get_for_evaluation(standard_id, evaluation_date, selection_mode)
+        return standard if standard is not None and is_in_product_scope(standard) else None
 
 
 class EvaluationService:
@@ -104,6 +124,8 @@ class EvaluationService:
         self._formal_evaluation_block = formal_evaluation_block
 
     def _resolve_standard(self, request: EvaluationRequest) -> StandardDefinition:
+        if not is_in_product_scope(request.standard_id):
+            raise ValueError(OUTSIDE_SCOPE_MESSAGE)
         standard = self.standards.get_for_evaluation(
             request.standard_id,
             request.evaluation_date,
@@ -113,7 +135,11 @@ class EvaluationService:
             fallback = self.standards.get_published(request.standard_id)
             if fallback is None:
                 raise LookupError(f"未找到已发布标准：{request.standard_id}")
+            if not is_in_product_scope(fallback):
+                raise ValueError(OUTSIDE_SCOPE_MESSAGE)
             raise ValueError(fallback.selection_warning(request.evaluation_date) or "所选标准不适用于当前评价日期。")
+        if not is_in_product_scope(standard):
+            raise ValueError(OUTSIDE_SCOPE_MESSAGE)
         return standard
 
     def _calculate(
@@ -145,11 +171,7 @@ class EvaluationService:
     def preview(self, request: EvaluationRequest) -> EvaluationResult:
         """Calculate a result without creating a formal evaluation record.
 
-        Deliberately **open to every installed standard**, including the ones the
-        software does not formally support: preview writes nothing, so an
-        out-of-scope standard can still be inspected without claiming a verified
-        formal evaluation capability.  Only :meth:`evaluate` is gated by the
-        formal-scope registry.
+        已安装的产品范围内标准可以预览。只有正式评价能够写入记录，并受正式支持门禁约束。
         """
         standard = self._resolve_standard(request)
         return self._calculate(request, standard, get_record_operations(standard.id))

@@ -4,9 +4,8 @@ A standard that is *installed in the library* is not the same thing as a standar
 whose evaluation the software *formally supports*.  For the 0.2.0 Windows desktop
 release candidate scope includes GB 29446-2019 and GB 21342-2025.
 
-Every other installed standard may still be browsed, inspected and cited, but the
-software does not claim a verified formal evaluation capability for it and must
-not present it as if it did.
+The library presents installed standards within the energy quota product scope.
+Formal evaluation is available for the approved standards listed below.
 
 This module is the single, central, testable source of that capability decision.
 It is a fixed constant set on purpose -- never a derivation:
@@ -36,6 +35,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uebench.domain.models import StandardDefinition
+
+from .product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 
 __all__ = [
     "FORMAL_EVALUATION_SUPPORTED_LABEL",
@@ -113,10 +114,13 @@ def supports_formal_evaluation(standard_id: str | StandardDefinition) -> bool:
     """Return ``True`` only for standards inside the formal evaluation scope.
 
     ``standard_id`` may be the canonical id or a ``StandardDefinition``.  The
-    answer depends solely on :data:`SUPPORTED_EVALUATION_STANDARD_IDS`; the
-    definition's ``publication_status`` is deliberately ignored.
+    answer requires an approved ID in the product scope. The definition's
+    ``publication_status`` is deliberately ignored.
     """
-    return _standard_id_of(standard_id) in (SUPPORTED_EVALUATION_STANDARD_IDS | _DEVELOPMENT_EVALUATION_IDS.get())
+    return (
+        _standard_id_of(standard_id) in (SUPPORTED_EVALUATION_STANDARD_IDS | _DEVELOPMENT_EVALUATION_IDS.get())
+        and is_in_product_scope(standard_id)
+    )
 
 
 def evaluation_support_label(standard_id: str | StandardDefinition) -> str:
@@ -135,6 +139,8 @@ def mapping_confirmation(standard_id: str | StandardDefinition) -> MappingConfir
 
 def standard_confirmation_message(standard_id: str | StandardDefinition) -> str:
     """Brief library explanation without changing evaluation capability."""
+    if not is_in_product_scope(standard_id):
+        return OUTSIDE_SCOPE_MESSAGE
     mapping = mapping_confirmation(standard_id)
     if not mapping.confirmed:
         from uebench.application.industry_benchmark import STANDARDS
