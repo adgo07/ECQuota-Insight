@@ -425,9 +425,14 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
                     (self.gb29446_raw_coal, "raw_coal_input", "（t）"),
                     (self.gb29446_factor, "process_factor", "（自动匹配，只读）"),
                 ):
-                    label_widget = self.gb29446_business_fields.labels.get(widget)
+                    field_widget = widget.feedback_widget if isinstance(widget, DecimalField) else widget
+                    label_widget = self.gb29446_business_fields.labels.get(field_widget)
                     if isinstance(label_widget, QLabel):
                         label_widget.setText(_rich_text(labels[key] + suffix + (" · 来源：附录A 表A.1" if key == "process_factor" else "")))
+                        if isinstance(widget, DecimalField):
+                            label_widget.setBuddy(widget)
+                            widget.setAccessibleName(labels[key])
+                            widget.refresh_feedback()
                 self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
                 self.gb29446_raw_coal.setPlaceholderText("输入" + labels["raw_coal_input"])
                 self.gb29446_factor.setPlaceholderText("待选择工艺")
