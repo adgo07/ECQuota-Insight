@@ -22,7 +22,7 @@ def cement_context(tmp_path, monkeypatch):
     # 仅此测试夹具允许受测应用路径；默认生产门禁仍不含水泥。
     monkeypatch.setattr(evaluation_support, "SUPPORTED_EVALUATION_STANDARD_IDS", frozenset({"gb-29446-2019", "gb-16780-2021"}))
     context = create_context(tmp_path / "隔离水泥", enforce_standard_library_readiness=False)
-    standard = StandardDefinition.model_validate_json((ROOT / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json").read_text(encoding="utf-8"))
+    standard = StandardDefinition.model_validate_json((ROOT / "data/definitions/gb-16780-2021.json").read_bytes())
     context.standards.install(standard)
     yield context
     context.database.dispose()
@@ -176,9 +176,28 @@ def test_word_reports_blank_deductions_and_repeat_headers(cement_context, tmp_pa
     assert "tblHeader" in xml and "cantSplit" in xml and 'w:instr="PAGE"' in footer
 
 
-def test_default_production_scope_is_unchanged(tmp_path):
-    # 不使用上面的DI fixture，证明新增实现未自行扩大正式范围。
-    assert not evaluation_support.supports_formal_evaluation("gb-16780-2021")
+@pytest.mark.parametrize("variant", ["historical-r1", "modified-r3"])
+def test_unapproved_cement_cannot_preview_or_save(tmp_path, variant):
+    from uebench.application.gb16780 import RULE_UNAVAILABLE
+    from uebench.application.cement_trial import trial_definition
+
+    filename = (ROOT / "tests/fixtures/gb16780/r1_legacy.json" if variant == "historical-r1"
+                else ROOT / "data/definitions/gb-16780-2021.json")
+    definition = StandardDefinition.model_validate_json(filename.read_bytes())
+    if variant == "modified-r3":
+        definition.products[0].indicators[0].thresholds.level_3.args[0].args[0].value = "99"
+    assert not evaluation_support.supports_formal_evaluation(definition)
+    context = create_context(tmp_path / variant, enforce_standard_library_readiness=False)
+    try:
+        context.standards.install(definition)
+        with pytest.raises(ValueError, match=RULE_UNAVAILABLE):
+            trial_definition(definition)
+        for operation in (context.application.preview_evaluation, context.application.evaluate):
+            with pytest.raises(ValueError, match=RULE_UNAVAILABLE):
+                operation(request())
+        assert state(context) == (0, 0)
+    finally:
+        context.database.dispose()
 
 
 def test_restart_saved_r2_is_readonly_even_when_scope_is_closed(cement_context, monkeypatch):

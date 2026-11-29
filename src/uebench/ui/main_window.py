@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import html
 import logging
 import re
 from collections import Counter
@@ -16,11 +15,11 @@ _LOGGER = logging.getLogger(__name__)
 from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer
 from PySide6.QtGui import QDesktopServices, QIcon, QColor
 from .brand import BrandLabel
+from .coal_desktop import GB29446_RULE_INCOMPATIBLE_MESSAGE, gb29446_rule_is_compatible, warning_for_display
 from .window_placement import WindowPlacement
 from .responsive_page import ResponsivePage
 from .message_box import ChineseMessageButtons
 from .record_table import RecordTable, StandardTable, HomeRecentTable
-from .wheel_safe_combo import WheelSafeComboBox
 from .standard_ui import evaluation_editors, standard_adapter
 from .official_source_dialog import OfficialSourceDialog
 from .external_browser import external_browser_environment
@@ -45,8 +44,6 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
-    QRadioButton,
-    QButtonGroup,
     QScrollArea,
     QSpinBox,
     QStackedWidget,
@@ -76,7 +73,6 @@ from uebench.application.evaluation_support import (
     supports_formal_evaluation,
 )
 from uebench.application.gb29446 import (
-    GB29446_PERIOD_OPTIONS,
     GB29446_STANDARD_ID,
     PERIOD_CUSTOM,
     decode_period_notes,
@@ -89,11 +85,11 @@ from uebench.application.official_sources import (
     VIEW_OFFICIAL_SOURCE_BUTTON_TEXT,
     official_source_url,
 )
+from uebench.application.scientific_symbols import symbols_html as _rich_text
 from uebench.domain.models import (
     EnergyLine,
     EvaluationRequest,
     EvaluationResult,
-    IndicatorResult,
     DataType,
     GRADE_LABELS,
     Grade,
@@ -108,11 +104,9 @@ from uebench.domain.models import (
     StorageCorruptionError,
     parse_decimal,
 )
-from uebench.application.reporting import PERIOD_LABEL, STATISTICS_SCOPE, build_report_view, gb29446_business_labels, render_gb29446_warning
 from uebench.ui.presentation import format_local_date, format_local_datetime, software_support_text, standard_status_text
 from uebench.ui.settings_page import SettingsPage
 from uebench.ui.design_tokens import APP_STYLE
-from uebench.ui.responsive_fields import ResponsiveFields
 from uebench.ui.task_card import TaskCard, TaskCardGrid
 from uebench.ui.record_detail import RecordDetailPage
 
@@ -124,15 +118,6 @@ def _item(value, *, align_right: bool = False) -> QTableWidgetItem:
     return item
 
 
-from uebench.application.scientific_symbols import symbols_html as _rich_text
-
-
-def _rich_label(value) -> QLabel:
-    """构造一个真正按富文本渲染的标签：只有显式声明富文本，``<sub>`` 才会显示为下标。"""
-
-    label = QLabel(_rich_text(value))
-    label.setTextFormat(Qt.TextFormat.RichText)
-    return label
 
 
 # Rule JSON keeps stable machine-readable note codes.  The desktop UI must
@@ -259,82 +244,6 @@ def _restore_failure_message(exc: Exception) -> str:
     return "恢复未完成。请先核对当前记录状态，并保留恢复前的自动备份；如仍无法正常使用，请联系支持人员。"
 
 
-# ---------------------------------------------------------------------------
-# GB 29446 规则兼容性（FAIL-FAST）
-# ---------------------------------------------------------------------------
-#
-# 正式 r2 规则要求标准定义自身携带“煤种”选择层级、每个煤种的非空
-# ``selection_values.coal_type``，以及选煤电力单耗指标中按选煤工艺查表的
-# ``process_factor`` 行。旧版/不完整定义缺少这些结构时，界面过去会：
-#
-# * 用 ``product.name`` 冒充“煤种”；
-# * 把“选煤工艺”下拉框渲染成一个看起来正常、实际没有可选项的空控件；
-# * 仍然允许发起正式评价。
-#
-# 上述行为都是“假装可用”。现有做法是**如实拒绝**：显示明确的中文提示、
-# 不渲染假可用的选择器、阻止正式计算。这里不引入第二套业务算法，也不改变
-# 正常 r2 路径的任何取值。
-
-#: 当前 GB 29446 正式规则使用的煤种选择层级 key。
-GB29446_COAL_TYPE_KEY = "coal_type"
-
-#: 选煤电力单耗指标中按选煤工艺查附录A的展示计算 key。
-GB29446_PROCESS_FACTOR_KEY = "process_factor"
-
-#: 规则数据不完整/版本不兼容时的中文提示（必须说明“更新标准数据”）。
-GB29446_RULE_INCOMPATIBLE_MESSAGE = "标准规则数据不完整或版本不兼容，请安装完整的新版本后再评价。"
-
-def _gb29446_product_has_process_factor_rows(product) -> bool:
-    """该煤种是否存在可用的“选煤工艺 → 折算系数 k”查表行。
-
-    判定条件与选择器读取系数时的条件完全一致：``process_factor`` 的 lookup
-    公式中至少有一行按 ``washing_process`` 相等匹配到常量系数。只要一行都取
-    不到，工艺下拉框就是空的，规则即视为不完整。
-    """
-
-    for indicator in product.indicators:
-        for display in indicator.display_calculations:
-            if display.key != GB29446_PROCESS_FACTOR_KEY or display.formula.op != "lookup":
-                continue
-            for row in display.formula.rows:
-                condition = row.condition
-                expression = row.expression
-                if (
-                    condition.op == "eq"
-                    and condition.field == "washing_process"
-                    and expression.op == "constant"
-                    and condition.value is not None
-                    and expression.value is not None
-                ):
-                    return True
-    return False
-
-
-def gb29446_rule_is_compatible(definition) -> bool:
-    """判断已加载的 GB 29446 定义是否具备正式 r2 规则所需的结构。
-
-    返回 ``True`` 仅当**全部**满足：
-
-    1. ``selection_schema`` 中含 ``coal_type`` 层级；
-    2. 每个煤种都有非空的 ``selection_values["coal_type"]``；
-    3. 每个煤种的选煤电力单耗指标都有可用的 ``process_factor`` 查表行。
-
-    ``None`` 或空定义返回 ``False``。本函数是纯判定，不做任何业务计算。
-    """
-
-    if definition is None:
-        return False
-    if not any(level.key == GB29446_COAL_TYPE_KEY for level in definition.selection_schema):
-        return False
-    if not definition.products:
-        return False
-    for product in definition.products:
-        coal_type = product.selection_values.get(GB29446_COAL_TYPE_KEY)
-        if coal_type is None or not str(coal_type).strip():
-            return False
-        if not _gb29446_product_has_process_factor_rows(product):
-            return False
-    return True
 
 
 # ---------------------------------------------------------------------------
@@ -346,21 +255,6 @@ def gb29446_rule_is_compatible(definition) -> bool:
 # 已确认的文字来自标准的桌面适配器或下方登记。缺少确认文字时显示待整理。
 STANDARD_SCOPE_PENDING_LABEL = "适用范围尚待整理"
 
-#: Owner 已确认的「适用范围」原文（逐字登记，未登记的标准一律显示待整理）。
-STANDARD_SCOPE_TEXTS: dict[str, str] = {
-    GB29446_STANDARD_ID: (
-        "适用于煤炭行业煤炭洗选过程选煤电力单耗的计算、考核，以及新建和改扩建企业的电力单耗控制。"
-    ),
-}
-
-#: GB 29446 统计范围已确认文本（标准第5.1条），只用于「新建评价」的「统计范围说明」。
-GB29446_STATISTICS_SCOPE_LINES = (STATISTICS_SCOPE,)
-
-
-def _gb29446_statistics_scope_text() -> str:
-    """「统计范围说明」按钮展开后的确认文本（保持既有换行展示）。"""
-
-    return "\n".join(GB29446_STATISTICS_SCOPE_LINES)
 
 
 def standard_scope_text(standard_id: str | None) -> str:
@@ -371,7 +265,7 @@ def standard_scope_text(standard_id: str | None) -> str:
     adapter = standard_adapter(standard_id)
     if adapter is not None and adapter.scope_text:
         return adapter.scope_text
-    return STANDARD_SCOPE_TEXTS.get(standard_id, STANDARD_SCOPE_PENDING_LABEL)
+    return STANDARD_SCOPE_PENDING_LABEL
 
 
 def standard_scope_line(standard_id: str | None) -> str:
@@ -394,8 +288,6 @@ class MainWindow(QMainWindow):
         self.current_standard: StandardDefinition | None = None
         self.last_result_id: str | None = None
         self._evaluation_editors = evaluation_editors()
-        #: 当前加载的 GB 29446 规则是否满足正式 r2 结构；非 GB29446 标准恒为 True。
-        self.gb29446_rule_compatible = True
         #: ECQ-RS05 M3：「评价记录」只在首次进入时加载（或在被标记为待刷新后重进时
         #: 加载）。全局刷新只把它标记为脏，绝不为用户从未打开过的页面读取 200 条记录。
         self._records_loaded = False
@@ -853,98 +745,16 @@ class MainWindow(QMainWindow):
         generic_form.addRow("产品/工序", self.selection_container)
         generic_form.addRow("单位名称", self.eval_organization)
 
-        self.gb29446_form_container = QWidget()
-        gb_form = QFormLayout(self.gb29446_form_container)
-        gb_form.setContentsMargins(0, 0, 0, 0)
-        #: 兼容性降级时需要按“行”隐藏煤种/选煤工艺/折算系数输入项。
-        self.gb29446_form_layout = gb_form
-        self.gb29446_organization = QLineEdit()
-        self.gb29446_organization.setPlaceholderText("可选填写")
-        self.gb29446_organization.textChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_period = WheelSafeComboBox()
-        for period in GB29446_PERIOD_OPTIONS:
-            self.gb29446_period.addItem(period, period)
-        self.gb29446_period.currentIndexChanged.connect(self._gb29446_period_changed)
-        self.gb29446_period.currentIndexChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_custom_period = QLineEdit()
-        self.gb29446_custom_period.setPlaceholderText(f"填写{PERIOD_LABEL}，例如：2026年第一季度")
-        self.gb29446_custom_period.setVisible(False)
-        self.gb29446_custom_period.textChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_coal_type = QComboBox()
-        self.gb29446_coal_type.currentIndexChanged.connect(self._gb29446_coal_changed)
-        self.gb29446_coal_type.currentIndexChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_coal_buttons = QWidget()
-        coal_layout = QHBoxLayout(self.gb29446_coal_buttons)
-        coal_layout.setContentsMargins(0, 0, 0, 0)
-        self.coal_button_group = QButtonGroup(self)
-        for name in ("炼焦煤", "动力煤"):
-            radio = QRadioButton(name)
-            self.coal_button_group.addButton(radio)
-            coal_layout.addWidget(radio)
-            radio.clicked.connect(lambda _=False, name=name: self.gb29446_coal_type.setCurrentIndex(self.gb29446_coal_type.findText(name)))
-        coal_layout.setSpacing(28)
-        coal_layout.addStretch()
-        self.gb29446_coal_type.currentIndexChanged.connect(self._sync_coal_radios)
-        self.gb29446_process = WheelSafeComboBox()
-        self.gb29446_process.currentIndexChanged.connect(self._gb29446_process_changed)
-        self.gb29446_process.currentIndexChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_electricity = QLineEdit()
-        self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
-        self.gb29446_electricity.textChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_raw_coal = QLineEdit()
-        self.gb29446_raw_coal.setPlaceholderText("输入统计期内入选原煤量")
-        self.gb29446_raw_coal.textChanged.connect(self._gb29446_inputs_changed)
-        self.gb29446_factor = QLineEdit()
-        self.gb29446_factor.setReadOnly(True)
-        self.gb29446_factor.setPlaceholderText("待选择工艺")
-        self.gb29446_factor.setFixedWidth(150)
-        self.gb29446_factor.setStyleSheet("QLineEdit { border: none; background: transparent; padding: 0; font-size: 20px; font-weight: 600; }")
-        self.gb29446_notes = QLineEdit()
-        self.gb29446_notes.setPlaceholderText("可选")
-        self.gb29446_notes.textChanged.connect(self._gb29446_inputs_changed)
-        period_row = QWidget()
-        period_layout = QVBoxLayout(period_row)
-        period_layout.setContentsMargins(0, 0, 0, 0)
-        period_layout.setSpacing(4)
-        period_layout.addWidget(self.gb29446_period)
-        period_layout.addWidget(self.gb29446_custom_period)
-        self.gb29446_coal_type.setParent(self.gb29446_form_container)
-        self.gb29446_coal_type.hide()
-        basic_heading = QLabel("基本信息")
-        basic_heading.setProperty("class", "sectionTitle")
-        gb_form.addRow(basic_heading)
-        basic_fields = ResponsiveFields([
-            ("企业名称（可选）", self.gb29446_organization, False),
-            (PERIOD_LABEL, period_row, False),
-        ])
-        gb_form.addRow(basic_fields)
-        business_heading = QLabel("业务数据")
-        business_heading.setProperty("class", "sectionTitle")
-        gb_form.addRow(business_heading)
-        self.gb29446_business_fields = ResponsiveFields([
-            ("选煤企业类型", self.gb29446_coal_buttons, True),
-            ("选煤工艺类型", self.gb29446_process, True),
-            ("选煤工艺类型折算系数 k · 来源：附录A 表A.1", self.gb29446_factor, True),
-            ("统计期内选煤电力消耗量 E<sub>d</sub>（kW·h）", self.gb29446_electricity, False),
-            ("统计期内入选原煤量 m（t）", self.gb29446_raw_coal, False),
-        ])
-        gb_form.addRow(self.gb29446_business_fields)
-        self.gb29446_field_error = QLabel("")
-        self.gb29446_field_error.setWordWrap(True)
-        self.gb29446_field_error.setStyleSheet("color: #B9484A;")
-        gb_form.addRow(self.gb29446_field_error)
         # 「备注」不再出现在普通界面上；控件保留为不进入任何布局的内部承载，
         # 历史记录的 notes（核算周期 + 备注）才能继续原样载入与保存。
         self.eval_notes.setParent(self.generic_form_container)
         self.eval_notes.setVisible(False)
-        self.gb29446_notes.setParent(self.gb29446_form_container)
-        self.gb29446_notes.setVisible(False)
 
         page_layout.insertWidget(2, self.eval_standard)
         self.eval_standard.hide()
         form_layout.addWidget(self.generic_form_container)
-        form_layout.addWidget(self.gb29446_form_container)
         for editor in self._evaluation_editors.values():
+            editor.scroll = scroll
             form_layout.addWidget(editor.form)
             editor.form.changed.connect(lambda linked=editor: self._editor_inputs_changed(linked))
             editor.view_record.clicked.connect(
@@ -955,13 +765,6 @@ class MainWindow(QMainWindow):
             )
             for name, widget in editor.legacy_widgets.items():
                 setattr(self, name, getattr(editor, widget))
-        # 规则数据不完整/版本不兼容时的显式中文提示；正常 r2 规则下始终隐藏。
-        self.gb29446_incompatibility_message = QLabel(GB29446_RULE_INCOMPATIBLE_MESSAGE)
-        self.gb29446_incompatibility_message.setObjectName("gb29446RuleIncompatibleMessage")
-        self.gb29446_incompatibility_message.setWordWrap(True)
-        self.gb29446_incompatibility_message.setStyleSheet("color: #B9484A; font-weight: bold;")
-        self.gb29446_incompatibility_message.setVisible(False)
-        form_layout.addWidget(self.gb29446_incompatibility_message)
         layout.addWidget(form_card)
 
         self.input_controls_container = QWidget()
@@ -1042,111 +845,9 @@ class MainWindow(QMainWindow):
         generic_result_layout.addWidget(self.eval_results, 1)
         layout.addWidget(self.generic_result_section, 1)
 
-        self.gb29446_result_section, gb_result_section_layout = self._card()
-        self.gb29446_result_heading = result_heading = QLabel("对标结果")
-        result_heading.setProperty("class", "sectionTitle")
-        gb_result_section_layout.addWidget(result_heading)
-        self.gb29446_result_card = QFrame()
-        self.gb29446_result_card.setObjectName("card")
-        gb29446_layout = QVBoxLayout(self.gb29446_result_card)
-        gb29446_layout.setContentsMargins(0, 0, 0, 0)
-        gb29446_layout.setSpacing(14)
-        metrics = QHBoxLayout()
-        ed_card = QWidget()
-        ed_card.setObjectName("coreMetric")
-        ed_layout = QVBoxLayout(ed_card)
-        ed_layout.setContentsMargins(0, 0, 0, 0)
-        ed_layout.addWidget(_rich_label("选煤电力单耗 e_d"))
-        self.gb29446_result_ed = QLabel("— kW·h/t")
-        self.gb29446_result_ed.setProperty("class", "metric")
-        ed_layout.addWidget(self.gb29446_result_ed)
-        grade_card = QWidget()
-        grade_card.setObjectName("coreMetric")
-        grade_layout = QVBoxLayout(grade_card)
-        grade_layout.setContentsMargins(0, 0, 0, 0)
-        grade_layout.addWidget(QLabel("电耗等级"))
-        self.gb29446_result_grade = QLabel("—")
-        self.gb29446_result_grade.setProperty("class", "metric")
-        grade_layout.addWidget(self.gb29446_result_grade)
-        metrics.addWidget(ed_card)
-        metrics.addWidget(grade_card)
-        self.gb29446_metrics = QWidget()
-        self.gb29446_metrics.setObjectName("coreMetrics")
-        self.gb29446_metrics.setMinimumHeight(90)
-        metrics.setContentsMargins(0, 0, 0, 0)
-        self.gb29446_metrics.setLayout(metrics)
-        gb29446_layout.addWidget(self.gb29446_metrics)
-        self.gb29446_metrics.hide()
-        self.gb29446_view_record = QPushButton("查看对标记录")
-        self.gb29446_view_record.setProperty("role", "primary")
-        self.gb29446_view_record.setEnabled(False)
-        self.gb29446_view_record.clicked.connect(lambda: self._open_home_record(self.last_result_id))
-        gb29446_layout.addWidget(self.gb29446_view_record, 0, Qt.AlignmentFlag.AlignRight)
-        self.gb29446_export_word = QPushButton("导出Word报告")
-        self.gb29446_export_word.setObjectName("gb29446ExportWordButton")
-        self.gb29446_export_word.setEnabled(False)
-        self.gb29446_export_word.clicked.connect(self.export_latest_word_report)
-        gb29446_layout.addWidget(self.gb29446_export_word, 0, Qt.AlignmentFlag.AlignRight)
-        self.gb29446_result_message = QLabel("尚未计算")
-        self.gb29446_result_message.setWordWrap(True)
-        self.gb29446_result_message.setTextFormat(Qt.TextFormat.RichText)
-        gb29446_layout.addWidget(self.gb29446_result_message)
-        gb_result_section_layout.addWidget(self.gb29446_result_card)
-        layout.addWidget(self.gb29446_result_section)
-
-        self.gb29446_explanation_section, explanation_layout = self._card()
-        self.gb29446_explanation = QLabel("")
-        self.gb29446_explanation.setWordWrap(True)
-        # 说明里含 E_d / e_d 真下标（富文本）；只有显式声明富文本才会渲染为下标。
-        self.gb29446_explanation.setTextFormat(Qt.TextFormat.RichText)
-        self.gb29446_explanation.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        explanation_layout.addWidget(self.gb29446_explanation)
-        layout.addWidget(self.gb29446_explanation_section)
-
-        self.gb29446_basis_section, basis_layout = self._card()
-        self.gb29446_basis = QLabel("")
-        self.gb29446_basis.setWordWrap(True)
-        basis_layout.addWidget(self.gb29446_basis)
-        # 页面顶部已有统一的「查看标准原文」入口；这里不再重复一个同样的按钮，
-        # 只保留本页特有的「统计范围说明」。
-        self.gb29446_scope_toggle = QPushButton("展开统计范围说明")
-        self.gb29446_scope_toggle.setCheckable(True)
-        self.gb29446_scope_details = QLabel(_gb29446_statistics_scope_text())
-        self.gb29446_scope_details.setWordWrap(True)
-        self.gb29446_scope_details.setVisible(False)
-        self.gb29446_scope_toggle.toggled.connect(
-            lambda expanded: (
-                self.gb29446_scope_details.setVisible(expanded),
-                self.gb29446_scope_toggle.setText("收起统计范围说明" if expanded else "展开统计范围说明"),
-            )
-        )
-        basis_layout.addWidget(self.gb29446_scope_toggle, 0, Qt.AlignmentFlag.AlignLeft)
-        basis_layout.addWidget(self.gb29446_scope_details)
-
-        layout.addWidget(self.gb29446_basis_section)
-        # 结果、说明、依据共用同一块面板；统计范围就近放在录入末尾。
-        basis_layout.removeWidget(self.gb29446_scope_toggle)
-        basis_layout.removeWidget(self.gb29446_scope_details)
-        gb_form.addRow(self.gb29446_scope_toggle)
-        gb_form.addRow(self.gb29446_scope_details)
-        explanation_layout.removeWidget(self.gb29446_explanation)
-        basis_layout.removeWidget(self.gb29446_basis)
-        gb29446_layout.addWidget(self.gb29446_explanation)
-        gb29446_layout.addWidget(self.gb29446_basis)
-        gb29446_layout.removeWidget(self.gb29446_view_record)
-        gb29446_layout.removeWidget(self.gb29446_export_word)
-        result_actions = QHBoxLayout()
-        result_actions.addStretch()
-        result_actions.addWidget(self.gb29446_view_record)
-        result_actions.addWidget(self.gb29446_export_word)
-        gb29446_layout.addLayout(result_actions)
-        self.gb29446_explanation_section.hide()
-        self.gb29446_basis_section.hide()
         self.evaluation_scroll = scroll
         self.eval_standard.setEditable(False)
         self.eval_standard.setEnabled(False)
-        self.gb29446_form_container.setStyleSheet("QWidget { background: white; }")
-        self.gb29446_result_card.setStyleSheet("QFrame#card, QWidget#coreMetric, QWidget#coreMetrics { background: transparent; border: none; }")
         self._sync_mode_buttons()
         return page
 
@@ -1283,11 +984,6 @@ class MainWindow(QMainWindow):
         if item.flags() & Qt.ItemFlag.ItemIsEnabled and self.pages.currentWidget() is not self.page_widgets.get(key):
             self.navigate(key)
 
-    def _scroll_to_gb29446_result(self) -> None:
-        content = self.evaluation_scroll.widget()
-        content.layout().activate()
-        heading_y = self.gb29446_result_heading.mapTo(content, self.gb29446_result_heading.rect().topLeft()).y()
-        self.evaluation_scroll.verticalScrollBar().setValue(max(0, heading_y - 18))
 
     def _page_changed(self, index: int) -> None:
         if index < 0:
@@ -1341,19 +1037,19 @@ class MainWindow(QMainWindow):
             self.evaluation_readiness_notice.setText(message or "")
             self.evaluation_readiness_notice.setVisible(message is not None)
         if hasattr(self, "standard_evaluate_button"):
-            standard_id = self._selected_library_standard_id()
             self.standard_evaluate_button.setEnabled(
-                message is None and supports_formal_evaluation(standard_id)
+                message is None and bool(self.standard_evaluate_button.property("formalSupport"))
             )
         if hasattr(self, "calculate_button"):
             has_evaluable_standard = (
                 self.eval_standard.count() > 0 if hasattr(self, "eval_standard") else False
             )
             editor = self.evaluation_editor()
-            editor_ready = editor is None or (editor.check_ready(self.current_standard) and editor.saved_id is None)
+            editor_ready = editor is None or (
+                editor.check_ready(self.current_standard) and (editor.saved_id is None or editor.repeat_after_save)
+            )
             self.calculate_button.setEnabled(
-                self.gb29446_rule_compatible and message is None and has_evaluable_standard
-                and editor_ready and not getattr(self, "_calculating", False)
+                message is None and has_evaluable_standard and editor_ready and not getattr(self, "_calculating", False)
             )
             self._sync_evaluation_actions()
 
@@ -1363,14 +1059,14 @@ class MainWindow(QMainWindow):
         editor = self.evaluation_editor()
         if editor is not None:
             saved = editor.saved_id is not None
-            self.calculation_save_notice.setVisible(True)
+            self.calculation_save_notice.setVisible(not saved or not editor.repeat_after_save)
             self.calculation_save_notice.setText(editor.save_notice)
-            label = "已生成记录" if saved else editor.calculate_label
+            label = editor.calculate_label_after_save if saved else editor.calculate_label
         else:
-            saved = self.last_result_id is not None and self._is_gb29446()
+            saved = False
             self.calculation_save_notice.setText("计算成功后自动生成一条对标记录")
-            self.calculation_save_notice.setVisible(not saved)
-            label = "重新计算并生成新记录" if saved else "计算并判级"
+            self.calculation_save_notice.setVisible(True)
+            label = "计算并判级"
         role = "secondary" if saved else "primary"
         self.calculate_button.setText("正在计算…" if busy else label)
         if self.calculate_button.property("role") != role:
@@ -1436,7 +1132,7 @@ class MainWindow(QMainWindow):
                         core = recent_result
                     elif result.results:
                         item = result.results[0]
-                        core = f"{self._format_result_number(item.actual_value)} {item.unit} · {self._gb29446_grade_label(item.grade)}"
+                        core = f"{self._format_result_number(item.actual_value)} {item.unit} · {GRADE_LABELS[item.grade]}"
                 except Exception:
                     core = "结果暂不可读"
             values = [
@@ -1539,6 +1235,7 @@ class MainWindow(QMainWindow):
             self.standard_detail_label.setText("选择标准后查看适用范围")
             self.standard_confirmation_label.setText("选择标准后查看业务映射与软件核算状态")
             self.standard_indicator_table.setVisible(False)
+            self.standard_evaluate_button.setProperty("formalSupport", False)
             self.standard_evaluate_button.setEnabled(False)
             self.standard_official_button.setEnabled(False)
             self.standard_official_status.setText("请先选择标准")
@@ -1547,15 +1244,13 @@ class MainWindow(QMainWindow):
         self.standard_detail_title.setText(f"{standard.number} {standard.title}")
         state = standard_status_text(standard, date.today())
         self.standard_metadata.setText(f"标准编号：{standard.number}\n标准名称：{standard.title}\n标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
-        supported = supports_formal_evaluation(standard.id)
+        supported = supports_formal_evaluation(standard)
+        self.standard_evaluate_button.setProperty("formalSupport", supported)
         details = adapter.requirements(standard) if adapter and adapter.requirements else None
         product_header = "产品类型"
         if details is not None:
             requirements = details.notice
             product_header = details.product_header
-        elif standard.id == GB29446_STANDARD_ID:
-            requirements = "选煤电力单耗三级上限如下。统计范围：" + _gb29446_statistics_scope_text()
-            product_header = "选煤企业类型"
         else:
             requirements = "软件接入及验收尚未完成，暂不展示未经确认的限值明细。"
         self.standard_indicator_table.horizontalHeaderItem(0).setText(product_header)
@@ -1585,7 +1280,7 @@ class MainWindow(QMainWindow):
                 return "—"
             return expression.value if expression.op == "constant" else "公式/条件"
 
-        requirement_basis = []
+        requirement_basis = details.basis if details and show_limits else ()
         rows = []
         if show_limits and declared_rows is not None:
             rows.extend(declared_rows)
@@ -1596,21 +1291,17 @@ class MainWindow(QMainWindow):
                     limits = [limit_value(base.level_1), limit_value(base.level_2), limit_value(base.level_3)]
                     # 「适用条件/说明」不再出现在普通标准库里：条件与内部备注代码都不再展示。
                     values = [
-                        product.selection_values.get("coal_type", product.name),
+                        product.name,
                         indicator.name,
                         indicator.unit,
                         *limits,
                     ]
                     rows.append(values)
-                    if standard.id == GB29446_STANDARD_ID:
-                        for line in self._gb29446_basis_for_display(indicator).splitlines():
-                            if line.startswith("等级依据："):
-                                requirement_basis.append(f"{values[0]}：{line}")
         for detail_row, values in enumerate(rows):
             self.standard_indicator_table.insertRow(detail_row)
             for column, value in enumerate(values):
                 self.standard_indicator_table.setItem(detail_row, column, _item(value))
-        self.standard_requirements_basis.setText("\n".join(dict.fromkeys(requirement_basis)))
+        self.standard_requirements_basis.setText("\n".join(requirement_basis))
         self.standard_requirements_basis.setVisible(bool(requirement_basis))
         self.standard_indicator_table.setFixedHeight(
             self.standard_indicator_table.horizontalHeader().sizeHint().height()
@@ -1636,7 +1327,11 @@ class MainWindow(QMainWindow):
         """当前选择方式下**可以正式评价**的标准（正式评价范围注册表决定）。"""
 
         standards = filter_formally_evaluable(self._standards_for_selection())
-        return sorted(standards, key=lambda item: item.id != GB29446_STANDARD_ID)
+        def primary(standard):
+            adapter = standard_adapter(standard.id)
+            return bool(adapter and adapter.primary_evaluation)
+
+        return sorted(standards, key=primary, reverse=True)
 
     def _formal_scope_hint(self) -> str:
         """用于说明“为什么只有这些标准可选”的中文提示（来自注册表，不写死编号）。"""
@@ -1701,11 +1396,6 @@ class MainWindow(QMainWindow):
         value = product.selection_values.get(level.key)
         if value is not None and str(value).strip():
             return str(value).strip()
-        if level.key == GB29446_COAL_TYPE_KEY:
-            # “煤种”只能来自规则自身的选择元数据。旧定义缺少该字段时，回落到
-            # ``product.name`` 会凭空造出一个不存在的煤种，因此这里如实返回空值，
-            # 由兼容性判定拒绝正式评价。
-            return ""
         # Fallback for legacy rules without selection metadata.
         return product.name
 
@@ -1817,8 +1507,6 @@ class MainWindow(QMainWindow):
         self._sync_hidden_product()
         self._refresh_input_table()
 
-    def _is_gb29446(self) -> bool:
-        return self.current_standard is not None and self.current_standard.id == GB29446_STANDARD_ID
 
     def evaluation_editor(self, standard_id: str | None = None):
         if standard_id is None and self.current_standard is not None:
@@ -1829,106 +1517,28 @@ class MainWindow(QMainWindow):
         if editor is not self.evaluation_editor():
             return
         self.last_result_id = None
-        product_id = editor.invalidate()
+        self._sync_editor_product(editor.invalidate())
+        if editor.refresh_readiness_on_input:
+            self.refresh_formal_evaluation_readiness()
+        else:
+            self._sync_evaluation_actions()
+
+    def _sync_editor_product(self, product_id):
         if product_id is not None:
             index = self.eval_product.findData(product_id)
             if index >= 0:
                 self.eval_product.blockSignals(True)
                 self.eval_product.setCurrentIndex(index)
                 self.eval_product.blockSignals(False)
-        self.refresh_formal_evaluation_readiness()
-
-    def _gb29446_definition(self, standard_id: str) -> StandardDefinition | None:
-        """解析用于正式评价的 GB 29446 定义（当前加载的优先，其次已发布/标准库）。"""
-
-        if self.current_standard is not None and self.current_standard.id == standard_id:
-            return self.current_standard
-        definition = self.context.application.get_published_standard(standard_id)
-        if definition is None:
-            definition = self.context.application.get_standard(standard_id)
-        return definition
-
-    def _gb29446_rule_incompatibility(self, standard_id: str | None = None) -> str | None:
-        """GB 29446 规则不可用于正式评价时返回中文原因，否则返回 ``None``。
-
-        未安装该标准时返回 ``None``：那属于既有的“标准不可用”路径，不应改写成
-        规则不兼容。
-        """
-
-        target = standard_id
-        if target is None and self.current_standard is not None:
-            target = self.current_standard.id
-        if target != GB29446_STANDARD_ID:
-            return None
-        try:
-            definition = self._gb29446_definition(target)
-        except Exception:
-            # 兼容性探测本身失败时不改变既有错误路径（不得让界面崩溃）。
-            return None
-        if definition is None:
-            return None
-        if gb29446_rule_is_compatible(definition):
-            return None
-        return GB29446_RULE_INCOMPATIBLE_MESSAGE
-
-    def _apply_gb29446_rule_compatibility(self) -> None:
-        """按当前 GB 29446 规则是否兼容，显示/隐藏选择器与提示。
-
-        不兼容时：显示中文提示、隐藏煤种与选煤工艺选择器（以及自动匹配的折算系数）、
-        清空选择并禁用正式计算按钮；兼容时恢复原样。正常 r2 路径行为不变。
-        """
-
-        incompatible = self._is_gb29446() and not gb29446_rule_is_compatible(self.current_standard)
-        self.gb29446_rule_compatible = not incompatible
-        message = getattr(self, "gb29446_incompatibility_message", None)
-        if message is not None:
-            message.setVisible(incompatible)
-        form = getattr(self, "gb29446_form_layout", None)
-        if form is not None:
-            if self._is_gb29446() and self.current_standard.products:
-                product = self.current_standard.products[0]
-                labels = gb29446_business_labels(self.current_standard, product)
-                for widget, key, suffix in (
-                    (self.gb29446_coal_type, "coal_type", ""),
-                    (self.gb29446_process, "washing_process", ""),
-                    (self.gb29446_electricity, "electricity_consumption", "（kW·h）"),
-                    (self.gb29446_raw_coal, "raw_coal_input", "（t）"),
-                    (self.gb29446_factor, "process_factor", "（自动匹配，只读）"),
-                ):
-                    label_widget = self.gb29446_business_fields.labels.get(widget)
-                    if isinstance(label_widget, QLabel):
-                        label_widget.setText(_rich_text(labels[key] + suffix + (" · 来源：附录A 表A.1" if key == "process_factor" else "")))
-                self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
-                self.gb29446_raw_coal.setPlaceholderText("输入" + labels["raw_coal_input"])
-                self.gb29446_factor.setPlaceholderText("待选择工艺")
-            self.gb29446_coal_buttons.setEnabled(not incompatible)
-            for widget in (self.gb29446_coal_buttons, self.gb29446_process, self.gb29446_factor):
-                self.gb29446_business_fields.labels[widget].parentWidget().setVisible(not incompatible)
-        for widget in (self.gb29446_coal_type, self.gb29446_process, self.gb29446_factor):
-            widget.setEnabled(not incompatible)
-        if incompatible:
-            for combo in (self.gb29446_coal_type, self.gb29446_process):
-                combo.blockSignals(True)
-                combo.clear()
-                combo.blockSignals(False)
-            self.gb29446_factor.setText("")
-            self.gb29446_result_message.setText(GB29446_RULE_INCOMPATIBLE_MESSAGE)
-        if hasattr(self, "calculate_button"):
-            self.calculate_button.setEnabled(not incompatible)
 
     def _set_evaluation_view(self) -> None:
-        is_gb29446 = self._is_gb29446()
         active_editor = self.evaluation_editor()
         for editor in self._evaluation_editors.values():
             editor.show(editor is active_editor)
-        show_generic = not is_gb29446 and active_editor is None
+        show_generic = active_editor is None
         self.generic_form_container.setVisible(show_generic)
-        self.gb29446_form_container.setVisible(is_gb29446)
         self.input_controls_container.setVisible(show_generic)
         self.generic_result_section.setVisible(show_generic)
-        self.gb29446_result_section.setVisible(is_gb29446)
-        self.gb29446_explanation_section.hide()
-        self.gb29446_basis_section.hide()
 
     def _refresh_official_source_controls(self) -> None:
         """「查看标准原文」只使用已登记的官方来源；未登记时禁用并如实说明。"""
@@ -1947,124 +1557,6 @@ class MainWindow(QMainWindow):
         if support is not None:
             support.setText(software_support_text(standard_id) if standard_id else "—")
 
-    @staticmethod
-    def _gb29446_factor_map(product) -> dict[str, Decimal]:
-        """Read the Appendix A lookup from the rule definition for the selector."""
-        factors: dict[str, Decimal] = {}
-        for indicator in product.indicators:
-            for display in indicator.display_calculations:
-                if display.key != "process_factor" or display.formula.op != "lookup":
-                    continue
-                for row in display.formula.rows:
-                    condition = row.condition
-                    expression = row.expression
-                    if (
-                        condition.op == "eq"
-                        and condition.field == "washing_process"
-                        and expression.op == "constant"
-                        and condition.value is not None
-                        and expression.value is not None
-                    ):
-                        factors[str(condition.value)] = Decimal(str(expression.value))
-        return factors
-
-    def _populate_gb29446_coal_types(self) -> None:
-        combo = self.gb29446_coal_type
-        previous = combo.currentText()
-        combo.blockSignals(True)
-        combo.clear()
-        if self.current_standard is not None:
-            seen: set[str] = set()
-            for product in self.current_standard.products:
-                # 只使用规则声明的煤种；绝不使用 product.name 冒充煤种。
-                coal_type = str(product.selection_values.get(GB29446_COAL_TYPE_KEY) or "").strip()
-                if coal_type and coal_type not in seen:
-                    combo.addItem(coal_type, product.id)
-                    seen.add(coal_type)
-        restored = combo.findText(previous) if previous else -1
-        if restored >= 0:
-            combo.setCurrentIndex(restored)
-        elif combo.count():
-            combo.setCurrentIndex(0)
-        combo.blockSignals(False)
-        self._sync_coal_radios()
-
-    def _refresh_gb29446_processes(self, product=None) -> None:
-        combo = self.gb29446_process
-        previous = combo.currentData()
-        combo.blockSignals(True)
-        combo.clear()
-        factors = self._gb29446_factor_map(product) if product is not None else {}
-        process_definition = next(
-            (item for item in product.input_definitions if item.key == "washing_process"),
-            None,
-        ) if product is not None else None
-        choices = (
-            [choice for choice in process_definition.choices if choice in factors]
-            if process_definition is not None and process_definition.choices
-            else list(factors)
-        )
-        combo.addItem("请选择选煤工艺类型", None)
-        for choice in choices:
-            combo.addItem(choice, choice)
-        restored = combo.findData(previous) if previous else -1
-        if restored >= 0:
-            combo.setCurrentIndex(restored)
-        combo.blockSignals(False)
-        self._update_gb29446_factor(factors)
-
-    def _update_gb29446_factor(self, factors: dict[str, Decimal] | None = None) -> None:
-        product = self._selected_product()
-        factors = factors if factors is not None else self._gb29446_factor_map(product) if product else {}
-        process = self.gb29446_process.currentData()
-        factor = factors.get(str(process)) if process else None
-        self.gb29446_factor.setText(format(factor, "f") if factor is not None else "")
-
-    def _gb29446_coal_changed(self, _index: int = 0) -> None:
-        product_id = self.gb29446_coal_type.currentData()
-        if product_id and self.eval_product.currentData() != product_id:
-            self._select_product_by_id(str(product_id))
-        else:
-            self._refresh_gb29446_processes(self._selected_product())
-
-    def _sync_coal_radios(self, *_args) -> None:
-        text = self.gb29446_coal_type.currentText()
-        self.coal_button_group.setExclusive(False)
-        for button in self.coal_button_group.buttons():
-            button.setChecked(button.text() == text)
-        self.coal_button_group.setExclusive(True)
-
-    def _gb29446_process_changed(self, _index: int = 0) -> None:
-        self._update_gb29446_factor()
-
-    def _gb29446_period_changed(self, _index: int = 0) -> None:
-        is_custom = self.gb29446_period.currentData() == "自定义"
-        self.gb29446_custom_period.setVisible(is_custom)
-
-    def _clear_gb29446_result(self) -> None:
-        self._result_invalidated = False
-        self.gb29446_field_error.clear()
-        self.last_result_id = None
-        self.gb29446_export_word.setEnabled(False)
-        self.gb29446_view_record.setEnabled(False)
-        self.gb29446_metrics.hide()
-        self.gb29446_result_ed.setText("— kW·h/t")
-        self.gb29446_result_grade.setText("—")
-        self.gb29446_result_message.setText("填写数据后计算")
-        self.gb29446_explanation.clear()
-        self.gb29446_basis.clear()
-        self.gb29446_explanation.hide()
-        self.gb29446_basis.hide()
-        self._sync_evaluation_actions()
-
-    def _gb29446_inputs_changed(self, *_args) -> None:
-        if self._is_gb29446():
-            had_result = self.last_result_id is not None or getattr(self, "_result_invalidated", False)
-            self._clear_gb29446_result()
-            self.gb29446_field_error.clear()
-            if had_result:
-                self._result_invalidated = True
-                self.gb29446_result_message.setText("数据已修改，请重新计算")
 
     def _standard_changed(self) -> None:
         standard_id = self.eval_standard.currentData()
@@ -2094,28 +1586,14 @@ class MainWindow(QMainWindow):
         self.eval_standard_status.setVisible(bool(self.eval_standard_status.text()))
         self.eval_product.blockSignals(False)
         self._refresh_official_source_controls()
-        self._rebuild_selection_widgets()
         self._set_evaluation_view()
-        self._apply_gb29446_rule_compatibility()
         editor = self.evaluation_editor()
         if editor is not None:
-            self._editor_inputs_changed(editor)
-            return
-        if self._is_gb29446():
-            if self.gb29446_rule_compatible:
-                self._populate_gb29446_coal_types()
-                product_id = self.gb29446_coal_type.currentData()
-                if product_id:
-                    self._select_product_by_id(str(product_id))
-                else:
-                    self._refresh_input_table()
-            else:
-                # 规则不完整：不填充假“煤种”，也不渲染空的工艺下拉框。
-                self._refresh_gb29446_processes(None)
-            self._clear_gb29446_result()
-            if not self.gb29446_rule_compatible:
-                self.gb29446_result_message.setText(GB29446_RULE_INCOMPATIBLE_MESSAGE)
+            self._clear_selection_form()
+            self.last_result_id = None
+            self._sync_editor_product(editor.activate(self.current_standard))
         else:
+            self._rebuild_selection_widgets()
             self._refresh_input_table()
         self.refresh_formal_evaluation_readiness()
 
@@ -2191,14 +1669,7 @@ class MainWindow(QMainWindow):
         product = self._selected_product()
         mode = InputMode(self.eval_mode.currentData())
         self.eval_inputs.setRowCount(0)
-        if product is None:
-            if self._is_gb29446():
-                self._refresh_gb29446_processes(None)
-            return
-        if self._is_gb29446():
-            self._refresh_gb29446_processes(product)
-            return
-        if self.evaluation_editor() is not None:
+        if product is None or self.evaluation_editor() is not None:
             return
         definitions = {definition.key: definition for definition in product.input_definitions if mode in definition.modes}
         for indicator in product.indicators:
@@ -2226,8 +1697,6 @@ class MainWindow(QMainWindow):
     def _collect_request(self) -> EvaluationRequest:
         if self.current_standard is None:
             raise ValueError("没有可用标准")
-        if self._is_gb29446():
-            return self._collect_gb29446_request()
         editor = self.evaluation_editor()
         if editor is not None:
             return editor.collect_request(self._selection_mode())
@@ -2310,95 +1779,25 @@ class MainWindow(QMainWindow):
             notes=self.eval_notes.text().strip() or None,
         )
 
-    @staticmethod
-    def _encode_gb29446_notes(period: str, custom_period: str, note: str) -> str:
-        # Shared with the Excel adapter so both paths persist identical notes.
-        return encode_period_notes(period, custom_period, note)
+    # 兼容既有离线验收脚本。专页正式计算由桌面注册分派。
+    _encode_gb29446_notes = staticmethod(encode_period_notes)
+    _decode_gb29446_notes = staticmethod(decode_period_notes)
+    _gb29446_warning_for_display = warning_for_display
 
     @staticmethod
-    def _decode_gb29446_notes(notes: str | None) -> tuple[str, str, str]:
-        # Shared with the Excel adapter; historical decoding compatibility lives
-        # in the application-layer codec.
-        return decode_period_notes(notes)
-
-    def _gb29446_quantity_input(self, product, key: str, field: QLineEdit) -> InputValue:
-        """校验并包装 GB 29446 标准公式必须的一个数量输入（MUST BLOCK / WARN ONLY）。
-
-        标签与单位都取自规则定义本身，界面不写死业务文字。必须**当场阻止**、且不生成
-        任何评价记录的三类情况（对应 §五 的分类）：
-
-        * 空值——标准公式 ``e_d = E_d × k ÷ m`` 需要该数据，``m`` 还是分母；
-        * 非数字或非有限值——公式根本无法代入；
-        * 小于或等于 0——``m`` 为 0 即除零；``E_d`` 的领域守卫同样要求大于 0
-          （``EvaluationEngine._validate_inputs``），界面只做前置拦截，不重算任何东西。
-
-        其余一律放行：例如 ``1e999`` 这类极大但有限的值标准并未禁止，界面不发明任何上限，
-        只由结果与等级如实呈现。
-        """
-
-        definition = next((item for item in product.input_definitions if item.key == key), None)
-        if definition is None:
-            # 这两个数量由**指标**声明（产品只声明煤种/工艺等选择项），查找方式与引擎一致。
-            definition = next(
-                (
-                    item
-                    for indicator in product.indicators
-                    for item in indicator.input_definitions
-                    if item.key == key
-                ),
-                None,
-            )
-        label = definition.label if definition is not None else key
-        raw = field.text().strip()
-        if not raw:
-            raise ValueError(f"{label} 不能为空。")
-        try:
-            value = parse_decimal(raw, field_name=label)
-        except ValueError as exc:
-            # 领域解析器的中文提示直接复用，避免界面出现第二套数值口径。
-            raise ValueError(f"{exc}。") from exc
-        if value <= 0:
-            raise ValueError(f"{label} 必须大于 0（软件防误录校验）。")
-        # 保留用户录入的原始十进制字面量：Numeric full-value 语义不得被界面改写。
-        return InputValue(value=raw, unit=definition.unit if definition is not None else None)
+    def _gb29446_grade_label(grade: Grade) -> str:
+        return GRADE_LABELS[grade]
 
     def _collect_gb29446_request(self) -> EvaluationRequest:
-        assert self.current_standard is not None
-        period = str(self.gb29446_period.currentData() or "全年")
-        custom_period = self.gb29446_custom_period.text().strip()
-        if period == "自定义" and not custom_period:
-            raise ValueError(f"请填写自定义{PERIOD_LABEL}。")
-        product_id = self.gb29446_coal_type.currentData()
-        if not product_id:
-            raise ValueError("请选择选煤企业类型。")
-        product = next(
-            (item for item in self.current_standard.products if item.id == product_id),
-            None,
-        )
-        if product is None:
-            raise ValueError("所选选煤企业类型没有对应的标准评价规则。")
-        process = self.gb29446_process.currentData()
-        if not process:
-            raise ValueError("请选择选煤工艺类型。")
-        inputs = {"washing_process": InputValue(value=str(process))}
-        # 标准公式 e_d = E_d × k ÷ m 的两个必填量：空值 / 非数字 / 不大于 0 必须在这里
-        # 就被拒绝（MUST BLOCK），不能先生成一条“不完整”记录再让用户去结果页里找原因。
-        for key, field in (
-            ("electricity_consumption", self.gb29446_electricity),
-            ("raw_coal_input", self.gb29446_raw_coal),
-        ):
-            inputs[key] = self._gb29446_quantity_input(product, key, field)
-        notes = self._encode_gb29446_notes(period, custom_period, self.gb29446_notes.text())
-        return EvaluationRequest(
-            evaluation_date=date.today(),
-            standard_id=self.current_standard.id,
-            product_id=product.id,
-            selection_mode=self._selection_mode(),
-            input_mode=InputMode.DETAIL,
-            inputs=inputs,
-            organization_name=self.gb29446_organization.text().strip() or None,
-            notes=notes,
-        )
+        return self.evaluation_editor(GB29446_STANDARD_ID).collect_request(self._selection_mode())
+
+    def _gb29446_coal_changed(self) -> None:
+        editor = self.evaluation_editor(GB29446_STANDARD_ID)
+        editor._gb29446_coal_changed()
+        self._sync_editor_product(editor.selected_product_id())
+
+    def _show_gb29446_result(self, request: EvaluationRequest, result: EvaluationResult) -> bool:
+        return self.evaluation_editor(GB29446_STANDARD_ID).show_result(self.context.application, request, result)
 
     def calculate_evaluation(
         self, request: EvaluationRequest | None = None, checked: bool = False
@@ -2437,6 +1836,8 @@ class MainWindow(QMainWindow):
     def _calculate_evaluation(self, request: EvaluationRequest | None) -> None:
         editor = self.evaluation_editor(request.standard_id if request is not None else None)
         if editor is not None:
+            self.eval_results.setRowCount(0)
+            self.eval_summary.clear()
             previous_id = editor.saved_id
             try:
                 target = editor.calculate(self.context.application, self.current_standard, self._selection_mode(), request)
@@ -2448,91 +1849,14 @@ class MainWindow(QMainWindow):
             if target is not None:
                 self.evaluation_scroll.ensureWidgetVisible(target)
             return
-        is_gb29446 = self._is_gb29446() if request is None else request.standard_id == GB29446_STANDARD_ID
-        if is_gb29446:
-            self._clear_gb29446_result()
-            # FAIL-FAST：规则数据不完整/版本不兼容时，正式计算（含保存记录）必须
-            # 在这里被明确拒绝，而不是给出笼统的“计算失败”，更不能生成假结论。
-            reason = self._gb29446_rule_incompatibility(
-                request.standard_id if request is not None else None
-            )
-            if reason is not None:
-                self.gb29446_result_message.setText(reason)
-                self.gb29446_explanation.setText(
-                    "当前标准规则不能用于正式评价，因此未执行计算，也未生成评价记录。"
-                )
-                QMessageBox.warning(self, "标准规则不兼容", reason)
-                return
         try:
-            if request is None and self._is_gb29446():
-                try:
-                    request = self._collect_request()
-                except ValueError as exc:
-                    message = str(exc) if type(exc) is ValueError else "评价信息未通过校验，请检查统计期、选煤企业类型、选煤工艺类型及输入数据。"
-                    # 结果卡是富文本：E_d / e_d 必须按真下标呈现（提示文字本身保持纯文本）。
-                    self.gb29446_result_message.setText(_rich_text(message))
-                    self.gb29446_field_error.setText(message)
-                    target = self.gb29446_electricity if "电力" in message else self.gb29446_raw_coal if "原煤" in message else self.gb29446_custom_period if "统计期" in message else self.gb29446_process
-                    target.setFocus()
-                    self.evaluation_scroll.ensureWidgetVisible(target)
-                    self.gb29446_explanation.setText("请根据提示修正评价数据后重新计算。")
-                    QMessageBox.warning(self, "评价信息未通过校验", message)
-                    return
             request = request or self._collect_request()
             is_preview = request.selection_mode is StandardSelectionMode.FUTURE
             result = self.context.application.preview_evaluation(request) if is_preview else self.context.application.evaluate(request)
         except Exception as exc:
-            if is_gb29446:
-                if type(exc) is ValueError:
-                    self.gb29446_result_message.setText(_rich_text(f"无法计算：{exc}"))
-                    self.gb29446_explanation.setText("请根据提示修正评价数据后重新计算。")
-                    QMessageBox.warning(self, "无法计算", str(exc))
-                else:
-                    message = "计算未完成，请检查输入数据、单位和选煤工艺类型后重试。"
-                    self.gb29446_result_message.setText(message)
-                    QMessageBox.critical(self, "无法计算", message)
-            else:
-                QMessageBox.critical(self, "无法计算", _friendly_error(exc, "计算和判级"))
+            QMessageBox.critical(self, "无法计算", _friendly_error(exc, "计算和判级"))
             return
         self.last_result_id = None if is_preview else result.evaluation_id
-        self.gb29446_view_record.setEnabled(bool(self.last_result_id) and is_gb29446)
-        self.gb29446_export_word.setEnabled(bool(self.last_result_id) and is_gb29446)
-        try:
-            display_ok = self._show_gb29446_result(request, result)
-        except Exception:
-            _LOGGER.exception("记录保存后的结果展示失败")
-            display_ok = False
-        if is_gb29446 and not display_ok:
-            self.gb29446_export_word.setEnabled(False)
-            self.gb29446_result_message.setText(
-                "记录已保存，结果暂未显示，请查看对标记录。" if self.last_result_id else "预览结果暂未显示。"
-            )
-            if not is_preview:
-                self.mark_records_dirty()
-            QMessageBox.warning(
-                self, "结果展示未完成",
-                "评价记录已保存，但结果展示未完成；请在评价记录中查看，必要时联系技术支持。"
-                if not is_preview else "预览结果展示未完成，请重试。",
-            )
-            return
-        if result.standard_id == "gb-29446-2019":
-            self.eval_results.setRowCount(0)
-            self.eval_summary.setText("")
-            self.refresh_home()
-            if not is_preview:
-                # 新记录只把「评价记录」标记为待刷新：用户此时在「新建评价」页。
-                self.mark_records_dirty()
-            if any(item.grade is Grade.INCOMPLETE for item in result.results):
-                QMessageBox.warning(
-                    self,
-                    "无法计算",
-                    "输入数据未通过校验，未生成电耗等级。请查看评价结果中的提示并修正。",
-                )
-                return
-            QTimer.singleShot(0, self._scroll_to_gb29446_result)
-            message = "预览完成：尚未实施标准仅供参考，未保存正式评价记录。" if is_preview else "评价完成，已生成评价记录。"
-            QMessageBox.information(self, "预览完成" if is_preview else "计算完成", message)
-            return
         self.eval_results.setRowCount(0)
         counts = Counter(item.grade for item in result.results)
         summary = "；".join(
@@ -2589,99 +1913,6 @@ class MainWindow(QMainWindow):
     def _format_result_number(value: Decimal | None, places: int = 2) -> str:
         return "—" if value is None else f"{value:.{places}f}"
 
-    @staticmethod
-    def _format_explanation_number(value: Decimal | None) -> str:
-        if value is None:
-            return "—"
-        rendered = format(value, "f")
-        return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
-
-    @staticmethod
-    def _gb29446_grade_label(grade: Grade) -> str:
-        # 新工作树 AGENTS §2.8 和批准映射 §13.4 D01 已取代旧专用标签。
-        return GRADE_LABELS[grade]
-
-    def _gb29446_warning_for_display(
-        self, request: EvaluationRequest, warning: str, snapshot: StandardDefinition | None = None,
-    ) -> str:
-        standard = snapshot if snapshot is not None else self.current_standard
-        product = next(
-            (
-                item
-                for item in (standard.products if standard else [])
-                if item.id == request.product_id
-            ),
-            None,
-        )
-        return render_gb29446_warning(warning, standard, product) if standard is not None and product is not None else warning
-
-    @staticmethod
-    def _gb29446_basis_for_display(item: IndicatorResult) -> str:
-        lines = []
-        for reference in item.source_references:
-            clause = (reference.clause or "").split(" ", 1)[0]
-            if clause in {"3.1", "3.2"} and reference.table:
-                lines.append(f"等级依据：第{clause}条，{reference.table}")
-            elif clause == "5.2" and reference.table:
-                lines.append(f"计算依据：第{clause}条，{reference.table}")
-            elif clause == "附录A" and reference.table:
-                lines.append(f"折算系数依据：{clause}{reference.table}")
-        return "\n".join(lines)
-
-    def _show_gb29446_result(self, request: EvaluationRequest, result: EvaluationResult) -> bool:
-        if result.standard_id != "gb-29446-2019":
-            return True
-        item = next(
-            (
-                row
-                for row in result.results
-                if row.indicator_id in {"GB_29446-2019.coking-coal", "GB_29446-2019.power-coal"}
-            ),
-            result.results[0] if result.results else None,
-        )
-        if item is None:
-            self.gb29446_metrics.hide()
-            return False
-
-        self.gb29446_basis.setText(self._gb29446_basis_for_display(item))
-        if item.actual_value is None:
-            self.gb29446_result_ed.setText("— kW·h/t")
-            self.gb29446_result_grade.setText("—")
-            self.gb29446_result_message.setText(
-                _rich_text(
-                    "无法计算："
-                    + "；".join(
-                        self._gb29446_warning_for_display(request, warning) for warning in item.warnings
-                    )
-                )
-            )
-            self.gb29446_explanation.setText("请根据提示补全或修正评价数据后重新计算。")
-            self.gb29446_explanation.show()
-            self.gb29446_export_word.setEnabled(False)
-            return True
-
-        try:
-            if self.last_result_id == result.evaluation_id:
-                view = self.context.application.get_report_view(result.evaluation_id)
-            else:
-                if self.current_standard is None:
-                    raise ValueError("缺少预览所用规则。")
-                view = build_report_view(request, result, self.current_standard)
-        except Exception:
-            _LOGGER.exception("选煤结果共享视图生成失败：%s", result.evaluation_id)
-            self.gb29446_export_word.setEnabled(False)
-            self.gb29446_result_message.setText("结果展示未完成；已保存的评价记录未被修改。")
-            return False
-        self.gb29446_result_ed.setText(f"{view.actual.value} {view.actual.unit}")
-        self.gb29446_metrics.show()
-        self.gb29446_result_grade.setText(view.grade.value)
-        self.gb29446_result_grade.setStyleSheet("color: #956420;" if item.grade is Grade.NOT_QUALIFIED else "color: #168268;")
-        self.gb29446_result_message.setText("已生成对标记录。重新计算将生成新记录。" if self.last_result_id else "预览结果")
-        self.gb29446_explanation.setText(_rich_text("\n".join((*view.explanation, *view.warnings))))
-        self.gb29446_explanation.show()
-        self.gb29446_basis.setText("\n".join(view.basis))
-        self.gb29446_scope_details.setText(view.scope.value)
-        return True
 
     def refresh_records(self) -> None:
         selected = self._selected_record_id()
@@ -2781,7 +2012,7 @@ class MainWindow(QMainWindow):
                 reason = "该标准尚未开放 Word 报告。"
                 standard_id = loaded[1].standard_id
                 adapter = standard_adapter(standard_id)
-                if standard_id == GB29446_STANDARD_ID or (adapter and adapter.report_filename):
+                if adapter and adapter.report_filename:
                     try:
                         view = self.context.application.get_report_view(evaluation_id)
                         reason = ""
@@ -2839,31 +2070,9 @@ class MainWindow(QMainWindow):
         self.eval_organization.setText(request.organization_name or "")
         self.eval_project.setText(request.project_name or "")
         self.eval_notes.setText(request.notes or "")
-        if request.standard_id == "gb-29446-2019":
-            coal_index = self.gb29446_coal_type.findData(request.product_id)
-            if coal_index >= 0:
-                self.gb29446_coal_type.setCurrentIndex(coal_index)
-            self.gb29446_organization.setText(request.organization_name or "")
-            period, custom_period, note = self._decode_gb29446_notes(request.notes)
-            period_index = self.gb29446_period.findData(period)
-            if period_index >= 0:
-                self.gb29446_period.setCurrentIndex(period_index)
-            self.gb29446_custom_period.setText(custom_period)
-            self.gb29446_custom_period.setVisible(period == "自定义")
-            self.gb29446_notes.setText(note)
-            supplied_process = request.inputs.get("washing_process")
-            if supplied_process is not None:
-                process_index = self.gb29446_process.findData(str(supplied_process.value))
-                if process_index >= 0:
-                    self.gb29446_process.setCurrentIndex(process_index)
-            supplied_electricity = request.inputs.get("electricity_consumption")
-            self.gb29446_electricity.setText(
-                str(supplied_electricity.value) if supplied_electricity is not None else ""
-            )
-            supplied_raw_coal = request.inputs.get("raw_coal_input")
-            self.gb29446_raw_coal.setText(
-                str(supplied_raw_coal.value) if supplied_raw_coal is not None else ""
-            )
+        editor = self.evaluation_editor(request.standard_id)
+        if editor is not None:
+            editor.load_request(request)
         self._refresh_input_table()
         input_rows = {self.eval_inputs.item(row, 0).text(): row for row in range(self.eval_inputs.rowCount())}
         for key, value in request.inputs.items():
@@ -2929,7 +2138,7 @@ class MainWindow(QMainWindow):
             )
             return
         current = self.context.application.get_standard_for_evaluation(request.standard_id, date.today())
-        if current is None:
+        if current is None or not supports_formal_evaluation(current):
             QMessageBox.warning(self, "标准不可用", "当前没有可正式评价的适用标准，原记录仍可查看。")
             return
         if (current.version, current.rule_revision) != (snapshot.version, snapshot.rule_revision):
@@ -2945,7 +2154,9 @@ class MainWindow(QMainWindow):
             self.last_result_id = None
             self.eval_results.setRowCount(0)
             self.eval_summary.setText("")
-            self._clear_gb29446_result()
+            editor = self.evaluation_editor()
+            if editor is not None:
+                editor.invalidate()
             self.navigate("evaluation")
 
     def export_selected_record(self) -> None:
@@ -2976,7 +2187,7 @@ class MainWindow(QMainWindow):
         loaded = self.context.application.get_evaluation(evaluation_id)
         adapter = standard_adapter(loaded[1].standard_id) if loaded else None
         filename = (
-            adapter.report_filename if adapter and adapter.report_filename else "选煤电力单耗等级评价报告.docx"
+            adapter.report_filename if adapter and adapter.report_filename else "单位产品能耗对标报告.docx"
         )
         path, _ = QFileDialog.getSaveFileName(
             self, "导出Word报告", filename, "Word文档 (*.docx)"

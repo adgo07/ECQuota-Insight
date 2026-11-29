@@ -674,7 +674,7 @@ def test_gb29446_attempt_failure_clears_stale_result_before_work(reference_windo
             raise ValueError("统计期内入选原煤量 m 必须是有限十进制数")
         raise RuntimeError("内部 CalculationStep schema/field_id 发生错误")
     if failure == "request":
-        monkeypatch.setattr(window, "_collect_request", fail)
+        monkeypatch.setattr(window.evaluation_editor(), "collect_request", fail)
         window.calculate_evaluation()
     else:
         monkeypatch.setattr(context.application, "evaluate", fail)

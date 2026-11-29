@@ -13,18 +13,19 @@ def test_unified_development_library_index_is_complete() -> None:
     path = ROOT / "standards" / "development" / "library-index.json"
     report = validate_manifest(path)
     assert report["valid"] is True
-    assert report["current_standard_count"] == 64
+    assert report["current_standard_count"] == 63
     assert report["draft_standard_count"] == 16
-    assert report["standard_count"] == 64
+    assert report["standard_count"] == 63
 
     payload = json.loads(path.read_text(encoding="utf-8"))
     entries = payload["standards"]
     keys = [(item["id"], item["version"], item["rule_revision"]) for item in entries]
     assert len(keys) == len(set(keys))
-    assert sum(item["scope"] == "bundled" for item in entries) == 48
+    scope = json.loads((ROOT / "data/delivery-scope.json").read_bytes())
+    assert {item["id"] for item in entries if item["scope"] == "bundled"} == set(scope["bundled_definition_ids"])
     assert sum(item["scope"] == "draft" for item in entries) == 16
     assert payload["canonical_source"] == "data/definitions"
-    assert payload["formal_evaluation_standard_ids"] == ["gb-29446-2019", "gb-21342-2025"]
+    assert payload["formal_evaluation_standard_ids"] == scope["formal_evaluation_standard_ids"]
     assert payload["comparison_snapshots"] == ["standards/development/scope-63", "standards/development/scope-65"]
 
 

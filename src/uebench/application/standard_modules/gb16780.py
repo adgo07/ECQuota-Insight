@@ -1,6 +1,4 @@
-"""GB 16780—2021 水泥候选试算及分线结果快照。"""
-from importlib.resources import files
-from pathlib import Path
+"""GB 16780—2021 水泥分线试算及正式评价。"""
 
 from uebench.application import gb16780 as cement_records
 from uebench.application.gb29446 import decode_period_notes
@@ -8,28 +6,18 @@ from uebench.application.standard_record_operations import StandardRecordOperati
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from uebench.application.industry_benchmark import IndustrySnapshot, MetricSnapshot, edition_notice
 from uebench.domain.engine import EvaluationEngine
-from uebench.domain.gb16780 import adopted
 from uebench.domain.models import EvaluationRequest, Grade, GRADE_LABELS, StandardDefinition
 
 
 STANDARD_ID = "gb-16780-2021"
-MODE = "trial"
+MODE = "formal"
 
 
 def trial_definition(catalogue: StandardDefinition) -> StandardDefinition:
     if not is_in_product_scope(catalogue):
         raise ValueError(OUTSIDE_SCOPE_MESSAGE)
-    name = "gb-16780-2021-r3-candidate.json"
-    path = files("uebench").joinpath("resources", "cement_trial", name)
-    if not path.is_file():
-        path = Path(__file__).resolve().parents[4] / "standards/development/GB16780-2021" / name
-    definition = StandardDefinition.model_validate_json(path.read_bytes())
-    if (
-        catalogue.id != STANDARD_ID or definition.id != STANDARD_ID
-        or catalogue.source_sha256 != definition.source_sha256 or not adopted(definition)
-    ):
-        raise ValueError("水泥候选规则与所选标准原文或冻结映射不一致")
-    return definition
+    cement_records.require_approved_rule(catalogue)
+    return catalogue
 
 
 def assess(catalogue: StandardDefinition, request: EvaluationRequest) -> IndustrySnapshot:
@@ -82,6 +70,7 @@ def _report_view(request, result, snapshot):
 
 
 RECORD_OPERATIONS = StandardRecordOperations(
+    require_preview_rule=cement_records.require_approved_rule,
     prepare=_prepare_record,
     validate=cement_records.require_complete,
     report=_report_view,

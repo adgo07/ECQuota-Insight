@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class StandardRecordOperations:
+    require_preview_rule: Callable[[StandardDefinition], None] | None = None
     prepare: Callable[[EvaluationRequest, StandardDefinition], EvaluationRequest] | None = None
     calculate: Callable[[EvaluationRequest, StandardDefinition], EvaluationResult] | None = None
     validate: Callable[[EvaluationRequest, EvaluationResult, StandardDefinition], None] | None = None

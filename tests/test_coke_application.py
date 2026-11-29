@@ -56,7 +56,7 @@ def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypa
     assert window.generic_form_container.isHidden() and window.cement_form.isHidden()
     assert not form.isHidden()
     assert window.context.application.formal_evaluation_block_message() is None
-    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", STANDARD_ID})
+    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", STANDARD_ID, "gb-16780-2021"})
     calls = []
     original = window.context.application.evaluate
     def spy(request):
@@ -173,14 +173,14 @@ def test_standard_limits_follow_selected_standard(window):
 
 
 def test_development_scope_restores_after_exception_and_never_changes_formal_set():
-    cement_id = "gb-16780-2021"
-    assert not supports_formal_evaluation(cement_id)
+    trial_id = "gb-21252-2023"
+    assert not supports_formal_evaluation(trial_id)
     with pytest.raises(RuntimeError):
-        with development_evaluation_scope({cement_id}):
-            assert supports_formal_evaluation(cement_id)
-            assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", STANDARD_ID})
+        with development_evaluation_scope({trial_id}):
+            assert supports_formal_evaluation(trial_id)
+            assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", STANDARD_ID, "gb-16780-2021"})
             raise RuntimeError("合成异常")
-    assert not supports_formal_evaluation(cement_id)
+    assert not supports_formal_evaluation(trial_id)
 
 
 def test_isolation_rejects_unmarked_and_user_data(monkeypatch):

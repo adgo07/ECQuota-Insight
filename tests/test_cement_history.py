@@ -95,7 +95,7 @@ def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_pat
         assert loaded.rule_revision == 2
         assert len(loaded.cement_calculation_nodes) == 15
         assert context.standards.list_all()
-        candidate = StandardDefinition.model_validate_json((ROOT / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json").read_text(encoding="utf-8"))
+        candidate = StandardDefinition.model_validate_json((ROOT / "data/definitions/gb-16780-2021.json").read_bytes())
         context.standards.install(candidate)
         assert {(item.id, item.rule_revision) for item in context.standards.list_by_id(old.id)} == {(old.id, 2), (old.id, 3)}
         assert context.standards.get_published(old.id).rule_revision == 3

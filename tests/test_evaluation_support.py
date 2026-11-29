@@ -43,7 +43,7 @@ MODULE = ROOT / "src" / "uebench" / "application" / "evaluation_support.py"
 SUPPORTED_ID = "gb-29446-2019"
 
 #: Real installed standards that are NOT in the 0.2.0 formal evaluation scope.
-UNSUPPORTED_INSTALLED_IDS = ("gb-16780-2021", "gb-21252-2023")
+UNSUPPORTED_INSTALLED_IDS = ("gb-21256-2025", "gb-21252-2023")
 
 _CHINESE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -70,8 +70,8 @@ def _installed_definitions() -> list[StandardDefinition]:
 
 def test_registry_contains_exactly_the_approved_ids() -> None:
     assert isinstance(SUPPORTED_EVALUATION_STANDARD_IDS, frozenset)
-    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", "gb-21342-2025"}), (
-        "The candidate includes GB 29446-2019 and GB 21342-2025; widening this set is an owner "
+    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", "gb-21342-2025", "gb-16780-2021"}), (
+        "The formal set includes coal washing, coke and cement; widening this set is an owner "
         "decision that must update this test and carry its own evidence"
     )
 
@@ -92,16 +92,14 @@ def test_other_installed_standards_are_not_formally_evaluable() -> None:
 
 
 def test_installed_library_contains_both_formally_evaluable_standards() -> None:
-    """The 48 installed definitions contain two evaluable standards.
+    """The signed installed definitions contain the three approved evaluation standards.
 
-    The delivery allowlist is the set that actually ships (48 definitions),
-    so "43 of 48 looked evaluable" is asserted against the real product data
-    rather than against a superseded development snapshot.
+    The delivery list uses the definitions in the signed bundle.
     """
     definitions = _installed_definitions()
-    assert len(definitions) == 48, "兼容的已签名库包含 48 项物理定义"
+    assert len(definitions) == 47
     evaluable = filter_formally_evaluable(definitions)
-    assert {definition.id for definition in evaluable} == {SUPPORTED_ID, "gb-21342-2025"}
+    assert {definition.id for definition in evaluable} == {SUPPORTED_ID, "gb-21342-2025", "gb-16780-2021"}
 
 
 def test_filter_preserves_input_order_and_drops_unsupported() -> None:
@@ -230,7 +228,7 @@ def test_mapping_confirmation_is_distinct_from_formal_software_support() -> None
         assert confirmed.source is not None
         assert (ROOT / confirmed.source).is_file()
     assert supports_formal_evaluation(SUPPORTED_ID)
-    assert not supports_formal_evaluation("gb-16780-2021")
+    assert supports_formal_evaluation(_definition("gb-16780-2021"))
 
 
 def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
@@ -239,7 +237,7 @@ def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
     assert "软件交付与环境验收尚未全部完成" in coal_message
     cement_message = standard_confirmation_message("gb-16780-2021")
     assert "V1.2" in cement_message and "分线试算" in cement_message
-    assert "正式评价尚待验收" in cement_message
+    assert "正式评价" in cement_message
     trial_id = UNSUPPORTED_INSTALLED_IDS[1]
     assert "可按指标试算" in standard_confirmation_message(trial_id)
     assert "业务映射待确认" in standard_confirmation_message(trial_id)

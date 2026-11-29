@@ -8,14 +8,15 @@
     "standards/development/scope-63",
     "standards/development/scope-65"
   ],
-  "current_standard_count": 64,
-  "bundled_standard_count": 48,
+  "current_standard_count": 63,
+  "bundled_standard_count": 47,
   "draft_standard_count": 16,
   "formal_evaluation_standard_ids": [
     "gb-29446-2019",
-    "gb-21342-2025"
+    "gb-21342-2025",
+    "gb-16780-2021"
   ],
-  "standard_count": 64,
+  "standard_count": 63,
   "standards": [
     {
       "number": "GB 16780-2021",
@@ -23,12 +24,12 @@
       "title": "水泥单位产品能源消耗限额",
       "version": "2021",
       "standard_family_id": "GB 16780",
-      "rule_revision": 1,
+      "rule_revision": 3,
       "publication_status": "published",
       "lifecycle_status": "active",
       "scope": "bundled",
       "definition_path": "data/definitions/gb-16780-2021.json",
-      "definition_sha256": "f60941f5d9b9e92b959176d0c8cc7ac91c3ba30e37bf62dfbdeb2ede20cb9ab9"
+      "definition_sha256": "a98c26cf6c8125ba78c3ffdd4ce182b78b78add795c6fcd0368e77b5e1a993e1"
     },
     {
       "number": "GB 21252-2023",
@@ -822,19 +823,6 @@
       "scope": "bundled",
       "definition_path": "data/definitions/gb-46029-2025.json",
       "definition_sha256": "64338496d4bef046b111358bbe924a4844710ec019eef7a82ae74b5475a3430f"
-    },
-    {
-      "number": "GB 47834-2026",
-      "id": "gb-47834-2026",
-      "title": "晶体硅光伏组件和逆变器能效限定值及能效等级",
-      "version": "2026",
-      "standard_family_id": "GB 47834",
-      "rule_revision": 1,
-      "publication_status": "published",
-      "lifecycle_status": "future",
-      "scope": "bundled",
-      "definition_path": "data/definitions/gb-47834-2026.json",
-      "definition_sha256": "06b88a82c7a05c15b89eb9b792430b55d3853511524f0f365638e1ae1473f47f"
     },
     {
       "number": "GB 47835-2026",

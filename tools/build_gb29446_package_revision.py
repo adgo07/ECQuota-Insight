@@ -1,6 +1,6 @@
 """Produce SIGNED standard packages from a signed parent baseline.
 
-Two build modes live here.
+Three build modes live here.
 
 **1. GB 29446 revision replacement** (ECQ-RS05, approved option B — default mode)
 
@@ -31,7 +31,14 @@ removed from the distribution.  The manifest declares this explicitly through
     ``data_version`` must sort **after** the baseline under the application's
     ``YYYY.MM-channel.revision`` ordering (``_data_version_key``).
 
-Both modes deliberately do NOT go through ``StandardPackageBuilder.build()``:
+**3. Product scope cleanup**
+
+``--quota-only`` verifies a signed provenance-only full package, removes the
+GB 47834—2026 definition and re-signs a full manifest. Retained member bytes
+and their metadata carry over unchanged. Use ``--dry-run`` to verify the
+parent and review the planned counts before signing.
+
+These modes deliberately do NOT go through ``StandardPackageBuilder.build()``:
 that method re-serialises every definition through the current pydantic model,
 which could silently change the bytes of the other standards.  Here the
 untouched members are copied verbatim from the parent archive.
@@ -60,6 +67,7 @@ import argparse
 import hashlib
 import json
 import sys
+import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -77,6 +85,7 @@ if str(REPO_ROOT / "src") not in sys.path:
 from cryptography.hazmat.primitives import serialization  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
 
+from uebench.application.product_scope import is_in_product_scope  # noqa: E402
 from uebench.domain.models import StandardDefinition  # noqa: E402
 from uebench.infrastructure.packages import (  # noqa: E402
     PackageFile,
@@ -235,6 +244,80 @@ def _write_signed_package(
         archive.writestr(GHOST_MEMBER, signature)
         for name, data in members.items():
             archive.writestr(name, data)
+
+
+def build_quota_only_package(
+    parent: Path,
+    private_key_path: Path | None,
+    output: Path,
+    *,
+    data_version: str,
+    minimum_app_version: str,
+    package_id: str,
+    issued_at: datetime | None = None,
+    dry_run: bool = False,
+) -> dict:
+    """从已签完整包移除旧设备能效定义，其他内容保留原字节。"""
+    if output.resolve() == parent.resolve() or output.exists():
+        raise SystemExit("清理包输出必须是新的候选文件")
+    manifest_bytes, members = _read_package(parent)
+    public_key = _verify_revision_trust(manifest_bytes, members)
+    parent_manifest = PackageManifest.model_validate_json(manifest_bytes)
+    when = issued_at or datetime.now(timezone.utc)
+    new_version = _data_version_key(data_version)
+    parent_version = _data_version_key(parent_manifest.data_version)
+    if (new_version is None or parent_version is None or new_version <= parent_version
+            or package_id == parent_manifest.package_id or when <= parent_manifest.issued_at):
+        raise SystemExit("清理包须采用新包 ID，且数据版本和发布时间均晚于父包")
+
+    retained = []
+    definitions = []
+    removed = []
+    for entry in parent_manifest.files:
+        if entry.kind == "definition":
+            definition = StandardDefinition.model_validate_json(members[entry.path])
+            if definition.id == "gb-47834-2026":
+                removed.append(entry.path)
+                continue
+            if not is_in_product_scope(definition):
+                raise SystemExit(f"父包含有其他范围外标准，需要单独核对：{definition.number}")
+            definitions.append(definition)
+        retained.append(entry)
+    if len(removed) != 1:
+        raise SystemExit("父包必须恰有一个 GB 47834—2026 定义")
+    kept = {entry.path: members[entry.path] for entry in retained}
+    new_manifest = PackageManifest(
+        package_id=package_id, data_version=data_version, issued_at=when,
+        minimum_app_version=minimum_app_version, package_mode="full",
+        source_policy=parent_manifest.source_policy, rule_engine_version=parent_manifest.rule_engine_version,
+        standard_count=len(definitions),
+        rule_count=sum(len(product.indicators) for definition in definitions for product in definition.products),
+        files=retained,
+    )
+    report = {
+        "dry_run": dry_run, "signed": False, "output_written": False,
+        "parent_sha256": _sha256_path(parent), "parent_package_id": parent_manifest.package_id,
+        "data_version": data_version, "package_id": package_id,
+        "removed_members": removed, "unchanged_member_count": len(kept),
+        "standard_count": new_manifest.standard_count, "rule_count": new_manifest.rule_count,
+    }
+    if dry_run:
+        return report
+
+    private_key = _load_signing_key(private_key_path)
+    encoding, form = serialization.Encoding.Raw, serialization.PublicFormat.Raw
+    if private_key.public_key().public_bytes(encoding, form) != public_key.public_bytes(encoding, form):
+        raise SystemExit("签名私钥与产品既有信任公钥不匹配；不写入候选包")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix="uebench-signing-") as directory:
+        staged = Path(directory) / output.name
+        _write_signed_package(staged, new_manifest, private_key, kept)
+        signed_manifest, signed_members = _read_package(staged)
+        _verify_revision_trust(signed_manifest, signed_members)
+        if _diff_members(members, signed_members) != (removed, [], []):
+            raise SystemExit("签包同源校验失败：只允许移除 GB 47834—2026 定义")
+        staged.rename(output)
+    return {**report, "signed": True, "output_written": True, "output_sha256": _sha256_path(output)}
 
 
 def build_revision_package(
@@ -747,7 +830,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "从已签名父基线生成新的签名标准包：默认只替换 GB29446；可显式指定已批准水泥r3；"
-            "加 --drop-sources 则生成不随包分发标准原文（provenance-only）的完整包"
+            "--drop-sources 去除标准原文；--quota-only 移除设备能效定义"
         )
     )
     parser.add_argument("--target-standard-id", choices=sorted(ALLOWED_REVISION_STANDARD_IDS), default=TARGET_STANDARD_ID,
@@ -767,11 +850,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--package-id", default=None)
     parser.add_argument("--issued-at", default=None)
     parser.add_argument("--report", type=Path, default=None)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--drop-sources",
         action="store_true",
         help="生成 source_policy=provenance-only 的完整包：只移除 sources/*，内容逐字节不变",
     )
+    modes.add_argument("--quota-only", action="store_true", help="从既有完整签包仅移除 GB 47834—2026")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args(argv)
 
@@ -782,7 +867,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if args.dry_run and (args.verify_only or args.drop_sources):
-        raise SystemExit("--dry-run仅用于规则替换，不能混用verify-only/drop-sources")
+        raise SystemExit("--dry-run 适用于规则替换和范围清理，不能混用 --verify-only 或 --drop-sources")
     if not args.verify_only and not args.dry_run and args.private_key is None:
         raise SystemExit("真实构建必须提供--private-key；无私钥可先--dry-run")
     if args.verify_only and args.definition is not None:
@@ -792,7 +877,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.drop_sources and args.target_standard_id != TARGET_STANDARD_ID:
         raise SystemExit("--drop-sources不能与水泥目标混用；本任务不改变原文分发策略")
-    if args.drop_sources:
+    if args.quota_only:
+        if args.definition is not None or args.verify_only or args.target_standard_id != TARGET_STANDARD_ID:
+            raise SystemExit("--quota-only 仅接受清理包参数，支持 --dry-run")
+        report = build_quota_only_package(
+            args.parent, args.private_key, args.output, data_version=args.data_version,
+            minimum_app_version=args.minimum_app_version,
+            package_id=args.package_id or f"quota-only-{args.data_version}", issued_at=issued_at,
+            dry_run=args.dry_run,
+        )
+    elif args.drop_sources:
         if args.definition is not None:
             raise SystemExit("--drop-sources 不接受 --definition：去原文版本不得改动任何定义")
         if args.verify_only:

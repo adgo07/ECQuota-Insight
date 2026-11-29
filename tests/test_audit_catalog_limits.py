@@ -8,6 +8,7 @@ from decimal import Decimal
 import pytest
 
 from tests.test_industry_audit_contract import definition
+from tests.test_new_2026_rules import load as load_original_rule
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EvaluationRequest, Grade, InputMode, InputValue, PublicationStatus
 
@@ -42,7 +43,7 @@ VECTORS = """
 
 @pytest.mark.parametrize("number,product_id,unit,limits,kind", [line.split() for line in VECTORS])
 def test_reference_row_and_boundaries(number, product_id, unit, limits, kind):
-    std = definition(number)
+    std = load_original_rule("GB 47834-2026") if number == "47834-2026" else definition(number)
     product = next(p for p in std.products if p.id == product_id)
     indicator = product.indicators[0]
     assert indicator.unit == unit

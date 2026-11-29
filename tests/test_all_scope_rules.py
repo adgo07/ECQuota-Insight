@@ -5,15 +5,16 @@ from decimal import Decimal
 from pathlib import Path
 
 from uebench.domain.models import Expression, PublicationStatus, StandardDefinition
+from uebench.domain.gb16780 import adopted
 from tools.check_published_rules import check as check_published_rules
 
 
 def _definitions() -> list[StandardDefinition]:
-    scope = json.loads(Path("data/scope-44.json").read_text(encoding="utf-8"))
-    target = set(scope["standards"])
+    scope = json.loads(Path("data/delivery-scope.json").read_text(encoding="utf-8"))
+    target = set(scope["bundled_definition_ids"])
     return [StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
             for path in sorted(Path("data/definitions").glob("*.json"))
-            if json.loads(path.read_text(encoding="utf-8"))["number"] in target]
+            if path.stem in target]
 
 
 def test_every_scope_standard_has_at_least_one_source_backed_rule() -> None:
@@ -25,7 +26,9 @@ def test_every_scope_standard_has_at_least_one_source_backed_rule() -> None:
         for product in definition.products:
             for indicator in product.indicators:
                 assert indicator.source_references
-                assert all(reference.standard_number == definition.number for reference in indicator.source_references)
+                assert any(reference.standard_number == definition.number for reference in indicator.source_references)
+                if not adopted(definition):
+                    assert all(reference.standard_number == definition.number for reference in indicator.source_references)
                 assert all(reference.page >= 1 for reference in indicator.source_references)
                 assert any((indicator.thresholds.level_1, indicator.thresholds.level_2, indicator.thresholds.level_3))
                 # Some source tables intentionally use “—” for a missing grade;
@@ -75,9 +78,13 @@ def test_scope_manifest_and_catalog_remain_exact() -> None:
     assert {row["number"] for row in catalog["standards"]} == set(scope["standards"])
 
 
-def test_every_published_indicator_runs_in_direct_entry_smoke() -> None:
+def test_every_direct_entry_indicator_runs_in_published_smoke() -> None:
     report = check_published_rules(Path("data/definitions"))
-    assert report["total_indicators"] == 753
+    assert report["detail_only_standards"] == ["gb-16780-2021"]
+    assert report["total_indicators"] == sum(
+        len(product.indicators) for definition in _definitions()
+        if definition.id not in report["detail_only_standards"] for product in definition.products
+    )
     assert report["incomplete"] == []
     assert report["boundary_errors"] == []
 

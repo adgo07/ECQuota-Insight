@@ -27,8 +27,7 @@ TRIAL = set("""21252-2023 21256-2025 21257-2024 21258-2024 21340-2019
 38263-2019 40877-2021 40878-2021 45246-2025 45247-2025 45549-2025 46029-2025
 47835-2026""".split())
 CEMENT_TRIAL = {"16780-2021"}
-FORMAL = {"21342-2025", "29446-2019"}
-LEGACY_PACKAGE_ONLY = {"47834-2026"}
+FORMAL = {"21342-2025", "29446-2019"} | CEMENT_TRIAL
 DEFINITION_DIRS = (
     ROOT / "data/definitions",
     ROOT / "src/uebench/resources/edition_catalogue",
@@ -46,8 +45,8 @@ def definition(number):
 def test_review_inventory_matches_every_definition():
     inventory = [p.stem[3:] for directory in DEFINITION_DIRS for p in directory.glob("gb-*.json")]
     expected = TRIAL | CEMENT_TRIAL | FORMAL
-    assert len(inventory) == 66 and set(inventory) == expected | LEGACY_PACKAGE_ONLY
-    assert len(TRIAL) + len(CEMENT_TRIAL) + len(FORMAL) == len(expected) == 65
+    assert len(inventory) == 65 and set(inventory) == expected
+    assert len(TRIAL) + len(FORMAL) == len(expected) == 65
     assert {number for number in inventory if is_in_product_scope(definition(number))} == expected
 
 
@@ -60,7 +59,7 @@ def test_public_routes_and_status_are_consistent(number):
         assert "试算" in standard_confirmation_message(std)
         assert load_rules(std)[0]["source_sha256"] == std.source_sha256
     elif number in CEMENT_TRIAL:
-        assert "试算" in software_support_text(std)
+        assert software_support_text(std) == "正式支持"
         message = standard_confirmation_message(std)
         assert "V1.2" in message and "分线试算" in message
         candidate = trial_definition(std)

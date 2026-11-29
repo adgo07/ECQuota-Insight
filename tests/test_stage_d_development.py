@@ -5,10 +5,10 @@ from uebench.stage_d_candidate import prepare_isolated_root, candidate_definitio
 from uebench.application.evaluation_support import SUPPORTED_EVALUATION_STANDARD_IDS, supports_formal_evaluation
 
 
-def test_scope_is_unchanged_and_candidate_is_r3():
-    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", "gb-21342-2025"})
-    assert not supports_formal_evaluation("gb-16780-2021")
-    assert candidate_definition().rule_revision == 3
+def test_development_fixture_uses_the_approved_r3_definition():
+    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", "gb-21342-2025", "gb-16780-2021"})
+    definition = candidate_definition()
+    assert supports_formal_evaluation(definition) and definition.rule_revision == 3
 
 
 def test_isolated_marker_and_nonempty_rejection(tmp_path, monkeypatch):

@@ -46,8 +46,8 @@ def prepare_isolated_root(root: Path, *, read_only=False) -> Path:
 def candidate_definition():
     from .domain.models import StandardDefinition
     from .domain.gb16780 import adopted
-    packaged = Path(__file__).resolve().parent / "resources/gb-16780-2021-r3-candidate.json"
-    source = Path(__file__).resolve().parents[2] / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json"
+    packaged = Path(__file__).resolve().parent / "resources/gb-16780-2021.json"
+    source = Path(__file__).resolve().parents[2] / "data/definitions/gb-16780-2021.json"
     definition = StandardDefinition.model_validate_json((packaged if packaged.exists() else source).read_bytes())
     if not adopted(definition):
         raise ValueError("开发候选映射身份无效")

@@ -1,16 +1,16 @@
 {
   "schema": "ecq.standard-package-pin.v1",
   "file": "initial-standard-package-published.uebench",
-  "size": 135585,
-  "sha256": "f649e085941b41e3c942c37038ab41d582797cf0473d49a26c860b1b9d609b2f",
-  "data_version": "2026.11-published.1",
-  "package_id": "gb21342-r2-from-2026.10-published.5",
+  "size": 134167,
+  "sha256": "c107abe16e230e57829f897858ec4fcab6dd5a3c7595359fd11f9614d76f1745",
+  "data_version": "2026.11-published.3",
+  "package_id": "gb16780-r3-from-2026.11-published.2",
   "package_mode": "full",
   "source_policy": "provenance-only",
   "source_policy_note": "本包不包含任何 sources/* 成员：0.2.0 起产品不分发、不存储、不打开标准原文 PDF，安装该包不会向用户数据目录写入任何 PDF。标准来源仍以 StandardDefinition 的 source_file / source_sha256 及各指标的 source_references 完整保留。旧包（含 sources/*）仍可正常 preview()/install()。",
-  "standard_count": 48,
-  "rule_count": 765,
-  "issued_at": "2026-11-18T12:32:33.406287Z",
+  "standard_count": 47,
+  "rule_count": 744,
+  "issued_at": "2026-11-29T12:13:46.540239Z",
   "minimum_app_version": "0.2.0",
   "signature": {
     "algorithm": "ed25519",
@@ -20,17 +20,19 @@
     "verified_by": "现行产品公钥的 Ed25519 签名校验及父包差异复核。"
   },
   "parent_baseline": {
-    "status": "SUPERSEDED / REFERENCE ONLY",
     "file": "initial-standard-package-published.uebench",
-    "sha256": "9547e8214124cd76e999c2949dcdcf45738282a56cc0d725df08cea2a49fa2b5",
-    "size": 132966,
-    "package_id": "gb29446-r3-from-2026.10-published.4",
-    "data_version": "2026.10-published.5",
+    "sha256": "f649e085941b41e3c942c37038ab41d582797cf0473d49a26c860b1b9d609b2f",
+    "size": 135585,
+    "package_id": "gb21342-r2-from-2026.10-published.5",
+    "data_version": "2026.11-published.1",
     "source_policy": "provenance-only",
-    "archive_relative_path": "tests/fixtures/standard-packages/2026.10-published.5.uebench",
-    "archive_pointer": "Git 提交 fe0e8214837c6a124dab5ffe23718d17e28077ff，另保留只读测试件",
+    "standard_count": 48,
+    "rule_count": 765,
+    "status": "SUPERSEDED / REFERENCE ONLY",
+    "archive_relative_path": "tests/fixtures/standard-packages/2026.11-published.1.uebench",
+    "archive_pointer": "Git 提交 08a9b89a92bb85e4a53abb333f8710cbd89bca16，另保留原字节只读测试件。",
     "shipped_with_release": false,
-    "note": "直接父包含选煤 r3，焦炭 r1。"
+    "note": "上一正式配套包，含水泥 r1 和 GB 47834—2026 设备能效归档定义。仅用于历史验证与升级复核。"
   },
   "ancestor_baseline": {
     "status": "REFERENCE ONLY",
@@ -68,23 +70,22 @@
     "not_used": "整个过程未读取、未使用 统一标准规则确认表.xlsx（LEGACY_REFERENCE_ONLY），未从该表重建任何规则。"
   },
   "current_revision_resolution": {
-    "decision": "2026-11-18 Owner 批准 GB 21342—2025 V1.1 映射及焦炭签包。",
-    "summary": "只替换焦炭为参数化 r2，47 项其他定义与 corrections.json 逐字节一致。",
-    "tool": "tools/build_gb29446_package_revision.py --target-standard-id gb-21342-2025",
-    "parent_package_id": "gb29446-r3-from-2026.10-published.4",
-    "parent_data_version": "2026.10-published.5",
+    "summary": "仅移除 GB 47834—2026 及旧水泥 r1 定义，加入冻结映射 V1.2 对应的水泥 r3。",
+    "tool": "tools/build_gb29446_package_revision.py",
+    "cleanup_data_version": "2026.11-published.2",
+    "cleanup_package_id": "quota-only-2026.11-published.2",
+    "cleanup_sha256": "3b5723dd9222e6f22944aa1911cececee0e038e5ccac74b521b52cbaba26455a",
     "removed_members": [
-      "definitions/gb-21342-2025-2025.json"
+      "definitions/gb-47834-2026-2026.json",
+      "definitions/gb-16780-2021-2021.json"
     ],
     "added_members": [
-      "definitions/gb-21342-2025-2025-r2.json"
+      "definitions/gb-16780-2021-2021-r3.json"
     ],
     "changed_members": [],
-    "standard_count": 48,
-    "rule_count": 765,
-    "unchanged_member_count": 48,
-    "source_member_count": 0,
-    "definition_semantics_check": "48项随包定义与data/definitions按StandardDefinition模型逐项一致；旧包序列化默认字段差异不作为业务差异。"
+    "unchanged_member_count": 47,
+    "adopted_source_sha256": "a98c26cf6c8125ba78c3ffdd4ce182b78b78add795c6fcd0368e77b5e1a993e1",
+    "source_member_count": 0
   },
   "revision_gap_resolution": {
     "decision": "ECQ-RS05 方案 B（由项目负责人批准，历史记录）",
@@ -103,8 +104,7 @@
     "PackageManifest.validate_lineage 禁止 package_mode='full' 携带 parent_package_id，因此父基线关系无法写入完整包的 manifest，改由本文件记录。",
     "source_policy 是 PackageManifest 的自述字段：缺省（旧包）= embedded（随包分发 sources/*），provenance-only = 不随包分发标准原文。旧包因此完全向后兼容。",
     "minimum_app_version 保持 0.2.0。",
-    "2026.11-published.1 晚于 2026.10-published.5。",
-    "2026.11-published.1 是唯一现行正式打包输入，父包只用于测试和历史复核。"
+    "2026.11-published.3 是现行候选配套包。过渡 .2 仅用于签包构建验证，旧包 .1 仅用于测试和历史复核。"
   ],
   "cleanup_policy": {
     "decided_by": "项目负责人",
@@ -128,6 +128,25 @@
     ],
     "added_members": [
       "definitions/gb-29446-2019-2019-r3.json"
+    ],
+    "changed_members": [],
+    "standard_count": 48,
+    "rule_count": 765,
+    "unchanged_member_count": 48,
+    "source_member_count": 0,
+    "definition_semantics_check": "48项随包定义与data/definitions按StandardDefinition模型逐项一致；旧包序列化默认字段差异不作为业务差异。"
+  },
+  "coke_revision_resolution": {
+    "decision": "2026-11-18 Owner 批准 GB 21342—2025 V1.1 映射及焦炭签包。",
+    "summary": "只替换焦炭为参数化 r2，47 项其他定义与 corrections.json 逐字节一致。",
+    "tool": "tools/build_gb29446_package_revision.py --target-standard-id gb-21342-2025",
+    "parent_package_id": "gb29446-r3-from-2026.10-published.4",
+    "parent_data_version": "2026.10-published.5",
+    "removed_members": [
+      "definitions/gb-21342-2025-2025.json"
+    ],
+    "added_members": [
+      "definitions/gb-21342-2025-2025-r2.json"
     ],
     "changed_members": [],
     "standard_count": 48,

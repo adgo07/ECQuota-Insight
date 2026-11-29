@@ -83,17 +83,23 @@ def test_standard_number_and_title_open_same_detail_and_preserve_context(window,
 
 def test_three_standard_states_and_status_filter(window):
     assert window.standard_table.columnCount() == 5
-    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", False, "V1.2 已批准版"), ("gb-21343-2023", False, "可按指标试算")):
+    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "可按指标试算")):
         window.standard_table.selectRow(row_for(window, sid))
         window.show_standard_detail()
         assert phrase in window.standard_confirmation_label.text()
         assert (not window.industry_button.isHidden()) == (sid in {"gb-16780-2021", "gb-21343-2023"})
         assert window.standard_evaluate_button.isEnabled() == supported
         assert bool(window.standard_indicator_table.rowCount()) == supported
-        if supported:
+        if sid == "gb-29446-2019":
             assert "第3.1条" in window.standard_requirements_basis.text()
             assert "表1" in window.standard_requirements_basis.text()
             assert "第3.2条" in window.standard_requirements_basis.text()
+        elif sid == "gb-16780-2021":
+            assert "正式评价" in window.standard_confirmation_label.text()
+            shown_metrics = {window.standard_indicator_table.item(index, 1).text()
+                             for index in range(window.standard_indicator_table.rowCount())}
+            assert "水泥单位产品综合能耗" in shown_metrics
+            assert "水泥制备工段电耗" in shown_metrics
         else:
             assert window.standard_requirements_basis.text() == ""
     window.standard_status_filter.setCurrentText("尚未实施")
@@ -121,9 +127,9 @@ def test_result_saved_once_navigation_preserves_input_and_edits_invalidate(windo
 
 def test_radio_linkage_and_responsive_fields(window):
     window.start_formal_evaluation()
-    assert window.eval_standard.isHidden()
-    assert "GB 29446-2019" in window.eval_standard_summary.text()
-    assert "选煤电力消耗限额" in window.eval_standard_summary.text()
+    assert not window.eval_standard.isHidden()
+    assert "GB 29446-2019" in window.eval_standard.currentText()
+    assert "选煤电力消耗限额" in window.eval_standard.currentText()
     radio = next(b for b in window.coal_button_group.buttons() if b.text() == "动力煤")
     radio.click()
     assert window.gb29446_coal_type.currentText() == "动力煤"
@@ -164,7 +170,7 @@ def test_saved_action_transition_never_recalculates_on_view(window, monkeypatch,
         return evaluate(request)
     monkeypatch.setattr(window.context.application, "evaluate", record_evaluation)
     if render_failure:
-        monkeypatch.setattr(window, "_show_gb29446_result", lambda *a: (_ for _ in ()).throw(RuntimeError("render")))
+        monkeypatch.setattr(window.evaluation_editor(), "show_result", lambda *a: (_ for _ in ()).throw(RuntimeError("render")))
     fill_and_calculate(window)
     saved = window.last_result_id
     assert len(calls) == 1
@@ -189,7 +195,7 @@ def test_saved_action_transition_never_recalculates_on_view(window, monkeypatch,
     assert window.context.application.count_evaluations() == 2
 
 def test_saved_record_remains_accessible_if_result_rendering_fails(window, monkeypatch):
-    monkeypatch.setattr(window, "_show_gb29446_result", lambda *a: (_ for _ in ()).throw(RuntimeError("render")))
+    monkeypatch.setattr(window.evaluation_editor(), "show_result", lambda *a: (_ for _ in ()).throw(RuntimeError("render")))
     fill_and_calculate(window)
     assert window.context.application.count_evaluations() == 1
     assert "记录已保存" in window.gb29446_result_message.text()

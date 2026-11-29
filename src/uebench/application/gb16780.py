@@ -8,7 +8,7 @@ from uebench.domain.gb16780 import (
     ADOPTION_MARKER, ACTUALS, CALCULATOR_VERSION, NUMERIC_BEHAVIOR_VERSION, PRODUCT_ID,
     RATIO_MODES, NodeError, adopted, clinker_ratio, input_number,
 )
-from uebench.domain.models import Grade, InputMode
+from uebench.domain.models import Grade, InputMode, StandardDefinition
 from .gb29446 import GB29446_PERIOD_OPTIONS, decode_period_notes
 
 MODE_LABELS = {
@@ -21,13 +21,31 @@ APPLICABLE = {
     "purchased_clinker_grinding": frozenset({"cement-preparation.electricity"}),
 }
 COMPLETE_GRADES = {Grade.LEVEL_1, Grade.LEVEL_2, Grade.LEVEL_3, Grade.NOT_QUALIFIED}
+APPROVED_RULE_SHA256 = "5c1c6a879cabc2ad7da64924dc564f084ff86ead8128ad08db31c2e25b98598c"
+RULE_UNAVAILABLE = "配套水泥规则须为已采用冻结映射 V1.2 的签名版本，请安装完整的配套软件。"
+
+
+def _snapshot_sha256(snapshot: StandardDefinition) -> str:
+    return hashlib.sha256(json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False,
+                                     sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def approved_rule_adopted(snapshot: StandardDefinition) -> bool:
+    """核对已配套 r3 的完整规范规则身份，旧快照的历史读取另走原路径。"""
+    return adopted(snapshot) and _snapshot_sha256(snapshot) == APPROVED_RULE_SHA256
+
+
+def require_approved_rule(snapshot: StandardDefinition) -> None:
+    if not approved_rule_adopted(snapshot):
+        raise ValueError(RULE_UNAVAILABLE)
 
 
 def require_formal_request(request, snapshot):
     if request.input_mode is not InputMode.DETAIL:
         raise ValueError("水泥正式评价仅支持原始明细计算，不接受直接输入最终单位值。")
-    if not adopted(snapshot) or request.product_id != PRODUCT_ID:
-        raise ValueError("配套水泥规则尚未采用V1.2及对应评价产品，不能形成正式记录。")
+    require_approved_rule(snapshot)
+    if request.product_id != PRODUCT_ID:
+        raise ValueError("请选择配套水泥规则的评价产品。")
 
 
 class IncompleteCementEvaluationError(ValueError):
@@ -53,9 +71,7 @@ def completeness_problems(request, result, snapshot, *, require_period=True, his
             or result.numeric_behavior_version not in ({NUMERIC_BEHAVIOR_VERSION, "gb16780-v1.2-full-value-v1"} if historical_read else {NUMERIC_BEHAVIOR_VERSION})
             or result.numeric_profile_id != "ECQUOTA_DECIMAL_FULL_VALUE_V1"):
         problems.append("请求、结果与水泥规则身份不一致")
-    digest = hashlib.sha256(json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False,
-                                      sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-    if result.rule_snapshot_sha256 != digest:
+    if result.rule_snapshot_sha256 != _snapshot_sha256(snapshot):
         problems.append("结果与保存规则快照校验不一致")
     if require_period:
         first = (request.notes or "").splitlines()

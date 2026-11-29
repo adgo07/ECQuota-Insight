@@ -174,7 +174,10 @@ class EvaluationService:
         已安装的产品范围内标准可以预览。只有正式评价能够写入记录，并受正式支持门禁约束。
         """
         standard = self._resolve_standard(request)
-        return self._calculate(request, standard, get_record_operations(standard.id))
+        operations = get_record_operations(standard.id)
+        if operations.require_preview_rule is not None:
+            operations.require_preview_rule(standard)
+        return self._calculate(request, standard, operations)
 
     def evaluate(
         self,

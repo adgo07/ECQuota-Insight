@@ -10,9 +10,9 @@ from tools import build_gb29446_package_revision as tool
 from uebench.infrastructure.packages import PackageManifest
 
 ROOT = Path(__file__).resolve().parents[1]
-REAL_PARENT = ROOT / "release/standard-packages/initial-standard-package-published.uebench"
+REAL_PARENT = ROOT / "tests/fixtures/standard-packages/2026.11-published.1.uebench"
 PREDECESSOR = ROOT / "tests/fixtures/standard-packages/2026.10-published.5.uebench"
-DEFINITION = ROOT / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json"
+DEFINITION = ROOT / "data/definitions/gb-16780-2021.json"
 
 
 def key_file(path, key):
@@ -135,7 +135,7 @@ def test_real_pin_parent_is_readonly_verified_with_shipped_trust_root():
     import json
     before = tool._sha256_path(REAL_PARENT)
     pin = json.loads((ROOT / "release/standard-packages/PIN.json").read_text(encoding="utf-8"))
-    assert before == pin["sha256"]
+    assert before == pin["parent_baseline"]["sha256"]
     raw, members = tool._read_package(REAL_PARENT)
     assert tool._verify_cement_trust(raw, members) is not None
     assert tool._sha256_path(REAL_PARENT) == before

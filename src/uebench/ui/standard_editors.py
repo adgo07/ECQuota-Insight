@@ -5,7 +5,7 @@ from typing import Callable
 
 from PySide6.QtWidgets import QDialog
 
-from uebench.domain.models import EvaluationRequest, StandardDefinition
+from uebench.domain.models import EvaluationRequest, EvaluationResult, StandardDefinition
 
 
 class EvaluationEditor:
@@ -13,6 +13,9 @@ class EvaluationEditor:
 
     result_section = None
     calculate_label = "计算并判级"
+    calculate_label_after_save = "已生成记录"
+    repeat_after_save = False
+    refresh_readiness_on_input = True
     # 旧版窗口控件名称继续供既有自动化查询。
     legacy_widgets = {}
 
@@ -43,6 +46,12 @@ class EvaluationEditor:
     def select_product(self, product_id):
         pass
 
+    def activate(self, standard):
+        return self.invalidate()
+
+    def load_request(self, request):
+        pass
+
     def check_ready(self, standard):
         ready = self.rule_adopted(standard)
         if not ready and self.saved_id is None:
@@ -64,6 +73,7 @@ class StandardRequirements:
     product_header: str = "产品类型"
     # None 使用通用限值表；空元组表示当前规则不提供可展示的限值。
     rows: tuple[tuple[object, ...], ...] | None = None
+    basis: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -75,3 +85,5 @@ class DesktopStandardAdapter:
     report_filename: str | None = None
     history_html: Callable[[object], tuple[str, str] | None] | None = None
     recent_result: Callable[[EvaluationRequest], str | None] | None = None
+    history_snapshot_html: Callable[[tuple[EvaluationRequest, EvaluationResult, StandardDefinition], object], tuple[str, str]] | None = None
+    primary_evaluation: bool = False

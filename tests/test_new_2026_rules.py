@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from zipfile import ZipFile
 
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EnergyLine, EvaluationRequest, InputMode, InputValue, ProductionLine, PublicationStatus, StandardDefinition
@@ -12,6 +13,10 @@ ROOT = Path(__file__).resolve().parents[1] / "data" / "definitions"
 
 
 def load(number: str) -> StandardDefinition:
+    if number == "GB 47834-2026":
+        legacy = ROOT.parents[1] / "tests/fixtures/standard-packages/2026.11-published.1.uebench"
+        with ZipFile(legacy) as archive:
+            return StandardDefinition.model_validate_json(archive.read("definitions/gb-47834-2026-2026.json"))
     for path in ROOT.glob("*.json"):
         definition = StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
         if definition.number == number:
