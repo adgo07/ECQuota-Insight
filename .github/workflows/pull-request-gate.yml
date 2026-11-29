@@ -28,7 +28,8 @@ concurrency:
 jobs:
   full-suite:
     runs-on: windows-latest
-    timeout-minutes: 75
+    # Windows 全量约 2700 项；为较慢 runner 留出界面回归和退出清理时间。
+    timeout-minutes: 110
     steps:
       - name: Checkout pull request head
         uses: actions/checkout@v4
