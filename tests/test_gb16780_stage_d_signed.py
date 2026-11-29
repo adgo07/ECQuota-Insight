@@ -124,6 +124,20 @@ def test_signed_cement_uses_same_r3_for_multiline_trial_formal_and_history(qt_ap
             assert notices == [("导出完成", str(first_report))]
             report = _report_text(first_report)
             assert all(fragment in report for fragment in ("93.32515", "100.9588", "100.9588001", "未达3级"))
+            document = Document(first_report)
+            result_tables = [table for table in document.tables if table.cell(0, 0).text == "指标"]
+            assert len(result_tables) == 3
+            for table in result_tables:
+                assert len(table.rows) == 6
+                header = table.rows[0]
+                assert header._tr.xpath("w:trPr/w:tblHeader")
+                assert all(p.paragraph_format.keep_with_next is True
+                           for cell in header.cells for p in cell.paragraphs)
+                assert all(p.paragraph_format.keep_with_next is False
+                           for row in table.rows[1:] for cell in row.cells for p in cell.paragraphs)
+            modes = [p for p in document.paragraphs if p.text.startswith("生产模式：")]
+            assert len(modes) == 3
+            assert all(p.paragraph_format.keep_with_next is True for p in modes)
         finally:
             window.close()
     finally:

@@ -691,6 +691,36 @@ def test_candidate_does_not_ship_excel_workbook(
 # --------------------------------------------------------------------------
 
 
+def test_shipped_documents_describe_the_actual_standard_package_and_scope(
+    artifact_dir: Path, names: dict[str, str],
+) -> None:
+    with zipfile.ZipFile(artifact_dir / names["standard_package"]) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        definitions = {
+            definition["id"]: definition["number"].replace("-", "—")
+            for entry in manifest["files"] if entry["kind"] == "definition"
+            for definition in [json.loads(archive.read(entry["path"]))]
+        }
+    scope = json.loads((ROOT / "data/delivery-scope.json").read_bytes())
+    formal_numbers = [definitions[standard_id] for standard_id in scope["formal_evaluation_standard_ids"]]
+    with zipfile.ZipFile(artifact_dir / names["portable"]) as archive:
+        trial_count = sum(
+            "/uebench/resources/industry_candidates/" in path and path.endswith(".json")
+            for path in archive.namelist()
+        )
+
+    for name in (names["release_notes"], names["delivery_list"], "用户手册.md"):
+        document = (artifact_dir / name).read_text(encoding="utf-8")
+        assert set(re.findall(r"\b\d{4}\.\d{2}-published\.\d+\b", document)) == {manifest["data_version"]}, name
+        assert set(re.findall(r"\b(\d+)\s*项标准", document)) == {str(manifest["standard_count"])}, name
+        assert set(re.findall(r"\b(\d+)\s*条规则", document)) == {str(manifest["rule_count"])}, name
+        assert set(re.findall(r"\b(\d+)\s*个[^。\n]*?标准版本", document)) == {str(trial_count + len(formal_numbers))}, name
+        assert f"{trial_count} 个" in document, name
+        assert all(number in document for number in formal_numbers), name
+        assert "47834" not in document and "设备能效目录参考" not in document, name
+        assert (artifact_dir / name).read_bytes() == (ROOT / "docs" / name).read_bytes(), name
+
+
 def test_acceptance_helper_does_not_hard_code_the_previous_version(
     artifact_dir: Path,
     names: dict[str, str],
