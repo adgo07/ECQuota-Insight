@@ -73,7 +73,6 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
                     editor.setCurrentIndex(index)
                 else:
                     editor.setText(value)
-        dialog.confirm.setChecked(True)
         dialog.run()
         assert len(observed) == 1, dialog.error.text()
         result = observed[0]
@@ -119,7 +118,6 @@ def test_heating_detail_reuses_net_electricity(sid, monkeypatch):
                 detail["allocated_coal"].setText("250")
             else:
                 actual.setText(case["value"])
-        dialog.confirm.setChecked(True)
         dialog.run()
         assert observed, dialog.error.text()
         assert all(item.grade != "暂不能判定" for item in observed[0].results)

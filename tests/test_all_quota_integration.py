@@ -74,7 +74,6 @@ def _port():
 
 def _fill_port_scope(dialog, key, scope):
     _set_choice(dialog.conditions[key]["scope"], scope)
-    dialog.confirm.setChecked(True)
 
 
 def test_port_source_limits_and_eligibility_are_checked_in_direct_and_detail():
@@ -326,7 +325,6 @@ def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
         for name, value in {"energy": "17700", "whole_2": "1", "bar_half_2": "1",
                             "edge_half_4": "1", "other": "0.372"}.items():
             detail[name].setText(value)
-        dialog.confirm.setChecked(True)
 
         def verify(result):
             item = result.record.results[0]

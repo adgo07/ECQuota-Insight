@@ -159,6 +159,42 @@ def test_flow_mode_real_main_application_ignores_hidden_totals_and_syncs_oven(wi
         assert "1 MWh × (1000 kWh/MWh) × 0.1229 kgce/kWh = 122.9000 kgce" in form.details.toPlainText()
 
 
+def test_mixed_measured_flows_save_and_export_with_optional_source(window, tmp_path):
+    from docx import Document
+
+    form = window.coke_form
+    form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))
+    flows = form.flows_form
+    for row, (kind, method, unit, quantity, column, value) in enumerate((
+        ("electricity", "coefficient", "kWh", "10", 4, "0.2"),
+        ("natural_gas", "heat", "m³", "2", 11, "14653.8"),
+        ("saturated_steam", "enthalpy", "t", "1", 13, "2930.76"),
+    )):
+        flows.add()
+        for index, key in ((0, "processing_energy_kgce"), (1, kind), (9, method), (3, unit)):
+            combo = flows.table.cellWidget(row, index)
+            assert combo.findData(key) >= 0
+            combo.setCurrentIndex(combo.findData(key))
+        flows.table.item(row, 2).setText(quantity)
+        flows.table.item(row, column).setText(value)
+    flows.table.item(1, 6).setText("天然气报告期检测")
+    for key, box in flows.zeros.items():
+        box.setChecked(key != "processing_energy_kgce")
+    form.fields["dry_coke_output_t"].setText("2")
+    window.calculate_button.click()
+    request, result, _ = window.context.application.get_evaluation(window.last_result_id)
+    assert result.results[0].actual_value == 51.5
+    raw_flows = [row["flow"] for row in request.coke_payload["flows"]["rows"]]
+    assert [flow["source"] for flow in raw_flows] == ["", "天然气报告期检测", ""]
+    assert all("来源待补" not in text for text in (form.output.toPlainText(), form.details.toPlainText()))
+    path = tmp_path / "混合能流.docx"
+    window.context.application.export_word_report(window.last_result_id, path)
+    doc = Document(path)
+    content = "\n".join(cell.text for table in doc.tables for row in table.rows for cell in row.cells)
+    assert all(text in content for text in ("实测有效系数", "天然气报告期检测", "实测蒸汽热焓"))
+    assert "来源待补" not in content
+
+
 def test_standard_limits_follow_selected_standard(window):
     standards = window.standard_table
     indicator_table = window.standard_indicator_table
@@ -302,7 +338,7 @@ def test_formal_service_requires_coke_payload(window):
     assert window.context.evaluations.count() == before
 
 
-def test_formal_badge_official_source_and_short_unit_placeholder(window):
+def test_formal_badge_official_source_and_inferred_heat_unit(window):
     from uebench.ui.presentation import software_support_text
     assert window.eval_support_label.text() == "正式支持"
     with development_evaluation_scope({STANDARD_ID}):
@@ -315,8 +351,16 @@ def test_formal_badge_official_source_and_short_unit_placeholder(window):
     form = window.coke_form
     form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))
     form.flows_form.add()
-    combo = form.flows_form.table.cellWidget(0, 12)
-    assert combo.currentText() == "选择单位"
+    table = form.flows_form.table
+    energy = table.cellWidget(0, 1)
+    energy.setCurrentIndex(energy.findData("natural_gas"))
+    method = table.cellWidget(0, 9)
+    method.setCurrentIndex(method.findData("heat"))
+    combo = table.cellWidget(0, 12)
+    assert combo.currentText() == "kJ/m³"
+    assert window.open_evaluation_for_standard(STANDARD_ID)
     window.show()
+    QApplication.processEvents()
+    table.scrollTo(table.model().index(0, 12))
     QApplication.processEvents()
     assert combo.fontMetrics().horizontalAdvance(combo.currentText()) + 32 <= combo.width()

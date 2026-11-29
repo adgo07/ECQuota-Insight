@@ -185,7 +185,7 @@ def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None
         return str(actual), [None if v is None else str(v) for v in limits], grade
 
 
-def assess(standard, group, entries, *, confirmed, organization="", period=""):
+def assess(standard, group, entries, *, confirmed=None, organization="", period=""):
     from .standard_modules import get_standard_module
 
     operation = getattr(get_standard_module(standard.id), "assess_industry", _assess)
@@ -193,7 +193,8 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
 
 
 def _assess(standard, group, entries, *, confirmed, organization="", period="", adapter=None):
-    if not confirmed:
+    # 旧调用如显式声明尚未核对，沿用原阻断。桌面按实际选择及工况字段校验。
+    if confirmed is not None and not confirmed:
         raise ValueError("请先核对所选产品的统计边界和修正条件")
     spec, revision = load_rules(standard)
     rows = product_groups(spec).get(group)

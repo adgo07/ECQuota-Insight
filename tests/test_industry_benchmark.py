@@ -83,3 +83,27 @@ def test_multi_metric_completeness_and_fire_count():
         evaluate_metric(forge, "700", "1.5")
     with pytest.raises(TypeError, match="浮点数"):
         evaluate_metric(forge, 700.0, "2")
+
+
+@pytest.mark.parametrize(("sid", "field", "kind", "expected"), [
+    ("gb-33654-2017", "type_coefficient", "detail", ["1.00", "0.95"]),
+    ("gb-32032-2024", "casting", "detail", ["1", "2"]),
+    ("gb-29447-2026", "purchased_core", "context", ["0", "1"]),
+])
+def test_discrete_process_inputs_offer_business_choices(sid, field, kind, expected):
+    app = QApplication.instance() or QApplication(["industry-test", "-platform", "offscreen"])
+    dialog = IndustryDialog(standard_for(sid), WordReportWriter())
+    try:
+        for index in range(dialog.product.count()):
+            dialog.product.setCurrentIndex(index)
+            for key, (_, _, _, details) in dialog.editors.items():
+                inputs = details if kind == "detail" else dialog.conditions[key]
+                if field in inputs:
+                    editor = inputs[field]
+                    assert editor.currentIndex() == -1
+                    assert [editor.itemData(i) for i in range(editor.count())] == expected
+                    assert all(editor.itemText(i) != value for i, value in enumerate(expected))
+                    return
+        pytest.fail(f"标准 {sid} 缺少工况选项 {field}")
+    finally:
+        dialog.close()

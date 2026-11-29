@@ -52,34 +52,104 @@ def test_reject_conflicting_channel_wrong_category_and_dimensions(changes,match)
     with pytest.raises(CokeCalculationError,match=match):aggregate_flows([fuel(**changes)])
 
 
-def test_missing_source_warning_and_parameter_tampering():
+def test_optional_source_and_parameter_tampering():
     result=aggregate_flows([fuel(source="")]);assert result.rows[0].energy_kgce==500
-    assert any("来源待补" in x for x in result.warnings)
+    assert result.rows[0].coefficient_source == "实测收到基低位热值"
+    assert all("来源待补" not in x for x in result.warnings)
     params=deepcopy(verified_flow_reference_payload());params["standard_coal_heat_kj_per_kgce"]="29271.2"
     with pytest.raises(CokeCalculationError,match="参数"):
         aggregate_flows([fuel()],flow_parameters=params)
 
 
-def test_form_q_h_dimensions_and_modified_result_stale():
-    from PySide6.QtWidgets import QApplication
+def test_form_q_h_dimensions_and_row_specific_fields():
+    from PySide6.QtWidgets import QApplication, QLabel, QLineEdit
     from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
     from uebench.ui.coke_preview import CokePreviewPage
     app=QApplication.instance() or QApplication([]);page=CokePreviewPage();form=page.flows_form
     try:
-        form.add();energy=form.table.cellWidget(0,1)
-        assert not form.table.item(0,11).flags() & Qt.ItemIsEnabled
-        energy.setCurrentIndex(energy.findData("other_fuel"))
-        assert form.table.item(0,11).flags() & Qt.ItemIsEnabled
-        assert not form.table.item(0,13).flags() & Qt.ItemIsEnabled
-        form.table.item(0,11).setText("14653.8");units=form.table.cellWidget(0,12);units.setCurrentIndex(units.findData("kJ/kg"))
-        form.table.item(0,2).setText("1000")
-        assert form.collect()[0][0].measured_calorific_value=="14653.8"
-        energy.setCurrentIndex(energy.findData("superheated_steam"))
-        assert form.table.item(0,11).text()=="" and not units.isEnabled()
-        assert form.table.item(0,13).flags() & Qt.ItemIsEnabled
-        energy.setCurrentIndex(energy.findData("electricity"))
-        assert not form.table.item(0,13).flags() & Qt.ItemIsEnabled
-    finally:page.close()
+        page.energy_mode.setCurrentIndex(page.energy_mode.findData("flows"))
+        page.show()
+        table = form.table
+        assert table.columnCount() == 14
+
+        def choose(row, col, value):
+            combo = table.cellWidget(row, col)
+            assert combo.findData(value) >= 0
+            combo.setCurrentIndex(combo.findData(value))
+
+        for _ in range(3):
+            form.add()
+        assert table.isColumnHidden(11) and table.isColumnHidden(13)
+        choose(0, 1, "other_fuel")
+        choose(1, 1, "superheated_steam")
+        choose(1, 9, "enthalpy")
+        choose(2, 1, "electricity")
+        choose(2, 9, "coefficient")
+        choose(2, 3, "MWh")
+        choose(2, 5, "kgce/kWh")
+        assert table.cellWidget(0, 12).currentData() == "kJ/kg"
+        assert table.cellWidget(0, 5) is None and table.cellWidget(1, 12) is None
+        assert all(not table.isColumnHidden(col) for col in (4, 5, 11, 12, 13))
+        assert table.isColumnHidden(7) and table.isColumnHidden(10)
+        assert not table.item(2, 13).flags() & Qt.ItemIsEnabled
+        choose(0, 3, "m³")
+        assert table.cellWidget(0, 12).currentData() == "kJ/m³"
+        table.item(0, 11).setText("14653.8")
+        table.item(1, 13).setText("2930.76")
+        table.item(2, 4).setText("0.2")
+        for row in range(3):
+            table.item(row, 2).setText("1")
+        flows, _ = form.collect()
+        assert flows[0].measured_calorific_value == "14653.8"
+        assert flows[1].measured_enthalpy_kj_per_kg == "2930.76"
+        assert flows[2].coefficient_unit == "kgce/kWh"
+
+        table.setCurrentCell(1, 13)
+        table.editItem(table.item(1, 13))
+        app.processEvents()
+        editor = table.findChild(QLineEdit)
+        assert editor is not None
+        editor.selectAll()
+        QTest.keyClicks(editor, "bad")
+        assert "第 2 行" in editor.accessibleDescription() and "实测热焓" in editor.accessibleDescription()
+        assert any("第 2 行" in label.text() for label in form.findChildren(QLabel))
+        QTest.keyClick(editor, Qt.Key_Return)
+        app.processEvents()
+        assert table.item(1, 13).text() == "bad"
+        with pytest.raises(CokeCalculationError, match="第 2 行.*实测热焓"):
+            form.collect()
+        assert (table.currentRow(), table.currentColumn()) == (1, 13)
+
+        choose(1, 9, "steam_table")
+        assert table.isColumnHidden(13) and table.item(1, 13).text() == ""
+        assert table.cellWidget(1, 10) is not None
+        table.cellWidget(1, 10).setCurrentIndex(1)
+        flows, _ = form.collect()
+        assert flows[1].measured_enthalpy_kj_per_kg is None
+        assert flows[1].pressure_mpa and flows[1].temperature_c
+        choose(0, 1, "dry_coke")
+        assert table.isColumnHidden(11) and table.item(0, 11).text() == ""
+        assert table.item(0, 2).text() == ""
+    finally:
+        page.close()
+
+
+def test_legacy_optional_source_projection_preserves_snapshot():
+    from dataclasses import asdict
+    from uebench.application.coke_reporting import coke_flow_report_fields, coke_flow_report_warnings
+
+    saved = asdict(aggregate_flows([fuel(source="")]))
+    label = "实测收到基低位热值（来源待补）"
+    warning = "实测收到基低位热值来源待补，请保留报告期计量依据。"
+    saved["rows"][0]["coefficient_source"] = label
+    saved["warnings"] = (*saved["warnings"], warning)
+    original = deepcopy(saved)
+    fields = coke_flow_report_fields(saved, verified_flow_reference_payload())
+    assert any(field.value == "实测收到基低位热值" for field in fields)
+    assert all("来源待补" not in field.value for field in fields)
+    assert warning not in coke_flow_report_warnings(saved) and coke_flow_report_warnings(saved)
+    assert saved == original
 
 
 def test_saved_report_retains_q_h_without_recalculation(tmp_path,monkeypatch):
