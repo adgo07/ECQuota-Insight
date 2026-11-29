@@ -2,6 +2,7 @@
 
 from datetime import date
 from pathlib import Path
+from zipfile import ZipFile
 
 from openpyxl import load_workbook
 import pytest
@@ -18,9 +19,13 @@ from uebench.infrastructure.excel import STATUS_VALIDATED
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_ID = "gb-47834-2026"
+LEGACY_MIXED_PACKAGE = ROOT / "tests/fixtures/standard-packages/2026.11-published.1.uebench"
 
 
 def _load(standard_id):
+    if standard_id == LEGACY_ID:
+        with ZipFile(LEGACY_MIXED_PACKAGE) as archive:
+            return StandardDefinition.model_validate_json(archive.read("definitions/gb-47834-2026-2026.json"))
     path = ROOT / "data" / "definitions" / f"{standard_id}.json"
     return StandardDefinition.model_validate_json(path.read_bytes())
 

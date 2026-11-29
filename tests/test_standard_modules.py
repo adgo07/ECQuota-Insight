@@ -29,7 +29,7 @@ def definition(standard_id):
 
 @pytest.mark.parametrize(("standard_id", "module_name", "mode"), [
     ("gb-30185-2025", "gb30185", "trial"),
-    ("gb-16780-2021", "gb16780", "trial"),
+    ("gb-16780-2021", "gb16780", "formal"),
     ("gb-21342-2025", "gb21342", "formal"),
 ])
 def test_only_requested_builtin_module_loads_without_desktop_or_storage(standard_id, module_name, mode):
@@ -110,7 +110,7 @@ def test_cement_trial_keeps_request_and_result_in_same_snapshot(monkeypatch):
     assert saved["result"]["rule_snapshot_sha256"] == trial.rule_revision
 
 
-def test_formal_flow_uses_coke_operations_and_blocks_both_trials(monkeypatch):
+def test_formal_flow_uses_coke_operations_and_blocks_unapproved_trials(monkeypatch):
     request, standard = sample()
     module = get_standard_module(standard.id)
     operations = module.RECORD_OPERATIONS
@@ -123,7 +123,7 @@ def test_formal_flow_uses_coke_operations_and_blocks_both_trials(monkeypatch):
     save = Mock()
     service = EvaluationService(SimpleNamespace(get_for_evaluation=resolve), SimpleNamespace(save=save))
 
-    for trial_id in ("gb-16780-2021", "gb-30185-2025"):
+    for trial_id in ("gb-21252-2023", "gb-30185-2025"):
         with pytest.raises(ValueError, match="不能用该标准形成正式评价记录"):
             service.evaluate(request.model_copy(update={"standard_id": trial_id}))
     resolve.assert_not_called()

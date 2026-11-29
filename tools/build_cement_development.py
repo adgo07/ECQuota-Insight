@@ -36,7 +36,7 @@ def main(argv=None):
         "standard_data_version": pin["data_version"], "standard_package_sha256": pin["sha256"],
         "build_time_utc": datetime.now(timezone.utc).isoformat(),
         "development_candidate": {"revision": 3, "purpose": "仅开发隔离验收",
-          "raw_sha256": hashlib.sha256((root / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json").read_bytes()).hexdigest()}}, ensure_ascii=False), encoding="utf-8")
+          "raw_sha256": hashlib.sha256((root / "data/definitions/gb-16780-2021.json").read_bytes()).hexdigest()}}, ensure_ascii=False), encoding="utf-8")
     environment = os.environ.copy()
     environment["ECQ_CEMENT_DEVELOPMENT_BUILD_INFO"] = str(evidence)
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--distpath", str(output / "portable"),

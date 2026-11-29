@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def cement_definition():
     return StandardDefinition.model_validate_json(
-        (ROOT/'standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json').read_text(encoding='utf-8'))
+        (ROOT/'data/definitions/gb-16780-2021.json').read_bytes())
 
 
 def signed_package(tmp_path, private_key, definition):

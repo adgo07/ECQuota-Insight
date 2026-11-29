@@ -59,9 +59,9 @@
 | 官方解释/勘误 | 尚未取得；若今后获得新材料需重新核对、版本化记录 |
 | 业务影响 | 高：部分外购熟料水泥综合能耗计算 |
 | 关联 Mapping | `standards/mappings/GB16780-2021/标准映射表_V1.2_修订稿.md` §17.2、§28 |
-| 关联 Rule / Calculator | 2026-11-11源码：`src/uebench/domain/gb16780.py`、唯一未发布`standards/development/GB16780-2021/gb-16780-2021-r2-candidate.json`；生产data仍为配套r1，Stage D/真实签包未完成 |
-| 关联测试 / Golden | `tests/test_gb16780_core.py`、`tests/golden/gb16780_candidates_v1.json` C02：部分外购与e_sh/E_sh重复计电陷阱；独立手算见`docs/golden/GB16780_GOLDEN_CANDIDATES_V1.md` |
-| 状态 | `RESOLVED`（仅指**内部处理决定已确认**，非官方确认，也非代码已修改） |
+| 关联 Rule / Calculator | [水泥 r3 规则](data/definitions/gb-16780-2021.json) · [水泥计算器](src/uebench/domain/gb16780.py) · [水泥应用模块](src/uebench/application/standard_modules/gb16780.py) |
+| 关联测试 / Golden | [水泥核心测试](tests/test_gb16780_core.py)和 [Golden C02](tests/golden/gb16780_candidates_v1.json)覆盖部分外购熟料的重复计电陷阱。[签包用例](tests/test_gb16780_stage_d_signed.py)在分线试算和正式评价中对照该场景。[独立手算](docs/golden/GB16780_GOLDEN_CANDIDATES_V1.md) · [Stage D 验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md) |
+| 状态 | `RESOLVED`（内部处理决定已确认，官方解释状态见上） |
 | 确认日期 | 2026-10-11 |
 
 ### ECQ-STD-GB16780-003 — 海拔与熟料配比双修正顺序未明确
@@ -75,12 +75,12 @@
 | 用户确认的软件处理决定 | **先海拔后配比**，3级阈值 `L3=94K+1.20(g-75)`；1级`L1=80+1.10(g-75)`、2级`L2=87+1.15(g-75)`；`g`为百分数数值（80代表80%） |
 | 技术解释 | 海拔主要作用于熟料能源需求，水泥熟料配比变化量独立叠加；这是经用户确认的工程软件解释 |
 | 不能冒充标准明文的内容 | 原文**未指定**这一唯一公式；`(94+1.20(g-75))K`也是数学上不同的候选，不能通过旧软件实现证明标准如此规定 |
-| 当前代码差异 | 2026-10-11核对的`data/definitions/gb-16780-2021.json` 3级仍为`[94+1.20(g-75)]K`；本次未修改JSON；Stage B/C须专项改造 |
+| 历史代码差异 | 2026-10-11 核对的 r1 定义使用 `[94+1.20(g-75)]K`。现行 r3 按已批准的 `94K+1.20(g-75)` 实现。 |
 | 官方解释 | 尚无组合公式的官方确认 |
 | 业务影响 | 高：海拔>1500m且配比≠75%的3级边界 |
 | 关联 Mapping | `standards/mappings/GB16780-2021/标准映射表_V1.2_修订稿.md` §8.1、§26.2、§28 |
-| 关联 Rule / Calculator | 2026-11-11唯一未发布r2候选与`src/uebench/domain/gb16780.py`已采用确认公式；生产data配套r1仍只读保留，正式Stage D/真实签包未完成 |
-| 关联测试 / Golden | `tests/test_gb16780_core.py`已覆盖`K=1.05,g=80`的104.70/105.00陷阱、`T−δ/T/T+δ`、K=1、g=75与实际气压链；原始独立手算见水泥Golden候选说明 |
+| 关联 Rule / Calculator | [水泥 r3 规则](data/definitions/gb-16780-2021.json) · [水泥计算器](src/uebench/domain/gb16780.py) · [水泥应用模块](src/uebench/application/standard_modules/gb16780.py) |
+| 关联测试 / Golden | [水泥核心测试](tests/test_gb16780_core.py)覆盖 `K=1.05,g=80` 的 104.70/105.00 陷阱、`T−δ/T/T+δ`、K=1、g=75 与实际气压链。[签包用例](tests/test_gb16780_stage_d_signed.py)覆盖 `K=1.0102,g=80` 的精确临界值及超限判级。[独立手算](docs/golden/GB16780_GOLDEN_CANDIDATES_V1.md) · [Stage D 验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md) |
 | 状态 | `PROVISIONAL`（**内部实现约定已确认**，标准本身仍有未获官方解释的歧义） |
 | 确认日期 | 2026-10-11 |
 

@@ -298,9 +298,8 @@ def test_library_details_and_filter_follow_the_legal_edition_boundary(desktop, m
 
 def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
     legacy_id = "gb-47834-2026"
-    # 兼容已发行签包的物理内容，产品目录按能耗限额口径展示。
-    assert len(desktop.context.standards.list_all()) == 48
-    assert desktop.context.standards.get_published(legacy_id) is not None
+    assert len(desktop.context.standards.list_all()) == 47
+    assert desktop.context.standards.get_published(legacy_id) is None
     application = desktop.context.application
     assert len(application.list_all_standards()) == 47
     assert len(application.list_library_standards()) == 65

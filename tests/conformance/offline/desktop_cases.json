@@ -1,0 +1,119 @@
+{
+  "numeric_contract_version": "v1",
+  "numeric_profile_id": "ECQUOTA_DECIMAL_FULL_VALUE_V1",
+  "cases": [
+    {
+      "standard_id": "gb-29446-2019",
+      "standard_source_sha256": "72011768d81cc35db8e53f6470fadc3b14140b61bd4f9ee3546a3e225e9cb15d",
+      "rule_revision": 3,
+      "source": "gb29446_product_golden_v1.json / gb29446-coking-grade1-exact-l1；500 × 1.00 ÷ 100",
+      "request": {
+        "standard_id": "gb-29446-2019",
+        "evaluation_date": "2026-11-29",
+        "input_mode": "DETAIL",
+        "product_id": "gb_29446-2019-coking-coal",
+        "inputs": {
+          "washing_process": {
+            "value": "跳汰、浮选联合"
+          },
+          "electricity_consumption": {
+            "value": "500",
+            "unit": "kW·h"
+          },
+          "raw_coal_input": {
+            "value": "100",
+            "unit": "t"
+          }
+        }
+      },
+      "expected": {
+        "indicator_id": "GB_29446-2019.coking-coal",
+        "actual": "5.0",
+        "unit": "kW·h/t",
+        "grade": "LEVEL_1"
+      },
+      "calculator_version": "ecquota-evaluation-engine-v1",
+      "rule_snapshot_sha256": "89800cafc32babd0b530b62e7621b030fd68b63fc3b1e23d719a982018d41b2a"
+    },
+    {
+      "standard_id": "gb-21342-2025",
+      "standard_source_sha256": "00fcc51c02c6d73d39bcab3103227fca2ee93841abce45d1576edaeba25595a0",
+      "rule_revision": 2,
+      "source": "GB 21342—2025 正式评价案例；111 kgce / 1 t",
+      "request": {
+        "standard_id": "gb-21342-2025",
+        "evaluation_date": "2026-11-29",
+        "input_mode": "DETAIL",
+        "product_id": "top-charging-coke-oven",
+        "inputs": {},
+        "coke_payload": {
+          "version": "gb21342-record-v2",
+          "assessment": {
+            "energy": {
+              "raw_coal_energy_kgce": "111",
+              "processing_energy_kgce": "0",
+              "coke_energy_kgce": "0",
+              "chemical_products_energy_kgce": "0",
+              "recovered_heat_energy_kgce": "0",
+              "dry_coke_output_t": "1",
+              "external_services_status": "included_or_not_external"
+            },
+            "oven_type": "top_charging",
+            "heating_fuel": "coke_oven_gas",
+            "dry_volatile_pct": "23",
+            "total_moisture_pct": "10",
+            "oven_age_years": "20",
+            "quenching_method": "mixed",
+            "mixed_gas_ratio": null,
+            "conventional_oven": true
+          },
+          "flows": null
+        }
+      },
+      "expected": {
+        "indicator_id": "top-charging-coke-oven.energy",
+        "actual": "111",
+        "unit": "kgce/t",
+        "grade": "LEVEL_1"
+      },
+      "calculator_version": "gb21342-assessment-parameterized-v2",
+      "rule_snapshot_sha256": "b1b0d8288be6c95b93ef2d5e77ee27b10a7da868460e154a50b599c1d7c37123"
+    },
+    {
+      "standard_id": "gb-16780-2021",
+      "standard_source_sha256": "c50768dbca219aeee201a2ef9a79093a2b8e1d384560b31de045aa2cef843a5c",
+      "rule_revision": 3,
+      "source": "GB 16780—2021 表3；29000 kWh / 1000 t",
+      "request": {
+        "standard_id": "gb-16780-2021",
+        "evaluation_date": "2026-11-29",
+        "input_mode": "DETAIL",
+        "product_id": "cement-assessment",
+        "inputs": {},
+        "cement_lines": [
+          {
+            "line_id": "L1",
+            "line_name": "粉磨线",
+            "production_mode": "purchased_clinker_grinding",
+            "inputs": {
+              "cement.production_t": {
+                "value": "1000"
+              },
+              "cement.preparation_electricity_kwh": {
+                "value": "29000"
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "indicator_id": "cement-preparation.electricity",
+        "actual": "29",
+        "unit": "kWh/t",
+        "grade": "LEVEL_2"
+      },
+      "calculator_version": "gb16780-calculator-v1",
+      "rule_snapshot_sha256": "5c1c6a879cabc2ad7da64924dc564f084ff86ead8128ad08db31c2e25b98598c"
+    }
+  ]
+}

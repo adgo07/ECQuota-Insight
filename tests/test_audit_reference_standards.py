@@ -153,7 +153,7 @@ def test_gb21342_external_energy_and_unsorted_limits_survive_as_saved(context, m
 
 
 def test_gb16780_combined_altitude_and_ratio_boundary_preserves_pr36_record(context, monkeypatch):
-    current = StandardDefinition.model_validate_json((ROOT / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json").read_bytes())
+    current = StandardDefinition.model_validate_json((ROOT / "data/definitions/gb-16780-2021.json").read_bytes())
     context.standards.install(current)
     monkeypatch.setattr(evaluation_support, "SUPPORTED_EVALUATION_STANDARD_IDS", frozenset({current.id}))
     base = ROOT / "tests/fixtures/gb16780/pr36-records"

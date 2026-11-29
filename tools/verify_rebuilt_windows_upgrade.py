@@ -26,7 +26,8 @@ HISTORICAL_INSTALLER_SHA256 = "234bb4b00c3ca3ea3d992b5ed3f5e3ee2ef9f01343680ee96
 PACKAGE_FILE = "initial-standard-package-published.uebench"
 APP_ID = "{6C4394C8-8A07-4AB3-A9D5-67B18623C3B0}"
 UNINSTALL_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_ID}_is1"
-MAIN_WINDOW_TITLES = {"单位产品能耗对标软件", "单位产品能耗限额评价软件"}
+LEGACY_MAIN_WINDOW_TITLE = "单位产品能耗对标软件"
+CANDIDATE_MAIN_WINDOW_TITLE = "单位产品能耗限额评价软件"
 
 
 def sha256(path: Path) -> str:
@@ -109,7 +110,7 @@ def registration(hive: int) -> dict[str, str] | None:
         return None
 
 
-def launch_and_close(executable: Path) -> None:
+def launch_and_close(executable: Path, expected_title: str, evidence: dict) -> None:
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     user32.EnumWindows.argtypes = [callback_type, wintypes.LPARAM]
@@ -120,6 +121,9 @@ def launch_and_close(executable: Path) -> None:
     with subprocess.Popen([executable], cwd=executable.parent) as app:
         handle = None
         visible_titles = set()
+        post_errors = set()
+        evidence.update(expected_title=expected_title, main_window_found=False, close_posts=0)
+        started_at = time.monotonic()
 
         @callback_type
         def find_window(window, _):
@@ -132,33 +136,43 @@ def launch_and_close(executable: Path) -> None:
             user32.GetWindowTextW(window, title, len(title))
             if title.value:
                 visible_titles.add(title.value)
-            if title.value not in MAIN_WINDOW_TITLES:
+            # On startup Qt can temporarily use the application name as the
+            # window title. The candidate's actual main window has its own title.
+            if title.value != expected_title:
                 return True
             handle = window
             return False
 
         try:
-            deadline = time.monotonic() + 75
+            deadline = started_at + 75
             while handle is None and time.monotonic() < deadline:
                 require(app.poll() is None, f"Installed app exited at startup: {app.returncode}")
                 user32.EnumWindows(find_window, 0)
                 if handle is None:
                     time.sleep(0.5)
             require(handle is not None, f"No installed main window: {executable}; windows: {sorted(visible_titles)}")
+            evidence["main_window_found"] = True
+            evidence["main_window_after_seconds"] = round(time.monotonic() - started_at, 3)
             # Qt may recreate the handle while restoring the window geometry.
             # Resolve the current main window on each bounded close attempt.
-            close_sent = False
             deadline = time.monotonic() + 20
             while app.poll() is None and time.monotonic() < deadline:
                 time.sleep(0.5)
                 handle = None
                 user32.EnumWindows(find_window, 0)
-                if handle is not None and user32.PostMessageW(handle, 0x0010, 0, 0):
-                    close_sent = True
-            require(close_sent and app.poll() == 0,
-                    f"Installed app did not close normally; windows: {sorted(visible_titles)}")
+                if handle is not None:
+                    if user32.PostMessageW(handle, 0x0010, 0, 0):
+                        evidence["close_posts"] += 1
+                    else:
+                        post_errors.add(ctypes.get_last_error())
+            require(evidence["close_posts"] > 0 and app.poll() == 0,
+                    f"Installed app did not close normally (exit={app.returncode}, "
+                    f"close posts={evidence['close_posts']}, Windows errors={sorted(post_errors)}, "
+                    f"windows={sorted(visible_titles)})")
         finally:
-            if app.poll() is None:
+            evidence.update(visible_titles=sorted(visible_titles), close_post_errors=sorted(post_errors),
+                            exit_code=app.poll(), elapsed_seconds=round(time.monotonic() - started_at, 3))
+            if evidence["exit_code"] is None:
                 app.terminate()
 
 
@@ -224,6 +238,7 @@ def verify_upgrade(candidate: Path, evidence: Path) -> None:
         "candidate_exe_sha256": expected_exe_hash,
         "candidate_package_sha256": expected_package_hash,
         "checkpoints": {},
+        "launches": {},
     }
     log_options = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 
@@ -251,6 +266,11 @@ def verify_upgrade(candidate: Path, evidence: Path) -> None:
         require([2, package_id] in [list(item) for item in latest["coke_rules"]],
                 "Signed candidate coke r2 is missing in the upgraded database")
 
+    def launch(stage: str, expected_title: str) -> None:
+        launch_evidence = {}
+        report["launches"][stage] = launch_evidence
+        launch_and_close(executable, expected_title, launch_evidence)
+
     try:
         legacy, legacy_python = build_legacy(root, evidence)
         old_installer = legacy / "dist" / "installer" / "UEBench-Setup-0.1.0-x64.exe"
@@ -260,7 +280,7 @@ def verify_upgrade(candidate: Path, evidence: Path) -> None:
         report["rebuilt_exe_sha256"] = sha256(executable)
         require(report["rebuilt_exe_sha256"] == sha256(legacy / "dist" / "UEBench" / "UEBench.exe"),
                 "Installed 0.1.0 executable differs from the newly built legacy payload")
-        launch_and_close(executable)
+        launch("legacy", LEGACY_MAIN_WINDOW_TITLE)
         subprocess.run([legacy_python, __file__, "--seed-legacy", legacy, data], cwd=legacy, check=True)
         old_snapshot = snapshot(database)
         require(LEGACY_PACKAGE_SHA256 in old_snapshot["installed_packages"].values(),
@@ -275,14 +295,14 @@ def verify_upgrade(candidate: Path, evidence: Path) -> None:
         require(sha256(executable) == expected_exe_hash, "Upgraded executable hash differs from candidate")
         require(sha256(install_dir / "_internal" / "uebench" / "resources" / PACKAGE_FILE)
                 == expected_package_hash, "Upgraded installation contains the wrong standard package")
-        launch_and_close(executable)
+        launch("candidate_upgrade", CANDIDATE_MAIN_WINDOW_TITLE)
         verify_retained("upgraded_and_opened")
-        launch_and_close(executable)
+        launch("candidate_reopen", CANDIDATE_MAIN_WINDOW_TITLE)
         verify_retained("reopened")
 
         run_installer(candidate, "candidate-reinstall")
         entry = installed_version(info["product_version"])
-        launch_and_close(executable)
+        launch("candidate_reinstall", CANDIDATE_MAIN_WINDOW_TITLE)
         verify_retained("same_version_reinstalled")
 
         uninstaller = Path(entry["UninstallString"].strip('"')).resolve()

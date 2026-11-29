@@ -59,7 +59,6 @@ packages = ["src/uebench"]
 "data/definitions/gb-40877-2021.json" = "uebench/resources/quota_previews/gb-40877-2021.json"
 "data/definitions/gb-40878-2021.json" = "uebench/resources/quota_previews/gb-40878-2021.json"
 "data/definitions/gb-45246-2025.json" = "uebench/resources/quota_previews/gb-45246-2025.json"
-"standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json" = "uebench/resources/cement_trial/gb-16780-2021-r3-candidate.json"
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"

@@ -84,8 +84,8 @@ def build_manifest(scope_root: Path, *, generated_at: str | None = None) -> dict
     delivery = _read_json(DELIVERY_SCOPE)
     bundled = delivery.get("bundled_definition_ids")
     formal = delivery.get("formal_evaluation_standard_ids")
-    if not isinstance(bundled, list) or len(bundled) != 48 or len(set(bundled)) != 48:
-        raise DevelopmentLibraryError("随包范围必须是明确的48项")
+    if not isinstance(bundled, list) or not bundled or len(set(bundled)) != len(bundled):
+        raise DevelopmentLibraryError("随包范围必须明确列举且无重复")
     if (not isinstance(formal, list) or not formal
             or len(formal) != len(set(formal)) or not set(formal) <= set(bundled)):
         raise DevelopmentLibraryError("正式评价范围须是明确、无重复的随包定义子集")

@@ -58,18 +58,16 @@ PUBLISHED_PACKAGE = (
     ROOT / "release" / "standard-packages" / "initial-standard-package-published.uebench"
 )
 
-#: 已安装、但**不在**正式评价范围内的真实标准（水泥单位产品能耗限额）。
-UNSUPPORTED_ID = "gb-16780-2021"
-UNSUPPORTED_PRODUCT_ID = "cement"
+#: 已安装且可预览的范围外标准（建筑卫生陶瓷和耐磨氧化铝球）。
+UNSUPPORTED_ID = "gb-21252-2023"
+UNSUPPORTED_PRODUCT_ID = "gb_21252-2023-ceramic-tile-abs-le-0-2"
 UNSUPPORTED_INPUTS = {
-    "actual.cement_comprehensive_energy": ("75", "kgce/t"),
-    "cement.clinker_ratio_pct": ("75", "%"),
-    "site.altitude_m": ("1000", "m"),
-    "site.pressure_pa": ("90000", "Pa"),
+    "actual.ceramic-tile-abs-le-0.2": ("4.5", "kgce/m²"),
+    "condition.thickness_factor": ("1", "1"),
 }
-UNSUPPORTED_EXPECTED_ACTUAL = Decimal("75")
+UNSUPPORTED_EXPECTED_ACTUAL = Decimal("4.5")
 
-#: 范围内唯一标准。Direct 输入 2.0 kW·h/t 落在动力煤 1 级。
+#: 范围内代表标准。Direct 输入 2.0 kW·h/t 落在动力煤 1 级。
 SUPPORTED_ID = "gb-29446-2019"
 SUPPORTED_PRODUCT_ID = "gb_29446-2019-power-coal"
 SUPPORTED_INPUTS = {
@@ -167,10 +165,10 @@ def test_published_package_really_installs_one_in_scope_and_one_out_of_scope_sta
     assert unsupported.publication_status.value == "published"
     assert supported.publication_status.value == "published"
 
-    # 这正是缺陷的形态：两个都已发布、都已安装，但水泥仍在软件正式评价范围外。
+    # 两者均已发布并安装，正式支持由应用注册表决定。
     assert supports_formal_evaluation(UNSUPPORTED_ID) is False
     assert supports_formal_evaluation(SUPPORTED_ID) is True
-    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({SUPPORTED_ID, "gb-21342-2025"})
+    assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({SUPPORTED_ID, "gb-21342-2025", "gb-16780-2021"})
     assert UNSUPPORTED_ID not in SUPPORTED_EVALUATION_STANDARD_IDS
 
 
@@ -223,7 +221,7 @@ def test_direct_evaluation_service_refuses_without_any_ui(context) -> None:
 def test_every_installed_standard_outside_the_registry_is_refused(context) -> None:
     """穷举真实标准包里**每一个**范围外已安装标准，逐个断言拒绝。
 
-    这条才是缺陷的完整形态：不是“gb-16780-2021 恰好被挡住”，而是“除注册表中明确登记的标准
+    这条才是缺陷的完整形态：不是“单一标准恰好被挡住”，而是“除注册表中明确登记的标准
     之外，任何已安装标准都拿不到正式记录”。输入与产品故意全部照搬一个合法请求，这样
     唯一可能解释拒绝的就只有范围本身。
     """
@@ -372,15 +370,16 @@ no_qt("create_context")
 context.application.install_package(package)
 no_qt("install_package")
 
-assert context.application.get_published_standard("gb-16780-2021") is not None
+assert context.application.get_published_standard("gb-21252-2023") is not None
 no_qt("get_published_standard")
 
 request = EvaluationRequest(
     evaluation_date=date(2026, 9, 26),
-    standard_id="gb-16780-2021",
-    product_id="cement",
+    standard_id="gb-21252-2023",
+    product_id="gb_21252-2023-ceramic-tile-abs-le-0-2",
     input_mode=InputMode.DIRECT,
-    inputs={"actual.cement_comprehensive_energy": InputValue(value="75", unit="kgce/t")},
+    inputs={"actual.ceramic-tile-abs-le-0.2": InputValue(value="4.5", unit="kgce/m²"),
+            "condition.thickness_factor": InputValue(value="1", unit="1")},
 )
 try:
     context.application.evaluate(request)

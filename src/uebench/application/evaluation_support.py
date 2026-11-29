@@ -2,7 +2,7 @@
 
 A standard that is *installed in the library* is not the same thing as a standard
 whose evaluation the software *formally supports*.  For the 0.2.0 Windows desktop
-release candidate scope includes GB 29446-2019 and GB 21342-2025.
+release candidate scope includes GB 29446-2019, GB 21342-2025 and GB 16780-2021.
 
 The library presents installed standards within the energy quota product scope.
 Formal evaluation is available for the approved standards listed below.
@@ -34,7 +34,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from uebench.domain.models import StandardDefinition
+from uebench.domain.models import CEMENT_STANDARD_ID, StandardDefinition
 
 from .product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 
@@ -52,7 +52,7 @@ __all__ = [
 
 
 #: Canonical ids of the standards this software formally supports evaluating.
-SUPPORTED_EVALUATION_STANDARD_IDS: frozenset[str] = frozenset({"gb-29446-2019", "gb-21342-2025"})
+SUPPORTED_EVALUATION_STANDARD_IDS: frozenset[str] = frozenset({"gb-29446-2019", "gb-21342-2025", CEMENT_STANDARD_ID})
 
 
 #: User-facing Chinese labels.  They are constants, not computed strings, so the
@@ -117,10 +117,14 @@ def supports_formal_evaluation(standard_id: str | StandardDefinition) -> bool:
     answer requires an approved ID in the product scope. The definition's
     ``publication_status`` is deliberately ignored.
     """
-    return (
-        _standard_id_of(standard_id) in (SUPPORTED_EVALUATION_STANDARD_IDS | _DEVELOPMENT_EVALUATION_IDS.get())
-        and is_in_product_scope(standard_id)
-    )
+    identity = _standard_id_of(standard_id)
+    if identity not in (SUPPORTED_EVALUATION_STANDARD_IDS | _DEVELOPMENT_EVALUATION_IDS.get()):
+        return False
+    if isinstance(standard_id, StandardDefinition) and identity == CEMENT_STANDARD_ID:
+        from .gb16780 import approved_rule_adopted
+
+        return is_in_product_scope(standard_id) and approved_rule_adopted(standard_id)
+    return is_in_product_scope(standard_id)
 
 
 def evaluation_support_label(standard_id: str | StandardDefinition) -> str:
@@ -150,10 +154,12 @@ def standard_confirmation_message(standard_id: str | StandardDefinition) -> str:
     mapping_part = f"业务映射已确认（{mapping.version}，{mapping.approved_on}）。"
     if _standard_id_of(standard_id) == "gb-21342-2025":
         return mapping_part + "配套规则提供顶装和捣固常规焦炉的能耗计算与最高等级判定。"
+    if _standard_id_of(standard_id) == CEMENT_STANDARD_ID:
+        if supports_formal_evaluation(standard_id):
+            return mapping_part + "配套规则提供水泥分线试算与正式评价。"
+        return mapping_part + "请安装采用冻结映射 V1.2 的完整配套版本，以进行水泥分线试算和评价。"
     if supports_formal_evaluation(standard_id):
         return mapping_part + "当前已实现的业务核算能力已通过验收；软件交付与环境验收尚未全部完成。"
-    if _standard_id_of(standard_id) == "gb-16780-2021":
-        return mapping_part + "可按冻结映射分线试算熟料、水泥和制备工段指标。正式评价尚待验收。"
     return mapping_part + "软件接入及验收待完成。产品/工序、指标、单位及限值明细暂不展示。"
 
 

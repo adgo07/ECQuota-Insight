@@ -26,5 +26,5 @@ def test_scope_is_exactly_user_confirmed_47() -> None:
     definitions = [item for item in definitions if item.number in set(scope["standards"])]
     assert set(scope["standards"]) == EXPECTED_47
     assert {item["number"] for item in catalog["standards"]} == EXPECTED_47
-    assert {item.number for item in definitions} == EXPECTED_47
+    assert {item.number for item in definitions} == EXPECTED_47 - {"GB 47834-2026"}
     assert len(catalog["standards"]) == 47

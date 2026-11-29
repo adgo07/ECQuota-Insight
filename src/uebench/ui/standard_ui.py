@@ -1,9 +1,11 @@
 """桌面标准适配注册。正式评价资格由应用层批准范围决定。"""
 
 from uebench.application.industry_benchmark import STANDARDS
+from uebench.application.gb29446 import GB29446_STANDARD_ID
 from uebench.application.standard_modules import GB16780_STANDARD_ID, GB21342_STANDARD_ID, GB30185_STANDARD_ID
 
 from .cement_desktop import DESKTOP_ADAPTER as CEMENT_ADAPTER
+from .coal_desktop import DESKTOP_ADAPTER as COAL_ADAPTER
 from .coke_desktop import DESKTOP_ADAPTER as COKE_ADAPTER
 from .industry_benchmark import IndustryDialog
 from .standard_editors import DesktopStandardAdapter, StandardRequirements
@@ -15,6 +17,7 @@ def industry_requirements(_standard):
 
 _INDUSTRY_ADAPTER = DesktopStandardAdapter(trial_dialog=IndustryDialog, requirements=industry_requirements)
 _ADAPTERS = {
+    GB29446_STANDARD_ID: COAL_ADAPTER,
     GB30185_STANDARD_ID: _INDUSTRY_ADAPTER,
     GB16780_STANDARD_ID: CEMENT_ADAPTER,
     GB21342_STANDARD_ID: COKE_ADAPTER,

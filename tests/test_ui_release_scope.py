@@ -194,7 +194,7 @@ def test_new_evaluation_combo_offers_exactly_the_formally_supported_standards(wi
     assert len(library_ids) > 3, "标准库应远多于正式评价范围内的标准"
 
     offered = {window.eval_standard.itemData(index) for index in range(window.eval_standard.count())}
-    assert offered == set(SUPPORTED_EVALUATION_STANDARD_IDS) == {GB29446_ID, "gb-21342-2025"}
+    assert offered == set(SUPPORTED_EVALUATION_STANDARD_IDS) == {GB29446_ID, "gb-21342-2025", "gb-16780-2021"}
     assert window.eval_standard.currentData() == GB29446_ID
     assert window.eval_support_label.text() == "正式支持"
 
@@ -212,9 +212,10 @@ def test_unsupported_standard_cannot_reach_formal_evaluation(window) -> None:
 
 
 def test_home_page_affords_formal_evaluation_only_from_the_registry(window) -> None:
-    assert window.home_formal_scope_count.text() == "2 项"
+    assert window.home_formal_scope_count.text() == "3 项"
     assert "GB 29446-2019" in window.home_scope_label.text()
     assert "GB 21342-2025" in window.home_scope_label.text()
+    assert "GB 16780-2021" in window.home_scope_label.text()
     assert window.home_start_evaluation.isEnabled()
     window.home_start_evaluation.click()
     assert window.navigation.currentRow() == 2
@@ -335,10 +336,11 @@ def test_library_confirmation_and_limits_follow_selected_standard(window) -> Non
     window.standard_table.selectRow(_library_row(window, cement_id))
     assert "V1.2 已批准版" in window.standard_confirmation_label.text()
     assert "分线试算" in window.standard_confirmation_label.text()
-    assert "正式评价尚待验收" in window.standard_confirmation_label.text()
-    assert window.standard_indicator_table.rowCount() == 0
-    assert window.standard_indicator_table.isHidden()
-    assert not window.standard_evaluate_button.isEnabled()
+    assert "正式评价" in window.standard_confirmation_label.text()
+    assert window.standard_indicator_table.rowCount() > 0
+    assert not window.standard_indicator_table.isHidden()
+    assert window.standard_evaluate_button.isEnabled()
+    assert not window.industry_button.isHidden()
 
     window.standard_table.selectRow(_library_row(window, "gb-00001-2026"))
     assert "业务映射待整理确认" in window.standard_confirmation_label.text()

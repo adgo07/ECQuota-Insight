@@ -8,6 +8,7 @@ import pytest
 
 from uebench.domain.engine import EvaluationEngine, EvaluationValidationError
 from uebench.domain.models import (
+    CEMENT_STANDARD_ID,
     DataType,
     EnergyLine,
     EvaluationRequest,
@@ -18,6 +19,9 @@ from uebench.domain.models import (
     PublicationStatus,
     StandardDefinition,
 )
+
+
+from .test_gb16780_core import GOLDEN, golden_request
 
 
 DATA_ROOT = Path(__file__).resolve().parents[1] / "data" / "definitions"
@@ -34,7 +38,6 @@ FIRST_BATCH_NUMBERS = {
 DEFAULTS = {
     "site.altitude_m": "0",
     "site.pressure_pa": "101325",
-    "cement.clinker_ratio_pct": "75",
     "coke.heating_fuel": "焦炉煤气",
     "coke.mixed_gas_ratio": "0",
     "coke.dry_volatile_pct": "25",
@@ -101,19 +104,27 @@ def expected_grade(actual: Decimal, thresholds: dict[str, Decimal]) -> Grade:
     return Grade.NOT_QUALIFIED
 
 
-# 生产水泥仍为已签名r1工程基线；未发布r2的DETAIL边界另由test_gb16780_core覆盖。
 @pytest.mark.parametrize("standard", load_first_batch(), ids=lambda item: item.number)
 def test_every_first_batch_indicator_has_sources_and_boundary_grading(standard: StandardDefinition) -> None:
     engine = EvaluationEngine()
     for product in standard.products:
+        for indicator in product.indicators:
+            assert indicator.source_references
+            assert all(reference.page >= 1 and reference.clause for reference in indicator.source_references)
+        if standard.id == CEMENT_STANDARD_ID:
+            # 水泥采用明细金标，各等级全精度临界值由水泥专项测试覆盖。
+            result = engine.evaluate(standard, golden_request())
+            assert {item.indicator_id: (item.actual_value, item.grade.value) for item in result.results} == {
+                indicator_id: (Decimal(expected["actual"]), expected["grade"])
+                for indicator_id, expected in GOLDEN["expected_results"].items()
+            }
+            continue
         seed_request = direct_request(standard, product.id)
         seed_result = engine.evaluate(standard, seed_request)
         by_id = {result.indicator_id: result for result in seed_result.results}
         for indicator in product.indicators:
             seed = by_id[indicator.id]
             assert seed.grade is not Grade.INCOMPLETE, (standard.number, product.id, indicator.id, seed.warnings)
-            assert indicator.source_references
-            assert all(reference.page >= 1 and reference.clause for reference in indicator.source_references)
             limits = seed.corrected_thresholds
             probes = [limits["LEVEL_1"], limits["LEVEL_3"], limits["LEVEL_3"] + Decimal("0.01")]
             if "LEVEL_2" in limits:

@@ -59,13 +59,16 @@ def write_cement_report(view, path):
             row = output.add_row()
             for cell, value in zip(row.cells, values, strict=True):
                 _text(cell.paragraphs[0], value)
-        for row in output.rows:
+        has_data_rows = len(output.rows) > 1
+        for index, row in enumerate(output.rows):
             row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
             for cell, width in zip(row.cells, widths, strict=True):
                 cell.width = Cm(width)
                 cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
                 for paragraph in cell.paragraphs:
-                    paragraph.paragraph_format.keep_with_next = False
+                    paragraph.paragraph_format.keep_with_next = (
+                        not is_coke_report and has_data_rows and index == 0
+                    )
                     paragraph.paragraph_format.space_after = cell_paragraph_spacing
                     paragraph.paragraph_format.space_before = cell_paragraph_spacing
         borders = OxmlElement("w:tblBorders")
@@ -83,7 +86,9 @@ def write_cement_report(view, path):
     table(("项目", "保存时信息"), ((f.label, f"{f.value} {f.unit}".strip()) for f in view.information), (4.5, 12.7))
     for line in view.lines:
         document.add_heading(line.name, level=1)
-        document.add_paragraph("生产模式：" + line.mode)
+        mode = document.add_paragraph("生产模式：" + line.mode)
+        if not is_coke_report:
+            mode.paragraph_format.keep_with_next = True
         table(("指标", "实际值", "等级", "基准上限\n1 / 2 / 3级", "有效上限\n1 / 2 / 3级"),
               ((m.name, f"{m.actual} {m.unit}", m.grade,
                 " / ".join(f.value for f in m.base_thresholds) or "—",

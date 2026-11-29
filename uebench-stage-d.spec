@@ -25,7 +25,7 @@ datas = [
     (str(project_root / STANDARD_PACKAGE_RELATIVE_PATH), "uebench/resources"),
 ]
 
-datas.append((str(project_root / "standards/development/GB16780-2021/gb-16780-2021-r3-candidate.json"), "uebench/resources"))
+datas.append((str(project_root / "data/definitions/gb-16780-2021.json"), "uebench/resources"))
 
 identity = Path(os.environ["ECQ_CEMENT_DEVELOPMENT_BUILD_INFO"])
 if not identity.is_file():

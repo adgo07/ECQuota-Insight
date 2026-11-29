@@ -15,7 +15,8 @@ History, compressed:
 The signed 2026.10-published.4 fixture is the exact package from Git commit
 ``a230f806ec4fcfd384a25bb7bea239a9c38623f3`` (SHA256 below). It is
 reference-only test evidence, never an installer or release input. Version 2026.10-published.5 changed GB29446 r2 to r3.
-The current package changes GB21342 r1 to r2.
+The archived 2026.11-published.1 package changed GB21342 r1 to r2. The current
+package removes the retired equipment definition and adopts GB16780 r3.
 """
 
 from __future__ import annotations
@@ -43,7 +44,8 @@ PIN = PACKAGE_DIR / "PIN.json"
 GHOST = "signature.ed25519"
 STRUCTURAL = {"manifest.json", GHOST}
 TARGET = "gb-29446-2019"
-PINNED_SHA256 = "f649e085941b41e3c942c37038ab41d582797cf0473d49a26c860b1b9d609b2f"
+PRE_CLEANUP = REVISION_PARENT.with_name("2026.11-published.1.uebench")
+PRE_CLEANUP_SHA256 = "f649e085941b41e3c942c37038ab41d582797cf0473d49a26c860b1b9d609b2f"
 REVISION_PARENT_SHA256 = "023d5caf81dd6ba1ce41a5b5d8a59676db20dd98db510b6c4329600aa47e77ff"
 COKE_PARENT = REVISION_PARENT.with_name("2026.10-published.5.uebench")
 COKE_PARENT_SHA256 = "9547e8214124cd76e999c2949dcdcf45738282a56cc0d725df08cea2a49fa2b5"
@@ -158,7 +160,6 @@ def test_pinned_package_matches_pin_json() -> None:
     assert PINNED.is_file(), "缺少固定的标准包 release input"
     assert PINNED.stat().st_size == record["size"], "标准包大小与 PIN.json 不一致"
     assert sha256_of(PINNED) == record["sha256"], "标准包 SHA256 与 PIN.json 不一致"
-    assert record["sha256"] == PINNED_SHA256
     manifest = read_manifest(PINNED)
     assert manifest["data_version"] == record["data_version"]
     assert manifest["package_id"] == record["package_id"]
@@ -179,8 +180,14 @@ def test_pinned_package_contains_no_standard_source_members() -> None:
     )
     assert [name for name in names if name.lower().endswith(".pdf")] == []
     assert [entry for entry in manifest["files"] if entry["kind"] == "source"] == []
-    assert manifest["standard_count"] == 48
-    assert manifest["rule_count"] == 765
+    definitions = definitions_of(PINNED)
+    assert len(definitions) == manifest["standard_count"]
+    assert all(key[0] != "gb-47834-2026" for key in definitions)
+    assert manifest["rule_count"] == sum(
+        len(product["indicators"])
+        for _, payload in definitions.values()
+        for product in json.loads(payload)["products"]
+    )
 
 
 def test_pinned_package_gb29446_is_revision_3_with_coal_type() -> None:
@@ -229,8 +236,9 @@ def _parent_or_skip() -> Path:
 def test_revision_parent_is_the_signed_git_baseline() -> None:
     record = pin()
     assert sha256_of(REVISION_PARENT) == REVISION_PARENT_SHA256
-    assert sha256_of(COKE_PARENT) == record["parent_baseline"]["sha256"] == COKE_PARENT_SHA256
-    assert COKE_PARENT.stat().st_size == record["parent_baseline"]["size"]
+    assert sha256_of(COKE_PARENT) == COKE_PARENT_SHA256
+    assert sha256_of(PRE_CLEANUP) == record["parent_baseline"]["sha256"] == PRE_CLEANUP_SHA256
+    assert PRE_CLEANUP.stat().st_size == record["parent_baseline"]["size"]
     assert read_manifest(REVISION_PARENT)["data_version"] == "2026.10-published.4"
 
 
@@ -319,13 +327,83 @@ def test_predecessor_changes_only_gb29446_definition() -> None:
     assert read_manifest(COKE_PARENT)["data_version"] == "2026.10-published.5"
 
 
-def test_pinned_revision_changes_only_coke_and_keeps_signature():
+def test_archived_revision_changes_only_coke_and_keeps_signature():
     from tools.build_gb29446_package_revision import verify_revision_package
 
-    report = verify_revision_package(COKE_PARENT, PINNED, target_standard_id="gb-21342-2025")
+    report = verify_revision_package(COKE_PARENT, PRE_CLEANUP, target_standard_id="gb-21342-2025")
     assert report["valid"], report["problems"]
     assert report["target_rule_revision"] == 2
     assert report["candidate_data_version"] == "2026.11-published.1"
+
+
+def test_current_signed_package_changes_only_equipment_and_cement():
+    from uebench.domain.gb16780 import adopted
+    from uebench.domain.models import StandardDefinition
+
+    old = content_members(PRE_CLEANUP)
+    new = content_members(PINNED)
+    assert old.keys() - new.keys() == {
+        "definitions/gb-47834-2026-2026.json", "definitions/gb-16780-2021-2021.json",
+    }
+    cement_member = "definitions/gb-16780-2021-2021-r3.json"
+    assert new.keys() - old.keys() == {cement_member}
+    assert all(new[name] == old[name] for name in new.keys() & old.keys())
+    assert adopted(StandardDefinition.model_validate_json(new[cement_member]))
+
+
+@pytest.mark.parametrize("upgrade", [False, True], ids=["fresh", "upgrade"])
+def test_pinned_cement_r3_installs_and_preserves_legacy_cement_records(tmp_path, upgrade):
+    from uebench.bootstrap import create_context
+    from uebench.domain.engine import EvaluationEngine
+    from uebench.domain.gb16780 import adopted
+    from uebench.domain.models import EvaluationRequest, InputMode, InputValue
+    from uebench.infrastructure.database import EvaluationRow
+
+    key = ROOT / "src/uebench/resources/update_public_key.pem"
+    context = create_context(tmp_path / "appdata", public_key_path=key)
+    application = context.application
+
+    def saved_payloads(record_id):
+        with context.database.session() as session:
+            row = session.get(EvaluationRow, record_id)
+            return row.request_json, row.result_json, row.rule_snapshot_json
+
+    try:
+        if upgrade:
+            application.install_package(PRE_CLEANUP)
+            previous = context.standards.get_published("gb-16780-2021")
+            assert previous.rule_revision == 1
+            request = EvaluationRequest(
+                standard_id=previous.id, product_id="cement", evaluation_date="2026-11-11",
+                input_mode=InputMode.DIRECT, inputs={
+                    "site.altitude_m": InputValue(value="2000", unit="m"),
+                    "site.pressure_pa": InputValue(value="80000", unit="Pa"),
+                    "cement.clinker_ratio_pct": InputValue(value="76", unit="%"),
+                    "actual.cement_comprehensive_energy": InputValue(value="94", unit="kgce/t"),
+                },
+            )
+            result = EvaluationEngine().evaluate(previous, request)
+            assert result.results[0].actual_value == 94
+            context.evaluations.save(request, result, previous)
+            archived_row = saved_payloads(result.evaluation_id)
+
+        outcome = application.reconcile_standard_library(PACKAGE_DIR)
+        assert outcome.executed
+        assert outcome.standards_installed == pin()["standard_count"]
+        assert Path(outcome.backup_path).is_file()
+        assert application.standard_library_version() == pin()["data_version"]
+        assert adopted(context.standards.get_published("gb-16780-2021"))
+        assert application.get_published_standard("gb-47834-2026") is None
+        assert all(d.id != "gb-47834-2026" for d in application.list_library_standards())
+        assert (context.standards.get_published("gb-47834-2026") is not None) is upgrade
+        assert not list(context.paths.root.rglob("*.pdf"))
+        if upgrade:
+            readback = application.get_evaluation(result.evaluation_id)
+            assert readback[2].rule_revision == 1
+            assert readback[1].rule_snapshot_sha256 == result.rule_snapshot_sha256
+            assert saved_payloads(result.evaluation_id) == archived_row
+    finally:
+        context.database.dispose()
 
 
 def test_pinned_data_version_sorts_after_the_retired_one() -> None:
