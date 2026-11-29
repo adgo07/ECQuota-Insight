@@ -996,6 +996,9 @@ class WorkbookImportService:
             )
             return None, meta_values, evaluation_date
 
+        if not is_in_product_scope(standard):
+            issues.append(ImportIssue(severity="error", sheet="工作簿", cell="-", message=OUTSIDE_SCOPE_MESSAGE))
+            return None, meta_values, evaluation_date
         self._check_meta_against_standard(meta_values, standard, issues)
         if _has_error(issues):
             return None, meta_values, evaluation_date

@@ -121,7 +121,8 @@ class IndustryDialog(QDialog):
         self.confirm.setEnabled(self.product.currentData() is not None)
         adapter = adapter_for(self.standard.id)
         group = self.product.currentData()
-        shared_keys = set(adapter.shared_fields(self.standard.id, group))
+        shared_fields = getattr(adapter, "shared_fields", None)
+        shared_keys = set(shared_fields(self.standard.id, group)) if shared_fields and group is not None else set()
         shared_form = QFormLayout()
         layout.addLayout(shared_form)
         shared_inputs = {}
@@ -212,6 +213,7 @@ class IndustryDialog(QDialog):
         if path:
             try:
                 record = IndustrySnapshot.model_validate_json(Path(path).read_bytes())
+                record.require_product_scope()
                 ResultDialog(record, self.writer, self).exec()
             except (ValueError, OSError) as exc:
                 QMessageBox.warning(self, "无法读取试算记录", str(exc))
@@ -270,5 +272,5 @@ class ResultDialog(QDialog):
         if path:
             try:
                 self.writer.write_industry(self.record, Path(path))
-            except OSError as exc:
+            except (ValueError, OSError) as exc:
                 QMessageBox.warning(self, "导出失败", str(exc))

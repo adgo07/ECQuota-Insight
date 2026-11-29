@@ -12,7 +12,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from uebench.application import remaining_standards
-from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
+from uebench.application.product_scope import (
+    OUTSIDE_SCOPE_MESSAGE, is_in_product_scope, is_trial_identity_in_product_scope,
+)
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
 from uebench.domain.nx15.reporting_period import date_range
@@ -137,6 +139,17 @@ class IndustrySnapshot(BaseModel):
     group_key: str | None = None
     period_note: str = ""
     results: list[MetricSnapshot] = Field(min_length=1)
+
+    def require_product_scope(self) -> None:
+        """按保存的标准身份校验范围，旧试算简称仍按原文显示。"""
+        from .standard_modules import GB16780_STANDARD_ID
+
+        registered = self.standard_id in STANDARDS or self.standard_id == GB16780_STANDARD_ID
+        if not registered or not is_trial_identity_in_product_scope(
+            self.standard_id, self.standard_number, self.title,
+            legacy_title=self.format_version in {"uebench.industry.1", "uebench.industry.2"},
+        ):
+            raise ValueError(OUTSIDE_SCOPE_MESSAGE)
 
 
 def context_fields(adapter, standard_id, row_key):

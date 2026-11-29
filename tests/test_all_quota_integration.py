@@ -314,4 +314,26 @@ def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
 
     desktop.standard_search.setText("GB 47835-2026")
     assert desktop.standard_table.rowCount() == 1
-    assert desktop.standard_table.item(0, 0).text() == "GB 47835-2026"
+    first = desktop.standard_table.item(0, 0)
+    assert first.text() == "GB 47835-2026"
+    QTest.mouseClick(desktop.standard_table.viewport(), Qt.MouseButton.LeftButton,
+                     pos=desktop.standard_table.visualItemRect(first).center())
+
+    def check_silicon_trial(dialog):
+        key = "single-crystal-wafer"
+        _set_choice(dialog.product, key)
+        _, _, use_detail, detail = dialog.editors[key]
+        use_detail.setChecked(True)
+        for name, value in {"energy": "17700", "whole_2": "1", "bar_half_2": "1",
+                            "edge_half_4": "1", "other": "0.372"}.items():
+            detail[name].setText(value)
+        dialog.confirm.setChecked(True)
+
+        def verify(result):
+            item = result.record.results[0]
+            assert item.input_mode == "detail"
+            assert Decimal(item.actual) == Decimal("5900") and item.grade == "1级"
+
+        _interact_with_modal(_button(dialog, "计算并查看结果"), ResultDialog, verify)
+
+    _interact_with_modal(desktop.industry_button, IndustryDialog, check_silicon_trial)

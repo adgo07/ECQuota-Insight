@@ -784,6 +784,22 @@ def test_prepare_keeps_batch_retryable(ctx, tmp_path):
     assert status == "validated"
 
 
+def test_dedicated_workbook_rejects_out_of_scope_resolved_definition(ctx, tmp_path, monkeypatch):
+    path = fill(make_template(ctx, tmp_path))
+    original = validate(ctx, path)
+    assert original.valid, original.issues
+    standard = ctx.standards.get_published(STANDARD_ID)
+    excluded = standard.model_copy(update={"title": "设备能效等级"})
+    monkeypatch.setattr(ctx.standards, "get_for_evaluation", lambda *_: excluded)
+
+    report = validate(ctx, path)
+    assert not report.valid
+    assert any("不属于单位产品能耗限额" in issue.message for issue in report.issues)
+    with pytest.raises(ValueError, match="标准/规则修订"):
+        ctx.import_service.prepare(original.import_id)
+    assert ctx.application.count_evaluations() == 0
+
+
 def test_submit_rejects_template_when_rule_revision_changed(ctx, tmp_path):
     """A rule revision installed after validation must not be applied silently.
 
