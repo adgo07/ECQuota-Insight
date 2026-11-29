@@ -2,13 +2,14 @@
 
 from decimal import Decimal, DecimalException, localcontext
 
+from uebench.domain import gb30185
 from uebench.domain.models import parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 
 GLASS = "gb-29450-2012"
 FRICTION = "gb-30182-2013"
-ALUMINUM = "gb-30185-2025"
+ALUMINUM = gb30185.STANDARD_ID
 PAPER = "gb-31825-2024"
 SUGAR = "gb-32044-2015"
 BEER = "gb-32047-2025"
@@ -132,6 +133,8 @@ def _product(row_key):
 
 
 def fields(standard_id, row_key):
+    if standard_id == ALUMINUM:
+        return gb30185.fields(standard_id, row_key)
     key = _product(row_key)
     if standard_id == GLASS:
         if key.startswith("tank-"):
@@ -151,8 +154,6 @@ def fields(standard_id, row_key):
             ("gas_heat", "气耗量乘同基准低位热值后的总热量（kJ，无则填0）"),
             _ELECTRICITY, _MASS,
         ]
-    if standard_id == ALUMINUM:
-        return [_ENERGY, ("output", "该生产线合格产品实际面积（m²）")]
     if standard_id == PAPER:
         if key.startswith("pulp-"):
             alkali = [] if key in _WASTE_PULP else [
@@ -288,6 +289,8 @@ def _matching_series(amounts, concentrations):
 
 
 def calculate(standard_id, row_key, data):
+    if standard_id == ALUMINUM:
+        return gb30185.calculate(standard_id, row_key, data)
     input_fields = fields(standard_id, row_key)
     if not input_fields:
         raise ValueError("所选产品没有明细核算")
@@ -302,8 +305,6 @@ def calculate(standard_id, row_key, data):
                 return _divide(1000 * (values["energy"] - values["export"]), _glass_output(key, values))
             if standard_id == FRICTION:
                 return _friction_value(key, values)
-            if standard_id == ALUMINUM:
-                return _divide(values["energy"], values["output"] / 10000)
             if standard_id == PAPER:
                 return _paper_value(key, values)
             if standard_id == SUGAR:

@@ -95,7 +95,7 @@ def _smoke(root):
         try:
             if not window.open_evaluation_for_standard(STANDARD_ID):
                 raise ValueError("主应用焦炭入口不可用")
-            form = window.coke_form
+            form = window.evaluation_editor(STANDARD_ID).form
             for key, value in {"object_name":"合成焦炭开发验收对象", "period":"2026年10月 合成数据", "raw_coal_energy_kgce":"111",
                 "processing_energy_kgce":"0", "coke_energy_kgce":"0", "chemical_products_energy_kgce":"0",
                 "recovered_heat_energy_kgce":"0", "dry_coke_output_t":"1", "dry_volatile_pct":"23", "total_moisture_pct":"10", "oven_age_years":"20"}.items():

@@ -468,6 +468,23 @@ def test_historical_r1_still_uses_its_saved_legacy_algorithm():
     assert old.rule_revision == 1 and ADOPTION_MARKER not in old.corrections
 
 
+@pytest.mark.parametrize("field", ["cement_lines", "cement_shared_energy"])
+@pytest.mark.parametrize("definition,message", [
+    ("tests/fixtures/gb16780/r1_legacy.json", "规则版本或映射采用身份不匹配"),
+    ("data/definitions/gb-29446-2019.json", "水泥专用明细不能用于其他标准"),
+])
+def test_specialized_payload_stays_blocked_before_generic_evaluation(field, definition, message):
+    standard = StandardDefinition.model_validate_json((ROOT / definition).read_bytes())
+    detail = multi_request()
+    request = EvaluationRequest(
+        evaluation_date=detail.evaluation_date, standard_id=standard.id,
+        product_id=standard.products[0].id, input_mode=InputMode.DETAIL, inputs={},
+    )
+    getattr(request, field).extend(getattr(detail, field))
+    with pytest.raises(EvaluationValidationError, match=message):
+        evaluate(standard, request)
+
+
 def test_direct_and_generic_totals_cannot_bypass_detail(standard):
     request = golden_request()
     request.input_mode = InputMode.DIRECT

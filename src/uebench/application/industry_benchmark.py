@@ -29,8 +29,17 @@ STANDARDS = BATCH_ONE | BATCH_TWO | remaining_standards.STANDARDS
 
 
 def load_rules(standard: StandardDefinition):
+    from .standard_modules import get_standard_module
+
+    operation = getattr(get_standard_module(standard.id), "load_trial_rules", None)
+    if operation is not None:
+        return operation(standard)
     if standard.id not in STANDARDS:
         raise ValueError("该标准尚未提供产业试算")
+    return _load_candidate_rules(standard)
+
+
+def _load_candidate_rules(standard: StandardDefinition):
     name = standard.id + ".json"
     packaged = files("uebench").joinpath("resources", "industry_candidates", name)
     path = packaged if packaged.is_file() else Path(__file__).resolve().parents[3] / "data/definitions/candidates" / name
@@ -43,6 +52,11 @@ def load_rules(standard: StandardDefinition):
 
 
 def adapter_for(standard_id):
+    from .standard_modules import get_standard_module
+
+    registered_adapter = getattr(get_standard_module(standard_id), "TRIAL_ADAPTER", None)
+    if registered_adapter is not None:
+        return registered_adapter
     if standard_id in COAL:
         from uebench.domain.nx15 import coal as adapter
     elif standard_id in METALS:
@@ -126,7 +140,7 @@ def context_fields(adapter, standard_id, row_key):
     return provider(standard_id, row_key) if provider else []
 
 
-def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None):
+def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None, adapter=None):
     """直接值为按条款核算且完成修正的指标；火次作用于阈值。"""
     with localcontext(PROFILE.decimal_context()):
         actual = parse_decimal(value, field_name=row["metric"])
@@ -142,7 +156,8 @@ def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None
             limits = [limit + (observed - base) * Decimal(step) if limit is not None else None
                       for limit, step in zip(limits, row["extra_per_count"], strict=True)]
         if standard_id:
-            adapter = adapter_for(standard_id)
+            if adapter is None:
+                adapter = adapter_for(standard_id)
             prepare = getattr(adapter, "prepare_actual", None)
             if prepare:
                 actual = prepare(standard_id, row["key"], actual)
@@ -154,13 +169,21 @@ def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None
 
 
 def assess(standard, group, entries, *, confirmed, organization="", period=""):
+    from .standard_modules import get_standard_module
+
+    operation = getattr(get_standard_module(standard.id), "assess_industry", _assess)
+    return operation(standard, group, entries, confirmed=confirmed, organization=organization, period=period)
+
+
+def _assess(standard, group, entries, *, confirmed, organization="", period="", adapter=None):
     if not confirmed:
         raise ValueError("请先核对所选产品的统计边界和修正条件")
     spec, revision = load_rules(standard)
     rows = product_groups(spec).get(group)
     if not rows or set(entries) != {r["key"] for r in rows}:
         raise ValueError("请完整填写所选产品的各项指标")
-    adapter = adapter_for(standard.id)
+    if adapter is None:
+        adapter = adapter_for(standard.id)
     validate_group = getattr(adapter, "validate_group", None)
     if validate_group:
         validate_group(standard.id, entries)
@@ -195,8 +218,9 @@ def assess(standard, group, entries, *, confirmed, organization="", period=""):
                 if row.get("rounding_source"):
                     inputs["修约前数值"] = str(value)
                     inputs["修约依据"] = str(row["rounding_source"])
-                actual, limits, grade = evaluate_metric(row, value, entry.get("count"),
-                                                        standard_id=standard.id, conditions=conditions)
+                actual, limits, grade = evaluate_metric(
+                    row, value, entry.get("count"), standard_id=standard.id, conditions=conditions, adapter=adapter
+                )
                 grade_label = GRADE_LABELS[grade]
                 if row.get("criterion"):
                     grade_label = ("未达到" if grade == Grade.NOT_QUALIFIED else "符合") + row["criterion"]

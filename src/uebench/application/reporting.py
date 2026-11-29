@@ -234,16 +234,17 @@ def build_report_view(
     request: EvaluationRequest, result: EvaluationResult, snapshot: StandardDefinition,
 ) -> ReportView | CementReportView:
     """仅投影已保存事实；未形成有效等级的记录拒绝正式报告。"""
-    if (request.standard_id, result.standard_id, snapshot.id) == ("gb-21342-2025",) * 3 and request.coke_payload is not None:
-        from .coke_reporting import build_coke_report_view
+    from .standard_modules import get_record_operations
 
-        return build_coke_report_view(request, result, snapshot)
-    if (request.standard_id, result.standard_id, snapshot.id) == ("gb-16780-2021",) * 3:
-        from .cement_reporting import build_cement_report_view
-
-        return build_cement_report_view(request, result, snapshot)
-    if (request.standard_id, result.standard_id, snapshot.id) != ("gb-29446-2019",) * 3:
-        raise ValueError("此报告仅支持 GB 29446—2019 选煤评价记录。")
+    if not request.standard_id == result.standard_id == snapshot.id:
+        raise ValueError("保存的请求、结果与规则快照的标准身份不一致，无法导出报告。")
+    project = get_record_operations(snapshot.id).report
+    if project is not None:
+        view = project(request, result, snapshot)
+        if view is not None:
+            return view
+    if snapshot.id != "gb-29446-2019":
+        raise ValueError("此记录没有可用的正式报告。")
     if request.product_id != result.product_id:
         raise ValueError("评价记录的产品身份不一致，无法导出报告。")
     if (

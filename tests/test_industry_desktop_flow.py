@@ -11,13 +11,15 @@ import pytest
 from docx import Document
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLabel, QLineEdit, QPushButton
+from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QLabel, QLineEdit, QPushButton
 
 from uebench.application.package_reconciliation import ReconciliationAction
 from uebench.bootstrap import create_context
 from uebench.main import configure_application_font, reconcile_standard_package
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from uebench.ui.main_window import create_main_window
+from uebench.ui.standard_editors import DesktopStandardAdapter, StandardRequirements
+from uebench.ui.standard_ui import _ADAPTERS
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -101,6 +103,46 @@ def _interact_with_modal(button, expected_type, interact):
     if errors:
         raise errors[0]
     assert visited, "点击后未进入应有对话框"
+
+
+def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
+    standard = desktop.context.standards.get_published("gb-21342-2025").model_copy(update={
+        "id": "test-desktop-trial-2026",
+        "number": "TEST 99999-2026",
+        "title": "合成试算标准",
+        "version": "2026",
+        "standard_family_id": None,
+        "products": [],
+        "coke_rule_parameters": None,
+        "supersedes": [],
+    })
+    desktop.context.standards.install(standard)
+
+    class TrialDialog(QDialog):
+        def __init__(self, selected_standard, writer, parent):
+            super().__init__(parent)
+            self.selected_standard = selected_standard
+            self.writer = writer
+
+    monkeypatch.setitem(_ADAPTERS, standard.id, DesktopStandardAdapter(
+        trial_dialog=TrialDialog,
+        requirements=lambda _standard: StandardRequirements("已登记的试算说明"),
+    ))
+
+    _click(desktop.home_task_buttons["standards"])
+    _fill(desktop.standard_search, standard.number)
+    table = desktop.standard_table
+    assert table.rowCount() == 1
+    position = table.visualItemRect(table.item(0, 0)).center()
+    QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, pos=position)
+    assert desktop.standard_requirements_notice.text() == "已登记的试算说明"
+    assert not desktop.standard_evaluate_button.isEnabled()
+
+    def verify_registered_dialog(dialog):
+        assert dialog.selected_standard.id == standard.id
+        assert dialog.writer is desktop.context.word_report_writer
+
+    _interact_with_modal(desktop.industry_button, TrialDialog, verify_registered_dialog)
 
 
 @pytest.mark.parametrize(("standard_number", "product", "expected"), [

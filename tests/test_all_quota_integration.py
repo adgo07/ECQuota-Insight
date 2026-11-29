@@ -190,7 +190,7 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
         def forbidden(*args, **kwargs):
             pytest.fail("重开水泥试算快照时不得重新运行计算器")
 
-        monkeypatch.setattr("uebench.application.cement_trial.EvaluationEngine.evaluate", forbidden)
+        monkeypatch.setattr("uebench.application.standard_modules.gb16780.EvaluationEngine.evaluate", forbidden)
 
         def export(result):
             snapshot = IndustrySnapshot.model_validate_json(record_path.read_bytes())

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from uebench.application.industry_benchmark import assess, evaluate_metric, load_rules
+from uebench.domain import gb30185
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.domain.nx15 import remaining_products as adapter
 
@@ -121,6 +122,17 @@ def test_net_inputs_area_and_distinct_wood_panel_scope():
         adapter.calculate(adapter.PANELS, "mdf", {"energy": "10", "output": "0"})
     with pytest.raises(TypeError, match="浮点"):
         adapter.calculate(adapter.ALUMINUM, "decorative-coated", {"energy": 7000.0, "output": "20000"})
+
+
+def test_aluminum_detail_preserves_the_full_value_in_both_entry_points():
+    row = "decorative-coated"
+    detail = {"energy": "7000.000000000000000001", "output": "20000"}
+    assert adapter.fields(adapter.ALUMINUM, row) == gb30185.fields(gb30185.STANDARD_ID, row)
+    with localcontext() as ambient:
+        ambient.prec, ambient.rounding = 2, ROUND_UP
+        expected = Decimal("3500.0000000000000000005")
+        assert gb30185.calculate(gb30185.STANDARD_ID, row, detail) == expected
+        assert adapter.calculate(adapter.ALUMINUM, row, detail) == expected
 
 
 def test_paper_air_dry_tonnage_and_credits_are_separate():
