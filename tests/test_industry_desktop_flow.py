@@ -9,17 +9,18 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from docx import Document
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QTimer, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QLabel, QLineEdit, QPushButton
 
+from uebench.application.industry_benchmark import STANDARDS
 from uebench.application.package_reconciliation import ReconciliationAction
 from uebench.bootstrap import create_context
 from uebench.main import configure_application_font, reconcile_standard_package
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from uebench.ui.main_window import create_main_window
 from uebench.ui.standard_editors import DesktopStandardAdapter, StandardRequirements
-from uebench.ui.standard_ui import _ADAPTERS
+from uebench.ui.standard_ui import _ADAPTERS, standard_adapter
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -35,9 +36,10 @@ def qt_application():
 
 
 @pytest.fixture
-def desktop(qt_application, tmp_path):
+def desktop(qt_application, tmp_path, monkeypatch):
+    monkeypatch.setenv("UEBENCH_DATA_DIR", str(tmp_path / "appdata"))
     context = create_context(
-        tmp_path / "appdata", public_key_path=_VERIFYING_KEY,
+        public_key_path=_VERIFYING_KEY,
         enforce_standard_library_readiness=True,
     )
     try:
@@ -107,9 +109,9 @@ def _interact_with_modal(button, expected_type, interact):
 
 def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
     standard = desktop.context.standards.get_published("gb-21342-2025").model_copy(update={
-        "id": "test-desktop-trial-2026",
-        "number": "TEST 99999-2026",
-        "title": "合成试算标准",
+        "id": "gb-99999-2026",
+        "number": "GB 99999-2026",
+        "title": "试算产品单位产品能源消耗限额",
         "version": "2026",
         "standard_family_id": None,
         "products": [],
@@ -143,6 +145,69 @@ def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
         assert dialog.writer is desktop.context.word_report_writer
 
     _interact_with_modal(desktop.industry_button, TrialDialog, verify_registered_dialog)
+
+
+def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
+    table_base_conditions = {
+        "gb-36890-2018": {"decoration": "无", "body": "无", "glaze": "无"},
+        "gb-40877-2021": {"blowing": "甩丝"},
+    }
+    standards = [standard for standard in desktop.context.application.list_library_standards() if standard.id in STANDARDS]
+    assert {standard.id for standard in standards} == STANDARDS
+    for standard in standards:
+        mapping = "GB" + standard.id.removeprefix("gb-")
+        cases = json.loads((_ROOT / "standards" / "mappings" / mapping / "cases.json").read_bytes())
+        first_by_row = {}
+        for case in cases:
+            first_by_row.setdefault(case["row"], case)
+
+        dialog = standard_adapter(standard.id).trial_dialog(standard, desktop.context.word_report_writer, desktop)
+        try:
+            first_row = cases[0]["row"]
+            group = next(key for key, rows in dialog.groups.items() if any(row["key"] == first_row for row in rows))
+            dialog.product.setCurrentIndex(dialog.product.findData(group))
+            assert set(dialog.editors) == {row["key"] for row in dialog.groups[group]}, standard.number
+            for row in dialog.groups[group]:
+                key = row["key"]
+                case = first_by_row[key]
+                actual, count, _, _ = dialog.editors[key]
+                actual.setText(case["value"])
+                if count is not None:
+                    count.setText(case.get("count", row["count_base"]))
+                conditions = case.get("conditions", table_base_conditions.get(standard.id, {}))
+                for name, value in conditions.items():
+                    editor = dialog.conditions[key][name]
+                    if isinstance(editor, QLineEdit):
+                        editor.setText(value)
+                    else:
+                        index = editor.findData(value)
+                        assert index >= 0, (standard.number, name, value)
+                        editor.setCurrentIndex(index)
+            dialog.confirm.setChecked(True)
+            dialog.show()
+            QApplication.processEvents()
+
+            def verify(result):
+                assert result.record.standard_id == standard.id
+                assert result.record.group_key == group
+                assert {item.row_key for item in result.record.results} == set(dialog.editors)
+                for item, row in zip(result.record.results, dialog.groups[group], strict=True):
+                    assert item.row_key == row["key"]
+                    expected = first_by_row[item.row_key]["expected"]
+                    if criterion := row.get("criterion"):
+                        prefix = "未达到" if expected == "超过限额" else "符合"
+                        grade = prefix + criterion
+                    else:
+                        grade = "未达3级" if expected == "超过限额" else f"{expected}级"
+                    assert item.grade == grade, (standard.number, item.row_key, item.grade, expected)
+
+            _interact_with_modal(_button(dialog, "计算并查看结果"), ResultDialog, verify)
+        except AssertionError as exc:
+            raise AssertionError(f"{standard.number} 的试算入口失败：{dialog.error.text()}") from exc
+        finally:
+            dialog.close()
+            dialog.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
 @pytest.mark.parametrize(("standard_number", "product", "expected"), [

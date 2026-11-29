@@ -99,7 +99,7 @@ def test_installed_library_contains_both_formally_evaluable_standards() -> None:
     rather than against a superseded development snapshot.
     """
     definitions = _installed_definitions()
-    assert len(definitions) == 48, "正式运行库必须仍是 48 项已发布标准"
+    assert len(definitions) == 48, "兼容的已签名库包含 48 项物理定义"
     evaluable = filter_formally_evaluable(definitions)
     assert {definition.id for definition in evaluable} == {SUPPORTED_ID, "gb-21342-2025"}
 
@@ -244,7 +244,8 @@ def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
     assert "可按指标试算" in standard_confirmation_message(trial_id)
     assert "业务映射待确认" in standard_confirmation_message(trial_id)
     assert not supports_formal_evaluation(trial_id)
-    pending_message = standard_confirmation_message("gb-47834-2026")
+    pending_message = standard_confirmation_message("gb-pending-2026")
+    assert "不属于单位产品能耗限额" in standard_confirmation_message("gb-47834-2026")
     assert "业务映射待整理确认" in pending_message
     assert "旧规则未作为已验收依据" in pending_message
     assert "产品/工序、指标、单位及限值明细暂不展示" in pending_message

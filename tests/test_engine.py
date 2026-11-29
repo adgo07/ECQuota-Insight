@@ -89,7 +89,7 @@ def make_standard(
     return StandardDefinition(
         id=identifier,
         number=number,
-        title="测试标准",
+        title="选煤电力消耗限额" if number.startswith("GB 29446-") else "测试产品单位产品能源消耗限额",
         version=version,
         publication_status=PublicationStatus.PUBLISHED,
         publication_date=date(2026, 1, 1),

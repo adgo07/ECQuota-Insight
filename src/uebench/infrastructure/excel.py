@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from uebench.application import gb29446 as gb
 from uebench.application.ports import EvaluationWriter
+from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from uebench.domain.models import (
     EnergyLine,
     GRADE_LABELS,
@@ -403,6 +404,8 @@ class WorkbookTemplateService:
     def create_template(self, path: Path, standard_definition: StandardDefinition | None = None) -> Path:
         if standard_definition is None:
             return self._create_generic(path)
+        if not is_in_product_scope(standard_definition):
+            raise ValueError(OUTSIDE_SCOPE_MESSAGE)
         if standard_definition.id == gb.GB29446_STANDARD_ID:
             return self._create_gb29446(path, standard_definition)
         raise ValueError(f"标准 {standard_definition.number} 尚未提供专用 Excel 模板；请使用通用模板。")
@@ -938,10 +941,18 @@ class WorkbookImportService:
             row = self._get_batch(session, import_id)
             if row.status != STATUS_VALIDATED:
                 raise ValueError("只有验证通过的导入批次可以提交")
-            row.status = STATUS_COMMITTED
             request = EvaluationRequest.model_validate_json(row.payload_json)
+            if not self._stored_import_in_product_scope(request.standard_id):
+                raise ValueError(OUTSIDE_SCOPE_MESSAGE)
+            row.status = STATUS_COMMITTED
             self.audit.append("WORKBOOK_COMMIT", "import_batch", import_id, session=session)
             return EvaluationDraft(import_id=import_id, request=request)
+
+    def _stored_import_in_product_scope(self, standard_id: str) -> bool:
+        if not is_in_product_scope(standard_id):
+            return False
+        standard = self.standards.get_published(standard_id) if self.standards is not None else None
+        return standard is None or is_in_product_scope(standard)
 
     # -- parsing ----------------------------------------------------------
     def _resolve_gb29446_standard(
@@ -985,6 +996,9 @@ class WorkbookImportService:
             )
             return None, meta_values, evaluation_date
 
+        if not is_in_product_scope(standard):
+            issues.append(ImportIssue(severity="error", sheet="工作簿", cell="-", message=OUTSIDE_SCOPE_MESSAGE))
+            return None, meta_values, evaluation_date
         self._check_meta_against_standard(meta_values, standard, issues)
         if _has_error(issues):
             return None, meta_values, evaluation_date
@@ -1432,8 +1446,11 @@ class WorkbookImportService:
         except ValueError as exc:
             issues.append(ImportIssue(severity="error", sheet="工作簿", cell="-", message=str(exc)))
             return None
+        standard = self.standards.get_published(request.standard_id) if self.standards is not None else None
+        if not is_in_product_scope(request.standard_id) or (standard is not None and not is_in_product_scope(standard)):
+            issues.append(ImportIssue(severity="error", sheet="评价信息", cell="B4", message=OUTSIDE_SCOPE_MESSAGE))
+            return None
         if self.standards is not None:
-            standard = self.standards.get_published(request.standard_id)
             if standard is None:
                 issues.append(
                     ImportIssue(

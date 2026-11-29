@@ -5,6 +5,7 @@ from pathlib import Path
 from uebench.application import gb16780 as cement_records
 from uebench.application.gb29446 import decode_period_notes
 from uebench.application.standard_record_operations import StandardRecordOperations
+from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from uebench.application.industry_benchmark import IndustrySnapshot, MetricSnapshot, edition_notice
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.gb16780 import adopted
@@ -16,6 +17,8 @@ MODE = "trial"
 
 
 def trial_definition(catalogue: StandardDefinition) -> StandardDefinition:
+    if not is_in_product_scope(catalogue):
+        raise ValueError(OUTSIDE_SCOPE_MESSAGE)
     name = "gb-16780-2021-r3-candidate.json"
     path = files("uebench").joinpath("resources", "cement_trial", name)
     if not path.is_file():

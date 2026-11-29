@@ -1556,8 +1556,6 @@ class MainWindow(QMainWindow):
         elif standard.id == GB29446_STANDARD_ID:
             requirements = "选煤电力单耗三级上限如下。统计范围：" + _gb29446_statistics_scope_text()
             product_header = "选煤企业类型"
-        elif standard.id == "gb-47834-2026":
-            requirements = "本项评价光伏组件和逆变器设备能效，保留标准目录及原文入口。"
         else:
             requirements = "软件接入及验收尚未完成，暂不展示未经确认的限值明细。"
         self.standard_indicator_table.horizontalHeaderItem(0).setText(product_header)

@@ -58,8 +58,8 @@ def identity_variant(standard_id: str, number: str, version: str, **overrides) -
             "id": standard_id,
             "number": number,
             "version": version,
-            "title": f"对照标准 {number}",
-            "standard_family_id": number,
+            "title": "对照产品单位产品能源消耗限额",
+            "standard_family_id": number.rsplit("-", 1)[0],
             "rule_revision": 1,
             "publication_status": "published",
             "publication_date": "2025-06-01",
@@ -77,8 +77,7 @@ def unsupported_definition(index: int) -> StandardDefinition:
         f"gb-0000{index}-2026",
         f"GB 0000{index}-2026",
         "2026",
-        title=f"未梳理对照标准{index}",
-        standard_family_id=f"GB 0000{index}",
+        title=f"对照产品{index}单位产品能源消耗限额",
     )
 
 
@@ -201,8 +200,8 @@ def test_get_standard_falls_back_to_the_catalogue_without_installing_it(tmp_path
             "id": "gb-99999-2026",
             "number": "GB 99999-2026",
             "version": "2026",
-            "title": "目录中待确认标准",
-            "standard_family_id": "GB 99999-2026",
+            "title": "待确认产品单位产品能源消耗限额",
+            "standard_family_id": "GB 99999",
             "publication_status": "draft",
             "effective_date": "2026-06-01",
         }
@@ -260,7 +259,6 @@ def test_refresh_still_filters_current_standards_by_effective_date(context, qt_a
         "gb-77777-2099",
         "GB 77777-2099",
         "2099",
-        title="尚未实施对照标准",
         publication_date="2098-01-01",
         effective_date="2099-01-01",
     )

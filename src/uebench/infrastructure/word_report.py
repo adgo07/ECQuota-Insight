@@ -30,6 +30,7 @@ class WordReportWriter:
 
         from docx.shared import Cm, Pt
 
+        snapshot.require_product_scope()
         document = Document()
         section = document.sections[0]
         section.top_margin = section.bottom_margin = Cm(1.7)

@@ -1226,9 +1226,10 @@ def test_archived_legacy_package_upgrades_to_pinned_package(context, tmp_path: P
     service = reconciler(context)
 
     def installed_definitions():
+        # 归档签包的定义身份按物理仓储逐项核对。
         return {
             (item.id, item.version, item.rule_revision): item
-            for item in context.application.list_all_standards()
+            for item in context.standards.list_all()
         }
 
     old_directory = bundled_directory(tmp_path / "old", (OLD_PACKAGE, OLD_PACKAGE.name))

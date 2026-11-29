@@ -261,10 +261,7 @@ def test_duplicate_product_names_show_indicator_hint(tmp_path: Path, monkeypatch
 def test_future_standard_calculation_is_preview_only(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
-    future = make_standard().model_copy(update={
-        "id": "gb-future-ui",
-        "number": "GB 00004-2027",
-        "version": "2027",
+    future = make_standard(standard_id="gb-00004-2027", standard_number="GB 00004-2027").model_copy(update={
         "effective_date": date(2027, 1, 1),
     })
     context.standards.install(future)
@@ -327,11 +324,8 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
 def test_standard_library_shows_pending_standard_in_chinese(tmp_path: Path) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
-    pending = make_standard().model_copy(update={
-        "id": "gb-pending-2027",
-        "number": "GB 00005-2027",
-        "version": "2027",
-        "title": "待确认测试标准",
+    pending = make_standard(standard_id="gb-00005-2027", standard_number="GB 00005-2027").model_copy(update={
+        "title": "待确认产品单位产品能源消耗限额",
         "publication_status": PublicationStatus.DRAFT,
         "effective_date": date(2027, 1, 1),
     })

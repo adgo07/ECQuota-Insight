@@ -31,6 +31,7 @@ from .ports import (
     WorkbookImportPort,
     WordReportPort,
 )
+from .product_scope import is_in_product_scope
 from .reporting import ReportView, CementReportView, build_report_view
 from .services import EvaluationRepository, EvaluationService, StandardCatalogService, StandardRepository
 from .package_reconciliation import PackageReconciliationService, ReconciliationOutcome
@@ -83,7 +84,6 @@ class ApplicationFacade:
         package_reconciliation_service: PackageReconciliationService | None = None,
         bundled_package_directory: Path | None = None,
     ) -> None:
-        self._standards = standards
         self._evaluations = evaluations
         self._evaluation = evaluation_service
         self._template = template_service
@@ -118,10 +118,10 @@ class ApplicationFacade:
         return preview_coke(request)
 
     def list_current_standards(self, evaluation_date: date) -> list[StandardDefinition]:
-        return self._standards.list_current(evaluation_date)
+        return self._catalog.list_for_selection(evaluation_date)
 
     def list_all_standards(self) -> list[StandardDefinition]:
-        return self._standards.list_all()
+        return self._catalog.list_all()
 
     def list_library_standards(self) -> list[StandardDefinition]:
         """List installed standards plus read-only catalogue entries.
@@ -142,7 +142,7 @@ class ApplicationFacade:
         """
         by_id: dict[str, StandardDefinition] = {}
         collected: dict[str, list[StandardDefinition]] = {}
-        for item in self._standards.list_all():
+        for item in self.list_all_standards():
             collected.setdefault(item.id, []).append(item)
         for standard_id, revisions in collected.items():
             newest = _newest_revision(revisions)
@@ -168,7 +168,9 @@ class ApplicationFacade:
                 paths.extend(definitions / (sid + ".json") for sid in CATALOGUE_ONLY_IDS)
             for path in paths:
                 try:
-                    loaded.append(StandardDefinition.model_validate_json(path.read_text(encoding="utf-8")))
+                    standard = StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
+                    if is_in_product_scope(standard):
+                        loaded.append(standard)
                 except (OSError, ValueError):
                     # A bad catalogue file must not prevent the executable
                     # published database from starting.
@@ -177,10 +179,10 @@ class ApplicationFacade:
         return list(loaded)
 
     def list_historical_standards(self) -> list[StandardDefinition]:
-        return self._standards.list_historical()
+        return self._catalog.list_for_selection(date.today(), StandardSelectionMode.HISTORICAL)
 
     def list_future_standards(self, evaluation_date: date) -> list[StandardDefinition]:
-        return self._standards.list_future(evaluation_date)
+        return self._catalog.list_for_selection(evaluation_date, StandardSelectionMode.FUTURE)
 
     def get_standard_for_evaluation(
         self,
@@ -198,7 +200,7 @@ class ApplicationFacade:
         return self._catalog.list_for_selection(evaluation_date, selection_mode)
 
     def get_published_standard(self, standard_id: str) -> StandardDefinition | None:
-        return self._standards.get_published(standard_id)
+        return self._catalog.get_published(standard_id)
 
     def get_standard(self, standard_id: str) -> StandardDefinition | None:
         """Return a catalogue entry for read-only library/source browsing.
@@ -213,7 +215,9 @@ class ApplicationFacade:
         work; the by-id read reuses the same "newest installed revision wins,
         catalogue as fallback" rule as :meth:`list_library_standards`.
         """
-        installed = _newest_revision(self._standards.list_by_id(standard_id))
+        if not is_in_product_scope(standard_id):
+            return None
+        installed = _newest_revision(self._catalog.list_by_id(standard_id))
         if installed is not None:
             return installed
         return next(

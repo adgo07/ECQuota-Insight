@@ -6,6 +6,8 @@ from unittest.mock import Mock
 from uebench.application.facade import ApplicationFacade
 from uebench.domain.models import StandardSelectionMode
 
+from .test_engine import make_standard
+
 
 def _facade(*, package=None):
     standards = Mock()
@@ -25,15 +27,16 @@ def test_facade_delegates_evaluation_and_standard_selection():
     request = object()
     expected = object()
     evaluation.evaluate.return_value = expected
-    standards.get_for_evaluation.return_value = "standard"
+    standard = make_standard()
+    standards.get_for_evaluation.return_value = standard
 
     assert facade.evaluate(request) is expected
     assert facade.get_standard_for_evaluation(
-        "std-1", date(2026, 8, 31), StandardSelectionMode.HISTORICAL
-    ) == "standard"
+        standard.id, date(2026, 8, 31), StandardSelectionMode.HISTORICAL
+    ) == standard
     evaluation.evaluate.assert_called_once_with(request)
     standards.get_for_evaluation.assert_called_once_with(
-        "std-1", date(2026, 8, 31), StandardSelectionMode.HISTORICAL
+        standard.id, date(2026, 8, 31), StandardSelectionMode.HISTORICAL
     )
 
 
@@ -41,11 +44,12 @@ def test_facade_exposes_read_and_write_use_cases_without_infrastructure_objects(
     package = Mock()
     package.latest_manifest.return_value = {"data_version": "2026.08"}
     facade, standards, evaluations, _evaluation = _facade(package=package)
-    standards.list_current.return_value = ["current"]
+    standard = make_standard()
+    standards.list_current.return_value = [standard]
     evaluations.list_recent.return_value = ["record"]
     evaluations.soft_delete.return_value = True
 
-    assert facade.list_current_standards(date(2026, 8, 31)) == ["current"]
+    assert facade.list_current_standards(date(2026, 8, 31)) == [standard]
     assert facade.list_recent_evaluations(3) == ["record"]
     assert facade.delete_evaluation("eval-1") is True
     assert facade.latest_package_manifest() == {"data_version": "2026.08"}
@@ -68,9 +72,10 @@ def test_facade_reports_optional_services_cleanly():
 
 def test_facade_uses_application_standard_selection_service():
     facade, standards, _evaluations, _evaluation = _facade()
-    standards.list_future.return_value = ["future"]
+    standard = make_standard().model_copy(update={"effective_date": date(2027, 1, 1)})
+    standards.list_future.return_value = [standard]
 
-    assert facade.list_standards_for_selection(date(2026, 8, 31), StandardSelectionMode.FUTURE) == ["future"]
+    assert facade.list_standards_for_selection(date(2026, 8, 31), StandardSelectionMode.FUTURE) == [standard]
     standards.list_future.assert_called_once_with(date(2026, 8, 31))
 
 
@@ -113,9 +118,9 @@ def test_facade_finds_selected_source_by_hash_and_selection_mode(tmp_path: Path)
     selected.write_bytes(b"selected source")
     expected_hash = hashlib.sha256(b"selected source").hexdigest()
 
-    standard = Mock()
-    standard.source_file = "same.pdf"
-    standard.source_sha256 = expected_hash
+    standard = make_standard().model_copy(update={
+        "source_file": "same.pdf", "source_sha256": expected_hash,
+    })
     standards = Mock()
     standards.get_for_evaluation.return_value = standard
     source_service = Mock()
@@ -129,11 +134,11 @@ def test_facade_finds_selected_source_by_hash_and_selection_mode(tmp_path: Path)
 
     evaluation_date = date(2026, 9, 5)
     assert facade.find_standard_source(
-        "std-1",
+        standard.id,
         evaluation_date=evaluation_date,
         selection_mode=StandardSelectionMode.FUTURE,
     ) == selected
     standards.get_for_evaluation.assert_called_once_with(
-        "std-1", evaluation_date, StandardSelectionMode.FUTURE
+        standard.id, evaluation_date, StandardSelectionMode.FUTURE
     )
     source_service.find.assert_called_once_with("same.pdf", expected_hash)
