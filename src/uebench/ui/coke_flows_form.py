@@ -1,7 +1,7 @@
 """焦炭原始能流录入。折标计算统一由领域层完成。"""
 from uuid import uuid4
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QHBoxLayout, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
@@ -36,6 +36,9 @@ _TEXT_FIELDS = (QUANTITY, COEFFICIENT, SOURCE, PRESSURE, TEMPERATURE, HEAT, ENTH
 _STEAM_TABLES = {"saturated_steam": SATURATED_STEAM, "superheated_steam": SUPERHEATED_STEAM}
 _UNITS = ("kg", "t", "m³", "kWh", "MWh", "MJ", "GJ", "kgce", "tce")
 _CONVERSIONS = verified_flow_reference_payload()["unit_conversions"]
+_COLUMN_WIDTHS = (170, 170, 88, 76, 92, 108, 144, 126, 90, 138, 160, 122, 112, 138)
+_COMBO_COLUMNS = (COMPONENT, ENERGY, UNIT, COEFFICIENT_UNIT, METHOD, NODE, HEAT_UNIT)
+_CELL_INSETS = 5  # 两侧各 2 DIP，加一条网格线
 
 
 def _methods(energy):
@@ -83,13 +86,16 @@ class CokeFlowsForm(QWidget):
             "绝对压力（MPa）", "温度（℃）", "折标方式", "蒸汽表列节点", "收到基低位热值", "热值单位", "实测热焓（kJ/kg）",
         )
         self.table = QTableWidget(0, len(labels))
+        self.table.setStyleSheet("""
+            QTableWidget::item { padding: 2px; }
+            QComboBox { padding: 5px 4px; padding-right: 22px; }
+            QComboBox::drop-down { width: 18px; }
+        """)
         self.table.setHorizontalHeaderLabels(labels)
         header = self.table.horizontalHeader()
         header.moveSection(header.visualIndex(METHOD), 2)
         header.moveSection(header.visualIndex(NODE), 5)
         header.moveSection(header.visualIndex(SOURCE), len(labels) - 1)
-        for col, width in enumerate((170, 170, 88, 76, 92, 108, 144, 126, 90, 138, 160, 122, 112, 138)):
-            self.table.setColumnWidth(col, width)
         self.table.setMinimumHeight(240)
         self.table.setMaximumHeight(360)
         self.table.verticalHeader().setDefaultSectionSize(44)
@@ -121,6 +127,15 @@ class CokeFlowsForm(QWidget):
             self.zeros[key] = box
             body.addWidget(box)
         self._refresh_columns()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fit_table()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if hasattr(self, "table") and event.type() in (QEvent.FontChange, QEvent.StyleChange):
+            self._fit_table()
 
     def _changed(self, *_):
         self.error.hide()
@@ -196,7 +211,6 @@ class CokeFlowsForm(QWidget):
             ]
             self._combo(row, NODE, options, lambda _: self._choose_node(energy))
         self._update_measurement_units(row)
-        self._refresh_columns()
 
     def _update_measurement_units(self, row):
         if row < 0:
@@ -219,6 +233,7 @@ class CokeFlowsForm(QWidget):
                 self.table.item(row, HEAT).setText("")
                 self.table.item(row, SOURCE).setText("")
                 self._combo(row, HEAT_UNIT, [(heat_unit, heat_unit)], self._changed)
+        self._refresh_columns()
         self._changed()
 
     def _choose_node(self, energy):
@@ -241,6 +256,23 @@ class CokeFlowsForm(QWidget):
                 visible.add(METHOD)
         for col in optional:
             self.table.setColumnHidden(col, col not in visible)
+        self._fit_table()
+
+    def _fit_table(self):
+        header = self.table.horizontalHeader()
+        widths = list(_COLUMN_WIDTHS)
+        for row in range(self.table.rowCount()):
+            row_height = 44
+            for col in _COMBO_COLUMNS:
+                combo = self.table.cellWidget(row, col)
+                if combo is not None:
+                    hint = combo.sizeHint()
+                    widths[col] = max(widths[col], hint.width() + _CELL_INSETS)
+                    row_height = max(row_height, hint.height() + _CELL_INSETS)
+            self.table.setRowHeight(row, row_height)
+        for col, width in enumerate(widths):
+            if not self.table.isColumnHidden(col):
+                self.table.setColumnWidth(col, max(width, header.sectionSizeHint(col)))
 
     def remove(self):
         if self.table.currentRow() >= 0:

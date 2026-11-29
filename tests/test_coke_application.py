@@ -339,6 +339,7 @@ def test_formal_service_requires_coke_payload(window):
 
 
 def test_formal_badge_official_source_and_inferred_heat_unit(window):
+    from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
     from uebench.ui.presentation import software_support_text
     assert window.eval_support_label.text() == "正式支持"
     with development_evaluation_scope({STANDARD_ID}):
@@ -361,6 +362,15 @@ def test_formal_badge_official_source_and_inferred_heat_unit(window):
     assert window.open_evaluation_for_standard(STANDARD_ID)
     window.show()
     QApplication.processEvents()
-    table.scrollTo(table.model().index(0, 12))
-    QApplication.processEvents()
-    assert combo.fontMetrics().horizontalAdvance(combo.currentText()) + 32 <= combo.width()
+    for col in (0, 1, 3, 9, 12):
+        combo = table.cellWidget(0, col)
+        table.scrollTo(table.model().index(0, col))
+        QApplication.processEvents()
+        option = QStyleOptionComboBox()
+        combo.initStyleOption(option)
+        text_rect = combo.style().subControlRect(
+            QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, combo,
+        )
+        assert combo.fontMetrics().horizontalAdvance(combo.currentText()) <= text_rect.width()
+        assert combo.sizeHint().height() <= table.rowHeight(0)
+        assert table.horizontalHeader().sectionSizeHint(col) <= table.columnWidth(col)
