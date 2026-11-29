@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
 
 from uebench.bootstrap import create_context
 from uebench.domain.models import Grade, StandardDefinition
+from uebench.ui.coal_desktop import CoalEditor
 from uebench.ui.main_window import MainWindow
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -236,6 +237,33 @@ def test_optional_metadata_never_blocks(window) -> None:
     request = context.application.get_evaluation(win.last_result_id)[0]
     assert request.organization_name is None
     assert request.notes == "核算周期：全年"
+
+
+def test_quantity_captions_and_feedback_follow_adopted_rule_labels(qt_app) -> None:
+    data = StandardDefinition.model_validate_json(GB29446_DEFINITION.read_bytes()).model_dump(mode="json")
+    names = {"electricity_consumption": "测试签包电量", "raw_coal_input": "测试签包原煤量"}
+    for indicator in data["products"][0]["indicators"]:
+        for definition in indicator["input_definitions"]:
+            if definition["key"] in names:
+                definition["label"] = names[definition["key"]]
+
+    editor = CoalEditor()
+    fields = (
+        (editor.gb29446_electricity, "electricity_consumption", "kW·h"),
+        (editor.gb29446_raw_coal, "raw_coal_input", "t"),
+    )
+    for field, _, _ in fields:
+        field.setText("NaN")
+    try:
+        editor.activate(StandardDefinition.model_validate(data))
+        for field, key, unit in fields:
+            caption = editor.gb29446_business_fields.labels[field.feedback_widget]
+            assert caption.text() == f"{names[key]}（{unit}）"
+            assert caption.buddy() is field
+            assert field.accessibleName() == names[key]
+            assert field.error_label.text() == f"{names[key]} 必须是有限十进制数。"
+    finally:
+        editor.form.close()
 
 
 def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> None:

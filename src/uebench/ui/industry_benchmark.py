@@ -1,5 +1,5 @@
 """产业标准按指标试算；快照可独立保存、查看及导出。"""
-from decimal import DecimalException, localcontext
+from decimal import Decimal, DecimalException, localcontext
 from pathlib import Path
 
 from PySide6.QtCore import QIODevice, QSaveFile, QStringListModel, Qt
@@ -9,8 +9,10 @@ from PySide6.QtWidgets import (
 )
 
 from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
-from uebench.domain.models import parse_decimal
+from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+from .result_checks import CEMENT_CHECK, quantity_check
+from .numeric_feedback import DecimalField
 from .wheel_safe_combo import WheelSafeComboBox
 
 
@@ -29,9 +31,17 @@ def field(form, label):
     return editor
 
 
+def decimal_field(form, label, **rules):
+    editor = DecimalField(label, **rules)
+    caption = QLabel(label)
+    caption.setBuddy(editor)
+    form.addRow(caption, editor.feedback_widget)
+    return editor
+
+
 def input_field(form, label, choices):
     if not choices:
-        return field(form, label)
+        return decimal_field(form, label)
     editor = WheelSafeComboBox()
     caption = label.split("（")[0]
     editor.setAccessibleName(caption)
@@ -74,7 +84,7 @@ class IndustryDialog(QDialog):
         self.product = WheelSafeComboBox()
         for key, rows in self.groups.items():
             self.product.addItem(" / ".join(dict.fromkeys(r["label"] for r in rows)), key)
-        if len(self.groups) > 12:
+        if len(self.groups) > 1:
             self.product.setPlaceholderText("请选择产品及工艺档位")
             self.product.setCurrentIndex(-1)
         form.addRow("产品 / 工艺", self.product)
@@ -84,8 +94,6 @@ class IndustryDialog(QDialog):
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         layout.addWidget(self.scroll, 1)
-        self.confirm = QCheckBox("已核对所选工艺、统计范围和修正条件")
-        layout.addWidget(self.confirm)
         self.error = note("")
         layout.addWidget(self.error)
         buttons = QHBoxLayout()
@@ -117,8 +125,6 @@ class IndustryDialog(QDialog):
         layout = QVBoxLayout(pane)
         self.editors = {}
         self.error.clear()
-        self.confirm.setChecked(False)
-        self.confirm.setEnabled(self.product.currentData() is not None)
         adapter = adapter_for(self.standard.id)
         group = self.product.currentData()
         shared_fields = getattr(adapter, "shared_fields", None)
@@ -134,8 +140,12 @@ class IndustryDialog(QDialog):
             layout.addWidget(note(row["basis"] + "（" + row["reference"] + "）"))
             form = QFormLayout()
             layout.addLayout(form)
-            actual = field(form, f"{row['metric']}（{row['unit']}）")
-            count = field(form, row["count_label"]) if "extra_per_count" in row else None
+            minimum = None if row.get("allow_negative") else Decimal(row.get("minimum_actual", "0"))
+            actual = decimal_field(form, f"{row['metric']}（{row['unit']}）", minimum=minimum, required=True)
+            count = None
+            if "extra_per_count" in row:
+                count = decimal_field(form, row["count_label"], minimum=Decimal(row["count_base"]),
+                                      integral=not row.get("count_fractional"), required=True)
             self.conditions[row["key"]] = {}
             for key, label in context_fields(adapter, self.standard.id, row["key"]):
                 if (key, label) not in condition_inputs:
@@ -168,11 +178,12 @@ class IndustryDialog(QDialog):
                 switches.append(switch)
                 detail_panel.hide()
                 switch.toggled.connect(detail_panel.setVisible)
-                switch.toggled.connect(lambda on, f=form, a=actual: f.setRowVisible(a, not on))
+                switch.toggled.connect(lambda on, f=form, a=actual.feedback_widget: f.setRowVisible(a, not on))
             self.editors[row["key"]] = (actual, count, switch, detail_inputs)
         def show_common():
             for key, editor in shared_inputs.items():
-                shared_form.setRowVisible(editor, any(s.isChecked() and key in d for _, _, s, d in self.editors.values()))
+                widget = editor.feedback_widget if isinstance(editor, DecimalField) else editor
+                shared_form.setRowVisible(widget, any(s.isChecked() and key in d for _, _, s, d in self.editors.values()))
         for switch in switches:
             switch.toggled.connect(show_common)
         show_common()
@@ -200,13 +211,13 @@ class IndustryDialog(QDialog):
                     entry["detail"][name] = raw
             entries[key] = entry
         try:
-            result = assess(self.standard, self.product.currentData(), entries, confirmed=self.confirm.isChecked(),
+            result = assess(self.standard, self.product.currentData(), entries,
                             organization=self.organization.text().strip(), period=self.period.text().strip())
         except (ValueError, TypeError, DecimalException) as exc:
             self.error.setText(str(exc))
             return
         self.error.clear()
-        ResultDialog(result, self.writer, self).exec()
+        ResultDialog(result, self.writer, self, new_result=True).exec()
 
     def open_saved(self):
         path, _ = QFileDialog.getOpenFileName(self, "打开试算记录", "", "试算记录 (*.json)")
@@ -220,7 +231,7 @@ class IndustryDialog(QDialog):
 
 
 class ResultDialog(QDialog):
-    def __init__(self, record, writer, parent=None):
+    def __init__(self, record, writer, parent=None, *, new_result=False):
         super().__init__(parent)
         self.record, self.writer = record, writer
         self.setWindowTitle("指标试算结果")
@@ -239,6 +250,16 @@ class ResultDialog(QDialog):
             content.addWidget(note(record.period_note))
         for item in record.results:
             content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}"))
+            if new_result and item.grade != "暂不能判定":
+                if record.standard_id == CEMENT_STANDARD_ID:
+                    guidance = CEMENT_CHECK
+                elif item.input_mode == "detail":
+                    guidance = "核对明细计量单位和统计范围；按产量折算时确认分母是同一统计期的规定产量。"
+                else:
+                    guidance = f"核对所录单位指标是否已换算为 {item.unit}，并确认适用的产品、工艺和统计边界。"
+                check = quantity_check(item.actual, item.limits, item.unit, guidance)
+                if check:
+                    content.addWidget(note(check))
             limits = item.limits_text()
             content.addWidget(note(f"{limits}（{item.unit}）\n{item.reference}　{item.basis}"))
             if item.inputs:

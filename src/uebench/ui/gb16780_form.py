@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QAbstractItemView, QTextEdit,
 )
 from uebench.application.scientific_symbols import symbols_html
+from .numeric_feedback import DecimalField, bind_decimal_columns
 from .wheel_safe_combo import WheelSafeComboBox as QComboBox
 from uebench.application.gb16780 import MODE_LABELS
 from uebench.application.gb29446 import GB29446_PERIOD_OPTIONS, encode_period_notes, decode_period_notes
@@ -37,7 +38,8 @@ class FieldGroup(QGroupBox):
         self.active = set(keys)
         self.columns = 0
         for key in keys:
-            label, unit, _ = INPUTS[key]
+            name, unit, positive = INPUTS[key]
+            label = name
             if key == "site.pressure_pa":
                 label += "（海拔>1500m时填写）"
             elif key == "cement.clinker_percent":
@@ -47,7 +49,10 @@ class FieldGroup(QGroupBox):
             self.labels[key] = QLabel(symbols_html(f"{label}（{unit.replace('kWh', 'kW·h')}）"))
             self.labels[key].setTextFormat(Qt.TextFormat.RichText)
             self.labels[key].setWordWrap(True)
-            field = QLineEdit()
+            domain = "positive" if positive else "nonnegative"
+            field = DecimalField(name, domain=None if key == "site.altitude_m" else domain,
+                                 required=key not in DEDUCTIONS and key != "site.pressure_pa")
+            self.labels[key].setBuddy(field)
             field.setObjectName("cement_" + key.replace(".", "_"))
             if key in DEDUCTIONS:
                 field.setPlaceholderText("若已扣除，则不填")
@@ -63,13 +68,13 @@ class FieldGroup(QGroupBox):
     def reflow(self, columns):
         self.columns = columns
         for key in self.fields:
-            for widget in (self.labels[key], self.fields[key]):
+            for widget in (self.labels[key], self.fields[key].feedback_widget):
                 self.grid.removeWidget(widget)
                 widget.setVisible(key in self.active)
         for index, key in enumerate(k for k in self.fields if k in self.active):
             row, col = divmod(index, columns)
             self.grid.addWidget(self.labels[key], row * 2, col)
-            self.grid.addWidget(self.fields[key], row * 2 + 1, col)
+            self.grid.addWidget(self.fields[key].feedback_widget, row * 2 + 1, col)
         for col in range(2):
             self.grid.setColumnStretch(col, 1 if col < columns else 0)
         self.setMinimumHeight(self.grid.sizeHint().height())
@@ -97,6 +102,7 @@ class FuelTable(QWidget):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.itemChanged.connect(lambda *_: self.changed.emit())
         body.addWidget(self.table)
+        body.addWidget(bind_decimal_columns(self.table, {1: "nonnegative", 2: "positive"}, context="燃料"))
         actions = QHBoxLayout()
         add, remove = QPushButton("添加燃料"), QPushButton("移除所选燃料")
         add.clicked.connect(lambda: self.add())
@@ -264,10 +270,11 @@ class SharedEnergyForm(QGroupBox):
         body.addWidget(QLabel("参与生产线（按相应产品产量分摊）"))
         body.addWidget(self.participants)
         self.amount_label = QLabel("共用电量（kW·h）")
-        self.amount = QLineEdit()
+        self.amount = DecimalField("共用电量", domain="nonnegative", required=True)
+        self.amount_label.setBuddy(self.amount)
         self.fuels = FuelTable()
         body.addWidget(self.amount_label)
-        body.addWidget(self.amount)
+        body.addWidget(self.amount.feedback_widget)
         body.addWidget(self.fuels)
         self.target.currentIndexChanged.connect(self.refresh_lines)
         self.amount.textChanged.connect(lambda *_: self.changed.emit())
@@ -299,7 +306,7 @@ class SharedEnergyForm(QGroupBox):
         self.participants.blockSignals(False)
         fuel = self.target.currentData() == "clinker_fuel"
         self.fuels.setVisible(fuel)
-        self.amount.setVisible(not fuel)
+        self.amount.feedback_widget.setVisible(not fuel)
         self.amount_label.setVisible(not fuel)
         self.changed.emit()
 

@@ -92,6 +92,18 @@ def _concentrate_factors(row_key):
     return _MOLYBDENUM_FACTORS if row_key.startswith("moly-") else None
 
 
+def context_options(standard_id, row_key, key):
+    if standard_id == _POLYSILICON_GERMANIUM and key == "purchased_core":
+        return [("0", "无外购硅芯"), ("1", "有外购硅芯")]
+    return []
+
+
+def detail_options(standard_id, row_key, key):
+    if standard_id == _GOLD and key == "casting":
+        return [("1", "人工铸锭"), ("2", "全自动设备铸锭")]
+    return []
+
+
 def context_fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     if standard_id == _HEAVY and row_key in _ZINC_LIMITS:
         return [("zinc_percent", "入炉二次资源的锌质量分数（%，填5至12）")]

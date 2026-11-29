@@ -22,6 +22,12 @@ _WALL_MATERIALS = {
 _CELLULAR_GLASS = {"glass-external", "glass-internal", "glass-type-ii"}
 
 
+def detail_options(standard_id, row_key, key):
+    if standard_id == "gb-33654-2017" and key == "type_coefficient":
+        return [("1.00", "天然石膏（1.00）"), ("0.95", "工业副产石膏（0.95）")]
+    return []
+
+
 def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     if standard_id == "gb-36888-2018" and row_key in {"production", "transport"}:
         energy_label = (

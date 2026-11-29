@@ -24,7 +24,9 @@ from uebench.domain.models import (
 )
 
 from .responsive_fields import ResponsiveFields
+from .numeric_feedback import DecimalField
 from .record_presentation import history_basics, section, snapshot_history_html
+from .result_checks import COAL_CHECK, quantity_check
 from .standard_editors import DesktopStandardAdapter, EvaluationEditor, StandardRequirements
 from .wheel_safe_combo import WheelSafeComboBox
 
@@ -83,9 +85,9 @@ class CoalWidgets:
         coal_layout.setSpacing(28)
         coal_layout.addStretch()
         self.gb29446_process = WheelSafeComboBox()
-        self.gb29446_electricity = QLineEdit()
+        self.gb29446_electricity = DecimalField("统计期内选煤电力消耗量", domain="positive", required=True)
         self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
-        self.gb29446_raw_coal = QLineEdit()
+        self.gb29446_raw_coal = DecimalField("统计期内入选原煤量", domain="positive", required=True)
         self.gb29446_raw_coal.setPlaceholderText("输入统计期内入选原煤量")
         self.gb29446_factor = QLineEdit()
         self.gb29446_factor.setReadOnly(True)
@@ -117,8 +119,8 @@ class CoalWidgets:
             ("选煤企业类型", self.gb29446_coal_buttons, True),
             ("选煤工艺类型", self.gb29446_process, True),
             ("选煤工艺类型折算系数 k · 来源：附录A 表A.1", self.gb29446_factor, True),
-            ("统计期内选煤电力消耗量 E<sub>d</sub>（kW·h）", self.gb29446_electricity, False),
-            ("统计期内入选原煤量 m（t）", self.gb29446_raw_coal, False),
+            ("统计期内选煤电力消耗量 E<sub>d</sub>（kW·h）", self.gb29446_electricity.feedback_widget, False),
+            ("统计期内入选原煤量 m（t）", self.gb29446_raw_coal.feedback_widget, False),
         ])
         gb_form.addRow(self.gb29446_business_fields)
         self.gb29446_field_error = QLabel("")
@@ -423,9 +425,14 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
                     (self.gb29446_raw_coal, "raw_coal_input", "（t）"),
                     (self.gb29446_factor, "process_factor", "（自动匹配，只读）"),
                 ):
-                    label_widget = self.gb29446_business_fields.labels.get(widget)
+                    field_widget = widget.feedback_widget if isinstance(widget, DecimalField) else widget
+                    label_widget = self.gb29446_business_fields.labels.get(field_widget)
                     if isinstance(label_widget, QLabel):
                         label_widget.setText(_rich_text(labels[key] + suffix + (" · 来源：附录A 表A.1" if key == "process_factor" else "")))
+                        if isinstance(widget, DecimalField):
+                            label_widget.setBuddy(widget)
+                            widget.setAccessibleName(labels[key])
+                            widget.refresh_feedback()
                 self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
                 self.gb29446_raw_coal.setPlaceholderText("输入" + labels["raw_coal_input"])
                 self.gb29446_factor.setPlaceholderText("待选择工艺")
@@ -672,7 +679,8 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_result_grade.setText(view.grade.value)
         self.gb29446_result_grade.setStyleSheet("color: #956420;" if item.grade is Grade.NOT_QUALIFIED else "color: #168268;")
         self.gb29446_result_message.setText("已生成对标记录。重新计算将生成新记录。" if self.saved_id else "预览结果")
-        self.gb29446_explanation.setText(_rich_text("\n".join((*view.explanation, *view.warnings))))
+        check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, COAL_CHECK)
+        self.gb29446_explanation.setText(_rich_text("\n".join(filter(None, (check, *view.explanation, *view.warnings)))))
         self.gb29446_explanation.show()
         self.gb29446_basis.setText("\n".join(view.basis))
         self.gb29446_scope_details.setText(view.scope.value)

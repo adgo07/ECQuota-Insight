@@ -113,6 +113,10 @@ def _conversion(unit, base, parameters):
     return Decimal(conversions[unit, base])
 
 
+def find_steam_node(table, pressure, temperature):
+    return next((row for row in table if pressure == Decimal(row[0]) and temperature == Decimal(row[1])), None)
+
+
 def aggregate_flows(flows, *, zero_components=(), flow_parameters=None):
     """未出现的分量为缺失；真实零须显式声明。重复物理流ID直接拒绝。"""
     expected = verified_flow_reference_payload()
@@ -157,9 +161,8 @@ def aggregate_flows(flows, *, zero_components=(), flow_parameters=None):
                 elif measured is not None:
                     if not flow.coefficient_unit or not flow.coefficient_unit.startswith("kgce/"):
                         raise CokeCalculationError("实测有效系数须明确kgce/数量单位")
-                    coefficient, base, source = measured, flow.coefficient_unit[5:], flow.source or "实测有效系数（来源待补）"
-                    if not flow.source.strip():
-                        warnings.append("实测有效系数来源待补，请保留报告期计量依据。")
+                    coefficient, base = measured, flow.coefficient_unit[5:]
+                    source = flow.source if flow.source.strip() else "实测有效系数"
                 elif q is not None or h is not None:
                     if q is not None:
                         if flow.energy_id not in parameters["fuel_ids"]:
@@ -173,9 +176,7 @@ def aggregate_flows(flows, *, zero_components=(), flow_parameters=None):
                         raw, base, method = h, "kg", "实测蒸汽热焓"
                     denominator = Decimal(parameters["standard_coal_heat_kj_per_kgce"])
                     coefficient = raw / denominator
-                    source = flow.source or method + "（来源待补）"
-                    if not flow.source.strip():
-                        warnings.append(method + "来源待补，请保留报告期计量依据。")
+                    source = flow.source if flow.source.strip() else method
                     conversion_trace = {"method": method, "input_value": str(raw),
                         "input_unit": flow.calorific_value_unit if q is not None else "kJ/kg",
                         "expression": f"{raw} / {denominator}", "denominator_kj_per_kgce": str(denominator),
@@ -188,7 +189,7 @@ def aggregate_flows(flows, *, zero_components=(), flow_parameters=None):
                     if flow.pressure_basis != "absolute":
                         raise CokeCalculationError("蒸汽参考查表必须使用绝对压力，不能将表压直接代入")
                     table = parameters["saturated_steam"] if flow.energy_id == "saturated_steam" else parameters["superheated_steam"]
-                    node = next((row for row in table if p == Decimal(row[0]) and t == Decimal(row[1])), None)
+                    node = find_steam_node(table, p, t)
                     if node:
                         coefficient, base = Decimal(node[3]), "kg"
                         source = "GB 21342—2025 表" + ("A.3" if flow.energy_id == "saturated_steam" else "A.4") + f" 绝对压力{p}MPa，{t}℃"

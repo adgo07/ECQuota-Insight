@@ -20,6 +20,13 @@ _LEGACY_FLOW_NAMES = {
     "nitrogen_main": "氮气（做主产品）",
     "saturated_steam": "饱和蒸汽", "superheated_steam": "过热蒸汽", "standard_coal": "已折标能流",
 }
+_MEASURED_METHODS = ("实测有效系数", "实测收到基低位热值", "实测蒸汽热焓")
+_LEGACY_SOURCE_WARNINGS = {f"{method}来源待补，请保留报告期计量依据。" for method in _MEASURED_METHODS}
+_LEGACY_SOURCE_LABELS = {f"{method}（来源待补）": method for method in _MEASURED_METHODS}
+
+
+def coke_flow_report_warnings(flows):
+    return tuple(warning for warning in flows["warnings"] if warning not in _LEGACY_SOURCE_WARNINGS) if flows else ()
 
 
 def coke_flow_report_fields(flows, flow_reference):
@@ -50,8 +57,11 @@ def coke_flow_report_fields(flows, flow_reference):
             else:
                 value = f"{quantity}；折标量 {row['energy_kgce']} kgce；换算依据未记录"
         fields.append(ReportField("", label, value, ""))
-        if row["coefficient_source"]:
-            fields.append(ReportField("", "系数来源", row["coefficient_source"], ""))
+        source = row["coefficient_source"]
+        if not (flow.get("source") or "").strip():
+            source = _LEGACY_SOURCE_LABELS.get(source, source)
+        if source:
+            fields.append(ReportField("", "系数来源", source, ""))
         trace = row.get("conversion_trace")
         if trace:
             fields.extend((

@@ -8,11 +8,13 @@ from PySide6.QtWidgets import (
     QPushButton, QScrollArea, QTextBrowser,
 )
 from .wheel_safe_combo import WheelSafeComboBox
-from uebench.application.coke_reporting import coke_flow_report_fields
+from .numeric_feedback import DecimalField
+from uebench.application.coke_reporting import coke_flow_report_fields, coke_flow_report_warnings
 from uebench.application.gb21342 import preview_coke
 from uebench.domain.coke_flows import normalize_energy, verified_flow_reference_payload
 from .coke_flows_form import CokeFlowsForm
-from uebench.domain.models import GRADE_LABELS
+from .result_checks import COKE_CHECK, quantity_check
+from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import (
     CokeAssessmentInput, CokeEnergyInput, ExternalServicesStatus, LABELS,
     _optional_number, _declared_context,
@@ -29,14 +31,20 @@ def result_html(result, flow_warnings=()):
         f"<td>{escape('；'.join(level.undetermined_reasons))}</td></tr>"
         for level in result.levels
     )
-    warnings = "<br>".join(escape(w) for w in (*result.warnings, *flow_warnings))
+    check = ""
+    if result.grade not in {Grade.INCOMPLETE, Grade.NOT_APPLICABLE}:
+        check = quantity_check(energy.evaluation_energy_kgce_per_t, (level.threshold for level in result.levels),
+                               "kgce/t", COKE_CHECK)
+    warnings = "<br>".join(escape(w) for w in (*result.warnings, *flow_warnings, check) if w)
+    warning_text = f"<p>{warnings}</p>" if warnings else ""
     return (
         f"<h2>{escape(GRADE_LABELS[result.grade])}</h2>"
         f"<p>实际能耗：{number(energy.actual_energy_kgce_per_t)} kgce/t<br>"
         f"外属调整：{number(energy.adjustment_kgce_per_t)} kgce/t<br>"
         f"评价能耗：{number(energy.evaluation_energy_kgce_per_t)} kgce/t</p>"
+        f"{warning_text}"
         f"<table cellspacing='10'><tr><th>等级</th><th>修正限额（kgce/t）</th>"
-        f"<th>比较结果</th><th>待确定原因</th></tr>{rows}</table><p>{warnings}</p>"
+        f"<th>比较结果</th><th>待确定原因</th></tr>{rows}</table>"
     )
 
 
@@ -118,15 +126,16 @@ class CokePreviewPage(QWidget):
             body.addWidget(group)
             return form
 
-        def field(form, key, label):
-            edit = QLineEdit()
+        def field(form, key, label, **numeric):
+            name = label.text() if isinstance(label, QLabel) else label
+            edit = DecimalField(name, **numeric) if numeric else QLineEdit()
             edit.setObjectName("coke_" + key)
-            edit.setAccessibleName(label.text() if isinstance(label, QLabel) else label)
-            if isinstance(label, QLabel):
-                label.setBuddy(edit)
+            edit.setAccessibleName(name)
+            caption = label if isinstance(label, QLabel) else QLabel(label)
+            caption.setBuddy(edit)
             edit.textChanged.connect(self.invalidate)
             self.fields[key] = edit
-            form.addRow(label, edit)
+            form.addRow(caption, edit.feedback_widget if numeric else edit)
             return edit
 
         def choice(form, key, label, options):
@@ -150,18 +159,19 @@ class CokePreviewPage(QWidget):
         self.energy_labels = {}
         for key, label in LABELS.items():
             self.energy_labels[key] = QLabel(label + ("（t）" if key == "dry_coke_output_t" else "（kgce）"))
-            field(form, key, self.energy_labels[key])
+            field(form, key, self.energy_labels[key], required=True,
+                  domain="positive" if key == "dry_coke_output_t" else None)
         self.flows_form = CokeFlowsForm()
         self.flows_form.changed.connect(self.invalidate)
         form.addRow(self.flows_form)
         form = section("生产条件")
         fuel = choice(form, "heating_fuel", "加热燃料", [("请选择", None), ("焦炉煤气", "coke_oven_gas"), ("混合煤气", "mixed_gas"), ("其他", "other"), ("待确定", "unknown")])
         self.ratio_label = QLabel("混合煤气使用时间占比（%）")
-        self.ratio = field(form, "mixed_gas_percent", self.ratio_label)
+        self.ratio = field(form, "mixed_gas_percent", self.ratio_label, minimum=0, maximum=100)
         fuel.currentIndexChanged.connect(self.update_conditions)
-        field(form, "dry_volatile_pct", "干基挥发分（%）")
-        field(form, "total_moisture_pct", "全水分（%）")
-        field(form, "oven_age_years", "炉龄（年）")
+        field(form, "dry_volatile_pct", "干基挥发分（%）", minimum=0, maximum=100)
+        field(form, "total_moisture_pct", "全水分（%）", minimum=0, maximum=100)
+        field(form, "oven_age_years", "炉龄（年）", domain="nonnegative")
         choice(form, "quenching_method", "熄焦方式", [("请选择", None), ("干熄焦", "dry"), ("湿熄焦", "wet"), ("干湿并存", "mixed"), ("待确定", "unknown")])
         form = section("外属情况")
         for key, label in (("purification", "煤气净化"), ("wastewater", "废水处理")):
@@ -197,13 +207,13 @@ class CokePreviewPage(QWidget):
         totals = self.energy_mode.currentData() == "totals"
         for key in LABELS:
             if key != "dry_coke_output_t":
-                self.fields[key].setVisible(totals)
+                self.fields[key].feedback_widget.setVisible(totals)
                 self.energy_labels[key].setVisible(totals)
         self.flows_form.setVisible(not totals)
 
     def update_conditions(self):
         visible = self.choices["heating_fuel"].currentData() == "mixed_gas"
-        self.ratio.setVisible(visible)
+        self.ratio.feedback_widget.setVisible(visible)
         self.ratio_label.setVisible(visible)
 
     def invalidate(self, *_):
@@ -242,7 +252,7 @@ class CokePreviewPage(QWidget):
 
     def show_result(self, result, flows, flow_reference):
         self.result = result
-        flow_warnings = flows["warnings"] if flows else ()
+        flow_warnings = coke_flow_report_warnings(flows)
         self.output.setHtml(result_html(self.result, flow_warnings))
         r = self.result
         flow_fields = coke_flow_report_fields(flows, flow_reference)

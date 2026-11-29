@@ -35,4 +35,4 @@ class CementTrialDialog(QDialog):
             self.error.setText(str(exc))
             return
         self.error.clear()
-        ResultDialog(result, self.writer, self).exec()
+        ResultDialog(result, self.writer, self, new_result=True).exec()

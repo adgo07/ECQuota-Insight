@@ -183,7 +183,6 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
                         index = editor.findData(value)
                         assert index >= 0, (standard.number, name, value)
                         editor.setCurrentIndex(index)
-            dialog.confirm.setChecked(True)
             dialog.show()
             QApplication.processEvents()
 
@@ -267,23 +266,22 @@ def test_trial_from_library_to_json_history_and_word(
     def exercise_trial(trial):
         _fill_named(trial, "评价对象（选填）", "Desktop QA")
         _fill_named(trial, "统计期（选填）", "2025")
+        if trial.product.count() > 1:
+            assert trial.product.currentIndex() == -1
+            _click(_button(trial, "计算并查看结果"))
+            assert "请先选择" in trial.error.text()
+        target = trial.product.findText(product)
+        assert target >= 0
+        trial.product.setCurrentIndex(target)
         if len(expected) == 2:
             _fill_named(trial, "单位产品生产能耗（kgce/m³）", "0.8")
             _fill_named(trial, "单位产品运输能耗（kgce/m³）", "2.65")
         else:
-            target = trial.product.findText(product)
-            assert target >= 0
-            QTest.keyClick(trial.product, Qt.Key.Key_Home)
-            for _ in range(target):
-                QTest.keyClick(trial.product, Qt.Key.Key_Down)
-            assert trial.product.currentText() == product
             detail = next(widget for widget in trial.findChildren(QCheckBox) if widget.text() == "从明细计算单位产品综合能耗")
             QTest.keyClick(detail, Qt.Key.Key_Space)
             assert detail.isChecked()
             _fill_named(trial, "已核定综合能耗总量 E（kgce，寒冷地区先完成适用冬期煤耗修正）", "9300")
             _fill_named(trial, "同品种合格产品折算产量（m³）", "100")
-        QTest.keyClick(trial.confirm, Qt.Key.Key_Space)
-        assert trial.confirm.isChecked()
         _interact_with_modal(_button(trial, "计算并查看结果"), ResultDialog, verify_and_save)
         _interact_with_modal(_button(trial, "打开已保存试算"), ResultDialog, reopen_and_export)
 

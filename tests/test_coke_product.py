@@ -125,11 +125,14 @@ def test_flow_mode_ignores_totals_and_shows_effective_source(page):
     assert page.result.energy.actual_energy_kgce_per_t == D("122.9")
     assert "表A.2" in page.details.toPlainText()
     assert "0.1229" in page.details.toPlainText()
+    method = form.table.cellWidget(0, 9)
+    method.setCurrentIndex(method.findData("coefficient"))
     form.table.item(0,4).setText("0.2")
-    form.table.item(0,5).setText("kgce/kWh")
+    assert form.table.cellWidget(0, 5).currentText() == "kgce/kWh"
     page.run_preview()
     assert page.result.energy.actual_energy_kgce_per_t == 200
-    assert "来源待补" in page.output.toPlainText()
+    assert "来源待补" not in page.output.toPlainText()
+    assert "实测有效系数" in page.details.toPlainText()
 
 
 def test_percent_underflow_is_explicit_error_not_zero(page):
@@ -168,7 +171,9 @@ def test_steam_nodes_select_exact_pressure_temperature_and_survive_row_removal(p
     p, t, _, _ = table[4]
     assert form.table.item(0, 7).text() == p
     assert form.table.item(0, 8).text() == t
-    assert form.table.cellWidget(0, 9).currentData() == "absolute"
+    assert form.table.cellWidget(0, 9).currentData() == "steam_table"
+    form.table.item(0, 2).setText("1")
+    assert form.collect()[0][0].pressure_basis == "absolute"
     # 全部节点为表列原始 lexical 值，未猜测或插值。
     assert tuple(nodes.itemData(5)) == (p, t)
     assert nodes.currentData() is None
