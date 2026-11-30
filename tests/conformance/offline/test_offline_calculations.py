@@ -24,7 +24,8 @@ def replay():
     sys.meta_path.insert(0, OfflineImports())
     sys.addaudithook(audit)
     sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
-    from decimal import Decimal
+    from decimal import Decimal, localcontext
+    from uebench.application.industry_benchmark import assess
     from uebench.application.coke_records import calculate_record
     from uebench.domain.engine import EvaluationEngine
     from uebench.domain.models import EvaluationRequest, StandardDefinition
@@ -52,6 +53,27 @@ def replay():
         assert indicator.unit == expected["unit"] and indicator.grade.value == expected["grade"], standard_id
     for standard_id in sorted(STANDARDS):
         inspect_standard(standard_id)
+
+    detail_cases = json.loads(Path(__file__).with_name("trial_detail_cases.json").read_bytes())
+    assert {case["sid"] for case in detail_cases} == STANDARDS
+    # 宿主程序可能修改 Decimal 精度，明细与判级必须使用产品自己的 Numeric Profile。
+    with localcontext() as caller_context:
+        caller_context.prec = 6
+        for case in detail_cases:
+            standard_id = case["sid"]
+            filename = standard_id + ".json"
+            source = ROOT / "data/definitions" / filename
+            if not source.is_file():
+                source = ROOT / "src/uebench/resources/edition_catalogue" / filename
+            definition = StandardDefinition.model_validate_json(source.read_bytes())
+            assert case["reference"] and case["expected"].keys() == case["grades"].keys()
+            assert case["expected"]
+            record = assess(definition, case["group"], case["entries"])
+            items = {item.row_key: item for item in record.results}
+            for key, expected in case["expected"].items():
+                item = items[key]
+                assert item.input_mode == "detail" and item.grade == case["grades"][key], (standard_id, key, item)
+                assert Decimal(item.actual) == Decimal(expected), (standard_id, key, item.actual, expected)
 
 
 def test_business_vectors_without_desktop_storage_or_network():

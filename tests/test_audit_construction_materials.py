@@ -104,6 +104,41 @@ def test_wall_material_1080_requires_correction_but_exactly_1000m_does_not():
         trial("gb-30526-2019", row, {row: {"detail": {**detail, "firing_temperature": "1080"}}})
 
 
+def test_wall_material_combined_corrections_require_a_fully_corrected_direct_value():
+    row = "solid-masonry"
+    detail = {
+        "coal": "400", "electricity": "45", "gas": "35", "oil": "20", "output": "10",
+        "hard_material_percent": "0.0001", "altitude_m": "1000.0001", "firing_temperature": "1080",
+    }
+    with pytest.raises(ValueError, match="需破碎硬质原料占比、厂址海拔、最高烧成温度"):
+        trial("gb-30526-2019", row, {row: {"detail": detail}})
+    # A verified corrected number uses the same Table 1 limits as the unadjusted detail path.
+    result = trial("gb-30526-2019", row, {row: {"value": "51.000000001"}}).results[0]
+    metric(result, "51.000000001", ("44", "46", "51"), "未达3级")
+
+
+@pytest.mark.parametrize(("purity", "moisture", "expected"), [
+    ("70", "1", "37.96"),
+    ("100", "30", "-8.1"),
+    ("69.999", "1.5", "37.29024"),
+    ("92.5", "0.999", "32.56134"),
+])
+def test_gypsum_table_edges_and_single_axis_outside_values(purity, moisture, expected):
+    row = "gypsum-plaster"
+    # 30 kgce/t at reference conditions. In-range integer points use B.1,
+    # while either axis outside the table uses formula (4), even with a fractional other axis.
+    entry = {row: {"detail": {
+        "heat": "879240", "electricity": "0", "output": "1", "type_coefficient": "1.00",
+        "purity_percent": purity, "moisture_percent": moisture,
+    }}}
+    if Decimal(expected) < 0:
+        with pytest.raises(ValueError, match="负的可比综合能耗"):
+            trial("gb-33654-2017", row, entry)
+        return
+    grade = "1级" if Decimal(expected) <= 30 else "2级"
+    metric(trial("gb-33654-2017", row, entry).results[0], expected, ("30", "39", "43"), grade)
+
+
 def test_ceramic_thickness_changes_limits_while_energy_uses_unfolded_area():
     # GB 21252 tables 2–3, §6.2, factor 0.4 × 1 + 0.6 × 1.40 = 1.24.
     # Heat/fuel/electricity contribute 620 + 341.2 + 12.29 = 973.49 kgce for 100 m².

@@ -77,7 +77,7 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
         assert len(observed) == 1, dialog.error.text()
         result = observed[0]
         assert result.format_version == "uebench.industry.3"
-        assert result.calculator_version == "industry-benchmark-v3"
+        assert result.calculator_version == "industry-benchmark-v4"
         saved = IndustrySnapshot.model_validate_json(result.model_dump_json())
         assert saved == result
         paragraphs = [p.text for p in Document(writer.write_industry(saved, tmp_path / "试算.docx")).paragraphs]

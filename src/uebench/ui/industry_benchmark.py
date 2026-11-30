@@ -298,7 +298,7 @@ class IndustryDialog(QDialog):
                             amounts = [parse_decimal(entry["conditions"][k],
                                                      field_name=self.conditions[key][k].accessibleName()) for k in sources]
                             total = sum(amounts[1:], amounts[0])
-                            raw = str(total * scale)
+                            raw = str(total if scale == 1 else total * scale)
                     except (ValueError, DecimalException):
                         # 上游条件已在原控件提示；继续独立核算同组其余有效指标。
                         raw = ""

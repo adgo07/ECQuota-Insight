@@ -8,6 +8,7 @@ from ..models import parse_decimal
 from ..numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 _OUTPUT = ("output", "同期合格产品产量（t）")
+_ACETIC_OUTPUT = ("acetic_equivalent", "同期合格冰醋酸折100%醋酸产量（t）")
 _PURE = ("pure", "与实物产量对应的实测平均质量分数（%）")
 _ACID_EQUIVALENT = ("pure", "加权折100%硫酸的当量比例（%，发烟硫酸当量可超过100）")
 _NON_FUMING_ACID = ("pure", "加权折100%硫酸的当量比例（%）")
@@ -96,7 +97,7 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
         if row_key == "isp-enrichment":
             return [("energy", "二氧化硫提浓工序能源折标量（kgce）"), ("output", "对应二氧化硫质量（t）")]
         if row_key == "acetic-acid":
-            return [_ENERGY, _EXPORT, _OUTPUT]
+            return [_ENERGY, _EXPORT, _ACETIC_OUTPUT]
         concentration = _PURE if row_key == "nitric-acid" else (
             _ACID_EQUIVALENT if "-fuming" in row_key else _NON_FUMING_ACID
         )
@@ -211,9 +212,9 @@ def field_rules(standard_id, row_key, key, kind):
         return {}
     required = key in {
         "energy", "pure", "density", "feed", "weighted_units", "temperature",
-        "capacity", "steam", "electricity", "waste_acid", "methanol",
+        "capacity", "steam", "electricity", "waste_acid", "methanol", _ACETIC_OUTPUT[0],
     }
-    positive = key in {"pure", "density", "feed", "capacity"}
+    positive = key in {"pure", "density", "feed", "capacity", _ACETIC_OUTPUT[0]}
     if key == "output":
         required = not row_key.startswith("ammonia-")
         # 这些路径的分母还可以包含单独填报的合格产量。
@@ -233,6 +234,12 @@ def field_dependencies(standard_id, row_key, key, kind):
     if kind == "detail" and standard_id == _REFINING and row_key == "refinery" and key == "pipe_length":
         return [("pipeline", "gt", "0")]
     return []
+
+
+def normalize_detail(standard_id, row_key, detail):
+    if standard_id == _ACID and row_key == "acetic-acid" and "output" in detail:
+        raise ValueError(f"请重新填写{_ACETIC_OUTPUT[1]}，旧明细记录的是实物产量")
+    return detail
 
 
 def shared_fields(standard_id, group):
@@ -448,6 +455,8 @@ def calculate(standard_id: str, row_key: str, data: Mapping[str, str]) -> Decima
             return _divide(data["electricity"], _pure_output(data, data["output"]))
 
         energy = data["energy"] - _number(data, "export")
+        if standard_id == _ACID and row_key == "acetic-acid":
+            return _divide(energy, data[_ACETIC_OUTPUT[0]], _ACETIC_OUTPUT[1])
         if standard_id == _REFINING and row_key in _PP_FACTORS:
             output = sum(_number(data, key) * Decimal(rate)
                          for (key, _), rate in zip(_PP_TYPES, _PP_FACTORS[row_key]))

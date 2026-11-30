@@ -166,3 +166,18 @@ def test_all_candidate_groups_allow_complete_evaluation(standard_id):
         result = assess(standard, group, entries, confirmed=True)
         assert len(result.results) == len(rows)
         assert all(entry.grade != "暂不能判定" for entry in result.results)
+
+
+def test_coupled_power_conditions_compare_equal_long_decimal_values_without_rounding():
+    power_key = "existing.usc-1000.heating.power"
+    heat_key = "existing.usc-1000.heating.heat"
+    capacity = "1000.123456789012345678901234567890"
+    other = "1000.123456789012345678901234567891"
+    entries = {
+        power_key: {"conditions": {"capacity": capacity}},
+        heat_key: {"conditions": {"capacity": capacity}},
+    }
+    pm.validate_group(pm.COAL_POWER, entries)
+    entries[heat_key]["conditions"]["capacity"] = other
+    with pytest.raises(ValueError, match="同一机组的供电和供热指标必须一致"):
+        pm.validate_group(pm.COAL_POWER, entries)
