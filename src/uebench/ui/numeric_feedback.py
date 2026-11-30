@@ -16,7 +16,7 @@ _ERROR_COLOR = "#A6252C"
 _EDITOR_ERROR_STYLE = f"QLineEdit {{ border-color: {_ERROR_COLOR}; }}"
 
 
-def decimal_error(text, label, *, domain=None, minimum=None, maximum=None, integral=False, editing=False):
+def decimal_error(text, label, *, domain=None, minimum=None, maximum=None, integral=False, decimal_places=None, editing=False):
     raw = text.strip()
     if not raw or (editing and _PARTIAL_DECIMAL.fullmatch(raw)):
         return ""
@@ -33,6 +33,11 @@ def decimal_error(text, label, *, domain=None, minimum=None, maximum=None, integ
             return f"{label}不能小于 {minimum}。"
         if maximum is not None and number > maximum:
             return f"{label}不能大于 {maximum}。"
+        if decimal_places is not None and not number.is_zero():
+            _, digits, exponent = number.as_tuple()
+            excess = -exponent - decimal_places
+            if excess > 0 and any(digits[-excess:]):
+                return f"{label}最多允许 {decimal_places} 位小数。"
         if integral and number != number.to_integral_value():
             return f"{label}必须填写整数。"
     return ""
@@ -59,12 +64,16 @@ def _mark_editor(editor, message):
 
 
 class DecimalField(QLineEdit):
-    def __init__(self, label, *, domain=None, minimum=None, maximum=None, integral=False, required=False):
+    def __init__(self, label, *, domain=None, minimum=None, maximum=None, integral=False, required=False,
+                 decimal_places=None, series=False, validate_text=None):
         super().__init__()
         self.setAccessibleName(label)
         self.required = required
         self._touched = False
-        self._rules = {"domain": domain, "minimum": minimum, "maximum": maximum, "integral": integral}
+        self._series = series
+        self._validate_text = validate_text
+        self._rules = {"domain": domain, "minimum": minimum, "maximum": maximum, "integral": integral,
+                       "decimal_places": decimal_places}
         self.feedback_widget = QWidget()
         body = QVBoxLayout(self.feedback_widget)
         body.setContentsMargins(0, 0, 0, 0)
@@ -78,16 +87,45 @@ class DecimalField(QLineEdit):
     def _observe_edit(self, _text):
         self._touched = True
 
+    def _input_error(self, editing):
+        raw = self.text().strip()
+        if not raw:
+            return ""
+        label = self.accessibleName()
+        if self._validate_text:
+            try:
+                with localcontext(PROFILE.decimal_context()):
+                    self._validate_text(raw)
+            except ValueError as exc:
+                return f"{label}：{exc}"
+            return ""
+        if self._series:
+            parts = raw.replace("；", ";").split(";")
+            for i, part in enumerate(parts, 1):
+                name = f"{label} · 第 {i} 项"
+                if not part.strip() and not (editing and i == len(parts)):
+                    return f"{name}缺少数值。"
+                error = decimal_error(part, name, editing=editing and i == len(parts), **self._rules)
+                if error:
+                    return error
+            return ""
+        return decimal_error(raw, label, editing=editing, **self._rules)
+
     def refresh_feedback(self, _text=None, *, complete=False):
         editing = self.hasFocus() and not complete
         message = ""
         if not self.isReadOnly():
-            message = decimal_error(self.text(), self.accessibleName(), editing=editing, **self._rules)
+            message = self._input_error(editing)
             if self.required and self._touched and not editing and not self.text().strip():
                 message = f"请填写{self.accessibleName()}。"
         if self.error_label.text() != message:
             _mark_editor(self, message)
             _display_error(self.error_label, message)
+
+    def check_on_submit(self):
+        self._touched = True
+        self.refresh_feedback(complete=True)
+        return self.error_label.text()
 
     def focusOutEvent(self, event):
         super().focusOutEvent(event)

@@ -13,14 +13,17 @@ from PySide6.QtCore import QCoreApplication, QEvent, QTimer, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QLabel, QLineEdit, QPushButton
 
-from uebench.application.industry_benchmark import STANDARDS
+from uebench.application.industry_benchmark import STANDARDS, adapter_for, context_fields
 from uebench.application.package_reconciliation import ReconciliationAction
 from uebench.bootstrap import create_context
 from uebench.main import configure_application_font, reconcile_standard_package
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from uebench.ui.main_window import create_main_window
+from uebench.ui.numeric_feedback import DecimalField
+from uebench.ui.result_checks import quantity_check
 from uebench.ui.standard_editors import DesktopStandardAdapter, StandardRequirements
 from uebench.ui.standard_ui import _ADAPTERS, standard_adapter
+from uebench.ui.wheel_safe_combo import WheelSafeComboBox
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -203,6 +206,74 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
             _interact_with_modal(_button(dialog, "计算并查看结果"), ResultDialog, verify)
         except AssertionError as exc:
             raise AssertionError(f"{standard.number} 的试算入口失败：{dialog.error.text()}") from exc
+        finally:
+            dialog.close()
+            dialog.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_registered_industry_forms_audit_every_product_group(desktop):
+    standards = {standard.id: standard for standard in desktop.context.application.list_library_standards()
+                 if standard.id in STANDARDS}
+    assert set(standards) == STANDARDS and len(standards) == 62
+    for sid, standard in standards.items():
+        adapter = adapter_for(sid)
+        dialog = standard_adapter(sid).trial_dialog(standard, desktop.context.word_report_writer, desktop)
+        try:
+            assert {dialog.product.itemData(i) for i in range(dialog.product.count())} == set(dialog.groups)
+            for group, rows in dialog.groups.items():
+                dialog.product.setCurrentIndex(dialog.product.findData(group))
+                assert set(dialog.editors) == {row["key"] for row in rows}, (sid, group)
+                shared_details = {}
+                shared_context = {}
+                allow_sharing = getattr(adapter, "shared_fields", lambda *_: ())(sid, group)
+                for row in rows:
+                    key = row["key"]
+                    actual, count, switch, detail = dialog.editors[key]
+                    assert actual.accessibleName() == f"{row['metric']}（{row['unit']}）"
+                    actual.setText("错误")
+                    assert actual.accessibleName() in actual.error_label.text()
+                    valid = max(Decimal(0), Decimal(row.get("minimum_actual", "0")))
+                    actual.setText(str(valid))
+                    assert not actual.error_label.text(), (sid, key)
+                    assert bool(count) == ("extra_per_count" in row)
+                    expected_detail = dict(adapter.fields(sid, key))
+                    expected_context = dict(context_fields(adapter, sid, key))
+                    derived = dialog.derived_inputs[key]
+                    assert set(detail) | set(derived) == set(expected_detail)
+                    assert not set(detail) & set(derived)
+                    assert set(dialog.conditions[key]) == set(expected_context)
+                    switch.setChecked(bool(expected_detail))
+                    for kind, editors, labels in (
+                        ("detail", detail, expected_detail), ("context", dialog.conditions[key], expected_context),
+                    ):
+                        provide_options = getattr(adapter, f"{kind}_options", lambda *_: ())
+                        for name, editor in editors.items():
+                            if kind == "detail":
+                                slot = name if name in allow_sharing else (key, name)
+                                assert editor is shared_details.setdefault(slot, editor), (sid, group, name)
+                            if kind == "context":
+                                slot = (name, labels[name])
+                                assert editor is shared_context.setdefault(slot, editor), (sid, group, name)
+                            options = provide_options(sid, key, name)
+                            if options:
+                                assert isinstance(editor, WheelSafeComboBox)
+                                assert [(editor.itemData(i), editor.itemText(i)) for i in range(editor.count())] == list(options)
+                                assert editor.currentIndex() == -1
+                            else:
+                                assert isinstance(editor, DecimalField)
+                    for sources, _ in derived.values():
+                        assert set((sources,) if isinstance(sources, str) else sources) <= set(expected_context)
+                    positive = [Decimal(value) for value in row["limits"] if value is not None and Decimal(value) > 0]
+                    value = max(positive) if positive else Decimal(1)
+                    assert not quantity_check(value, row["limits"], row["unit"], "核对录入单位")
+                    prompt = quantity_check(value * 1000, row["limits"], row["unit"], "核对录入单位")
+                    assert bool(prompt) == bool(positive), (sid, key)
+                    if prompt:
+                        assert row["unit"] in prompt and "核对录入单位" in prompt
+                assert len(set(shared_details.values())) == len(shared_details), (sid, group)
+                assert len(set(shared_context.values())) == len(shared_context), (sid, group)
+                QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         finally:
             dialog.close()
             dialog.deleteLater()

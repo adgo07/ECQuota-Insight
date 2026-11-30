@@ -142,6 +142,22 @@ def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
     return ()
 
 
+def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
+    if kind != "detail":
+        return {}
+    additive_output = row_key in _SODA_ASH and row_key.endswith("-light")
+    positive = key in {"gas_yield", "total_output"} or (key == "output" and not additive_output)
+    rules = {
+        "domain": "positive" if positive else "nonnegative",
+        "required": key not in _PVA_FACTORS and key not in _CARBON_FACTORS,
+    }
+    if key == "concentration":
+        rules.update(minimum=_CAUSTIC_MINIMUM[row_key], maximum=Decimal(100))
+    elif key == "calcium":
+        rules["maximum"] = Decimal(100)
+    return rules
+
+
 def normalize_detail(standard_id: str, row_key: str, detail: Mapping) -> Mapping:
     """兼容旧单体法明细的零上游及合法总产量。"""
     old_keys = {"upstream_net", "downstream_net", "output", "total_output"}
@@ -157,8 +173,10 @@ def normalize_detail(standard_id: str, row_key: str, detail: Mapping) -> Mapping
 
 def _read_number(values: Mapping[str, str], key: str, label: str) -> Decimal:
     value = values.get(key)
-    if (key in _PVA_FACTORS or key in _CARBON_FACTORS) and (value is None or value == ""):
-        return Decimal(0)
+    if value in (None, ""):
+        if key in _PVA_FACTORS or key in _CARBON_FACTORS:
+            return Decimal(0)
+        raise ValueError(f"请填写{label}")
     number = parse_decimal(value, field_name=label)
     if number < 0:
         raise ValueError(f"{label}须为非负值")
@@ -184,6 +202,9 @@ def validate_group(standard_id: str, entries: Mapping[str, Mapping]) -> None:
             comparison = (_read_number(left, key, labels[key]), _read_number(right, key, labels[key]))
         except (TypeError, ValueError):
             # 明细错误由单项计算报告，另一项仍可独立试算。
+            continue
+        if group == "calcium-carbide" and 0 in comparison:
+            # 折标产量不成立的明细由单指标报告，另一指标仍可独立试算。
             continue
         if comparison[0] != comparison[1]:
             raise ValueError(f"两项指标的{labels[key]}须一致")
@@ -215,7 +236,7 @@ def _allocated_energy(row_key: str, numbers: Mapping[str, Decimal]) -> Decimal:
         product = product * concentration / Decimal(100)
     total_output = _positive(numbers["total_output"], "全部合格产量")
     if product > total_output:
-        raise ValueError("该规格或型号的合格产量不可大于对应合格总产量")
+        raise ValueError("该规格或型号的合格产量不可大于对应合格总产量，请核对两者的统计范围")
     share = product / total_output
     return _specific(numbers["upstream_net"] * share + numbers["downstream_net"], product)
 

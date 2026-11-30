@@ -180,8 +180,12 @@ def test_beer_and_recovered_dmf_apply_distinct_product_equivalents():
     assert adapter.calculate(adapter.LEATHER, "dmf", dmf) == 350
     with pytest.raises(ValueError, match="项目数"):
         adapter.calculate(adapter.BEER, "beer", {**beer, "wort": "11"})
-    with pytest.raises(ValueError, match="浓度须"):
+    with pytest.raises(ValueError, match="原废液DMF质量分数第1项"):
         adapter.calculate(adapter.LEATHER, "dmf", {**dmf, "dmf_concentration": "0;20"})
+    with pytest.raises(ValueError, match="实际冷麦汁量.*第2项"):
+        adapter.calculate(adapter.BEER, "beer", {**beer, "wort": "11；错误"})
+    with pytest.raises(ValueError, match="合格回收DMF产量至少一项须大于0"):
+        adapter.calculate(adapter.LEATHER, "dmf", {**dmf, "dmf_output": "0;0"})
 
 
 def test_integrated_leather_only_compares_third_grade():

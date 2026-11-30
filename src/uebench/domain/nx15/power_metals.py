@@ -152,7 +152,7 @@ _COAL_DESIGN = (
 )
 _COAL_COOLING = (
     ("cooling", "冷却方式（1直流，2循环，3间接空冷，4直接空冷）"),
-    ("lift", "直流冷却水提升高度（m）"),
+    ("lift", "直流冷却水提升高度（m，仅直流冷却时填）"),
 )
 _COAL_OPERATING = (*_COAL_DESIGN[:1], *_COAL_COOLING,
                    ("coldest", "最冷月份平均气温（℃）"),
@@ -168,9 +168,9 @@ _GAS_OPERATING = (
     ("starts", "统计期内燃气轮机启动次数"),
     ("nameplate", "机组铭牌容量（MW）"),
     ("cooling", "冷却方式（1直流，2机械通风塔，3自然通风塔，4空冷）"),
-    ("lift", "直流冷却水泵至凝汽器垂直距离（m）"),
-    ("pump", "直流冷却循环水泵耗电量（MW·h）"),
-    ("tower", "机械通风塔耗电量（MW·h）"),
+    ("lift", "直流冷却水泵至凝汽器垂直距离（m，仅直流冷却时填）"),
+    ("pump", "直流冷却循环水泵耗电量（MW·h，直流冷却且提升高度大于10 m时填）"),
+    ("tower", "机械通风塔耗电量（MW·h，仅机械通风塔冷却时填）"),
     ("boost", "天然气增压系统耗电量（MW·h，无时填0）"),
 )
 _HEAT_POINTS = (
@@ -233,7 +233,8 @@ def _check_power_class(standard_id, band, conditions):
         valid = (expected_class == gas_class and not turbines.fma(-low, capacity).is_signed()
                  and (high is None or turbines.fma(-high, capacity).is_signed()))
     if not valid:
-        raise ValueError("所填机组参数与所选容量或类型档不符，须核实适用档次")
+        fields = "机组容量" if standard_id == COAL_POWER else "透平初温、整套ISO容量和燃气轮机台数"
+        raise ValueError(f"{fields}与所选容量或类型档不符，须核实适用档次")
 
 
 def _exp_minus(value, numerator, divisor):
@@ -243,9 +244,6 @@ def _exp_minus(value, numerator, divisor):
 
 
 def _extraction_efficiency(pressure, air):
-    _positive(pressure, "抽汽压力")
-    if pressure > 9:
-        raise ValueError("抽汽压力超过公式9 MPa上限")
     if air:
         if pressure < 3:
             return (Decimal("0.00364") + Decimal("0.202") * _exp_minus(pressure, "1", "1.655")
@@ -258,22 +256,34 @@ def _extraction_efficiency(pressure, air):
             + Decimal("0.156") * _exp_minus(pressure, "1", "3.221"))
 
 
+def _extraction_points(raw):
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("请填写抽汽点绝压和热量")
+    for index, point in enumerate(raw.split(";"), start=1):
+        values = point.split(":")
+        if len(values) != 2:
+            raise ValueError(f"第 {index} 个抽汽点须按“绝压:热量”填写，多点用英文分号隔开")
+        pressure_label = f"第 {index} 个抽汽点绝压"
+        heat_label = f"第 {index} 个抽汽点热量"
+        pressure = _positive(parse_decimal(values[0], field_name=pressure_label), pressure_label)
+        if pressure > 9:
+            raise ValueError(f"{pressure_label}超过公式9 MPa上限")
+        heat = _positive(parse_decimal(values[1], field_name=heat_label), heat_label)
+        yield pressure, heat
+
+
+def _validate_extractions(raw):
+    tuple(_extraction_points(raw))
+
+
 def _heating_factor(standard_id, conditions, *, air):
     alpha = _input(conditions, "heat_ratio", "供热比", minimum=0, maximum=100) / 100
     if not 0 < alpha < 1:
         raise ValueError("供热供电时供热比必须大于0且小于100%")
     outgoing = _positive(_input(conditions, "outgoing", "净供电量"), "净供电量")
-    points = conditions.get("extractions", "")
-    if not isinstance(points, str) or not points.strip():
-        raise ValueError("请填写抽汽点绝压和热量")
     heat_to_power = 0
     unit_factor = 10**6 if standard_id == COAL_POWER else 10**3
-    for point in points.split(";"):
-        values = point.split(":")
-        if len(values) != 2:
-            raise ValueError("抽汽点须按“绝压:热量”填写，多点用英文分号隔开")
-        pressure = parse_decimal(values[0], field_name="抽汽点绝压")
-        heat = _positive(parse_decimal(values[1], field_name="抽汽点热量"), "抽汽点热量")
+    for pressure, heat in _extraction_points(conditions.get("extractions", "")):
         heat_to_power += _extraction_efficiency(pressure, air) * (heat * unit_factor / (3600 * outgoing))
     return (1 - alpha) * (1 + heat_to_power)
 
@@ -538,6 +548,66 @@ def context_fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     return []
 
 
+def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
+    rules = {"required": True, "domain": "nonnegative"}
+    if kind == "detail":
+        if key == "output":
+            rules["domain"] = "positive"
+        if standard_id == IRON_ORE:
+            if key in {"altitude", "mean_temperature"}:
+                rules["domain"] = None
+            if key == "heating_months":
+                rules["maximum"] = Decimal(12)
+        return rules
+    if key in {"ore_grade", "capacity", "furnace_tonnes", "lhv", "nameplate", "outgoing", "diameter", "thickness"}:
+        rules["domain"] = "positive"
+    if key in {"rare_earth", "vanadium_titanium", "laterite_nickel", "ore_grade", "scrap", "hot_metal",
+               "volatility", "ash", "sulfur", "moisture", "load"}:
+        rules["maximum"] = Decimal(100)
+    if key in {"altitude", "coldest", "inlet_temp"}:
+        rules["domain"] = None
+    if key in {"starts", "turbines"}:
+        rules["integral"] = True
+    if key == "turbines":
+        rules["minimum"] = Decimal(1)
+    if key == "carbon_hydrogen":
+        band = row_key.split(".")[1]
+        rules.update(minimum=Decimal("3.00"), maximum=Decimal("3.30" if _GAS_BANDS[band][1] >= 300 else "3.27"))
+    if key == "capacity" and standard_id == COAL_POWER:
+        low, high = _COAL_CLASS[row_key.split(".")[1]]
+        rules["minimum"] = Decimal(low)
+        if high is not None:
+            rules["maximum_exclusive"] = Decimal(high)
+    if key == "furnace_tonnes":
+        low, high = {"arc-small": (0, 50), "arc-mid": (50, 70), "arc-large": (70, None)}[row_key]
+        rules["minimum"] = Decimal(low)
+        if high is not None:
+            rules["maximum_exclusive"] = Decimal(high)
+    if key == "heat_ratio":
+        rules.update(domain="positive", maximum_exclusive=Decimal(100))
+    if key == "extractions":
+        rules["validate_text"] = _validate_extractions
+    return rules
+
+
+def field_dependencies(standard_id: str, row_key: str, key: str, kind: str) -> tuple:
+    if kind == "detail" and standard_id == IRON_ORE:
+        if key == "drain_height":
+            return (("drain_amount", "gt", "0"),)
+        if key == "mean_temperature":
+            return (("flotation_heat", "eq", "1"),)
+    if kind == "context" and standard_id in (COAL_POWER, GAS_POWER):
+        if key == "lift":
+            return (("cooling", "eq", "1"),)
+        if key == "pump":
+            return (("cooling", "eq", "1"), ("lift", "gt", "10"))
+        if key == "tower":
+            return (("cooling", "eq", "2"),)
+    if kind == "context" and standard_id == COPPER and key == "thickness":
+        return (("foil", "eq", "1"),)
+    return ()
+
+
 def evaluated_limits(standard_id: str, row_key: str, limits: list[Decimal | None], conditions: dict[str, str]) -> list[Decimal | None]:
     with localcontext(PROFILE.decimal_context()):
         if standard_id == STEEL:
@@ -553,8 +623,9 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
     required = fields(standard_id, row_key)
     if not required or set(values) != {key for key, _ in required}:
         raise ValueError("明细计量项不完整")
+    labels = dict(required)
     with localcontext(PROFILE.decimal_context()):
-        output = _positive(_input(values, "output", "统计产量"), "统计产量")
+        output = _positive(_input(values, "output", labels["output"]), labels["output"])
         if standard_id in (COAL_POWER, GAS_POWER):
             factor = 1000 if row_key.endswith(".power") else 1
             return _input(values, "allocated_coal", "分摊折标能耗", minimum=0) * factor / output
@@ -564,7 +635,7 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
             gross += (_input(values, "auxiliary", "辅助生产系统分摊能耗", minimum=0)
                       + _input(values, "subsidiary", "附属生产系统分摊能耗", minimum=0))
         if recovered > gross and row_key != "converter":
-            raise ValueError("应扣除能源量不能超过统计范围内消耗量")
+            raise ValueError(f"{labels['recovered']}不能超过统计范围内消耗量")
         raw = (gross - recovered) / output
         if standard_id != IRON_ORE:
             return raw

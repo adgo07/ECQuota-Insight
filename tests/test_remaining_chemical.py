@@ -176,3 +176,38 @@ def test_invalid_detail_conditions(number, row, inputs, error):
 def test_chemistry_authoritative_decimal_inputs_reject_float():
     with pytest.raises(TypeError, match="浮点数"):
         remaining_chemical.calculate("gb-40878-2021", "starch-fermentation", {"energy": 272.0, "output": "1"})
+
+
+def test_ammonia_detail_selects_one_of_two_output_methods():
+    standard = "gb-21344-2023"
+    row = "ammonia-natural-gas"
+    (_, instrument), (_, product) = remaining_chemical.detail_variants(standard, row)
+    assert instrument == ("output",)
+    assert product == ("nitrogen", "aqueous", "own", "commercial", "stock_change")
+    assert remaining_chemical.calculate(standard, row, {"energy": "100", "output": "1", "own": ""}) == 100
+    assert remaining_chemical.calculate(standard, row, {"energy": "100", "output": "", "own": "1"}) == 100
+    with pytest.raises(ValueError, match="请填写液氨表计产量"):
+        remaining_chemical.calculate(standard, row, {"energy": "100", "output": "", "own": ""})
+
+
+def test_refinery_pipe_length_is_conditional_and_errors_name_the_field():
+    standard = "gb-30251-2024"
+    row = "refinery"
+    assert remaining_chemical.field_dependencies(standard, row, "pipe_length", "detail") == [("pipeline", "gt", "0")]
+    detail = {"energy": "9000", "heat": "-100", "feed": "1000", "weighted_units": "1000",
+              "temperature": "-10", "capacity": "1500000", "steam": "0", "electricity": "0"}
+    assert remaining_chemical.calculate(standard, row, detail) > 0
+    with pytest.raises(ValueError, match="请填写涉及用能的管道长度"):
+        remaining_chemical.calculate(standard, row, {**detail, "pipeline": "1"})
+    with pytest.raises(ValueError, match="原油及外购原料油加工量.*必须大于0"):
+        remaining_chemical.calculate(standard, row, {**detail, "feed": "0"})
+
+
+def test_legacy_acid_invalid_shared_value_does_not_hide_valid_parallel_metric():
+    standard = _standard("29141-2012")
+    rows = product_groups(load_rules(standard)[0])["sulfur-1"]
+    entries = _entries(rows, energy="150", export="1300", electricity="851", output="20", pure="50")
+    entries["sulfur-1-electricity"]["detail"]["pure"] = "0"
+    snapshot = assess(standard, "sulfur-1", entries, confirmed=True)
+    assert snapshot.results[0].actual == "-115"
+    assert "硫酸的当量比例" in snapshot.results[1].inputs["待补或待核"]

@@ -118,7 +118,7 @@ def _silicon_magnesium(is_silicon):
             reductant = values["reductant"]
             total_reductant = values["total_reductant"]
             if total_reductant <= 0:
-                raise ValueError("计算分母必须大于零")
+                raise ValueError("全部还原剂用量必须大于零")
             # 比较同量纲差值，避免先求占比时将临界值舍入到 50% 或 100%。
             if reductant > total_reductant or reductant.fma(2, total_reductant.copy_negate()) <= 0:
                 raise ValueError("所选主还原剂占比必须大于50%且不超过100%")
@@ -238,12 +238,15 @@ def _stage_sum(stages):
     )
 
     def complete(values):
-        results = [
-            formula.complete({key: values[f"{index}.{key}"] for key, _ in formula.fields})
-            for index, (_, formula) in enumerate(stages)
-        ]
-        if any(result < 0 for result in results):
-            raise ValueError("各工序扣减后的净能耗不能为负数")
+        results = []
+        for index, (stage, formula) in enumerate(stages):
+            try:
+                result = formula.complete({key: values[f"{index}.{key}"] for key, _ in formula.fields})
+                if result < 0:
+                    raise ValueError("扣减后的净能耗不能为负数")
+            except ValueError as exc:
+                raise ValueError(f"{stage}：{exc}") from exc
+            results.append(result)
         return sum(results, Decimal(0))
 
     return _Formula(fields, complete)
@@ -287,6 +290,21 @@ def _find_formula(standard_id, row_key):
 def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     formula = _find_formula(standard_id, row_key)
     return list(formula.fields) if formula else []
+
+
+def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
+    key = key.rsplit(".", 1)[-1]
+    rules = {
+        "domain": "positive" if key in {"output", "all_output", "dc_total", "total_reductant"} else "nonnegative",
+        "required": True,
+    }
+    if key in {"moisture", "filler_moisture"}:
+        rules["maximum"] = Decimal(100)
+    if key == "start_voltage":
+        rules["maximum"] = Decimal(30)
+    if key == "started_cells":
+        rules["integral"] = True
+    return rules
 
 
 def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
@@ -344,9 +362,14 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
     if formula is None or set(values) != {key for key, _ in formula.fields}:
         raise ValueError("明细计量项不完整")
     with localcontext(ECQUOTA_DECIMAL_FULL_VALUE_V1.decimal_context()):
-        parsed_values = {key: parse_decimal(values[key], field_name=label) for key, label in formula.fields}
-        if any(value < 0 for value in parsed_values.values()):
-            raise ValueError("明细计量项不能为负数")
+        parsed_values = {}
+        for key, label in formula.fields:
+            number = parse_decimal(values[key], field_name=label)
+            if number < 0:
+                raise ValueError(f"{label}不能为负数")
+            if number == 0 and field_rules(standard_id, row_key, key, "detail")["domain"] == "positive":
+                raise ValueError(f"{label}必须大于零")
+            parsed_values[key] = number
         result = formula.complete(parsed_values)
         if result < 0:
             raise ValueError("扣除后的单位产品能耗不能为负数")

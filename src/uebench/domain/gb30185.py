@@ -23,6 +23,12 @@ def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
     return ()
 
 
+def field_rules(standard_id, row_key, key, kind):
+    if standard_id != STANDARD_ID or kind != "detail":
+        return {}
+    return {"domain": "positive" if key == "output" else "nonnegative"}
+
+
 def calculate(standard_id: str, row_key: str, data: Mapping[str, Scalar]) -> Decimal:
     input_fields = fields(standard_id, row_key)
     if not input_fields:
@@ -32,6 +38,8 @@ def calculate(standard_id: str, row_key: str, data: Mapping[str, Scalar]) -> Dec
         value = parse_decimal(data.get(key), field_name=label)
         if value < 0:
             raise ValueError(f"{label}不能为负数")
+        if key == "output" and value == 0:
+            raise ValueError(f"{label}必须大于0")
         values[key] = value
 
     try:

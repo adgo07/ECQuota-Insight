@@ -10,6 +10,7 @@ from ..numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 _OUTPUT = ("output", "同期合格产品产量（t）")
 _PURE = ("pure", "与实物产量对应的实测平均质量分数（%）")
 _ACID_EQUIVALENT = ("pure", "加权折100%硫酸的当量比例（%，发烟硫酸当量可超过100）")
+_NON_FUMING_ACID = ("pure", "加权折100%硫酸的当量比例（%）")
 _ENERGY = ("energy", "生产、辅助及适用附属系统输入能源折标合计（kgce）")
 _EXPORT = ("export", "符合统计口径的对外输出能源折标合计（kgce）")
 _OIL_BALANCE = (
@@ -81,6 +82,7 @@ _RECYCLED_STAPLE = {
     "hollow-2d": (("5", "22.2"), ("1.25", "1", "1.25")),
     "hollow-3d": (("5", "16.7"), ("1.3", "1", "1.2")),
 }
+_AMMONIA_PRODUCT_KEYS = ("nitrogen", "aqueous", "own", "commercial", "stock_change")
 
 
 def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
@@ -95,12 +97,15 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
             return [("energy", "二氧化硫提浓工序能源折标量（kgce）"), ("output", "对应二氧化硫质量（t）")]
         if row_key == "acetic-acid":
             return [_ENERGY, _EXPORT, _OUTPUT]
-        return [_ENERGY, _EXPORT, _OUTPUT, _PURE if row_key == "nitric-acid" else _ACID_EQUIVALENT]
+        concentration = _PURE if row_key == "nitric-acid" else (
+            _ACID_EQUIVALENT if "-fuming" in row_key else _NON_FUMING_ACID
+        )
+        return [_ENERGY, _EXPORT, _OUTPUT, concentration]
     if standard_id == _REFINING:
         if row_key == "refinery":
             return _REFINERY_FIELDS
         if row_key in _PP_FACTORS:
-            return [*_OIL_BALANCE, *((key, f"{label}的合格聚丙烯产量（t）")
+            return [*_OIL_BALANCE, *((key, f"{label}的合格聚丙烯产量（t，未生产可留空）")
                      for key, label in _PP_TYPES[:len(_PP_FACTORS[row_key])])]
         if row_key in {"ethylene", "p-xylene"} or row_key.startswith("styrene-"):
             return [*_OIL_BALANCE, _OUTPUT]
@@ -148,7 +153,7 @@ def _fertilizer_fields(row_key):
     if row_key.startswith("ammonia-"):
         return [
             ("energy", "计入合成氨的输入能源折标合计（kgce，共用原料煤、燃料煤和电力另填）"), _EXPORT,
-            ("output", "液氨计量产量（t，按最终产品折算填下列各项时留空）"),
+            ("output", "液氨表计产量（t）"),
             ("nitrogen", "最终化肥各批实物量乘实际含氮量累计（折纯氮t）"),
             ("aqueous", "回收氨水各批实物量乘实际含氨量累计（折纯氨t）"),
             ("own", "合成氨自用量（t）"), ("commercial", "商品液氨量（t）"),
@@ -168,13 +173,13 @@ def _fibre_fields(row_key):
     result = [("energy", "主要及辅助生产系统能源和耗能工质折标总量（kgce）"), _OUTPUT]
     if row_key in _FIBRE_DENSITIES or row_key == "recycled-staple":
         density = "名义" if row_key == "spandex" else "实测"
-        result.append(("density", f"该批产品{density}线密度（dtex，多批规格折标后录入可比值）"))
+        result.append(("density", f"该批产品{density}线密度（dtex）"))
     if row_key in _FIBRE_FIXED:
         result.append(("spec", "该批产品规格"))
     if row_key == "recycled-staple":
         result.append(("spec", "循环再利用涤纶短纤维产品类型"))
     if _has_fibre_special(row_key):
-        result.append(("special", "同口径产量中需二次折标的部分（t）"))
+        result.append(("special", "上述合格产量中需二次折标的实物产量（t）"))
     return result
 
 
@@ -192,6 +197,44 @@ def detail_options(standard_id, row_key, field_name):
     return []
 
 
+def detail_variants(standard_id, row_key):
+    if standard_id == _FERTILIZER and row_key.startswith("ammonia-"):
+        return [
+            ("按液氨仪表计量", ("output",)),
+            ("按最终含氮产品折算", _AMMONIA_PRODUCT_KEYS),
+        ]
+    return []
+
+
+def field_rules(standard_id, row_key, key, kind):
+    if kind != "detail" or key == "spec":
+        return {}
+    required = key in {
+        "energy", "pure", "density", "feed", "weighted_units", "temperature",
+        "capacity", "steam", "electricity", "waste_acid", "methanol",
+    }
+    positive = key in {"pure", "density", "feed", "capacity"}
+    if key == "output":
+        required = not row_key.startswith("ammonia-")
+        # 这些路径的分母还可以包含单独填报的合格产量。
+        positive = not (row_key.startswith(("urea-", "potassium-"))
+                        or row_key in {"ammonium-bicarbonate", "po-ethylbenzene"})
+    if standard_id == _FORMALDEHYDE and key == "methanol_rate":
+        positive = True
+    signed = key in {"heat", "temperature", "stock_change"}
+    rules = {"domain": "positive" if positive else None if signed else "nonnegative",
+             "required": required}
+    if key == "pure" and (standard_id == _FORMALDEHYDE or row_key == "nitric-acid"):
+        rules["maximum"] = Decimal(100)
+    return rules
+
+
+def field_dependencies(standard_id, row_key, key, kind):
+    if kind == "detail" and standard_id == _REFINING and row_key == "refinery" and key == "pipe_length":
+        return [("pipeline", "gt", "0")]
+    return []
+
+
 def shared_fields(standard_id, group):
     if standard_id == _OLD_ACID:
         return "output", "pure"
@@ -201,17 +244,21 @@ def shared_fields(standard_id, group):
 def validate_group(standard_id, entries):
     if standard_id != _OLD_ACID:
         return
-    denominators = set()
+    denominators = []
     for row in entries.values():
         detail = row.get("detail")
         if detail is None:
             continue
         try:
-            denominators.add((_number(detail, "output", required=True), _number(detail, "pure", required=True)))
+            pair = tuple(parse_decimal(detail.get(key), field_name=label) for key, label in (_OUTPUT, _ACID_EQUIVALENT))
         except (ValueError, TypeError):
             continue
-    if len(denominators) > 1:
-        raise ValueError("综合能耗与耗电必须使用相同报告期的硫酸产量和折纯口径")
+        if all(value > 0 for value in pair):
+            denominators.append(pair)
+    if len(denominators) == 2:
+        for index, label in enumerate(("硫酸实物产量", "硫酸折纯当量比例")):
+            if denominators[0][index] != denominators[1][index]:
+                raise ValueError(f"综合能耗与耗电必须使用相同报告期的{label}")
 
 
 def context_fields(standard_id, row_key):
@@ -233,121 +280,143 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
     with localcontext(PROFILE.decimal_context()):
         shift = Decimal(0)
         for key, label in context_fields(standard_id, row_key):
-            value = parse_decimal(conditions.get(key), field_name=label)
+            raw = conditions.get(key)
+            if raw in (None, ""):
+                raise ValueError(f"请选择{label}")
+            value = parse_decimal(raw, field_name=label)
             if value not in (0, 1):
                 raise ValueError(f"{label}只能填0或1")
             shift += value * (30 if key == "granulated" else 25)
         return [None if value is None else value + shift for value in limits]
 
 
-def _number(data, key, *, required=False, signed=False, default="0"):
-    value = data.get(key)
-    if value in (None, "") and not required:
-        return Decimal(default)
-    result = parse_decimal(value, field_name="明细数值")
-    if not signed and result < 0:
-        raise ValueError("消耗量、产量或折算参数不能为负数")
-    return result
+def _detail_values(standard_id, row_key, data):
+    row_fields = fields(standard_id, row_key)
+    if not row_fields:
+        raise ValueError("所选评价对象暂无明细计算路径")
+    values = {}
+    for key, label in row_fields:
+        raw = data.get(key)
+        if detail_options(standard_id, row_key, key):
+            if not isinstance(raw, str):
+                raise ValueError(f"请选择{label}")
+            values[key] = raw
+            continue
+        rules = field_rules(standard_id, row_key, key, "detail")
+        if raw in (None, ""):
+            if rules["required"]:
+                raise ValueError(f"请填写{label}")
+            continue
+        number = parse_decimal(raw, field_name=label)
+        if rules["domain"] == "positive" and number <= 0:
+            raise ValueError(f"{label}必须大于0")
+        if rules["domain"] == "nonnegative" and number < 0:
+            raise ValueError(f"{label}不能为负数")
+        if "maximum" in rules and number > rules["maximum"]:
+            raise ValueError(f"{label}超出计量范围，不能大于{rules['maximum']}%")
+        values[key] = number
+    return values
 
 
-def _divide(numerator, denominator):
+def _number(data, key, *, default="0"):
+    return data[key] if key in data else Decimal(default)
+
+
+def _divide(numerator, denominator, label="合格产量"):
     if denominator <= 0:
-        raise ValueError("合格实物产量或折算后的分母必须大于0")
+        raise ValueError(f"{label}必须大于0")
     return numerator / denominator
 
 
-def _pure_output(data, output, *, acid_equivalent=False):
-    concentration = _number(data, "pure", required=True)
-    if concentration <= 0 or (not acid_equivalent and concentration > 100):
-        raise ValueError("质量分数或折纯当量比例不符合计量范围")
-    return output * concentration / 100
+def _pure_output(data, output):
+    return output * data["pure"] / 100
 
 
 def _ammonia_output(data):
-    if data.get("output") not in (None, ""):
-        if any(_number(data, key, signed=(key == "stock_change"))
-               for key in ("nitrogen", "aqueous", "own", "commercial", "stock_change")):
+    if "output" in data:
+        if any(_number(data, key) for key in _AMMONIA_PRODUCT_KEYS):
             raise ValueError("液氨表计产量和按最终含氮产品计算的产量须择一填写")
-        return _number(data, "output", required=True)
+        return data["output"]
+    if not any(key in data for key in _AMMONIA_PRODUCT_KEYS):
+        raise ValueError("请填写液氨表计产量，或填写用于折算的最终含氮产品数据")
     return (_number(data, "nitrogen") / (Decimal("0.82245") * Decimal("0.98"))
             + _number(data, "aqueous") / Decimal("0.98")
-            + _number(data, "own") + _number(data, "commercial") + _number(data, "stock_change", signed=True))
+            + _number(data, "own") + _number(data, "commercial") + _number(data, "stock_change"))
 
 
 def _fertilizer_calculation(row_key, data):
     if row_key == "ammonium-bicarbonate":
-        energy = _number(data, "electricity", required=True) + _number(data, "allocated")
+        energy = data["electricity"] + _number(data, "allocated")
     else:
-        energy = _number(data, "energy", required=True) - _number(data, "export")
+        energy = data["energy"] - _number(data, "export")
     if row_key.startswith("ammonia-"):
         output = _ammonia_output(data)
         methanol = _number(data, "methanol_equivalent")
         for key, ratio in (("joint_coal", "1.06"), ("joint_power", "0.8")):
             joint = _number(data, key)
             if joint and methanol <= 0:
-                raise ValueError("填写联产共用能耗时必须填写大于0的折纯甲醇产量")
+                raise ValueError("填写合产共用能耗时，合产粗甲醇折100%产量必须大于0")
             if joint:
                 energy += joint * _divide(output, Decimal(ratio) * methanol + output)
-        return _divide(energy, output)
-    return _divide(energy, _number(data, "output", required=True) + _number(data, "agreed"))
+        return _divide(energy, output, "按所选方法确定的液氨产量")
+    return _divide(energy, data["output"] + _number(data, "agreed"), "合格产量与合同及自用折合产量之和")
 
 
 def _refinery_calculation(data):
-    energy = _number(data, "energy", required=True) + _number(data, "heat", signed=True)
-    feed = _number(data, "feed", required=True)
-    units = _divide(_number(data, "weighted_units", required=True), feed)
-    capacity = _number(data, "capacity", required=True)
-    if capacity <= 0:
-        raise ValueError("炼油企业公称规模必须大于0")
+    energy = data["energy"] + _number(data, "heat")
+    feed = data["feed"]
+    units = _divide(data["weighted_units"], feed, "原油及外购原料油加工量")
+    capacity = data["capacity"]
     ancillary = Decimal("0.10") if capacity <= 1500000 else Decimal("0.05") if capacity < 5000000 else Decimal("0.02")
     pipeline = _number(data, "pipeline")
-    pipe_length = _number(data, "pipe_length", required=bool(pipeline))
+    if pipeline and "pipe_length" not in data:
+        raise ValueError("填写管道进厂原油量后，请填写涉及用能的管道长度（km）")
+    pipe_length = _number(data, "pipe_length")
     storage_extra = sum(
         _number(data, key) * Decimal(value)
         for key, value in (("rail", "2.5"), ("barge", "1.6"), ("tanker", "0.7"), ("wash", "0.5"))
     ) + Decimal("0.015") * pipe_length * pipeline
     storage = (Decimal(3) + storage_extra / feed) / 10
-    steam_loss = Decimal("2.85") * _number(data, "steam", required=True) / feed / 10
-    electricity_loss = Decimal("0.0075") * _number(data, "electricity", required=True) / feed / 10
-    temp = _number(data, "temperature", required=True, signed=True)
+    steam_loss = Decimal("2.85") * data["steam"] / feed / 10
+    electricity_loss = Decimal("0.0075") * data["electricity"] / feed / 10
+    temp = data["temperature"]
     coefficients = ("-0.0047172", "0.000029504", "0.00000074482", "0.0000000050165", "0.000000000022078")
     factor = Decimal("1.0704") + sum(
         Decimal(coefficient) * temp ** power for power, coefficient in enumerate(coefficients, start=1)
     )
     energy_factor = (units + storage + Decimal("0.03") + steam_loss + electricity_loss + ancillary * units) * factor
-    return _divide(_divide(energy, feed), energy_factor)
+    return _divide(energy / feed, energy_factor, "炼油能量系数（请核对环境温度、加工量及各装置折算量）")
 
 
 def _siloxane_calculation(data):
-    energy = _number(data, "energy", required=True)
+    energy = data["energy"]
     for key, default in (("silicon", "27.5"), ("chloromethane", "79.7")):
         amount = _number(data, key)
         rate = _number(data, f"{key}_rate", default=default)
         if amount and rate <= 0:
-            raise ValueError("外购原料有实际消耗时，采用的单位能耗必须大于0")
+            label = "硅粉" if key == "silicon" else "氯甲烷"
+            raise ValueError(f"填写外购{label}量后，当期{label}单耗必须大于0")
         energy += amount * rate
     external = _number(data, "external")
     coefficient = _number(data, "conversion", default="0.56")
     if external and coefficient <= 0:
         raise ValueError("计入外售二甲基二氯硅烷时，折算系数必须大于0")
     output = sum(_number(data, key) for key in ("hydrolysate", "cyclic", "linear")) + external * coefficient
-    return _divide(energy, output)
+    return _divide(energy, output, "水解物、环体、线性体及外售折算产量之和")
 
 
 def _fibre_calculation(row_key, data):
-    output = _number(data, "output", required=True)
+    output = data["output"]
     special = _number(data, "special")
     if special > output:
         raise ValueError("需二次折标的部分不能超过同期合格产量")
     factor = Decimal(1)
     if row_key in _FIBRE_DENSITIES:
-        density = _number(data, "density", required=True)
+        density = data["density"]
         base = Decimal(_FIBRE_DENSITIES[row_key])
         factor = _divide(base, density) if density <= base else Decimal(1)
     elif row_key == "recycled-staple":
-        density = _number(data, "density", required=True)
-        if density <= 0:
-            raise ValueError("线密度必须大于0")
+        density = data["density"]
         spec = data.get("spec")
         if spec not in _RECYCLED_STAPLE:
             raise ValueError("请选择表14列明的循环再利用涤纶短纤维类型")
@@ -360,12 +429,13 @@ def _fibre_calculation(row_key, data):
         if spec not in table:
             raise ValueError("请选择表18列明的维纶规格")
         factor = Decimal(table[spec])
-    return _divide(_number(data, "energy", required=True), output * factor + special * factor * Decimal("0.2"))
+    return _divide(data["energy"], output * factor + special * factor * Decimal("0.2"))
 
 
 def calculate(standard_id: str, row_key: str, data: Mapping[str, str]) -> Decimal:
     """按标准的计算路径返回可直接比较的 Decimal 值。"""
     with localcontext(PROFILE.decimal_context()):
+        data = _detail_values(standard_id, row_key, data)
         if standard_id == _FERTILIZER:
             return _fertilizer_calculation(row_key, data)
         if standard_id == _REFINING and row_key == "refinery":
@@ -375,30 +445,29 @@ def calculate(standard_id: str, row_key: str, data: Mapping[str, str]) -> Decima
         if standard_id == _FIBRE:
             return _fibre_calculation(row_key, data)
         if standard_id == _OLD_ACID and row_key.endswith("-electricity"):
-            return _divide(_number(data, "electricity", required=True),
-                           _pure_output(data, _number(data, "output", required=True), acid_equivalent=True))
+            return _divide(data["electricity"], _pure_output(data, data["output"]))
 
-        energy = _number(data, "energy", required=True) - _number(data, "export")
+        energy = data["energy"] - _number(data, "export")
         if standard_id == _REFINING and row_key in _PP_FACTORS:
             output = sum(_number(data, key) * Decimal(rate)
                          for (key, _), rate in zip(_PP_TYPES, _PP_FACTORS[row_key]))
-            return _divide(energy, output)
+            return _divide(energy, output, "各牌号折算产量之和")
 
-        output = _number(data, "output", required=True) + _number(data, "co_output")
+        output = data["output"] + _number(data, "co_output")
         if standard_id in {_OLD_ACID, _FORMALDEHYDE} or (
             standard_id == _ACID and row_key not in {"isp-enrichment", "acetic-acid"}
         ):
-            output = _pure_output(data, output, acid_equivalent=standard_id == _OLD_ACID or row_key.startswith("acid-"))
+            output = _pure_output(data, output)
         if standard_id == _DIISOCYANATE:
             energy += _number(data, "auxiliary")
         if standard_id == _PIGMENT and row_key.startswith("tio2-"):
-            waste_acid = _number(data, "waste_acid", required=True)
-            if waste_acid > _number(data, "energy", required=True):
+            waste_acid = data["waste_acid"]
+            if waste_acid > data["energy"]:
                 raise ValueError("废酸浓缩用能不能超过计入该项的输入能源总量")
             energy -= waste_acid
         if standard_id == _FORMALDEHYDE:
             methanol_rate = _number(data, "methanol_rate", default="679.4")
-            if methanol_rate <= 0:
-                raise ValueError("原料甲醇折标系数必须大于0")
-            energy += _number(data, "methanol", required=True) * methanol_rate
+            energy += data["methanol"] * methanol_rate
+        if standard_id == _REFINING and row_key == "po-ethylbenzene":
+            return _divide(energy, output, "合格环氧丙烷和苯乙烯产量之和")
         return _divide(energy, output)
