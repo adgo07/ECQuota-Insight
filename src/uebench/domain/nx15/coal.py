@@ -161,6 +161,41 @@ def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
     return ()
 
 
+def detail_options(standard_id: str, row_key: str, key: str) -> list[tuple[str, str]]:
+    if standard_id != "gb-29445-2025":
+        return []
+    if key == "gas":
+        return [("1", "低瓦斯无抽放"), ("2", "低瓦斯有抽放"), ("3", "高瓦斯"), ("4", "突出矿井")]
+    if key == "method":
+        return [("1", "连续"), ("2", "半连续"), ("3", "间断")]
+    return []
+
+
+def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
+    rules = {"domain": "positive" if key in {"output", "coal", "composition"} else "nonnegative",
+             "required": True}
+    if key in {"mechanization", "composition", "ore"}:
+        rules["maximum"] = Decimal(100)
+    if key == "composition" and row_key.startswith("charge-ferrochromium-"):
+        rules.update(minimum=Decimal(45), maximum=Decimal(52))
+    if key == "ratio":
+        route = _alloy_route(row_key)
+        if route is not None and (minimum := _ALLOYS[route[0]][4]) is not None:
+            rules["minimum"] = Decimal(minimum)
+    if standard_id == "gb-29995-2024" and key.startswith("spec_"):
+        rules["required"] = False
+    return rules
+
+
+def detail_variants(standard_id: str, row_key: str) -> list[tuple[str, tuple[str, ...]]]:
+    if standard_id != "gb-29995-2024" or row_key not in _ACTIVATED_CARBON or row_key.startswith("activated-coke-"):
+        return []
+    return [
+        ("填入已折算的标准产品产量", ("output",)),
+        ("按附录 B 的分档产量折算", tuple(key for key, _ in _CARBON_FACTORS)),
+    ]
+
+
 def normalize_detail(standard_id: str, row_key: str, detail: Mapping) -> Mapping:
     """兼容旧活性炭明细仅提交已折算产量的键集。"""
     if standard_id == "gb-29995-2024" and row_key in _ACTIVATED_CARBON and set(detail) == {"net", "output"}:
@@ -261,24 +296,26 @@ def _semi_coke(numbers: Mapping[str, Decimal]) -> Decimal:
 
 
 def _activated_carbon(required: Sequence[tuple[str, str]], values: Mapping[str, str]) -> Decimal:
-    supplied = {
-        key: parse_decimal(values[key], field_name=label)
-        for key, label in required
-        if values.get(key) not in (None, "")
-    }
-    if any(value < 0 for value in supplied.values()):
-        raise ValueError("能耗与产量须为非负值")
+    supplied = {}
+    for key, label in required:
+        if values.get(key) not in (None, ""):
+            number = parse_decimal(values[key], field_name=label)
+            if number < 0:
+                raise ValueError(f"{label}须为非负值")
+            supplied[key] = number
     if "net" not in supplied:
         raise ValueError("请填写生产综合能耗")
     if "output" in supplied:
         if len(supplied) != 2:
             raise ValueError("已折算标准产品产量与分档产量须择一填写")
-        output = supplied["output"]
+        output = _positive(supplied["output"], dict(required)["output"])
     elif len(required) == 2:
         raise ValueError("请填写合格活性焦实物产量")
     else:
         masses = [(supplied[key], factor) for key, factor in _CARBON_FACTORS if key in supplied]
-        total = _positive(sum((mass for mass, _ in masses), Decimal(0)), "分档合格总产量")
+        total = sum((mass for mass, _ in masses), Decimal(0))
+        if total <= 0:
+            raise ValueError("请填写大于0的已折算标准产品产量，或至少一档大于0的合格产量")
         average_factor = sum((mass * factor for mass, factor in masses), Decimal(0)) / total
         output = total / average_factor
     return _unit_balance(supplied["net"], output)

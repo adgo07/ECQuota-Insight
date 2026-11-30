@@ -35,6 +35,17 @@ _GLASS_IRON = (
     ("0_45to1", "0.45%≤含铁量＜1%", "1.1"),
     ("ge1", "含铁量≥1%", "1.3"),
 )
+_KILN_FACTORS = (
+    ("1.00", "核定为前1/3窑期（1.00）"),
+    ("1.05", "核定为中间1/3窑期（1.05）"),
+    ("1.12", "核定为后1/3窑期（1.12）"),
+)
+_FUEL_FACTORS = (
+    ("1.00", "燃料油或石油焦（1.00）"),
+    ("1.08", "天然气（1.08）"),
+    ("1.13", "焦炉煤气（1.13）"),
+    ("1.20", "发生炉煤气（热）（1.20）"),
+)
 _ACIDITY = (
     ("le1_4", "酸度系数≤1.4", "1.20"),
     ("gt1_4to1_6", "1.4＜酸度系数≤1.6", "1.00"),
@@ -107,8 +118,11 @@ def _parsed(data, input_fields):
     return parsed
 
 
-def _weighted_percentage(values, bands):
+def _weighted_percentage(values, bands, label):
     shares = [values[key] for key, _, _ in bands]
+    for share, (_, band, _) in zip(shares, bands, strict=True):
+        if share > 100:
+            raise ValueError(f"{band}的合格品产量占比不能大于100%")
     with localcontext() as validation:
         # Preserve enough digits for any exact sum of these nonnegative shares to reach 100.
         # An inexact sum must not be accepted merely because it rounded to 100.
@@ -116,7 +130,7 @@ def _weighted_percentage(values, bands):
         validation.clear_flags()
         complete = sum(shares) == 100 and not validation.flags[Inexact]
     if not complete:
-        raise ValueError(f"{bands[0][1]}所在分档的合格品产量占比之和必须等于100%")
+        raise ValueError(f"{label}各档的合格品产量占比之和必须等于100%")
     return sum(values[key] * Decimal(factor) for key, _, factor in bands) / 100
 
 
@@ -135,8 +149,8 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
                 downtime = Decimal("1.1") if values["abnormal_days"] >= 20 else Decimal(1)
                 factor = (
                     use
-                    * _weighted_percentage(values, _GLASS_THICKNESS)
-                    * _weighted_percentage(values, _GLASS_IRON)
+                    * _weighted_percentage(values, _GLASS_THICKNESS, "平板玻璃厚度")
+                    * _weighted_percentage(values, _GLASS_IRON, "平板玻璃含铁量")
                     * downtime
                 )
             elif row_key == "alumina-grinding-ball-90-series":
@@ -145,7 +159,7 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
                     raise ValueError("表6仅明确90%至99%的整百分点上调口径，其他质量分数暂无法判定")
                 factor = Decimal(1) + (purity - 90) * Decimal("0.02")
             else:
-                factor = _weighted_percentage(values, _CERAMIC_THICKNESS)
+                factor = _weighted_percentage(values, _CERAMIC_THICKNESS, "陶瓷厚度")
             return [None if limit is None else Decimal(limit) * factor for limit in limits]
     except DecimalException as exc:
         raise ValueError("输入超出限额修正数值范围") from exc
@@ -177,8 +191,8 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
             return [
                 ("main_fuel", "熔窑主燃料折标量（kgce，待修正）"),
                 ("other_energy", "统计边界内其他能源折标量（kgce）"),
-                ("kiln_factor", "按表6核定的窑龄系数（1.00、1.05或1.12）"),
-                ("fuel_factor", "已核定的主燃料等效应系数（表7单燃料填1.00、1.08、1.13或1.20）"),
+                ("kiln_factor", "按表6核定的窑龄区段"),
+                ("fuel_factor", "表7单一主燃料类型（混合用已核定单位能耗）"),
                 output,
             ]
         if row_key == "cast-stone":
@@ -205,7 +219,7 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
         if row_key == "sintered-mullite":
             return [
                 ("natural_gas", "天然气用量（m³）"),
-                ("gas_factor", "已核定天然气折标系数（kgce/m³；无实测取1.2143；无用气填0）"),
+                ("gas_factor", "已核定天然气折标系数（kgce/m³，无实测取1.2143）"),
                 ("other_energy", "其他能源折标总量（kgce）"),
                 _MASS,
             ]
@@ -216,6 +230,44 @@ def shared_fields(standard_id, group):
     if standard_id == _WOOL and group in _CRITERIA:
         return tuple(key for key, _, _, _ in _WOOL_OUTPUTS)
     return ()
+
+
+def detail_options(standard_id, row_key, key):
+    if standard_id == _GLASS and row_key.startswith(("flat-", "auto-flat-", "rolled-solar-")):
+        return list({"kiln_factor": _KILN_FACTORS, "fuel_factor": _FUEL_FACTORS}.get(key, ()))
+    return []
+
+
+def field_rules(standard_id, row_key, key, kind):
+    if kind == "context":
+        if key == "alumina":
+            return {"minimum": Decimal(90), "maximum": Decimal(99), "integral": True}
+        if key == "vehicle_share":
+            return {"minimum": Decimal(90), "maximum": Decimal(100)}
+        if key in {"capacity_use", "abnormal_days"}:
+            return {"domain": "nonnegative"}
+        return {"domain": "nonnegative", "maximum": Decimal(100)}
+    if key == "output":
+        return {"domain": "positive"}
+    if key == "gas_factor":
+        return {"domain": "positive"}
+    if key == "total" and standard_id == _WOOL and _criterion_product(row_key) == "comparable-energy":
+        return {"domain": "nonnegative", "decimal_places": 1}
+    return {"domain": "nonnegative"}
+
+
+def field_dependencies(standard_id, row_key, key, kind):
+    if standard_id == _MULLITE and row_key == "sintered-mullite" and key == "gas_factor" and kind == "detail":
+        return [("natural_gas", "gt", "0")]
+    return []
+
+
+def zero_result_warning(standard_id, row_key):
+    if standard_id == _GLASS and row_key.startswith("tempered-"):
+        return "钢化玻璃的单位产品电耗为0，请核对加热和冷却工序用电量是否漏计。"
+    if standard_id == _MULLITE and row_key == "fused-mullite":
+        return "电熔莫来石的单位产品电耗为0，请核对电熔生产工序用电量是否漏计。"
+    return ""
 
 
 def period_note(standard_id: str, period: str) -> str:
@@ -256,9 +308,9 @@ def _glass_value(row_key: str, values: dict[str, Decimal]) -> Decimal:
         return _divide(values["fuel"] + values["electricity_ce"], values["output"])
     kiln = values["kiln_factor"]
     fuel = values["fuel_factor"]
-    if kiln not in {Decimal("1.00"), Decimal("1.05"), Decimal("1.12")}:
+    if kiln not in {Decimal(value) for value, _ in _KILN_FACTORS}:
         raise ValueError("窑龄系数须按表6核定为1.00、1.05或1.12")
-    if fuel not in {Decimal("1.00"), Decimal("1.08"), Decimal("1.13"), Decimal("1.20")}:
+    if fuel not in {Decimal(value) for value, _ in _FUEL_FACTORS}:
         raise ValueError("明细使用表7单一主燃料系数；混合燃料请录入已核定的单位能耗")
     return _divide(values["main_fuel"] / (kiln * fuel) + values["other_energy"], values["output"])
 
@@ -273,6 +325,8 @@ def _wool_value(row_key: str, values: dict[str, Decimal]) -> Decimal:
         values[key] * (product_factor if energy else 1) / acid_factor
         for key, _, product_factor, acid_factor in _WOOL_OUTPUTS
     )
+    if folded_output <= 0:
+        raise ValueError("按酸度和产品类别分档的产量至少一项须大于0")
     return _divide(total, folded_output)
 
 
@@ -280,7 +334,13 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
     input_fields = fields(standard_id, row_key)
     if not input_fields:
         raise ValueError("所选标准或产品没有明细核算")
-    values = _parsed(values, input_fields)
+    if row_key == "sintered-mullite" and values.get("gas_factor") in (None, ""):
+        parsed = _parsed(values, [(key, label) for key, label in input_fields if key != "gas_factor"])
+        if parsed["natural_gas"]:
+            raise ValueError("有天然气耗量时须录入大于0的天然气折标系数")
+        values = parsed
+    else:
+        values = _parsed(values, input_fields)
 
     try:
         with localcontext(ECQUOTA_DECIMAL_FULL_VALUE_V1.decimal_context()):
@@ -301,11 +361,15 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
                     values[key] * Decimal(factor)
                     for key, _, factor in _MEMBRANE_AREAS[_criterion_product(row_key)]
                 )
+                if output <= 0:
+                    raise ValueError("各厚度规格的合格品实际面积至少一项须大于0")
                 return _divide(total, output / 1000)
             if row_key == "sintered-mullite":
-                if values["natural_gas"] and not values["gas_factor"]:
+                if values["natural_gas"] and not values.get("gas_factor"):
                     raise ValueError("有天然气耗量时须录入大于0的天然气折标系数")
-                total = values["natural_gas"] * values["gas_factor"] + values["other_energy"]
+                total = values["other_energy"]
+                if values["natural_gas"]:
+                    total += values["natural_gas"] * values["gas_factor"]
                 return _divide(total, values["output"])
             return _divide(values["electricity"], values["output"])
     except DecimalException as exc:

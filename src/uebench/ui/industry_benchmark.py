@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
+from uebench.application.industry_benchmark import STANDARDS, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from .result_checks import CEMENT_CHECK, quantity_check
@@ -39,9 +39,9 @@ def decimal_field(form, label, **rules):
     return editor
 
 
-def input_field(form, label, choices):
+def input_field(form, label, choices, **rules):
     if not choices:
-        return decimal_field(form, label)
+        return decimal_field(form, label, **rules)
     editor = WheelSafeComboBox()
     caption = label.split("（")[0]
     editor.setAccessibleName(caption)
@@ -57,6 +57,23 @@ def input_value(editor):
     if isinstance(editor, WheelSafeComboBox):
         return editor.currentData() or ""
     return editor.text().strip()
+
+
+def matches_conditions(conditions):
+    for editor, operator, threshold in conditions:
+        try:
+            value = parse_decimal(input_value(editor), field_name=editor.accessibleName())
+        except ValueError:
+            return False
+        if operator == "eq":
+            if value != threshold:
+                return False
+        elif operator == "gt":
+            if value <= threshold:
+                return False
+        else:
+            raise ValueError(f"未知字段条件：{operator}")
+    return True
 
 
 class IndustryDialog(QDialog):
@@ -132,7 +149,11 @@ class IndustryDialog(QDialog):
         shared_form = QFormLayout()
         layout.addLayout(shared_form)
         shared_inputs = {}
-        switches = []
+        field_rows = {}
+        self.dependencies = {}
+        self.detail_variants = {}
+        rules_for = getattr(adapter, "field_rules", None)
+        series_for = getattr(adapter, "detail_series", None)
         self.conditions = {}
         self.derived_inputs = {}
         condition_inputs = {}
@@ -151,7 +172,9 @@ class IndustryDialog(QDialog):
                 if (key, label) not in condition_inputs:
                     option_provider = getattr(adapter, "context_options", None)
                     choices = option_provider(self.standard.id, row["key"], key) if option_provider else []
-                    condition_inputs[key, label] = input_field(form, label, choices)
+                    rules = rules_for(self.standard.id, row["key"], key, "context") if rules_for else {}
+                    condition_inputs[key, label] = input_field(form, label, choices, **rules)
+                    field_rows[condition_inputs[key, label]] = form
                 self.conditions[row["key"]][key] = condition_inputs[key, label]
             bindings = getattr(adapter, "detail_from_conditions", None)
             self.derived_inputs[row["key"]] = bindings(self.standard.id, row["key"]) if bindings else {}
@@ -169,52 +192,128 @@ class IndustryDialog(QDialog):
                     if key in self.derived_inputs[row["key"]]:
                         continue
                     choices = option_provider(self.standard.id, row["key"], key) if option_provider else []
+                    rules = dict(rules_for(self.standard.id, row["key"], key, "detail")) if rules_for else {}
+                    if series_for and series_for(self.standard.id, row["key"], key):
+                        rules["series"] = True
                     if key in shared_keys:
                         if key not in shared_inputs:
-                            shared_inputs[key] = input_field(shared_form, label, choices)
+                            shared_inputs[key] = input_field(shared_form, label, choices, **rules)
+                            field_rows[shared_inputs[key]] = shared_form
                         detail_inputs[key] = shared_inputs[key]
                     else:
-                        detail_inputs[key] = input_field(detail_form, label, choices)
-                switches.append(switch)
+                        detail_inputs[key] = input_field(detail_form, label, choices, **rules)
+                        field_rows[detail_inputs[key]] = detail_form
+                variants_for = getattr(adapter, "detail_variants", None)
+                variants = variants_for(self.standard.id, row["key"]) if variants_for else ()
+                if variants:
+                    selector = WheelSafeComboBox()
+                    selector.setAccessibleName("产量填报方式")
+                    selector.setPlaceholderText("请选择产量填报方式")
+                    for title, keys in variants:
+                        selector.addItem(title, tuple(keys))
+                    selector.setCurrentIndex(-1)
+                    detail_form.insertRow(0, "产量填报方式", selector)
+                    variant_keys = {k for _, keys in variants for k in keys}
+                    self.detail_variants[row["key"]] = selector, variant_keys
+
                 detail_panel.hide()
                 switch.toggled.connect(detail_panel.setVisible)
                 switch.toggled.connect(lambda on, f=form, a=actual.feedback_widget: f.setRowVisible(a, not on))
             self.editors[row["key"]] = (actual, count, switch, detail_inputs)
-        def show_common():
-            for key, editor in shared_inputs.items():
-                widget = editor.feedback_widget if isinstance(editor, DecimalField) else editor
-                shared_form.setRowVisible(widget, any(s.isChecked() and key in d for _, _, s, d in self.editors.values()))
-        for switch in switches:
-            switch.toggled.connect(show_common)
-        show_common()
+        depends = getattr(adapter, "field_dependencies", None)
+        drivers = set()
+        for row_key, (_, _, switch, details) in self.editors.items():
+            for kind, inputs in (("context", self.conditions[row_key]), ("detail", details)):
+                for key in inputs:
+                    clauses = depends(self.standard.id, row_key, key, kind) if depends else ()
+                    if clauses:
+                        sources = {**details, **self.conditions[row_key], **inputs}
+                        self.dependencies[row_key, kind, key] = [
+                            (sources[name], operator, Decimal(threshold)) for name, operator, threshold in clauses
+                        ]
+                        drivers.update(editor for editor, _, _ in self.dependencies[row_key, kind, key])
+
+        def refresh_visibility():
+            visible = set()
+            for row_key, (_, _, switch, details) in self.editors.items():
+                for kind, inputs in (("context", self.conditions[row_key]), ("detail", details)):
+                    if kind == "context" or switch.isChecked():
+                        visible.update(editor for key, editor in inputs.items() if self._uses_field(row_key, kind, key))
+            for editor, form in field_rows.items():
+                field_widget = getattr(editor, "feedback_widget", editor)
+                form.setRowVisible(field_widget, editor in visible)
+
+        for editor in drivers:
+            if isinstance(editor, WheelSafeComboBox):
+                editor.currentIndexChanged.connect(refresh_visibility)
+            else:
+                editor.textChanged.connect(refresh_visibility)
+        for _, _, switch, _ in self.editors.values():
+            switch.toggled.connect(refresh_visibility)
+        for selector, _ in self.detail_variants.values():
+            selector.currentIndexChanged.connect(refresh_visibility)
+        refresh_visibility()
         layout.addStretch()
         self.scroll.setWidget(pane)
+
+    def _uses_field(self, row_key, kind, key):
+        if kind == "detail" and row_key in self.detail_variants:
+            selector, variant_keys = self.detail_variants[row_key]
+            if key in variant_keys and key not in (selector.currentData() or ()):
+                return False
+        return matches_conditions(self.dependencies.get((row_key, kind, key), ()))
 
     def run(self):
         if self.product.currentData() is None:
             self.error.setText("请先选择适用的产品和工艺")
             return
         entries = {}
+        problems = {}
         for key, (actual, count, switch, detail) in self.editors.items():
-            entry = {"detail": {k: input_value(e) for k, e in detail.items()}} if switch.isChecked() else {"value": actual.text().strip()}
+            entry = {"detail": {k: input_value(e) if self._uses_field(key, "detail", k) else "" for k, e in detail.items()}} if switch.isChecked() else {"value": actual.text().strip()}
+            if switch.isChecked() and key in self.detail_variants:
+                selector, _ = self.detail_variants[key]
+                if selector.currentData() is None:
+                    problems[selector] = "请选择产量填报方式"
+            active_editors = [editor for name, editor in self.conditions[key].items()
+                              if self._uses_field(key, "context", name)]
+            if switch.isChecked():
+                active_editors.extend(editor for name, editor in detail.items() if self._uses_field(key, "detail", name))
+            else:
+                active_editors.append(actual)
+            if count is not None:
+                active_editors.append(count)
+            for editor in active_editors:
+                if isinstance(editor, DecimalField) and (message := editor.check_on_submit()):
+                    problems[editor] = message
             if count is not None:
                 entry["count"] = count.text().strip()
-            entry["conditions"] = {k: input_value(e) for k, e in self.conditions[key].items()}
+            entry["conditions"] = {k: input_value(e) if self._uses_field(key, "context", k) else ""
+                                   for k, e in self.conditions[key].items()}
             if switch.isChecked():
                 for name, (source, scale) in self.derived_inputs[key].items():
-                    raw = entry["conditions"][source]
+                    sources = (source,) if isinstance(source, str) else source
                     try:
                         with localcontext(PROFILE.decimal_context()):
-                            raw = str(parse_decimal(raw, field_name="净供电量") * scale)
+                            amounts = [parse_decimal(entry["conditions"][k],
+                                                     field_name=self.conditions[key][k].accessibleName()) for k in sources]
+                            total = sum(amounts[1:], amounts[0])
+                            raw = str(total * scale)
                     except (ValueError, DecimalException):
-                        pass  # 留给计算层给出该指标的输入提示。
+                        # 上游条件已在原控件提示；继续独立核算同组其余有效指标。
+                        raw = ""
                     entry["detail"][name] = raw
             entries[key] = entry
         try:
             result = assess(self.standard, self.product.currentData(), entries,
                             organization=self.organization.text().strip(), period=self.period.text().strip())
         except (ValueError, TypeError, DecimalException) as exc:
-            self.error.setText(str(exc))
+            messages = list(dict.fromkeys([*problems.values(), str(exc)]))
+            self.error.setText("；".join(messages))
+            if problems:
+                first = next(iter(problems))
+                self.scroll.ensureWidgetVisible(first)
+                first.setFocus()
             return
         self.error.clear()
         ResultDialog(result, self.writer, self, new_result=True).exec()
@@ -258,6 +357,15 @@ class ResultDialog(QDialog):
                 else:
                     guidance = f"核对所录单位指标是否已换算为 {item.unit}，并确认适用的产品、工艺和统计边界。"
                 check = quantity_check(item.actual, item.limits, item.unit, guidance)
+                if not check and item.actual is not None and "修约前数值" in item.inputs:
+                    before = item.inputs["修约前数值"]
+                    check = quantity_check(before, item.limits, item.unit, guidance)
+                    if check:
+                        check = check.replace("本项结果", "本项修约前数值", 1)
+                if not check and record.standard_id in STANDARDS and Decimal(item.inputs.get("修约前数值", item.actual)).is_zero():
+                    warning = getattr(adapter_for(record.standard_id), "zero_result_warning", None)
+                    if warning:
+                        check = warning(record.standard_id, item.row_key)
                 if check:
                     content.addWidget(note(check))
             limits = item.limits_text()

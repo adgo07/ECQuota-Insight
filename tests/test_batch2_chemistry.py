@@ -6,7 +6,7 @@ import pytest
 
 from uebench.application.industry_benchmark import assess, evaluate_metric, load_rules, product_groups
 from uebench.domain.models import Grade, StandardDefinition
-from uebench.domain.nx15.process_chemistry import calculate, fields, shared_fields, validate_group
+from uebench.domain.nx15.process_chemistry import calculate, field_rules, fields, shared_fields, validate_group
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITIONS = ROOT / "data" / "definitions"
@@ -166,6 +166,17 @@ def test_carbon_black_pair_rejects_different_variety_mass():
     key2 = "carbon-black-including-feedstock"
     with pytest.raises(ValueError, match="N330合格品产量"):
         validate_group("gb-29449-2024", {key1: {"detail": {"N330": "100"}}, key2: {"detail": {"N330": "99"}}})
+
+
+def test_process_chemistry_feedback_uses_product_specific_ranges():
+    assert field_rules("gb-21257-2024", "caustic-liquid-45", "concentration", "detail") == {
+        "domain": "nonnegative", "required": True, "minimum": Decimal("45"), "maximum": Decimal("100"),
+    }
+    assert field_rules("gb-21343-2023", "calcium-carbide-electricity", "calcium", "detail")["maximum"] == Decimal(100)
+    assert not field_rules("gb-29449-2024", "carbon-black-including-feedstock", "N330", "detail")["required"]
+    assert field_rules("gb-29140-2024", "ammonia-light", "output", "detail")["domain"] == "nonnegative"
+    with pytest.raises(ValueError, match="请填写报告期袋装入库聚甲醛产量"):
+        calculate("gb-29438-2012", "polyoxymethylene-new", {"energy_in": "100", "energy_out": "0"})
 
 
 @pytest.mark.parametrize(

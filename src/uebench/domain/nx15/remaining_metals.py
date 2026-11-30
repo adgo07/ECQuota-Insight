@@ -101,6 +101,8 @@ def context_options(standard_id, row_key, key):
 def detail_options(standard_id, row_key, key):
     if standard_id == _GOLD and key == "casting":
         return [("1", "人工铸锭"), ("2", "全自动设备铸锭")]
+    if standard_id == _CONCENTRATE and key == "concentration_ratio":
+        return [(str(ratio), str(ratio)) for ratio in sorted(_concentrate_factors(row_key) or ())]
     return []
 
 
@@ -173,6 +175,44 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     if standard_id == _PHOSPHORUS and row_key == "yellow-phosphorus-electric":
         return list(_PHOSPHORUS_FIELDS)
     return []
+
+
+def _validate_gold_factor(raw):
+    value = parse_decimal(raw, field_name="附录系数之和")
+    _positive(1 + value, "1 加附录系数之和")
+
+
+def _validate_phosphorus_fraction(raw):
+    value = parse_decimal(raw, field_name="配合炉料五氧化二磷加权质量分数")
+    if not 0 < value <= 100:
+        raise ValueError("须大于0%且不超过100%")
+    if value in (Decimal("0.5"), Decimal("3.5"), Decimal(8)):
+        raise ValueError("该值使式（4）分母为零")
+
+
+def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
+    rules = {"domain": "nonnegative", "required": True}
+    if kind == "context":
+        if key == "zinc_percent":
+            rules.update(minimum=Decimal(5), maximum=Decimal(12))
+        return rules
+    if key == "output" and standard_id != _PHOSPHORUS:
+        rules["domain"] = "positive"
+    if key == "factor_sum":
+        rules.update(domain=None, validate_text=_validate_gold_factor)
+    if standard_id == _CRYSTAL and row_key == "single-crystal-wafer" and key != "energy":
+        rules["required"] = False
+    if standard_id == _PHOSPHORUS and key in {"p2o5", "fe2o3", "co2"}:
+        rules["maximum"] = Decimal(100)
+        if key == "p2o5":
+            rules["validate_text"] = _validate_phosphorus_fraction
+    return rules
+
+
+def detail_from_conditions(standard_id: str, row_key: str) -> dict[str, tuple[tuple[str, ...], Decimal]]:
+    if standard_id == _TITANIUM and row_key in _TITANIUM_MIXED:
+        return {"output": (("output_base", "output_other"), Decimal(1))}
+    return {}
 
 
 def _read(values: Mapping[str, str], key: str, label: str, *, allow_negative=False) -> Decimal:
@@ -269,7 +309,7 @@ def _phosphorus(numbers: Mapping[str, Decimal]) -> Decimal:
     output = numbers["output"] + numbers["acid"] + numbers["chemicals"] - numbers["imported_mud"]
     phosphorus, iron, carbon_dioxide = (numbers[key] for key in ("p2o5", "fe2o3", "co2"))
     if not 0 < phosphorus <= 100 or iron + carbon_dioxide + phosphorus > 100:
-        raise ValueError("配合炉料五氧化二磷质量分数须为正，三项成分之和不可超过100%")
+        raise ValueError("五氧化二磷质量分数须为正；炉料的五氧化二磷、三氧化二铁和二氧化碳合计不可超过100%")
     if phosphorus in (Decimal("0.5"), Decimal("3.5"), Decimal(8)):
         raise ValueError("所填五氧化二磷质量分数使式（4）分母为零")
     adjustment = (
@@ -282,7 +322,7 @@ def _phosphorus(numbers: Mapping[str, Decimal]) -> Decimal:
     if furnace < 0:
         raise ValueError("修正电炉折标量为负值，请核对炉料组成、产量及电炉电量")
     energy = numbers["carbon"] + furnace + numbers["other"] + numbers["allocated"] - numbers["export"]
-    return _specific(energy, output)
+    return _specific(energy, _positive(output, "扣除外购泥磷后的黄磷折合产量"))
 
 
 def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Decimal:
@@ -299,8 +339,9 @@ def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Deci
             return _phosphorus(numbers)
         energy = numbers["energy"] - numbers.get("export", Decimal(0))
         if standard_id == _CRYSTAL and row_key == "single-crystal-wafer":
-            return _specific(energy, _wafer_output(numbers))
-        output = numbers["output"]
+            output = _positive(_wafer_output(numbers), "所有规格合计的可比硅片产量")
+            return _specific(energy, output)
+        output = _positive(numbers["output"], dict(required)["output"])
         if standard_id == _RARE_EARTH_2012:
             energy += numbers["allocated"]
         if standard_id == _POLYSILICON_GERMANIUM_2022 and row_key == "polysilicon-trichlorosilane":

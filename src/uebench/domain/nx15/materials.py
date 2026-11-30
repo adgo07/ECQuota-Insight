@@ -49,7 +49,7 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
             ("heat", "燃煤、燃气、燃油及蒸汽热量合计（kJ）"),
             ("electricity", "生产用电量（kW·h）"),
             ("output", "合格建筑石膏产量（t）"),
-            ("type_coefficient", "原料类型系数（天然石膏填1.00，工业副产石膏填0.95）"),
+            ("type_coefficient", "建筑石膏原料类型（按标准核定）"),
             ("purity_percent", "二水石膏品位（%，92%填92）"),
             ("moisture_percent", "收到基附着水含量（%，3%填3）"),
         ]
@@ -79,6 +79,26 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
 
 def shared_fields(standard_id, group):
     return ("normal_output", "winter_output") if standard_id == "gb-36888-2018" and group == "concrete" else ()
+
+
+def field_rules(standard_id, row_key, key, kind):
+    if kind != "detail":
+        return {}
+    if key == "output":
+        return {"domain": "positive"}
+    if key == "purity_percent":
+        return {"domain": "positive", "maximum": Decimal(100)}
+    if key in {"moisture_percent", "hard_material_percent"}:
+        return {"domain": "nonnegative", "maximum": Decimal(100)}
+    if standard_id == "gb-36888-2018" and row_key == "production" and key == "total":
+        return {"domain": "nonnegative", "decimal_places": 2}
+    return {} if key == "altitude_m" else {"domain": "nonnegative"}
+
+
+def zero_result_warning(standard_id, row_key):
+    if standard_id == "gb-36892-2018" and row_key in _FUSED_CORUNDUM:
+        return "电熔刚玉的单位产品电耗为0，请核对电熔生产工序用电量是否漏计。"
+    return ""
 
 
 def period_note(standard_id: str, period: str) -> str:
@@ -120,14 +140,20 @@ def _gypsum_unit_consumption(values: dict[str, Decimal]) -> Decimal:
         raise ValueError("天然石膏的类型系数为1.00，工业副产石膏为0.95")
     purity = values["purity_percent"]
     moisture = values["moisture_percent"]
-    if not 0 < purity <= 100 or moisture > 100:
-        raise ValueError("二水石膏品位须在0%至100%之间且大于0，附着水含量须为0%至100%")
+    if not 0 < purity <= 100:
+        raise ValueError("二水石膏品位须大于0%且不超过100%")
+    if moisture > 100:
+        raise ValueError("收到基附着水含量须为0%至100%")
 
     total = values["heat"] / Decimal(29308) + Decimal("0.1229") * values["electricity"]
     unit_consumption = total / _positive_output(values["output"])
     if 70 <= purity <= 100 and 1 <= moisture <= 30:
-        if purity != purity.to_integral_value() or moisture != moisture.to_integral_value():
-            raise ValueError("附录B范围内的非整数百分数格点缺少核定取值口径，请填写已核定可比综合能耗")
+        fractional = [
+            name for name, number in (("二水石膏品位", purity), ("收到基附着水含量", moisture))
+            if number != number.to_integral_value()
+        ]
+        if fractional:
+            raise ValueError(f"{'、'.join(fractional)}落在附录B范围内的非整数百分数格点，请填写已核定可比综合能耗")
         # All 930 entries of normative Table B.1 match this exact representation.
         table_correction = Decimal("1.34") * (moisture - 3) + Decimal("0.24") * (purity - 92)
         return coefficient * (unit_consumption - table_correction)
@@ -157,7 +183,9 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
                 ):
                     raise ValueError("请填写已按标准核定并保留两位小数的生产折标总量")
                 output = parsed["normal_output"] + Decimal("1.1") * parsed["winter_output"]
-                return total / _positive_output(output)
+                if output <= 0:
+                    raise ValueError("常温施工期、冬期施工期预拌混凝土产量至少一项须大于0")
+                return total / output
             if standard_id == "gb-33654-2017":
                 result = _gypsum_unit_consumption(parsed)
                 if result < 0:
@@ -172,11 +200,15 @@ def calculate(standard_id: str, row_key: str, values: dict[str, str]) -> Decimal
             if standard_id == "gb-30526-2019" and row_key in _WALL_MATERIALS:
                 if parsed["hard_material_percent"] > 100:
                     raise ValueError("需破碎硬质原料占比必须在0%至100%之间")
-                if (
-                    parsed["hard_material_percent"] > 0 or parsed["altitude_m"] > 1000
-                    or parsed["firing_temperature"] >= 1080
-                ):
-                    raise ValueError("该墙材工况需要修正，请填写按标准核定并完成全部适用修正的单位能耗")
+                corrections = [
+                    label for applies, label in (
+                        (parsed["hard_material_percent"] > 0, "需破碎硬质原料占比"),
+                        (parsed["altitude_m"] > 1000, "厂址海拔"),
+                        (parsed["firing_temperature"] >= 1080, "最高烧成温度"),
+                    ) if applies
+                ]
+                if corrections:
+                    raise ValueError(f"墙材工况需要修正（{'、'.join(corrections)}），请填写按标准核定并完成全部适用修正的单位能耗")
                 total = parsed["coal"] + parsed["electricity"] + parsed["gas"] + parsed["oil"]
                 return total / output
             return parsed["total"] / output

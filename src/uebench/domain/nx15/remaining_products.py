@@ -71,9 +71,9 @@ def context_fields(standard_id, row_key):
             fields.append(("coating", "同时生产相应成纸"))
     if standard_id == CERAMICS:
         fields.extend([
-            ("decoration", "生产包含烤花或电镀"),
-            ("body", "外购全部坯料"),
-            ("glaze", "外购全部釉料"),
+            ("decoration", "是否有烤花或电镀工序"),
+            ("body", "坯料外购情况"),
+            ("glaze", "釉料外购情况"),
         ])
     if standard_id == FIBER and row_key.startswith("fiber-"):
         fields.append(("blowing", "纤维生产工艺"))
@@ -90,7 +90,7 @@ def context_options(standard_id, row_key, key):
     elif key == "blowing":
         choices = ("甩丝", "喷吹")
     elif key in {"body", "glaze"}:
-        choices = (*_YES_NO, "部分外购")
+        return [("无", "无外购"), ("有", "全部外购"), ("部分外购", "部分外购")]
     else:
         choices = _YES_NO
     return [(choice, choice) for choice in choices]
@@ -114,8 +114,9 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
             addition += 200
         adjustment = tuple(limit + addition for limit in adjustment)
     elif standard_id == CERAMICS:
-        if "部分外购" in (values["body"], values["glaze"]):
-            raise ValueError("原文未规定部分外购的修正额，暂不能判定")
+        partial = [label for key, label in (("body", "坯料"), ("glaze", "釉料")) if values[key] == "部分外购"]
+        if partial:
+            raise ValueError(f"原文未规定{'、'.join(partial)}部分外购的修正额，暂不能判定")
         count = sum(values[key] == "有" for key in ("body", "glaze"))
         decoration = (105, 130, 150) if values["decoration"] == "有" else (0, 0, 0)
         adjustment = tuple(a - count * b for a, b in zip(decoration, (25, 30, 35), strict=True))
@@ -202,6 +203,33 @@ def shared_fields(standard_id, group):
     return ("electricity", "output") if standard_id == FRICTION and group.startswith("friction--") else ()
 
 
+def detail_series(standard_id, row_key, key):
+    return (standard_id == BEER and key in {"wort", "plato"}) or (
+        standard_id == LEATHER and row_key == "dmf" and key in {"dmf_output", "dmf_concentration"}
+    )
+
+
+def _validate_pulp_moisture(value):
+    if not 0 <= value < 100:
+        raise ValueError("纸浆水分须大于或等于0%且低于100%")
+
+
+def _validate_pulp_moisture_text(raw):
+    _validate_pulp_moisture(parse_decimal(raw, field_name="纸浆水分"))
+
+
+def field_rules(standard_id, row_key, key, kind):
+    if kind != "detail":
+        return {}
+    if key == "output":
+        return {"domain": "positive"}
+    if key in {"plato", "dmf_concentration"}:
+        return {"domain": "positive", "maximum": Decimal(100)}
+    if key == "moisture":
+        return {"validate_text": _validate_pulp_moisture_text}
+    return {"domain": "nonnegative"}
+
+
 def validate_group(standard_id, entries):
     if standard_id != FRICTION:
         return
@@ -222,7 +250,10 @@ def _nonnegative(raw, label):
 def _series(raw, label):
     if not isinstance(raw, str):
         raise ValueError(f"请填写{label}")
-    return [_nonnegative(item, label) for item in raw.replace("；", ";").split(";")]
+    return [
+        _nonnegative(item, f"{label}第{index}项")
+        for index, item in enumerate(raw.replace("；", ";").split(";"), 1)
+    ]
 
 
 def _divide(total, output):
@@ -240,6 +271,8 @@ def _glass_output(key, values):
         return values["output"]
     fine = values["fine_le5"] + values["fine_gt5"]
     coarse = values["coarse"]
+    if not (fine or coarse):
+        raise ValueError("各直径档的玻璃纤维合格产量至少一项须大于0")
     if fine == coarse and fine:
         raise ValueError("粗、细纱产量相同，原文未规定主体产量分档")
     if (key == "tank-fine" and fine <= coarse) or (key == "tank-coarse" and coarse <= fine):
@@ -273,18 +306,20 @@ def _paper_value(key, values):
     )
     output = values["output"]
     if key.startswith("pulp-"):
-        if values["moisture"] >= 100:
-            raise ValueError("纸浆水分须低于100%")
+        _validate_pulp_moisture(values["moisture"])
         output = output * (100 - values["moisture"]) / 90
         total -= values.get("alkali_recovery", 0)
     return _divide(total, output)
 
 
-def _matching_series(amounts, concentrations):
+def _matching_series(amounts, concentrations, amount_label, concentration_label):
     if len(amounts) != len(concentrations):
-        raise ValueError("产量与浓度的项目数须相同，并按相同顺序填写")
-    if any(not 0 < concentration <= 100 for concentration in concentrations):
-        raise ValueError("各项浓度须大于0且不超过100")
+        raise ValueError(f"{amount_label}与{concentration_label}的项目数须相同，并按相同顺序填写")
+    if not any(amounts):
+        raise ValueError(f"{amount_label}至少一项须大于0")
+    for index, concentration in enumerate(concentrations, 1):
+        if not 0 < concentration <= 100:
+            raise ValueError(f"{concentration_label}第{index}项须大于0且不超过100")
     return zip(amounts, concentrations, strict=True)
 
 
@@ -310,11 +345,13 @@ def calculate(standard_id, row_key, data):
             if standard_id == SUGAR:
                 return _divide(values["energy"] - values["export"], values["output"])
             if standard_id == BEER:
-                items = _matching_series(values["wort"], values["plato"])
+                items = _matching_series(values["wort"], values["plato"], "实际冷麦汁量", "工艺原麦汁浓度")
                 standard_volume = sum(volume * plato for volume, plato in items) / Decimal(11)
                 return _divide(values["energy"] - values["export"], standard_volume)
             if standard_id == LEATHER and key == "dmf":
-                items = _matching_series(values["dmf_output"], values["dmf_concentration"])
+                items = _matching_series(
+                    values["dmf_output"], values["dmf_concentration"], "合格回收DMF产量", "原废液DMF质量分数"
+                )
                 return _divide(values["energy"], sum(20 * output / concentration for output, concentration in items))
             if standard_id == CERAMICS:
                 return _divide(values["energy"] + values["electricity"] * Decimal("0.1229"), values["output"])
