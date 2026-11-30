@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from decimal import Decimal, DecimalException, localcontext
+from functools import partial
 from math import prod
 
 from uebench.domain.models import parse_decimal
@@ -274,6 +275,12 @@ def _extraction_points(raw):
 
 def _validate_extractions(raw):
     tuple(_extraction_points(raw))
+
+
+def _validate_heat_ratio(raw):
+    value = parse_decimal(raw, field_name="统计期平均供热比")
+    if not 0 < value < 100:
+        raise ValueError("必须大于0且小于100%")
 
 
 def _heating_factor(standard_id, conditions, *, air):
@@ -548,6 +555,13 @@ def context_fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     return []
 
 
+def _validate_capacity(raw, low, high, label):
+    value = _positive(parse_decimal(raw, field_name=label), label)
+    if not _in_band(value, low, high):
+        detail = f"至少为 {low}" if high is None else f"须在 [{low}, {high}) 内"
+        raise ValueError(f"按所选档，{label}{detail}")
+
+
 def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
     rules = {"required": True, "domain": "nonnegative"}
     if kind == "detail":
@@ -575,16 +589,12 @@ def field_rules(standard_id: str, row_key: str, key: str, kind: str) -> dict:
         rules.update(minimum=Decimal("3.00"), maximum=Decimal("3.30" if _GAS_BANDS[band][1] >= 300 else "3.27"))
     if key == "capacity" and standard_id == COAL_POWER:
         low, high = _COAL_CLASS[row_key.split(".")[1]]
-        rules["minimum"] = Decimal(low)
-        if high is not None:
-            rules["maximum_exclusive"] = Decimal(high)
+        rules["validate_text"] = partial(_validate_capacity, low=low, high=high, label="机组容量")
     if key == "furnace_tonnes":
         low, high = {"arc-small": (0, 50), "arc-mid": (50, 70), "arc-large": (70, None)}[row_key]
-        rules["minimum"] = Decimal(low)
-        if high is not None:
-            rules["maximum_exclusive"] = Decimal(high)
+        rules["validate_text"] = partial(_validate_capacity, low=low, high=high, label="电弧炉容量")
     if key == "heat_ratio":
-        rules.update(domain="positive", maximum_exclusive=Decimal(100))
+        rules["validate_text"] = _validate_heat_ratio
     if key == "extractions":
         rules["validate_text"] = _validate_extractions
     return rules

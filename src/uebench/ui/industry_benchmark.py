@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from uebench.application.industry_benchmark import IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
+from uebench.application.industry_benchmark import STANDARDS, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from .result_checks import CEMENT_CHECK, quantity_check
@@ -362,7 +362,7 @@ class ResultDialog(QDialog):
                     check = quantity_check(before, item.limits, item.unit, guidance)
                     if check:
                         check = check.replace("本项结果", "本项修约前数值", 1)
-                if not check and Decimal(item.inputs.get("修约前数值", item.actual)).is_zero():
+                if not check and record.standard_id in STANDARDS and Decimal(item.inputs.get("修约前数值", item.actual)).is_zero():
                     warning = getattr(adapter_for(record.standard_id), "zero_result_warning", None)
                     if warning:
                         check = warning(record.standard_id, item.row_key)
