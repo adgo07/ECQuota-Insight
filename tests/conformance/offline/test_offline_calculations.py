@@ -83,6 +83,16 @@ def replay():
                     coal_heat="29308000", oil_heat="0", gas_heat="0", electricity="2600", output="2"
                 )
             baseline = assess(definition, case["group"], entries)
+            if standard_id == "gb-30183-2013":
+                partial = deepcopy(entries)
+                partial["comparable-energy--existing"]["basic_inputs"] = {
+                    "detail": {"total": [{"quantity": "1", "unit": "t", "mode": "custom"}]}
+                }
+                tested = {r.row_key: r for r in assess(definition, case["group"], partial).results}
+                invalid = tested["comparable-energy--existing"]
+                assert invalid.input_mode == "detail" and invalid.grade == "暂不能判定"
+                assert "折算系数" in invalid.inputs["待补或待核"]
+                assert tested["comparable-coke--existing"].actual == items["comparable-coke--existing"].actual
             for metric in inventory[standard_id]["metrics"]:
                 key = metric["key"]
                 entry = entries.get(key, {})

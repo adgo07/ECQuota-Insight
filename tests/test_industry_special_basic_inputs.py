@@ -1,5 +1,8 @@
 from decimal import Decimal, localcontext
 from pathlib import Path
+import subprocess
+import sys
+import textwrap
 
 import pytest
 
@@ -48,6 +51,30 @@ def test_refinery_uses_distinct_throughput_and_product_baselines():
         evaluate_basic_recipe(recipe, [[dcc, "10", "40"]])
 
 
+def test_refinery_coefficients_are_stable_on_first_import():
+    script = textwrap.dedent("""
+        import sys
+        from decimal import Decimal, ROUND_UP, localcontext
+
+        sys.path.insert(0, sys.argv[1])
+        with localcontext() as ambient:
+            ambient.prec = 2
+            ambient.rounding = ROUND_UP
+            from uebench.domain.basic_parameters import evaluate_basic_recipe
+            from uebench.domain.refinery_basic_inputs import REFINERY_UNITS
+
+            choices = {label: key for key, label in REFINERY_UNITS.inputs[0].choices}
+            distillation = "润滑油型常减压蒸馏（含轻重石脑油分离）〔处理量〕"
+            cracking = "重油催化裂化，无吸收稳定或未开启，有汽油回炼〔处理量〕"
+            assert evaluate_basic_recipe(REFINERY_UNITS, [[choices[distillation], "1", ""]]) == Decimal("1.15")
+            assert evaluate_basic_recipe(REFINERY_UNITS, [[choices[cracking], "1", ""]]) == Decimal("5.45")
+            assert ambient.prec == 2 and ambient.rounding == ROUND_UP
+    """)
+    src = Path(__file__).resolve().parents[1] / "src"
+    completed = subprocess.run([sys.executable, "-c", script, str(src)], capture_output=True, timeout=30)
+    assert completed.returncode == 0, completed.stderr.decode(errors="replace")
+
+
 def test_gold_uses_band_and_linear_interpolation_only_where_specified():
     # 表C.3大矿900 m为0.30。表C.4泵压0.15，C.5 150万m³/a对应0.18，
     # C.6 750 m/万t对应0.075，C.7采暖5个月为0.16。
@@ -55,8 +82,31 @@ def test_gold_uses_band_and_linear_interpolation_only_where_specified():
                      [["900", ".15", "150", "750", "5"]]) == Decimal(".865")
     assert _evaluate("32032-2024", "processing-concentrate-roasting", "factor_sum",
                      [[".75", ".15"]]) == Decimal(".90")
+
+
+@pytest.mark.parametrize(("row", "before", "upper", "expected"), [
+    # 表C.2、C.3、C.6、D.1、D.5的最高档分别写明上界为严格小于。
+    ("mining-open", ["0", "4.9", "0"], ["0", "5", "0"], ".39"),
+    ("mining-underground-large", ["2399", "0", "0", "0", "0"], ["2400", "0", "0", "0", "0"], "1.58"),
+    ("mining-underground-large", ["0", "0", "0", "9900", "0"], ["0", "0", "0", "10000", "0"], "1.04"),
+    ("processing-flotation", ["94", "0", "0"], ["95", "0", "0"], ".43"),
+    ("processing-ore-cyanide", ["98.1", "0", "0"], ["99", "0", "0"], ".24"),
+    ("processing-concentrate-cyanide", ["98.25", "0", "0", "0"], ["99", "0", "0", "0"], ".19"),
+    ("processing-bio-oxidation", ["0", "39.2", "0"], ["0", "40", "0"], ".29"),
+])
+def test_gold_rejects_open_upper_bound(row, before, upper, expected):
+    assert _evaluate("32032-2024", row, "factor_sum", [before]) == Decimal(expected)
     with pytest.raises(ValueError, match="超出"):
-        _evaluate("32032-2024", "mining-open", "factor_sum", [["3.2", "5", "0"]])
+        _evaluate("32032-2024", row, "factor_sum", [upper])
+
+
+def test_gold_takes_explicit_next_band_at_inclusive_boundary():
+    assert _evaluate("32032-2024", "processing-heap-leach", "factor_sum", [["14.1", "0"]]) == Decimal(".02")
+    assert _evaluate("32032-2024", "processing-heap-leach", "factor_sum", [["15", "0"]]) == 0
+    assert _evaluate("32032-2024", "mining-underground-large", "factor_sum",
+                     [["0", "0", "499", "0", "0"]]) == Decimal(".5988")
+    assert _evaluate("32032-2024", "mining-underground-large", "factor_sum",
+                     [["0", "0", "500", "0", "0"]]) == Decimal(".62")
 
 
 def _standard(sid):

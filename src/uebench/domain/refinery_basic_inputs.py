@@ -1,8 +1,9 @@
 """GB 30251—2024 表C.1 炼油装置基准量及能量系数。"""
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 from .basic_parameters import BasicInput, BasicRecipe
+from .numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 
 _DCC = "催化裂解（DCC），干气与液化气收率＞40%"
@@ -109,7 +110,8 @@ def _fixed_coefficients():
             yield name, base, basis, False
 
 
-_ROWS = tuple(_fixed_coefficients())
+with localcontext(PROFILE.decimal_context()):
+    _ROWS = tuple(_fixed_coefficients())
 
 
 def _weighted(rows):

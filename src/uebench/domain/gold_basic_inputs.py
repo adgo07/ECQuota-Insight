@@ -40,6 +40,7 @@ _CYANIDE_TREATMENT = {
 
 
 def _interpolate(value, axes, coefficients, before, beyond, label):
+    """各内插档上界均为开端。达到最后端点后，按后续表列档取值或提示核定。"""
     if value < axes[0]:
         return Decimal(before)
     for i, right in enumerate(axes[1:]):

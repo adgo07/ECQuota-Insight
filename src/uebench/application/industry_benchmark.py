@@ -224,14 +224,9 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                 entries[key], traces[key] = derive_entry(standard.id, key, entries[key], fields)
             except (ValueError, TypeError, DecimalException) as exc:
                 errors[key] = str(exc)
-                # 无效明细不参与跨指标一致性核对；仍让同组其他指标独立计算。
-                invalid = entries[key]
-                entries[key] = {"basic_inputs": invalid["basic_inputs"]}
-                if invalid.get("detail") is not None:
-                    entries[key]["detail"] = {}
     validate_group = getattr(adapter, "validate_group", None)
     if validate_group:
-        validate_group(standard.id, entries)
+        validate_group(standard.id, {key: entry for key, entry in entries.items() if key not in errors})
     results = []
     with localcontext(PROFILE.decimal_context()):
         for row in rows:
