@@ -211,3 +211,33 @@ def test_ceramic_and_fiber_adjustments_and_actual_value_remain_distinct():
     assert adapter.evaluated_limits(adapter.FIBER, "fiber-1000-1250", [208, 228, 263], {"blowing": "喷吹"}) == [268, 288, 323]
     assert adapter.evaluated_limits(adapter.FIBER, "blanket", [65, 77, 85], {}) == [65, 77, 85]
     assert adapter.calculate(adapter.FIBER, "blanket", {"energy": "650", "output": "10"}) == 65
+
+
+@pytest.mark.parametrize(("period", "needs_note"), [
+    ("2025年", False),
+    ("2024-01-01至2024-12-31", False),
+    ("2024-01-01至2024-12-30", True),
+    ("2024-02-01至2025-01-31", True),
+    ("2024-01-01至2025-12-31", True),
+    ("", True),
+])
+def test_fiber_assessment_requires_one_calendar_year(period, needs_note):
+    row = "blanket"
+    record = assess(_standard(adapter.FIBER), row, {
+        row: {"detail": {"energy": "650", "output": "10"}},
+    }, confirmed=True, period=period)
+    assert record.results[0].grade == "1级"
+    assert bool(record.period_note) is needs_note
+    if needs_note:
+        assert "自然年" in record.period_note and "考核" in record.period_note
+
+
+@pytest.mark.parametrize("input_mode", ["detail", "direct"])
+@pytest.mark.parametrize("component", ["body", "glaze"])
+def test_ceramics_partial_purchase_needs_a_resolved_threshold_in_both_paths(input_mode, component):
+    row = "earthenware-once-low"
+    detail = {"energy": "425", "electricity": "0", "output": "1"}
+    entry = {"detail": detail} if input_mode == "detail" else {"value": "425"}
+    entry["conditions"] = {"decoration": "有", "body": "无", "glaze": "无", component: "部分外购"}
+    with pytest.raises(ValueError, match="部分外购.*暂不能判定"):
+        assess(_standard(adapter.CERAMICS), row, {row: entry}, confirmed=True)

@@ -1,10 +1,13 @@
 """建材与轻工候选标准的统计量换算和限额修正。"""
 
+from datetime import date
 from decimal import Decimal, DecimalException, localcontext
 
 from uebench.domain import gb30185
 from uebench.domain.models import parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+
+from .reporting_period import date_range
 
 
 GLASS = "gb-29450-2012"
@@ -201,6 +204,20 @@ def fields(standard_id, row_key):
 
 def shared_fields(standard_id, group):
     return ("electricity", "output") if standard_id == FRICTION and group.startswith("friction--") else ()
+
+
+def period_note(standard_id, period):
+    if standard_id != FIBER:
+        return ""
+    dates = date_range(period)
+    if dates:
+        start, end = dates
+        if start == date(start.year, 1, 1) and end == date(start.year, 12, 31):
+            return ""
+    return (
+        "GB 40877—2021 第6.1条要求按自然年统计。"
+        "当前统计期无法确认覆盖一个完整自然年，结果仅供试算，不能用于该标准的考核。"
+    )
 
 
 def detail_series(standard_id, row_key, key):

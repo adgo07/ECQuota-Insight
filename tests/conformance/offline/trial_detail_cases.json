@@ -1,0 +1,1554 @@
+[
+  {
+    "sid": "gb-21252-2023",
+    "group": "ceramic-board",
+    "entries": {
+      "ceramic-board": {
+        "detail": {
+          "fuel_heat": "18170712",
+          "purchased_heat": "10000000",
+          "electricity": "100",
+          "output": "100"
+        },
+        "conditions": {
+          "lt15": "40",
+          "15to18": "0",
+          "18to20": "0",
+          "20to25": "60",
+          "25to30": "0",
+          "ge30": "0"
+        }
+      }
+    },
+    "expected": {
+      "ceramic-board": "9.7349"
+    },
+    "grades": {
+      "ceramic-board": "2级"
+    },
+    "reference": "§6.2、表2和表3，(620+341.2+12.29)÷100；限额乘1.24"
+  },
+  {
+    "sid": "gb-21256-2025",
+    "group": "converter",
+    "entries": {
+      "converter": {
+        "detail": {
+          "gross": "120",
+          "recovered": "400",
+          "output": "10"
+        },
+        "conditions": {
+          "scrap": "0",
+          "steel_type": "1"
+        }
+      }
+    },
+    "expected": {
+      "converter": "-28"
+    },
+    "grades": {
+      "converter": "2级"
+    },
+    "reference": "表4、4.4.2、第6章：(120−400)÷10；优质碳素结构钢加0.8"
+  },
+  {
+    "sid": "gb-21257-2024",
+    "group": "caustic-liquid-45",
+    "entries": {
+      "caustic-liquid-45": {
+        "detail": {
+          "concentration": "45",
+          "downstream_net": "18000",
+          "output": "100",
+          "total_output": "90",
+          "upstream_net": "900"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "caustic-liquid-45": "410"
+    },
+    "grades": {
+      "caustic-liquid-45": "1级"
+    },
+    "reference": "表1及附录A.1式（A.1）至（A.4），按45%折纯后分摊电解用能"
+  },
+  {
+    "sid": "gb-21258-2024",
+    "group": "design.sc-600.heating",
+    "entries": {
+      "design.sc-600.heating.power": {
+        "detail": {
+          "allocated_coal": "31",
+          "output": "100"
+        },
+        "conditions": {
+          "capacity": "600",
+          "boiler": "2",
+          "air": "1",
+          "large_grid": "1"
+        }
+      },
+      "design.sc-600.heating.heat": {
+        "detail": {
+          "allocated_coal": "121.5",
+          "output": "3"
+        },
+        "conditions": {
+          "capacity": "600"
+        }
+      }
+    },
+    "expected": {
+      "design.sc-600.heating.power": "310",
+      "design.sc-600.heating.heat": "40.5"
+    },
+    "grades": {
+      "design.sc-600.heating.power": "符合2级限额",
+      "design.sc-600.heating.heat": "符合2级限额"
+    },
+    "reference": "表1、2：31×1000÷100；循环流化床空冷上限285+25"
+  },
+  {
+    "sid": "gb-21340-2019",
+    "group": "auto-flat-eq-500",
+    "entries": {
+      "auto-flat-eq-500": {
+        "detail": {
+          "main_fuel": "1260",
+          "other_energy": "1000",
+          "kiln_factor": "1.05",
+          "fuel_factor": "1.20",
+          "output": "100"
+        },
+        "conditions": {
+          "vehicle_share": "90",
+          "capacity_use": "85",
+          "abnormal_days": "20",
+          "lt1_6": "0",
+          "1_6to1_8": "50",
+          "gt1_8to2_1": "0",
+          "gt2_1to3": "0",
+          "gt3to4": "0",
+          "gt4": "50",
+          "lt0_45": "0",
+          "0_45to1": "50",
+          "ge1": "50"
+        }
+      }
+    },
+    "expected": {
+      "auto-flat-eq-500": "20"
+    },
+    "grades": {
+      "auto-flat-eq-500": "2级"
+    },
+    "reference": "§7.2.1、表1、2、6、7，(1260÷(1.05×1.20)+1000)÷100；限额乘2.0328"
+  },
+  {
+    "sid": "gb-21341-2022",
+    "group": "ferrosilicon",
+    "entries": {
+      "ferrosilicon-electricity": {
+        "detail": {
+          "output": "10",
+          "composition": "60",
+          "actual": "64400",
+          "ore": "98"
+        }
+      },
+      "ferrosilicon-comprehensive": {
+        "detail": {
+          "output": "10",
+          "composition": "60",
+          "smelt": "6000",
+          "carbon": "7500",
+          "power": "200",
+          "recovery": "100"
+        }
+      }
+    },
+    "expected": {
+      "ferrosilicon-electricity": "8050",
+      "ferrosilicon-comprehensive": "1700"
+    },
+    "grades": {
+      "ferrosilicon-electricity": "1级",
+      "ferrosilicon-comprehensive": "1级"
+    },
+    "reference": "硅铁限额行、6.2、附录：64400÷(10×60÷75)"
+  },
+  {
+    "sid": "gb-21343-2023",
+    "group": "calcium-carbide",
+    "entries": {
+      "calcium-carbide-energy": {
+        "detail": {
+          "energy_in": "8477.5",
+          "energy_out": "25",
+          "gas_yield": "315",
+          "output": "10"
+        },
+        "conditions": {}
+      },
+      "calcium-carbide-electricity": {
+        "detail": {
+          "calcium": "89.5",
+          "electricity": "31815.0",
+          "gas_yield": "315",
+          "output": "10"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "calcium-carbide-energy": "805",
+      "calcium-carbide-electricity": "3000"
+    },
+    "grades": {
+      "calcium-carbide-energy": "1级",
+      "calcium-carbide-electricity": "1级"
+    },
+    "reference": "表1及§6.2.4、§6.2.5，发气量折标与总钙修正"
+  },
+  {
+    "sid": "gb-21344-2023",
+    "group": "ammonia-premium-anthracite",
+    "entries": {
+      "ammonia-premium-anthracite": {
+        "detail": {
+          "aqueous": "9.8",
+          "commercial": "",
+          "energy": "10720",
+          "export": "20",
+          "joint_coal": "206",
+          "joint_power": "180",
+          "methanol_equivalent": "10",
+          "nitrogen": "",
+          "output": "",
+          "own": "",
+          "stock_change": ""
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "ammonia-premium-anthracite": "1090"
+    },
+    "grades": {
+      "ammonia-premium-anthracite": "1级"
+    },
+    "reference": "表1、§6.2.2、§6.2.4，氨水折纯及共用煤、电力分摊"
+  },
+  {
+    "sid": "gb-21345-2024",
+    "group": "yellow-phosphorus-electric",
+    "entries": {
+      "yellow-phosphorus-electric": {
+        "detail": {
+          "carbon": "200",
+          "furnace": "39132",
+          "p2o5": "25.5",
+          "fe2o3": "0",
+          "co2": "0",
+          "other": "50",
+          "allocated": "60",
+          "export": "20",
+          "output": "1.9",
+          "acid": "0.2",
+          "chemicals": "0.1",
+          "imported_mud": "0.2"
+        }
+      }
+    },
+    "expected": {
+      "yellow-phosphorus-electric": "2603"
+    },
+    "grades": {
+      "yellow-phosphorus-electric": "3级"
+    },
+    "reference": "表1、6.2式（3）（4）：炉料修正−434，(39132+434×2)×0.1229 后加减折标分项并除折合产量2"
+  },
+  {
+    "sid": "gb-21346-2022",
+    "group": "liquid",
+    "entries": {
+      "liquid-ac": {
+        "detail": {
+          "metered": "140000",
+          "output": "10",
+          "dc_total": "1000",
+          "stopped_days": "4",
+          "stopped_voltage": "1",
+          "started_cells": "1",
+          "start_voltage": "16",
+          "running_days": "5",
+          "external_voltage": "3",
+          "corridor_voltage": "8"
+        }
+      },
+      "liquid-comprehensive-ac": {
+        "detail": {
+          "metered": "133000",
+          "desulfurization": "500",
+          "output": "10"
+        }
+      }
+    },
+    "expected": {
+      "liquid-ac": "12950",
+      "liquid-comprehensive-ac": "13250"
+    },
+    "grades": {
+      "liquid-ac": "1级",
+      "liquid-comprehensive-ac": "1级"
+    },
+    "reference": "铝液工艺交流电耗表及四项扣减：140000×(1−75÷1000)÷10"
+  },
+  {
+    "sid": "gb-21347-2023",
+    "group": "silicon-charcoal",
+    "entries": {
+      "silicon-charcoal": {
+        "detail": {
+          "main": "24000",
+          "auxiliary": "1500",
+          "subsidiary": "500",
+          "export": "1000",
+          "output": "10",
+          "reductant": "51",
+          "total_reductant": "100"
+        }
+      }
+    },
+    "expected": {
+      "silicon-charcoal": "2500"
+    },
+    "grades": {
+      "silicon-charcoal": "1级"
+    },
+    "reference": "表1、第6章：木炭51%，(24000+1500+500−1000)÷10"
+  },
+  {
+    "sid": "gb-21350-2023",
+    "group": "hot-roll.copper.full",
+    "entries": {
+      "hot-roll.copper.full": {
+        "detail": {
+          "gross": "550",
+          "auxiliary": "42",
+          "subsidiary": "18",
+          "recovered": "10",
+          "output": "3"
+        },
+        "conditions": {
+          "foil": "1",
+          "thickness": "0.15"
+        }
+      }
+    },
+    "expected": {
+      "hot-roll.copper.full": "200"
+    },
+    "grades": {
+      "hot-roll.copper.full": "1级"
+    },
+    "reference": "表7脚注、7.2.1式（1）：0.15 mm热轧箔；(550+42+18−10)÷3"
+  },
+  {
+    "sid": "gb-21351-2023",
+    "group": "slab.molten-cast.i",
+    "entries": {
+      "slab.molten-cast.i": {
+        "detail": {
+          "main": "710",
+          "auxiliary": "20",
+          "subsidiary": "10",
+          "export": "15",
+          "heating": "25",
+          "output": "10"
+        }
+      }
+    },
+    "expected": {
+      "slab.molten-cast.i": "70"
+    },
+    "grades": {
+      "slab.molten-cast.i": "1级"
+    },
+    "reference": "铝熔体铸锭Ⅰ类、式（1）（2）：(710+20+10−15−25)÷10"
+  },
+  {
+    "sid": "gb-21370-2017",
+    "group": "graphitizing-rp",
+    "entries": {
+      "graphitizing-rp": {
+        "detail": {
+          "shared": "1200",
+          "all_output": "10",
+          "output": "5",
+          "electricity": "22875",
+          "electricity_factor": "0.2"
+        }
+      },
+      "graphitizing-rp-electricity": {
+        "detail": {
+          "electricity": "22875",
+          "output": "5"
+        }
+      }
+    },
+    "expected": {
+      "graphitizing-rp": "1035",
+      "graphitizing-rp-electricity": "4575"
+    },
+    "grades": {
+      "graphitizing-rp": "1级",
+      "graphitizing-rp-electricity": "3级"
+    },
+    "reference": "表2、6.2、附录B：1200÷10+22875×0.2÷5；单列电耗22875÷5"
+  },
+  {
+    "sid": "gb-25323-2023",
+    "group": "zinc-secondary-oxide",
+    "entries": {
+      "zinc-secondary-oxide": {
+        "detail": {
+          "energy": "4700",
+          "output": "2"
+        },
+        "conditions": {
+          "zinc_percent": "6.5"
+        }
+      }
+    },
+    "expected": {
+      "zinc-secondary-oxide": "2350"
+    },
+    "grades": {
+      "zinc-secondary-oxide": "1级"
+    },
+    "reference": "表4注3：4700÷2，含锌6.5%对应1级2350"
+  },
+  {
+    "sid": "gb-25324-2022",
+    "group": "anode.calcination.assembly",
+    "entries": {
+      "anode.calcination.assembly": {
+        "detail": {
+          "0.main": "160",
+          "0.auxiliary": "20",
+          "0.output": "2",
+          "0.feed": "2.5",
+          "0.moisture": "10",
+          "0.discharged": "2",
+          "0.factor": "1.2",
+          "0.heat": "100",
+          "1.main": "36",
+          "1.auxiliary": "9",
+          "1.output": "5"
+        }
+      }
+    },
+    "expected": {
+      "anode.calcination.assembly": "199"
+    },
+    "grades": {
+      "anode.calcination.assembly": "1级"
+    },
+    "reference": "表1脚注、附录A：(160+20+(2.5×0.9−2)×1000×1.2−100)÷2+(36+9)÷5"
+  },
+  {
+    "sid": "gb-29140-2024",
+    "group": "soda-ash-sun-dried-light",
+    "entries": {
+      "soda-ash-sun-dried-light": {
+        "detail": {
+          "energy_in": "1736.00",
+          "energy_out": "25",
+          "output": "8",
+          "to_heavy": "2"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "soda-ash-sun-dried-light": "171.10"
+    },
+    "grades": {
+      "soda-ash-sun-dried-light": "1级"
+    },
+    "reference": "表1注c及§6.3式（1）至（2），阈值×1.18和轻碱分母"
+  },
+  {
+    "sid": "gb-29141-2012",
+    "group": "sulfur-1",
+    "entries": {
+      "sulfur-1-energy": {
+        "detail": {
+          "energy": "8850",
+          "export": "10000",
+          "output": "20",
+          "pure": "50"
+        },
+        "conditions": {}
+      },
+      "sulfur-1-electricity": {
+        "detail": {
+          "electricity": "850",
+          "output": "20",
+          "pure": "50"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "sulfur-1-energy": "-115",
+      "sulfur-1-electricity": "85"
+    },
+    "grades": {
+      "sulfur-1-energy": "符合限定值",
+      "sulfur-1-electricity": "符合限定值"
+    },
+    "reference": "表1及附录A、B，折纯产量相同，分别验负能耗及折纯吨电耗"
+  },
+  {
+    "sid": "gb-29141-2024",
+    "group": "acetic-acid",
+    "entries": {
+      "acetic-acid": {
+        "detail": {
+          "acetic_equivalent": "99.5",
+          "energy": "7000",
+          "export": "35"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "acetic-acid": "70"
+    },
+    "grades": {
+      "acetic-acid": "1级"
+    },
+    "reference": "§3.6、表3及§6.2.4、§6.2.5，按已核定折纯醋酸吨"
+  },
+  {
+    "sid": "gb-29145-2023",
+    "group": "black-tungsten",
+    "entries": {
+      "black-tungsten": {
+        "detail": {
+          "energy": "1100",
+          "export": "20",
+          "output": "2",
+          "concentration_ratio": "280"
+        }
+      }
+    },
+    "expected": {
+      "black-tungsten": "540"
+    },
+    "grades": {
+      "black-tungsten": "1级"
+    },
+    "reference": "6.1.4.2、6.2式（1）（2）、附录C：(1100−20)÷2÷1.00"
+  },
+  {
+    "sid": "gb-29435-2012",
+    "group": "rare-earth-14-red-entry",
+    "entries": {
+      "rare-earth-14-red-entry": {
+        "detail": {
+          "energy": "7.5",
+          "allocated": "1",
+          "output": "10"
+        }
+      }
+    },
+    "expected": {
+      "rare-earth-14-red-entry": "0.85"
+    },
+    "grades": {
+      "rare-earth-14-red-entry": "符合准入值"
+    },
+    "reference": "5.1、旧版准入值行：(7.5+1)÷10 tce/t"
+  },
+  {
+    "sid": "gb-29435-2025",
+    "group": "intermediate-alloy-1",
+    "entries": {
+      "intermediate-alloy-1": {
+        "detail": {
+          "energy": "29.9",
+          "export": "2",
+          "output": "10"
+        }
+      }
+    },
+    "expected": {
+      "intermediate-alloy-1": "2.79"
+    },
+    "grades": {
+      "intermediate-alloy-1": "2级"
+    },
+    "reference": "6.2.1式（1）：(29.9−2)÷10；中间合金2、3级同为2.79"
+  },
+  {
+    "sid": "gb-29436-2023",
+    "group": "methanol-bituminous",
+    "entries": {
+      "methanol-bituminous": {
+        "detail": {
+          "energy_in": "139500",
+          "energy_out": "1500",
+          "output": "100"
+        }
+      }
+    },
+    "expected": {
+      "methanol-bituminous": "1380"
+    },
+    "grades": {
+      "methanol-bituminous": "1级"
+    },
+    "reference": "表1、第6章：(139500−1500)÷100"
+  },
+  {
+    "sid": "gb-29438-2012",
+    "group": "polyoxymethylene-new",
+    "entries": {
+      "polyoxymethylene-new": {
+        "detail": {
+          "energy_in": "21025",
+          "energy_out": "25",
+          "output": "10"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "polyoxymethylene-new": "2100"
+    },
+    "grades": {
+      "polyoxymethylene-new": "符合准入值"
+    },
+    "reference": "§4.2及§5.2式（1）、（2），按袋装成品入库产量"
+  },
+  {
+    "sid": "gb-29445-2025",
+    "group": "underground",
+    "entries": {
+      "underground": {
+        "detail": {
+          "net": "2500",
+          "output": "1000",
+          "mechanization": "90",
+          "transport": "10",
+          "gas": "2",
+          "inflow": "600",
+          "capacity": "0.9"
+        }
+      }
+    },
+    "expected": {
+      "underground": "2.375"
+    },
+    "grades": {
+      "underground": "1级"
+    },
+    "reference": "表1、式（1）、附录B：2500×0.95÷1000"
+  },
+  {
+    "sid": "gb-29447-2022",
+    "group": "polysilicon-trichlorosilane",
+    "entries": {
+      "polysilicon-trichlorosilane": {
+        "detail": {
+          "energy": "700",
+          "output": "100",
+          "trichlorosilane": "100",
+          "hydrogen": "50",
+          "silicon_core": "5",
+          "sold_energy": "10"
+        }
+      }
+    },
+    "expected": {
+      "polysilicon-trichlorosilane": "7.799"
+    },
+    "grades": {
+      "polysilicon-trichlorosilane": "2级"
+    },
+    "reference": "表1、6.2式（3）（4）：(700+100×0.43+50×0.25+5×6.88−10)÷100"
+  },
+  {
+    "sid": "gb-29447-2026",
+    "group": "polysilicon-trichlorosilane",
+    "entries": {
+      "polysilicon-trichlorosilane": {
+        "detail": {
+          "energy": "490",
+          "output": "100",
+          "purchased_energy": "25",
+          "sold_energy": "15"
+        },
+        "conditions": {
+          "purchased_core": "0"
+        }
+      }
+    },
+    "expected": {
+      "polysilicon-trichlorosilane": "5.0"
+    },
+    "grades": {
+      "polysilicon-trichlorosilane": "1级"
+    },
+    "reference": "表1、6.3式（3）（4）：(490+25−15)÷100；无外购硅芯"
+  },
+  {
+    "sid": "gb-29448-2022",
+    "group": "ingot-mixed",
+    "entries": {
+      "ingot-mixed": {
+        "detail": {
+          "energy": "1544",
+          "export": "90",
+          "output": "2"
+        },
+        "conditions": {
+          "output_base": "1",
+          "output_other": "1"
+        }
+      }
+    },
+    "expected": {
+      "ingot-mixed": "727"
+    },
+    "grades": {
+      "ingot-mixed": "3级"
+    },
+    "reference": "附录A.2：两类各1 t，(1544−90)÷2，按实物量加权同级限额"
+  },
+  {
+    "sid": "gb-29449-2024",
+    "group": "carbon-black",
+    "entries": {
+      "carbon-black-excluding-feedstock": {
+        "value": ""
+      },
+      "carbon-black-including-feedstock": {
+        "detail": {
+          "N100": "",
+          "N200": "10",
+          "N220": "",
+          "N234": "",
+          "N300": "",
+          "N326": "",
+          "N330": "10",
+          "N339": "",
+          "N375": "",
+          "N500": "",
+          "N539": "",
+          "N550": "",
+          "N600": "",
+          "N660": "",
+          "N700": "",
+          "energy_in": "2925",
+          "energy_out": "25",
+          "feedstock": "45150",
+          "natural-gas": "2",
+          "tail_gas": "200"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "carbon-black-including-feedstock": "1650"
+    },
+    "grades": {
+      "carbon-black-including-feedstock": "1级"
+    },
+    "reference": "表2、3及附录A，按N330折算29 t，分开原料用能和外送尾气"
+  },
+  {
+    "sid": "gb-29450-2012",
+    "group": "tank-fine--existing",
+    "entries": {
+      "tank-fine--existing": {
+        "detail": {
+          "energy": "9.1",
+          "export": "0.1",
+          "fine_le5": "2",
+          "fine_gt5": "7",
+          "coarse": "0"
+        }
+      }
+    },
+    "expected": {
+      "tank-fine--existing": "900"
+    },
+    "grades": {
+      "tank-fine--existing": "符合限定值"
+    },
+    "reference": "§5.2.2.1.1、表1，(9.1−0.1)×1000÷(2×1.5+7)"
+  },
+  {
+    "sid": "gb-29995-2024",
+    "group": "semi-coke",
+    "entries": {
+      "semi-coke": {
+        "detail": {
+          "net": "10595",
+          "output": "65",
+          "coal": "100"
+        }
+      }
+    },
+    "expected": {
+      "semi-coke": "160"
+    },
+    "grades": {
+      "semi-coke": "1级"
+    },
+    "reference": "兰炭限额表、表C.1：10595÷65−3"
+  },
+  {
+    "sid": "gb-30180-2024",
+    "group": "synthetic-natural-gas",
+    "entries": {
+      "synthetic-natural-gas": {
+        "detail": {
+          "energy_in": "120",
+          "energy_out": "5",
+          "recovery": "5",
+          "output": "100"
+        }
+      }
+    },
+    "expected": {
+      "synthetic-natural-gas": "1.1"
+    },
+    "grades": {
+      "synthetic-natural-gas": "1级"
+    },
+    "reference": "煤制天然气限额及核算：(120−5−5)÷100"
+  },
+  {
+    "sid": "gb-30182-2013",
+    "group": "friction--existing",
+    "entries": {
+      "friction-electricity--existing": {
+        "detail": {
+          "electricity": "2600",
+          "output": "2"
+        }
+      },
+      "friction-energy--existing": {}
+    },
+    "expected": {
+      "friction-electricity--existing": "1300"
+    },
+    "grades": {
+      "friction-electricity--existing": "符合限定值"
+    },
+    "reference": "§5.2、表1，2600÷2"
+  },
+  {
+    "sid": "gb-30183-2013",
+    "group": "existing",
+    "entries": {
+      "comparable-energy--existing": {
+        "detail": {
+          "total": "29890.0",
+          "bulk_le1_4": "24",
+          "bulk_gt1_4to1_6": "0",
+          "bulk_gt1_6to1_8": "0",
+          "bulk_gt1_8": "0",
+          "board_le1_4": "0",
+          "board_gt1_4to1_6": "20",
+          "board_gt1_6to1_8": "0",
+          "board_gt1_8": "0",
+          "strip_le1_4": "0",
+          "strip_gt1_4to1_6": "0",
+          "strip_gt1_6to1_8": "0",
+          "strip_gt1_8": "16"
+        }
+      },
+      "comparable-coke--existing": {
+        "detail": {
+          "total": "15600.00000006",
+          "bulk_le1_4": "24",
+          "bulk_gt1_4to1_6": "0",
+          "bulk_gt1_6to1_8": "0",
+          "bulk_gt1_8": "0",
+          "board_le1_4": "0",
+          "board_gt1_4to1_6": "20",
+          "board_gt1_6to1_8": "0",
+          "board_gt1_8": "0",
+          "strip_le1_4": "0",
+          "strip_gt1_4to1_6": "0",
+          "strip_gt1_6to1_8": "0",
+          "strip_gt1_8": "16"
+        }
+      }
+    },
+    "expected": {
+      "comparable-energy--existing": "490",
+      "comparable-coke--existing": "260.000000001"
+    },
+    "grades": {
+      "comparable-energy--existing": "符合限定值",
+      "comparable-coke--existing": "未达到限定值"
+    },
+    "reference": "§5.3.2、表1、4、5，29890÷(24×0.95÷1.2+20+16×1.1÷0.8)；§5.3.3焦耗 15600.00000006÷(24÷1.2+20+16÷0.8)"
+  },
+  {
+    "sid": "gb-30184-2013",
+    "group": "self-adhesive-carrier--existing",
+    "entries": {
+      "self-adhesive-carrier--existing": {
+        "detail": {
+          "fuel_heat": "6154680",
+          "electricity": "100",
+          "area2": "250",
+          "area3": "500",
+          "area4": "250"
+        }
+      }
+    },
+    "expected": {
+      "self-adhesive-carrier--existing": "222.29"
+    },
+    "grades": {
+      "self-adhesive-carrier--existing": "未达到限定值"
+    },
+    "reference": "§5.2、表1、4、A.1，(210+12.29)÷[(250×0.67+500+250×1.33)÷1000]"
+  },
+  {
+    "sid": "gb-30185-2025",
+    "group": "decorative-coated",
+    "entries": {
+      "decorative-coated": {
+        "detail": {
+          "energy": "7000.00000001",
+          "output": "20000"
+        }
+      }
+    },
+    "expected": {
+      "decorative-coated": "3500.000000005"
+    },
+    "grades": {
+      "decorative-coated": "2级"
+    },
+    "reference": "§6.2式(2)、表1，7000.00000001÷(20000÷10000)"
+  },
+  {
+    "sid": "gb-30251-2024",
+    "group": "refinery",
+    "entries": {
+      "refinery": {
+        "detail": {
+          "barge": "10",
+          "capacity": "5000000",
+          "electricity": "100",
+          "energy": "2076.6938972861117369575000",
+          "feed": "100",
+          "heat": "-100",
+          "pipe_length": "10",
+          "pipeline": "10",
+          "rail": "10",
+          "steam": "100",
+          "tanker": "10",
+          "temperature": "1",
+          "wash": "5",
+          "weighted_units": "200"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "refinery": "6.85"
+    },
+    "grades": {
+      "refinery": "1级"
+    },
+    "reference": "表1、§6.2.1～§6.2.4与附录D，由五次式和储运、蒸汽、电力、公用系数计算"
+  },
+  {
+    "sid": "gb-30526-2019",
+    "group": "hollow-masonry",
+    "entries": {
+      "hollow-masonry": {
+        "detail": {
+          "coal": "400",
+          "electricity": "45",
+          "gas": "35",
+          "oil": "20",
+          "output": "10",
+          "hard_material_percent": "0",
+          "altitude_m": "1000",
+          "firing_temperature": "1079.999"
+        }
+      }
+    },
+    "expected": {
+      "hollow-masonry": "50"
+    },
+    "grades": {
+      "hollow-masonry": "2级"
+    },
+    "reference": "§6.1.3–6.1.4、表1，(400+45+35+20)÷10，无修正"
+  },
+  {
+    "sid": "gb-30530-2024",
+    "group": "dimethylsiloxane",
+    "entries": {
+      "dimethylsiloxane": {
+        "detail": {
+          "chloromethane": "1",
+          "chloromethane_rate": "",
+          "conversion": "",
+          "cyclic": "2",
+          "energy": "6392.8",
+          "external": "10",
+          "hydrolysate": "2",
+          "linear": "0.4",
+          "silicon": "1",
+          "silicon_rate": ""
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "dimethylsiloxane": "650"
+    },
+    "grades": {
+      "dimethylsiloxane": "1级"
+    },
+    "reference": "表1及§6.2.2～§6.2.4，tce/t折为kgce/t并计外售折算量"
+  },
+  {
+    "sid": "gb-31335-2024",
+    "group": "beneficiation-combined",
+    "entries": {
+      "beneficiation-combined": {
+        "detail": {
+          "gross": "6896.9",
+          "recovered": "100",
+          "output": "1000",
+          "milling": "4",
+          "flotation_heat": "1",
+          "mean_temperature": "12.5",
+          "heating_months": "3.5",
+          "altitude": "3500"
+        }
+      }
+    },
+    "expected": {
+      "beneficiation-combined": "3.70"
+    },
+    "grades": {
+      "beneficiation-combined": "2级"
+    },
+    "reference": "式（2）（6）、附录C：(6896.9−100)÷1000÷[(1+0.12+0.30+0.25)×1.10]"
+  },
+  {
+    "sid": "gb-31823-2021",
+    "group": "container",
+    "entries": {
+      "container": {
+        "detail": {
+          "handling": "24",
+          "aux": "4",
+          "output": "1",
+          "design": "3"
+        },
+        "conditions": {
+          "scope": "非自动化专业集装箱码头"
+        }
+      }
+    },
+    "expected": {
+      "container": "26.6"
+    },
+    "grades": {
+      "container": "2级"
+    },
+    "reference": "§3.2、§6.1、表1和表2，(24+4)÷1×0.95"
+  },
+  {
+    "sid": "gb-31825-2024",
+    "group": "pulp-bleached-chemical-wood-self",
+    "entries": {
+      "pulp-bleached-chemical-wood-self": {
+        "detail": {
+          "energy": "1000",
+          "electricity": "100",
+          "heat": "100",
+          "main_recovery": "10",
+          "waste_recovery": "5",
+          "alkali_recovery": "0.702",
+          "output": "10",
+          "moisture": "55"
+        }
+      }
+    },
+    "expected": {
+      "pulp-bleached-chemical-wood-self": "200"
+    },
+    "grades": {
+      "pulp-bleached-chemical-wood-self": "2级"
+    },
+    "reference": "§6.1–6.2、表1、附录A，(1000+12.29+3.412−10−5−0.702)÷(10×45÷90)"
+  },
+  {
+    "sid": "gb-31830-2024",
+    "group": "tdi",
+    "entries": {
+      "tdi": {
+        "detail": {
+          "auxiliary": "50",
+          "energy": "3375",
+          "export": "25",
+          "output": "10"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "tdi": "340"
+    },
+    "grades": {
+      "tdi": "1级"
+    },
+    "reference": "表1及§6.2.5、§6.2.6，先加辅助附属能源再扣外供"
+  },
+  {
+    "sid": "gb-32032-2024",
+    "group": "mining-underground-medium",
+    "entries": {
+      "mining-underground-medium": {
+        "detail": {
+          "energy": "1122.55",
+          "output": "100",
+          "factor_sum": "0.10"
+        }
+      }
+    },
+    "expected": {
+      "mining-underground-medium": "10.20"
+    },
+    "grades": {
+      "mining-underground-medium": "2级"
+    },
+    "reference": "6.2、GB/T 8170、附录C：1122.55÷(100×1.10)=10.205，修约为10.20"
+  },
+  {
+    "sid": "gb-32044-2015",
+    "group": "cane--admission",
+    "entries": {
+      "cane--admission": {
+        "detail": {
+          "energy": "3500",
+          "export": "300",
+          "output": "10"
+        }
+      }
+    },
+    "expected": {
+      "cane--admission": "320"
+    },
+    "grades": {
+      "cane--admission": "符合准入值"
+    },
+    "reference": "§5统计和计算、甘蔗糖准入值，(3500−300)÷10"
+  },
+  {
+    "sid": "gb-32047-2025",
+    "group": "beer",
+    "entries": {
+      "beer": {
+        "detail": {
+          "energy": "840",
+          "export": "60",
+          "wort": "11;22",
+          "plato": "8;11"
+        }
+      }
+    },
+    "expected": {
+      "beer": "26"
+    },
+    "grades": {
+      "beer": "1级"
+    },
+    "reference": "§6.2、表1，(840−60)÷[(11×8+22×11)÷11]"
+  },
+  {
+    "sid": "gb-32051-2024",
+    "group": "tio2-rutile",
+    "entries": {
+      "tio2-rutile": {
+        "detail": {
+          "energy": "8675",
+          "export": "25",
+          "output": "10",
+          "waste_acid": "50"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "tio2-rutile": "860"
+    },
+    "grades": {
+      "tio2-rutile": "1级"
+    },
+    "reference": "表1、§6.1.5和§6.2.4，等级比较前扣单列的废酸浓缩用能"
+  },
+  {
+    "sid": "gb-33654-2017",
+    "group": "gypsum-plaster",
+    "entries": {
+      "gypsum-plaster": {
+        "detail": {
+          "heat": "58616000",
+          "electricity": "1000",
+          "output": "50",
+          "type_coefficient": "0.95",
+          "purity_percent": "94",
+          "moisture_percent": "5"
+        }
+      }
+    },
+    "expected": {
+      "gypsum-plaster": "37.3331"
+    },
+    "grades": {
+      "gypsum-plaster": "2级"
+    },
+    "reference": "§7.1、表B.1、表1，[(2000+122.9)÷50−3.16]×0.95"
+  },
+  {
+    "sid": "gb-36887-2018",
+    "group": "dmf",
+    "entries": {
+      "dmf": {
+        "detail": {
+          "energy": "14000",
+          "dmf_output": "10;20",
+          "dmf_concentration": "10;20"
+        }
+      }
+    },
+    "expected": {
+      "dmf": "350"
+    },
+    "grades": {
+      "dmf": "1级"
+    },
+    "reference": "§6及DMF限额，14000÷(20×10÷10+20×20÷20)"
+  },
+  {
+    "sid": "gb-36888-2018",
+    "group": "concrete",
+    "entries": {
+      "production": {
+        "detail": {
+          "total": "63.00",
+          "normal_output": "100",
+          "winter_output": "100"
+        }
+      },
+      "transport": {
+        "detail": {
+          "total": "388.5",
+          "normal_output": "100",
+          "winter_output": "100"
+        }
+      }
+    },
+    "expected": {
+      "production": "0.3",
+      "transport": "1.85"
+    },
+    "grades": {
+      "production": "1级",
+      "transport": "1级"
+    },
+    "reference": "§6.3.1–6.3.3、表1，63÷(100+1.1×100)；运输 388.5÷210"
+  },
+  {
+    "sid": "gb-36889-2025",
+    "group": "pet-direct-poy",
+    "entries": {
+      "pet-direct-poy": {
+        "detail": {
+          "density": "136.5",
+          "energy": "880",
+          "output": "10",
+          "special": "5"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "pet-direct-poy": "40"
+    },
+    "grades": {
+      "pet-direct-poy": "1级"
+    },
+    "reference": "表1、表12和§6.2.8、§6.3，按线密度一次折算和适用部分二次折标"
+  },
+  {
+    "sid": "gb-36890-2018",
+    "group": "bone-quartz-multiple",
+    "entries": {
+      "bone-quartz-multiple": {
+        "detail": {
+          "energy": "1070.42",
+          "electricity": "200",
+          "output": "1"
+        },
+        "conditions": {
+          "decoration": "有",
+          "body": "有",
+          "glaze": "有"
+        }
+      }
+    },
+    "expected": {
+      "bone-quartz-multiple": "1095"
+    },
+    "grades": {
+      "bone-quartz-multiple": "1级"
+    },
+    "reference": "§7.2–7.3、表1～3，1070.42+200×0.1229；第一档1040+105−25−25"
+  },
+  {
+    "sid": "gb-36891-2018",
+    "group": "sintered-mullite",
+    "entries": {
+      "sintered-mullite": {
+        "detail": {
+          "natural_gas": "500",
+          "gas_factor": "1.3",
+          "other_energy": "25.000005",
+          "output": "5"
+        }
+      }
+    },
+    "expected": {
+      "sintered-mullite": "135.000001"
+    },
+    "grades": {
+      "sintered-mullite": "3级"
+    },
+    "reference": "§6.2、表1，(500×1.3+25.000005)÷5"
+  },
+  {
+    "sid": "gb-36892-2018",
+    "group": "sintered-corundum",
+    "entries": {
+      "sintered-corundum": {
+        "detail": {
+          "natural_gas": "750",
+          "other_energy": "105.275",
+          "output": "5"
+        }
+      }
+    },
+    "expected": {
+      "sintered-corundum": "203.2"
+    },
+    "grades": {
+      "sintered-corundum": "未达3级"
+    },
+    "reference": "§6.2式(2)、表2及表注，(750×1.2143+105.275)÷5"
+  },
+  {
+    "sid": "gb-38263-2019",
+    "group": "precast-lining-segment",
+    "entries": {
+      "precast-lining-segment": {
+        "detail": {
+          "total": "12500.00001",
+          "output": "1000"
+        }
+      }
+    },
+    "expected": {
+      "precast-lining-segment": "12.50000001"
+    },
+    "grades": {
+      "precast-lining-segment": "2级"
+    },
+    "reference": "§6.3.3式(2)、表1，12500.00001÷1000"
+  },
+  {
+    "sid": "gb-40877-2021",
+    "group": "fiber-1000-1250",
+    "entries": {
+      "fiber-1000-1250": {
+        "detail": {
+          "energy": "2680",
+          "output": "10"
+        },
+        "conditions": {
+          "blowing": "喷吹"
+        }
+      }
+    },
+    "expected": {
+      "fiber-1000-1250": "268"
+    },
+    "grades": {
+      "fiber-1000-1250": "1级"
+    },
+    "reference": "§6、表1注，2680÷10；第一档208+60"
+  },
+  {
+    "sid": "gb-40878-2021",
+    "group": "glucose-oxidation",
+    "entries": {
+      "glucose-oxidation": {
+        "detail": {
+          "energy": "1560",
+          "output": "10"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "glucose-oxidation": "156"
+    },
+    "grades": {
+      "glucose-oxidation": "1级"
+    },
+    "reference": "表1及§6.2式（1）、（2），以156等值比较且取较优等级"
+  },
+  {
+    "sid": "gb-45246-2025",
+    "group": "plywood-full",
+    "entries": {
+      "plywood-full": {
+        "detail": {
+          "front_energy": "1100",
+          "back_energy": "600",
+          "output": "10"
+        }
+      }
+    },
+    "expected": {
+      "plywood-full": "170"
+    },
+    "grades": {
+      "plywood-full": "1级"
+    },
+    "reference": "§6、胶合板限额表，(1100+600)÷10"
+  },
+  {
+    "sid": "gb-45247-2025",
+    "group": "design.f-100.condensing",
+    "entries": {
+      "design.f-100.condensing.power": {
+        "detail": {
+          "allocated_coal": "23.7",
+          "output": "100"
+        },
+        "conditions": {
+          "inlet_temp": "1250",
+          "iso_capacity": "599.99",
+          "turbines": "2",
+          "air": "1"
+        }
+      }
+    },
+    "expected": {
+      "design.f-100.condensing.power": "237"
+    },
+    "grades": {
+      "design.f-100.condensing.power": "符合2级限额"
+    },
+    "reference": "表1、5.2：两拖一每台299.995 MW，空冷上限232+5；23.7×1000÷100"
+  },
+  {
+    "sid": "gb-45549-2025",
+    "group": "fluorite-two-stage",
+    "entries": {
+      "fluorite-two-stage": {
+        "detail": {
+          "energy": "2500",
+          "output": "100"
+        }
+      }
+    },
+    "expected": {
+      "fluorite-two-stage": "25"
+    },
+    "grades": {
+      "fluorite-two-stage": "2级"
+    },
+    "reference": "两段磨矿萤石限额、6.2：2500÷100"
+  },
+  {
+    "sid": "gb-46029-2025",
+    "group": "formaldehyde-silver",
+    "entries": {
+      "formaldehyde-silver": {
+        "detail": {
+          "energy": "6130.6",
+          "export": "10",
+          "methanol": "1",
+          "methanol_rate": "",
+          "output": "20",
+          "pure": "50"
+        },
+        "conditions": {}
+      }
+    },
+    "expected": {
+      "formaldehyde-silver": "680"
+    },
+    "grades": {
+      "formaldehyde-silver": "1级"
+    },
+    "reference": "表1、§7.3及附录A，甲醇折标及甲醛实物量折纯"
+  },
+  {
+    "sid": "gb-47835-2026",
+    "group": "single-crystal-wafer",
+    "entries": {
+      "single-crystal-wafer": {
+        "detail": {
+          "energy": "17700",
+          "whole_2": "1",
+          "bar_half_2": "1",
+          "edge_half_4": "1",
+          "other": "0.372",
+          "whole_1": "",
+          "whole_3": "",
+          "whole_4": "",
+          "whole_5": "",
+          "bar_half_1": "",
+          "bar_half_3": "",
+          "bar_half_4": "",
+          "edge_half_1": "",
+          "edge_half_2": "",
+          "edge_half_3": ""
+        }
+      }
+    },
+    "expected": {
+      "single-crystal-wafer": "5900"
+    },
+    "grades": {
+      "single-crystal-wafer": "1级"
+    },
+    "reference": "硅片限额及折算表：17700÷(0.88+0.92×0.65+1.15+0.372)"
+  }
+]

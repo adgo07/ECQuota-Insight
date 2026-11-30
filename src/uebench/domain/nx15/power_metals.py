@@ -685,7 +685,9 @@ def _known_difference(left, right, label, ratio=1):
         return False
     try:
         with localcontext(PROFILE.decimal_context()):
-            return parse_decimal(left, field_name=label) != parse_decimal(right, field_name=label) * ratio
+            left_value = parse_decimal(left, field_name=label)
+            right_value = parse_decimal(right, field_name=label)
+            return left_value != (right_value if ratio == 1 else right_value * ratio)
     except (ValueError, TypeError, DecimalException):
         # 由相应指标记录本身的无效输入或待补资料。
         return False

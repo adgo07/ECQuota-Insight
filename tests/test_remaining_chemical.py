@@ -70,7 +70,7 @@ def test_source_boundaries_use_every_candidate_row(number, expected_rows):
     ("29141-2024", "nitric-acid",
      {"energy": "0", "export": "250", "output": "100", "pure": "50"}, "-5"),
     ("29141-2024", "acetic-acid",
-     {"energy": "900", "export": "100", "output": "10"}, "80"),
+     {"energy": "900", "export": "100", "acetic_equivalent": "10"}, "80"),
     ("29141-2024", "isp-enrichment", {"energy": "9600", "output": "10"}, "960"),
     ("29141-2012", "sulfur-1-energy", {"energy": "150", "export": "1300", "output": "20", "pure": "50"}, "-115"),
     ("29141-2012", "sulfur-1-electricity", {"electricity": "850", "output": "20", "pure": "50"}, "85"),
