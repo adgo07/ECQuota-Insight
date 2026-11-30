@@ -92,6 +92,49 @@ def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypa
     assert not form.output.toPlainText() and "数据已修改" in form.notice.text()
 
 
+def test_mixed_gas_form_saves_full_ratio_and_reopens_original_hours(window, monkeypatch, tmp_path):
+    from decimal import localcontext
+    from docx import Document
+    from uebench.application import coke_records
+
+    form = window.coke_form
+    fuel = form.choices["heating_fuel"]
+    fuel.setCurrentIndex(fuel.findData("mixed_gas"))
+    with localcontext() as ambient:
+        ambient.prec = 3
+        form.fields["mixed_gas_hours"].setText("1.00")
+        form.fields["total_heating_hours"].setText("3.00")
+        assert form.ratio.isReadOnly()
+        assert form.ratio.text() == "33.33333333333333333333333333"
+        window.calculate_button.click()
+    record_id = window.last_result_id
+    assert record_id
+    app = window.context.application
+    request, result, _ = app.get_evaluation(record_id)
+    assert request.coke_payload["heating_hours"] == {"mixed_gas_hours": "1.00", "total_heating_hours": "3.00"}
+    assert request.coke_payload["assessment"]["mixed_gas_ratio"] == "0.3333333333333333333333333333"
+    assert str(result.results[0].corrected_thresholds["LEVEL_1"]) == "115.1666666666666666666666667"
+    assert "混合煤气使用时长：1.00 h" in form.details.toPlainText()
+
+    def no_recompute(*args, **kwargs):
+        pytest.fail("历史展示和Word必须读取已保存的时长、比例和评价结果")
+
+    monkeypatch.setattr(coke_records, "mixed_gas_time_ratio", no_recompute)
+    monkeypatch.setattr(coke_records, "assess_coke", no_recompute)
+    form.view_record.click()
+    history = window.record_detail_page.input_content.toPlainText()
+    assert "混合煤气使用时长：1.00 h" in history
+    assert "总加热时长：3.00 h" in history
+    view = app.get_report_view(record_id)
+    fields = {field.label: (field.value, field.unit) for field in view.lines[0].inputs}
+    assert fields["总加热时长"] == ("3.00", "h")
+    assert fields["混合煤气使用时间比例"][0] == "0.3333333333333333333333333333"
+    target = tmp_path / "焦炭混合煤气.docx"
+    app.export_word_report(record_id, target)
+    text = " ".join(cell.text for table in Document(target).tables for row in table.rows for cell in row.cells)
+    assert "混合煤气使用时长" in text and "总加热时长" in text and "0.3333333333333333333333333333" in text
+
+
 @pytest.mark.parametrize("condition", ["partial", "not_applicable"])
 def test_partial_and_not_applicable_keep_preview_without_record(window, condition):
     form = window.coke_form

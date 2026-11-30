@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from .coke_records import require_complete, PRODUCTS
 from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text
 from uebench.domain.models import GRADE_LABELS, Grade
-from uebench.domain.gb21342 import LABELS
+from uebench.domain.gb21342 import LABELS, MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL
 
 
 # 早期能流快照没有规则参数。此表来自保存版本的换算定义。
@@ -27,6 +27,17 @@ _LEGACY_SOURCE_LABELS = {f"{method}（来源待补）": method for method in _ME
 
 def coke_flow_report_warnings(flows):
     return tuple(warning for warning in flows["warnings"] if warning not in _LEGACY_SOURCE_WARNINGS) if flows else ()
+
+
+def coke_heating_report_fields(hours):
+    if hours is None:
+        return ()
+    return (
+        ReportField("", MIXED_GAS_HOURS_LABEL, hours["mixed_gas_hours"] or "待确定", "h"),
+        ReportField("", TOTAL_HEATING_HOURS_LABEL, hours["total_heating_hours"] or "待确定", "h"),
+        ReportField("", "混合煤气使用时间比例取值依据",
+                    f"同一评价对象、同一统计期的{MIXED_GAS_HOURS_LABEL} ÷ {TOTAL_HEATING_HOURS_LABEL}", ""),
+    )
 
 
 def coke_flow_report_fields(flows, flow_reference):
@@ -105,6 +116,7 @@ def build_coke_report_view(request, result, snapshot):
     if fuel in {"coke_oven_gas", "other"}:
         ratio = "不适用"
     inputs.append(field("混合煤气使用时间比例", ratio))
+    inputs.extend(coke_heating_report_fields(request.coke_payload.get("heating_hours")))
     external = {"included_or_not_external":"不外属，或能耗已计入", "both_external_excluded":"两项全部外属且能耗均未计入", "partial_or_unknown":"部分或未知"}
     inputs.append(field("煤气净化及废水处理", external[values["energy"]["external_services_status"]]))
     actual = energy["actual_energy_kgce_per_t"]

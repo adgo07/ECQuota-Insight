@@ -1,6 +1,7 @@
 """独立进程中重放跨端业务向量，禁止加载桌面、存储或网络服务。"""
 
 import json
+from copy import deepcopy
 import os
 import subprocess
 import sys
@@ -51,8 +52,7 @@ def replay():
         indicator, = [item for item in result.results if item.indicator_id == expected["indicator_id"]]
         assert indicator.actual_value == Decimal(expected["actual"]), standard_id
         assert indicator.unit == expected["unit"] and indicator.grade.value == expected["grade"], standard_id
-    for standard_id in sorted(STANDARDS):
-        inspect_standard(standard_id)
+    inventory = {sid: inspect_standard(sid) for sid in sorted(STANDARDS)}
 
     detail_cases = json.loads(Path(__file__).with_name("trial_detail_cases.json").read_bytes())
     assert {case["sid"] for case in detail_cases} == STANDARDS
@@ -74,6 +74,51 @@ def replay():
                 item = items[key]
                 assert item.input_mode == "detail" and item.grade == case["grades"][key], (standard_id, key, item)
                 assert Decimal(item.actual) == Decimal(expected), (standard_id, key, item.actual, expected)
+
+            # 用同一工况的原始计量替换已知合计，并留下故意矛盾的旧显示值。
+            # 两类填报分别进入产品入口，结果必须与同一组逐项预期一致。
+            entries = deepcopy(case["entries"])
+            if standard_id == "gb-30182-2013":
+                entries["friction-energy--existing"]["detail"] = dict(
+                    coal_heat="29308000", oil_heat="0", gas_heat="0", electricity="2600", output="2"
+                )
+            baseline = assess(definition, case["group"], entries)
+            if standard_id == "gb-30183-2013":
+                partial = deepcopy(entries)
+                partial["comparable-energy--existing"]["basic_inputs"] = {
+                    "detail": {"total": [{"quantity": "1", "unit": "t", "mode": "custom"}]}
+                }
+                tested = {r.row_key: r for r in assess(definition, case["group"], partial).results}
+                invalid = tested["comparable-energy--existing"]
+                assert invalid.input_mode == "detail" and invalid.grade == "暂不能判定"
+                assert "折算系数" in invalid.inputs["待补或待核"]
+                assert tested["comparable-coke--existing"].actual == items["comparable-coke--existing"].actual
+            for metric in inventory[standard_id]["metrics"]:
+                key = metric["key"]
+                entry = entries.get(key, {})
+                detail = entry.get("detail", {})
+                for field, recipe in metric["basic_inputs"].get("detail", {}).items():
+                    if detail.get(field) in (None, ""):
+                        continue
+                    if recipe["operation"] == "energy" and Decimal(detail[field]) >= 0:
+                        rows = [{"mode": "custom", "quantity": detail[field], "unit": "t",
+                                 "coefficient": "0.001", "basis_unit": "kg"}]
+                    elif standard_id == "gb-21346-2022" and field == "dc_total":
+                        rows = [["200", "5"]]
+                    else:
+                        continue
+                    entry.setdefault("basic_inputs", {}).setdefault("detail", {})[field] = rows
+                    detail[field] = "99999999"
+            result = assess(definition, case["group"], entries)
+            assert any(item.basic_inputs and item.actual != "—" for item in result.results), standard_id
+            for actual, expected in zip(result.results, baseline.results, strict=True):
+                assert (actual.row_key, actual.grade, actual.limits) == (
+                    expected.row_key, expected.grade, expected.limits
+                ), (standard_id, actual)
+                if expected.actual != "—":
+                    assert Decimal(actual.actual) == Decimal(expected.actual), standard_id
+                if actual.basic_inputs:
+                    assert any("基础量" in caption for caption in actual.inputs), standard_id
 
 
 def test_business_vectors_without_desktop_storage_or_network():

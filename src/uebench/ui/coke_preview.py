@@ -1,6 +1,6 @@
 """焦炭隔离预览页。普通正式流程不注册此页，不写记录。"""
 from dataclasses import asdict
-from decimal import DecimalException, localcontext
+from decimal import localcontext
 from html import escape
 
 from PySide6.QtWidgets import (
@@ -9,15 +9,17 @@ from PySide6.QtWidgets import (
 )
 from .wheel_safe_combo import WheelSafeComboBox
 from .numeric_feedback import DecimalField
-from uebench.application.coke_reporting import coke_flow_report_fields, coke_flow_report_warnings
+from uebench.application.coke_reporting import (
+    coke_flow_report_fields, coke_flow_report_warnings, coke_heating_report_fields,
+)
 from uebench.application.gb21342 import preview_coke
 from uebench.domain.coke_flows import normalize_energy, verified_flow_reference_payload
 from .coke_flows_form import CokeFlowsForm
 from .result_checks import COKE_CHECK, quantity_check
 from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import (
-    CokeAssessmentInput, CokeEnergyInput, ExternalServicesStatus, LABELS,
-    _optional_number, _declared_context,
+    CokeAssessmentInput, ExternalServicesStatus, LABELS,
+    MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL, mixed_gas_time_ratio, _declared_context,
 )
 
 
@@ -166,8 +168,20 @@ class CokePreviewPage(QWidget):
         form.addRow(self.flows_form)
         form = section("生产条件")
         fuel = choice(form, "heating_fuel", "加热燃料", [("请选择", None), ("焦炉煤气", "coke_oven_gas"), ("混合煤气", "mixed_gas"), ("其他", "other"), ("待确定", "unknown")])
+        hours_labels = {"mixed_gas_hours": MIXED_GAS_HOURS_LABEL, "total_heating_hours": TOTAL_HEATING_HOURS_LABEL}
+        self.heating_labels = {key: QLabel(f"{label}（h）") for key, label in hours_labels.items()}
+        for key, caption in self.heating_labels.items():
+            domain = "positive" if key == "total_heating_hours" else "nonnegative"
+            field(form, key, caption, domain=domain, required=True).textChanged.connect(self.update_conditions)
         self.ratio_label = QLabel("混合煤气使用时间占比（%）")
-        self.ratio = field(form, "mixed_gas_percent", self.ratio_label, minimum=0, maximum=100)
+        self.ratio = QLineEdit()
+        self.ratio.setReadOnly(True)
+        self.ratio.setAccessibleName(self.ratio_label.text())
+        self.ratio_label.setBuddy(self.ratio)
+        form.addRow(self.ratio_label, self.ratio)
+        self.heating_notice = QLabel("两项时长须采用同一评价对象和统计期。")
+        self.heating_notice.setWordWrap(True)
+        form.addRow(self.heating_notice)
         fuel.currentIndexChanged.connect(self.update_conditions)
         field(form, "dry_volatile_pct", "干基挥发分（%）", minimum=0, maximum=100)
         field(form, "total_moisture_pct", "全水分（%）", minimum=0, maximum=100)
@@ -212,9 +226,29 @@ class CokePreviewPage(QWidget):
         self.flows_form.setVisible(not totals)
 
     def update_conditions(self):
-        visible = self.choices["heating_fuel"].currentData() == "mixed_gas"
-        self.ratio.feedback_widget.setVisible(visible)
-        self.ratio_label.setVisible(visible)
+        hours = self.collect_heating_hours()
+        visible = hours is not None
+        for key, caption in self.heating_labels.items():
+            caption.setVisible(visible)
+            self.fields[key].feedback_widget.setVisible(visible)
+        for widget in (self.ratio_label, self.ratio, self.heating_notice):
+            widget.setVisible(visible)
+        self.ratio.clear()
+        if visible:
+            self.heating_notice.setText("两项时长须采用同一评价对象和统计期。")
+            try:
+                ratio = mixed_gas_time_ratio(**hours)
+            except ValueError as exc:
+                self.heating_notice.setText(str(exc))
+            else:
+                if ratio is not None:
+                    with localcontext(_declared_context()):
+                        self.ratio.setText(str(ratio * 100))
+
+    def collect_heating_hours(self):
+        if self.choices["heating_fuel"].currentData() != "mixed_gas":
+            return None
+        return {key: self.fields[key].text().strip() or None for key in self.heating_labels}
 
     def invalidate(self, *_):
         if self.result is not None:
@@ -236,31 +270,22 @@ class CokePreviewPage(QWidget):
             flows=flows, zero_components=zeros, dry_coke_output_t=values["dry_coke_output_t"], external_services_status=status)
         parameters = {key: combo.currentData() for key, combo in self.choices.items()
                       if key not in {"purification", "wastewater", "energy_mode"}}
-        ratio = None
-        if parameters["heating_fuel"] == "mixed_gas":
-            percent = _optional_number(values["mixed_gas_percent"], "混合煤气使用时间占比")
-            if percent is not None:
-                if not 0 <= percent <= 100:
-                    raise ValueError("混合煤气使用时间占比须在0至100%之间")
-                try:
-                    with localcontext(_declared_context()):
-                        ratio = percent / 100
-                except DecimalException as exc:
-                    raise ValueError("混合煤气使用时间占比换算超出数值配置范围") from exc
+        hours = self.collect_heating_hours()
+        ratio = mixed_gas_time_ratio(**hours) if hours is not None else None
         return CokeAssessmentInput(energy=energy, **parameters, mixed_gas_ratio=ratio,
             **{key: values[key] for key in ("dry_volatile_pct", "total_moisture_pct", "oven_age_years")})
 
-    def show_result(self, result, flows, flow_reference):
+    def show_result(self, result, flows, flow_reference, heating_hours=None):
         self.result = result
         flow_warnings = coke_flow_report_warnings(flows)
         self.output.setHtml(result_html(self.result, flow_warnings))
         r = self.result
-        flow_fields = coke_flow_report_fields(flows, flow_reference)
+        input_fields = (*coke_heating_report_fields(heating_hours), *coke_flow_report_fields(flows, flow_reference))
         self.details.setPlainText("\n".join([
             r.source_location, f"数值配置：{r.numeric_profile_id}",
             f"计算器版本：{r.calculator_version}", f"规则版本：{r.rule_revision}",
             *[trace_text(r, s) for s in r.calculation_trace],
-            *(f"{field.label}：{field.value} {field.unit}".rstrip() for field in flow_fields),
+            *(f"{field.label}：{field.value} {field.unit}".rstrip() for field in input_fields),
         ]))
 
     def run_preview(self):
@@ -271,7 +296,8 @@ class CokePreviewPage(QWidget):
         try:
             self.result = self.preview(self.collect())
             flows = asdict(self.flow_result) if self.flow_result else None
-            self.show_result(self.result, flows, verified_flow_reference_payload() if flows else {})
+            self.show_result(self.result, flows, verified_flow_reference_payload() if flows else {},
+                             self.collect_heating_hours())
             self.notice.setText("预览完成，不生成记录。")
         except ValueError as exc:
             self.notice.setText("请检查输入：" + str(exc))

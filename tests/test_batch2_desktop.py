@@ -64,6 +64,8 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
             key = row["key"]
             case = next(c for c in cases if c["row"] == key)
             actual, _, _, _ = dialog.editors[key]
+            if shares := dialog.share_inputs[key]:
+                shares.use_percent.setChecked(True)
             actual.setText(case["value"])
             for name, value in case.get("conditions", {}).items():
                 editor = dialog.conditions[key][name]
@@ -77,7 +79,7 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
         assert len(observed) == 1, dialog.error.text()
         result = observed[0]
         assert result.format_version == "uebench.industry.3"
-        assert result.calculator_version == "industry-benchmark-v4"
+        assert result.calculator_version == "industry-benchmark-v5"
         saved = IndustrySnapshot.model_validate_json(result.model_dump_json())
         assert saved == result
         paragraphs = [p.text for p in Document(writer.write_industry(saved, tmp_path / "试算.docx")).paragraphs]

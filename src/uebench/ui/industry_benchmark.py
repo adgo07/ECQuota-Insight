@@ -1,5 +1,6 @@
 """产业标准按指标试算；快照可独立保存、查看及导出。"""
 from decimal import Decimal, DecimalException, localcontext
+from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QIODevice, QSaveFile, QStringListModel, Qt
@@ -11,6 +12,10 @@ from PySide6.QtWidgets import (
 from uebench.application.industry_benchmark import STANDARDS, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+from uebench.domain.basic_parameters import is_blank
+from uebench.domain.trial_basic_inputs import basic_recipe, reference_kinds
+from .basic_parameters import BasicParameterControl
+from .industry_share_inputs import build_share_inputs, read_share_inputs, share_condition_keys, share_uses_percent
 from .result_checks import CEMENT_CHECK, quantity_check
 from .numeric_feedback import DecimalField
 from .wheel_safe_combo import WheelSafeComboBox
@@ -155,6 +160,11 @@ class IndustryDialog(QDialog):
         rules_for = getattr(adapter, "field_rules", None)
         series_for = getattr(adapter, "detail_series", None)
         self.conditions = {}
+        self.basic_controls = {}
+        self.share_inputs = {}
+        shared_panels = {}
+        share_editors = set()
+        separate_controls = {}
         self.derived_inputs = {}
         condition_inputs = {}
         for row in self.groups.get(group, []):
@@ -176,6 +186,9 @@ class IndustryDialog(QDialog):
                     condition_inputs[key, label] = input_field(form, label, choices, **rules)
                     field_rows[condition_inputs[key, label]] = form
                 self.conditions[row["key"]][key] = condition_inputs[key, label]
+            context = self.conditions[row["key"]]
+            self.share_inputs[row["key"]] = build_share_inputs(self.standard.id, row["key"], form, context, shared_panels)
+            share_editors.update(context[k] for k in share_condition_keys(self.standard.id, row["key"]))
             bindings = getattr(adapter, "detail_from_conditions", None)
             self.derived_inputs[row["key"]] = bindings(self.standard.id, row["key"]) if bindings else {}
             details = adapter.fields(self.standard.id, row["key"])
@@ -222,9 +235,30 @@ class IndustryDialog(QDialog):
             self.editors[row["key"]] = (actual, count, switch, detail_inputs)
         depends = getattr(adapter, "field_dependencies", None)
         drivers = set()
-        for row_key, (_, _, switch, details) in self.editors.items():
+        linked_controls = {}
+        for row_key, (_, _, _, details) in self.editors.items():
             for kind, inputs in (("context", self.conditions[row_key]), ("detail", details)):
-                for key in inputs:
+                for key, editor in inputs.items():
+                    if editor not in self.basic_controls and editor not in share_editors:
+                        recipe = basic_recipe(self.standard.id, row_key, kind, key, editor.accessibleName())
+                        if recipe is not None:
+                            bindings = []
+                            control = BasicParameterControl(editor, editor.accessibleName(), recipe,
+                                                           source_value=partial(self._basic_source_value, bindings))
+                            self.basic_controls[editor] = control
+                            if any(column.reference is not None for column in recipe.inputs):
+                                linked_controls[editor] = bindings
+                            if isinstance(editor, DecimalField):
+                                editor.feedback_widget.layout().addWidget(control)
+                            else:
+                                field_rows[editor].addRow(control)
+                                separate_controls[editor] = control
+                    if editor in linked_controls:
+                        linked_controls[editor].append((row_key, kind, key))
+                        for column in self.basic_controls[editor].recipe.inputs:
+                            drivers.update(source for source in (
+                                self.conditions[row_key].get(column.reference), details.get(column.reference),
+                            ) if source is not None)
                     clauses = depends(self.standard.id, row_key, key, kind) if depends else ()
                     if clauses:
                         sources = {**details, **self.conditions[row_key], **inputs}
@@ -234,14 +268,20 @@ class IndustryDialog(QDialog):
                         drivers.update(editor for editor, _, _ in self.dependencies[row_key, kind, key])
 
         def refresh_visibility():
+            for editor in linked_controls:
+                self.basic_controls[editor].refresh()
             visible = set()
             for row_key, (_, _, switch, details) in self.editors.items():
                 for kind, inputs in (("context", self.conditions[row_key]), ("detail", details)):
                     if kind == "context" or switch.isChecked():
                         visible.update(editor for key, editor in inputs.items() if self._uses_field(row_key, kind, key))
             for editor, form in field_rows.items():
+                if editor in share_editors:
+                    continue
                 field_widget = getattr(editor, "feedback_widget", editor)
                 form.setRowVisible(field_widget, editor in visible)
+                if editor in separate_controls:
+                    form.setRowVisible(separate_controls[editor], editor in visible)
 
         for editor in drivers:
             if isinstance(editor, WheelSafeComboBox):
@@ -252,11 +292,34 @@ class IndustryDialog(QDialog):
             switch.toggled.connect(refresh_visibility)
         for selector, _ in self.detail_variants.values():
             selector.currentIndexChanged.connect(refresh_visibility)
+        for component in shared_panels.values():
+            component.use_percent.toggled.connect(refresh_visibility)
         refresh_visibility()
         layout.addStretch()
         self.scroll.setWidget(pane)
 
+    def _basic_field_active(self, row_key, kind, name):
+        return (kind == "context" or self.editors[row_key][2].isChecked()) and self._uses_field(row_key, kind, name)
+
+    def _basic_source_value(self, bindings, name):
+        for row_key, kind, key in bindings:
+            if not self._basic_field_active(row_key, kind, key):
+                continue
+            for group in reference_kinds(kind):
+                inputs = self.conditions[row_key] if group == "context" else self.editors[row_key][3]
+                if name in inputs and self._basic_field_active(row_key, group, name):
+                    value = input_value(inputs[name])
+                    if not is_blank(value):
+                        return value
+            return None
+        return None
+
     def _uses_field(self, row_key, kind, key):
+        if not share_uses_percent(self.share_inputs[row_key]):
+            if kind == "detail" and key == "output":
+                return False
+            if kind == "context" and key in share_condition_keys(self.standard.id, row_key):
+                return False
         if kind == "detail" and row_key in self.detail_variants:
             selector, variant_keys = self.detail_variants[row_key]
             if key in variant_keys and key not in (selector.currentData() or ()):
@@ -290,6 +353,18 @@ class IndustryDialog(QDialog):
                 entry["count"] = count.text().strip()
             entry["conditions"] = {k: input_value(e) if self._uses_field(key, "context", k) else ""
                                    for k, e in self.conditions[key].items()}
+            if (shares := read_share_inputs(self.share_inputs[key], problems)) is not None:
+                for name in share_condition_keys(self.standard.id, key):
+                    entry["conditions"].pop(name, None)
+                entry["share_quantities"] = shares
+            for kind, inputs in (("context", self.conditions[key]), ("detail", detail if switch.isChecked() else {})):
+                for name, editor in inputs.items():
+                    control = self.basic_controls.get(editor)
+                    if control is not None and self._uses_field(key, kind, name):
+                        if (raw_rows := control.rows()) is not None:
+                            entry.setdefault("basic_inputs", {}).setdefault(kind, {})[name] = raw_rows
+                            if message := control.check_on_submit():
+                                problems[editor] = message
             if switch.isChecked():
                 for name, (source, scale) in self.derived_inputs[key].items():
                     sources = (source,) if isinstance(source, str) else source
