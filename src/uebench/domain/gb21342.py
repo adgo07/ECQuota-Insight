@@ -197,6 +197,29 @@ def _optional_number(value, label):
         raise CokeCalculationError(str(exc)) from exc
 
 
+MIXED_GAS_HOURS_LABEL = "混合煤气使用时长"
+TOTAL_HEATING_HOURS_LABEL = "总加热时长"
+
+
+def mixed_gas_time_ratio(mixed_gas_hours, total_heating_hours):
+    """同一统计期、同一评价对象的混合煤气使用时长占加热总时长的比例。"""
+    mixed = _optional_number(mixed_gas_hours, MIXED_GAS_HOURS_LABEL)
+    total = _optional_number(total_heating_hours, TOTAL_HEATING_HOURS_LABEL)
+    if mixed is not None and mixed < 0:
+        raise CokeCalculationError(f"{MIXED_GAS_HOURS_LABEL}不能为负数")
+    if total is not None and total <= 0:
+        raise CokeCalculationError(f"{TOTAL_HEATING_HOURS_LABEL}必须大于0")
+    if mixed is None or total is None:
+        return None
+    if mixed > total:
+        raise CokeCalculationError(f"{MIXED_GAS_HOURS_LABEL}不能超过{TOTAL_HEATING_HOURS_LABEL}（占比不能超过100%）")
+    try:
+        with localcontext(_declared_context()):
+            return mixed / total
+    except DecimalException as exc:
+        raise CokeCalculationError("混合煤气使用时间占比换算超出数值配置范围") from exc
+
+
 @dataclass(frozen=True, slots=True)
 class CokeAssessmentInput:
     energy: CokeEnergyInput

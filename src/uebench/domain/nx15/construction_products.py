@@ -1,5 +1,7 @@
 """宁夏第二批建材标准的分项明细及限额修正。"""
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 from decimal import Decimal, DecimalException, Inexact, localcontext
 
 from uebench.domain.models import parse_decimal
@@ -91,6 +93,69 @@ def _percentage_fields(bands):
     return [(key, f"{label}的合格品产量占比（%，50%填50，无则填0）") for key, label, _ in bands]
 
 
+def share_groups(standard_id, row_key):
+    """各修正维度采用同线同统计期合格品产量，各档不重不漏。"""
+    if standard_id == _CERAMIC and (row_key.startswith("ceramic-tile-") or row_key == "ceramic-board"):
+        return {"陶瓷厚度": ("m²", _CERAMIC_THICKNESS)}
+    if standard_id == _GLASS and row_key.startswith("auto-flat-"):
+        return {"平板玻璃厚度": ("重量箱", _GLASS_THICKNESS),
+                "平板玻璃含铁量": ("重量箱", _GLASS_IRON)}
+    return {}
+
+
+def share_condition_keys(standard_id, row_key):
+    return {key for _, bands in share_groups(standard_id, row_key).values() for key, _, _ in bands}
+
+
+@dataclass(frozen=True)
+class ShareQuantities:
+    quantities: dict[str, Decimal]
+    total: Decimal
+
+
+def share_conditions(standard_id, row_key, conditions, raw, *, detail=None):
+    """校验分档产量，并保留原始量供各档的加权修正使用。"""
+    if raw is None:
+        return conditions, {}
+    groups = share_groups(standard_id, row_key)
+    if not isinstance(raw, Mapping) or not raw or raw.keys() != groups.keys():
+        raise ValueError("分档合格品产量不完整或不适用于本工艺")
+    if share_condition_keys(standard_id, row_key) & conditions.keys():
+        raise ValueError("请在分档产量和已核定占比中选择一种方式")
+    trace = {}
+    validated = {}
+    try:
+        with localcontext(ECQUOTA_DECIMAL_FULL_VALUE_V1.decimal_context()):
+            totals = set()
+            for name, (unit, bands) in groups.items():
+                group = raw[name]
+                if not isinstance(group, Mapping) or group.keys() != {key for key, _, _ in bands}:
+                    raise ValueError(f"{name}的分档合格品产量不完整")
+                quantities = _parsed(group, [(key, f"{label}的合格品产量") for key, label, _ in bands])
+                total = sum(quantities.values())
+                if total <= 0:
+                    raise ValueError(f"{name}各档合格品总产量必须大于0")
+                totals.add(total)
+                validated[name] = ShareQuantities(quantities, total)
+                trace[f"{name}合格品总产量（{unit}）"] = total
+                for key, label, _ in bands:
+                    trace[f"{label}的合格品产量（{unit}）"] = group[key]
+                    trace[f"{label}的计算占比（%）"] = quantities[key] * 100 / total
+            if len(totals) != 1:
+                raise ValueError("厚度档与含铁量档的合格品总产量须相同")
+            if detail is not None and detail.get("output") not in (None, ""):
+                output = parse_decimal(detail["output"], field_name="同期明细合格品产量")
+                if output not in totals:
+                    raise ValueError("各档合格品总产量须与同期明细合格品产量相同")
+    except DecimalException as exc:
+        raise ValueError("分档产量超出计算数值范围") from exc
+    return {**conditions, "_share_quantities": validated}, trace
+
+
+def output_from_shares(conditions):
+    return next(iter(conditions["_share_quantities"].values())).total
+
+
 def context_fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
     if standard_id == _CERAMIC:
         if row_key.startswith("ceramic-tile-") or row_key == "ceramic-board":
@@ -118,7 +183,10 @@ def _parsed(data, input_fields):
     return parsed
 
 
-def _weighted_percentage(values, bands, label):
+def _weighted_percentage(values, bands, label, quantities):
+    if label in quantities:
+        group = quantities[label]
+        return sum(group.quantities[key] * Decimal(factor) for key, _, factor in bands) / group.total
     shares = [values[key] for key, _, _ in bands]
     for share, (_, band, _) in zip(shares, bands, strict=True):
         if share > 100:
@@ -138,6 +206,10 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
     inputs = context_fields(standard_id, row_key)
     if not inputs:
         return list(limits)
+    quantities = (conditions or {}).get("_share_quantities", {})
+    if quantities:
+        quantity_keys = share_condition_keys(standard_id, row_key)
+        inputs = [(key, label) for key, label in inputs if key not in quantity_keys]
     values = _parsed(conditions or {}, inputs)
 
     try:
@@ -149,8 +221,8 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
                 downtime = Decimal("1.1") if values["abnormal_days"] >= 20 else Decimal(1)
                 factor = (
                     use
-                    * _weighted_percentage(values, _GLASS_THICKNESS, "平板玻璃厚度")
-                    * _weighted_percentage(values, _GLASS_IRON, "平板玻璃含铁量")
+                    * _weighted_percentage(values, _GLASS_THICKNESS, "平板玻璃厚度", quantities)
+                    * _weighted_percentage(values, _GLASS_IRON, "平板玻璃含铁量", quantities)
                     * downtime
                 )
             elif row_key == "alumina-grinding-ball-90-series":
@@ -159,7 +231,7 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
                     raise ValueError("表6仅明确90%至99%的整百分点上调口径，其他质量分数暂无法判定")
                 factor = Decimal(1) + (purity - 90) * Decimal("0.02")
             else:
-                factor = _weighted_percentage(values, _CERAMIC_THICKNESS, "陶瓷厚度")
+                factor = _weighted_percentage(values, _CERAMIC_THICKNESS, "陶瓷厚度", quantities)
             return [None if limit is None else Decimal(limit) * factor for limit in limits]
     except DecimalException as exc:
         raise ValueError("输入超出限额修正数值范围") from exc

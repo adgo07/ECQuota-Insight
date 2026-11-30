@@ -9,7 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
 from uebench.application import remaining_standards
 from uebench.application.product_scope import (
@@ -17,6 +17,7 @@ from uebench.application.product_scope import (
 )
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
+from uebench.domain.nx15 import construction_products
 from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
@@ -103,6 +104,8 @@ class MetricSnapshot(BaseModel):
     basis: str
     reference: str
     inputs: dict[str, str]
+    basic_inputs: dict[str, JsonValue] = Field(default_factory=dict)
+    share_quantities: dict[str, dict[str, str]] = Field(default_factory=dict)
 
     @property
     def actual_text(self):
@@ -157,7 +160,8 @@ def context_fields(adapter, standard_id, row_key):
     return provider(standard_id, row_key) if provider else []
 
 
-def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None, adapter=None):
+def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None, adapter=None,
+                    share_quantities=None):
     """直接值为按条款核算且完成修正的指标；火次作用于阈值。"""
     with localcontext(PROFILE.decimal_context()):
         actual = parse_decimal(value, field_name=row["metric"])
@@ -179,6 +183,10 @@ def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None
             if prepare:
                 actual = prepare(standard_id, row["key"], actual)
             if context_fields(adapter, standard_id, row["key"]):
+                if share_quantities is not None:
+                    conditions, _ = construction_products.share_conditions(
+                        standard_id, row["key"], conditions or {}, share_quantities
+                    )
                 limits = adapter.evaluated_limits(standard_id, row["key"], limits, conditions or {})
         grade = EvaluationEngine._grade(actual, {f"LEVEL_{i}": limit for i, limit in enumerate(limits, 1)
                                                  if limit is not None}, ComparisonDirection(row.get("comparison", "lte")))
@@ -202,6 +210,25 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
         raise ValueError("请完整填写所选产品的各项指标")
     if adapter is None:
         adapter = adapter_for(standard.id)
+    from uebench.domain.trial_basic_inputs import derive_entry
+
+    entries = dict(entries)
+    traces = {}
+    errors = {}
+    for row in rows:
+        key = row["key"]
+        if entries[key].get("basic_inputs"):
+            try:
+                fields = {"detail": dict(adapter.fields(standard.id, key)),
+                          "context": dict(context_fields(adapter, standard.id, key))}
+                entries[key], traces[key] = derive_entry(standard.id, key, entries[key], fields)
+            except (ValueError, TypeError, DecimalException) as exc:
+                errors[key] = str(exc)
+                # 无效明细不参与跨指标一致性核对；仍让同组其他指标独立计算。
+                invalid = entries[key]
+                entries[key] = {"basic_inputs": invalid["basic_inputs"]}
+                if invalid.get("detail") is not None:
+                    entries[key]["detail"] = {}
     validate_group = getattr(adapter, "validate_group", None)
     if validate_group:
         validate_group(standard.id, entries)
@@ -210,13 +237,29 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
         for row in rows:
             entry = entries[row["key"]]
             detail = entry.get("detail")
-            inputs = {}
+            inputs = dict(traces.get(row["key"], {}))
+            share_trace = {}
             try:
+                if row["key"] in errors:
+                    raise ValueError(errors[row["key"]])
                 if detail is not None and entry.get("value") is not None:
                     raise ValueError("同一指标请只提供直接值或明细")
+                conditions = entry.get("conditions", {})
+                expected_fields = dict(context_fields(adapter, standard.id, row["key"]))
+                if conditions.keys() - expected_fields.keys():
+                    raise ValueError("存在不适用于本工艺的修正条件")
+                inputs.update({label: conditions[key] for key, label in expected_fields.items()
+                               if key in conditions and conditions[key] != ""})
+                share_quantities = entry.get("share_quantities")
+                conditions, share_trace = construction_products.share_conditions(
+                    standard.id, row["key"], conditions, share_quantities, detail=detail
+                )
+                inputs.update(share_trace)
                 if detail is None:
                     value = entry.get("value")
                 else:
+                    if share_quantities is not None and detail.get("output") in (None, ""):
+                        detail = {**detail, "output": construction_products.output_from_shares(conditions)}
                     fields = dict(adapter.fields(standard.id, row["key"]))
                     normalize_detail = getattr(adapter, "normalize_detail", None)
                     if normalize_detail and detail.keys() != fields.keys():
@@ -227,12 +270,6 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                     value = adapter.calculate(standard.id, row["key"], detail)
                 if "extra_per_count" in row:
                     inputs[row["count_label"]] = entry.get("count", "")
-                conditions = entry.get("conditions", {})
-                expected_fields = dict(context_fields(adapter, standard.id, row["key"]))
-                if conditions.keys() - expected_fields.keys():
-                    raise ValueError("存在不适用于本工艺的修正条件")
-                inputs.update({label: conditions[key] for key, label in expected_fields.items()
-                               if key in conditions and conditions[key] != ""})
                 if row.get("rounding_source"):
                     inputs["修约前数值"] = str(value)
                     inputs["修约依据"] = str(row["rounding_source"])
@@ -261,7 +298,11 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                                           row_key=row["key"], input_mode="detail" if detail is not None else "direct",
                                           comparison=row.get("comparison", "lte"),
                                           criterion=row.get("criterion"), numeric_subprofile=row.get("numeric_subprofile"),
-                                          basis=row["basis"], reference=row["reference"], inputs=input_text))
+                                          basis=row["basis"], reference=row["reference"], inputs=input_text,
+                                          basic_inputs=entry.get("basic_inputs", {}),
+                                          share_quantities={group: {k: str(v) for k, v in values.items()}
+                                                            for group, values in entry["share_quantities"].items()}
+                                          if share_trace else {}))
     if all(item.grade == "暂不能判定" for item in results):
         raise ValueError("；".join(f"{i.metric}：{i.inputs['待补或待核']}" for i in results))
     period_checker = getattr(adapter, "period_note", None)
@@ -278,7 +319,7 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
     return IndustrySnapshot(format_version="uebench.industry.3", standard_id=standard.id,
                             group_key=group, period_note=period_note,
                             standard_number=standard.number, title=spec["title"], source_sha256=standard.source_sha256,
-                            rule_revision=revision, calculator_version="industry-benchmark-v4",
+                            rule_revision=revision, calculator_version="industry-benchmark-v5",
                             numeric_contract_version=PROFILE.numeric_contract_version,
                             numeric_profile_id=PROFILE.numeric_profile_id,
                             evaluated_at=datetime.now(timezone.utc).isoformat(),

@@ -100,10 +100,11 @@ def test_preview_partial_stale_and_literal_text(page):
     assert page.calculate.isEnabled()
 
 
-def test_percent_and_not_applicable(page):
+def test_heating_time_ratio_and_not_applicable(page):
     populate(page)
     page.choices["heating_fuel"].setCurrentIndex(page.choices["heating_fuel"].findData("mixed_gas"))
-    page.fields["mixed_gas_percent"].setText("50")
+    page.fields["mixed_gas_hours"].setText("100")
+    page.fields["total_heating_hours"].setText("200")
     assert page.collect().mixed_gas_ratio == D("0.5")
     page.choices["conventional_oven"].setCurrentIndex(page.choices["conventional_oven"].findData(False))
     page.run_preview()
@@ -135,14 +136,51 @@ def test_flow_mode_ignores_totals_and_shows_effective_source(page):
     assert "实测有效系数" in page.details.toPlainText()
 
 
-def test_percent_underflow_is_explicit_error_not_zero(page):
+def test_heating_time_ratio_underflow_is_explicit_error_not_zero(page):
     populate(page)
     page.choices["heating_fuel"].setCurrentIndex(page.choices["heating_fuel"].findData("mixed_gas"))
-    page.fields["mixed_gas_percent"].setText("1e-1000026")
+    page.fields["mixed_gas_hours"].setText("1e-1000026")
+    page.fields["total_heating_hours"].setText("100")
     page.run_preview()
     assert page.result is None
     assert "换算超出数值配置范围" in page.notice.text()
     assert page.calculate.isEnabled()
+
+
+@pytest.mark.parametrize(("mixed", "total", "expected"), [
+    ("1", "0", "总加热时长必须大于0"),
+    ("1.00000000000000000000000000001", "1", "占比不能超过100%"),
+    ("-1", "2", "混合煤气使用时长不能为负数"),
+])
+def test_invalid_heating_hours_are_reported_and_hidden_values_do_not_apply(page, mixed, total, expected):
+    populate(page)
+    fuel = page.choices["heating_fuel"]
+    fuel.setCurrentIndex(fuel.findData("mixed_gas"))
+    page.fields["mixed_gas_hours"].setText(mixed)
+    page.fields["total_heating_hours"].setText(total)
+    assert expected in page.heating_notice.text()
+    page.run_preview()
+    assert page.result is None and expected in page.notice.text()
+    fuel.setCurrentIndex(fuel.findData("coke_oven_gas"))
+    assert page.ratio.isHidden() and page.fields["mixed_gas_hours"].feedback_widget.isHidden()
+    page.run_preview()
+    assert page.result.grade.value == "LEVEL_1"
+    assert page.result.inputs.mixed_gas_ratio is None
+    fuel.setCurrentIndex(fuel.findData("mixed_gas"))
+    assert page.result is None and page.ratio.text() == ""
+    assert page.fields["mixed_gas_hours"].text() == mixed
+
+
+@pytest.mark.parametrize(("mixed", "total", "expected"), [("0", "2", D("0")), ("2", "2", D("1")), ("1", "", None)])
+def test_heating_time_ratio_endpoints_and_missing_preview(page, mixed, total, expected):
+    populate(page)
+    fuel = page.choices["heating_fuel"]
+    fuel.setCurrentIndex(fuel.findData("mixed_gas"))
+    page.fields["mixed_gas_hours"].setText(mixed)
+    page.fields["total_heating_hours"].setText(total)
+    page.run_preview()
+    assert page.result.inputs.mixed_gas_ratio == expected
+    assert page.result.grade.value == ("INCOMPLETE" if expected is None else "LEVEL_1")
 
 
 def test_preview_business_trace_uses_chinese_and_not_applicable(page):

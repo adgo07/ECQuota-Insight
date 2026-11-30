@@ -178,6 +178,8 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
                 if count is not None:
                     count.setText(case.get("count", row["count_base"]))
                 conditions = case.get("conditions", table_base_conditions.get(standard.id, {}))
+                if shares := dialog.share_inputs[key]:
+                    shares.use_percent.setChecked(True)
                 for name, value in conditions.items():
                     editor = dialog.conditions[key][name]
                     if isinstance(editor, QLineEdit):

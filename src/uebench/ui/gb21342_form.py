@@ -55,25 +55,28 @@ class CokeForm(CokePreviewPage):
         return EvaluationRequest(evaluation_date=date.today(), standard_id=STANDARD_ID,
             product_id=product, selection_mode=selection_mode, input_mode=InputMode.DETAIL,
             inputs={}, organization_name=name, notes=period,
-            coke_payload=input_payload(assessment, flow_result=self.flow_result))
+            coke_payload=input_payload(assessment, flow_result=self.flow_result,
+                                       heating_hours=self.collect_heating_hours()))
 
     def display_saved_result(self, result, request, snapshot):
         saved = _saved_namespace(result.coke_payload["assessment"])
         saved.numeric_profile_id = result.numeric_profile_id
         saved.numeric_contract_version = result.numeric_contract_version
         flows = request.coke_payload.get("flows")
+        heating_hours = request.coke_payload.get("heating_hours")
         if snapshot is None:
-            self.show_result(saved, None, {})
+            self.show_result(saved, None, {}, heating_hours)
             if flows:
                 self.details.append("能流折标依据暂时无法读取。")
         else:
             flow_reference = (snapshot.coke_rule_parameters or {}).get("flow_reference", {})
-            self.show_result(saved, flows, flow_reference)
+            self.show_result(saved, flows, flow_reference, heating_hours)
 
     def locate_error(self, message):
-        from uebench.domain.gb21342 import LABELS
+        from uebench.domain.gb21342 import LABELS, MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL
         labels = {**LABELS, "dry_volatile_pct":"干基挥发分", "total_moisture_pct":"全水分",
-                  "oven_age_years":"炉龄", "mixed_gas_percent":"混合煤气使用时间占比",
+                  "oven_age_years":"炉龄", "mixed_gas_hours":MIXED_GAS_HOURS_LABEL,
+                  "total_heating_hours":TOTAL_HEATING_HOURS_LABEL,
                   "object_name":"对象名称", "period":"统计期"}
         target = next((self.fields[key] for key,label in labels.items() if label in message), None)
         if target is not None:

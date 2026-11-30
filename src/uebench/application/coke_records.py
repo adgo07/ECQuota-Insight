@@ -7,6 +7,7 @@ import json
 from uebench.domain.gb21342 import (
     CokeAssessmentInput, CokeEnergyInput, ASSESSMENT_CALCULATOR_VERSION,
     ASSESSMENT_RULE_REVISION, ASSESSMENT_NUMERIC_BEHAVIOR_VERSION, SOURCE_SHA256,
+    mixed_gas_time_ratio,
 )
 from uebench.domain.models import Grade, InputMode
 from .gb21342 import preview_coke
@@ -84,9 +85,12 @@ def snapshot_hash(snapshot):
                                     sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def input_payload(assessment, *, flow_result=None):
-    return {"version": PAYLOAD_VERSION, "assessment": json_data(asdict(assessment)),
-            "flows": json_data(asdict(flow_result)) if flow_result else None}
+def input_payload(assessment, *, flow_result=None, heating_hours=None):
+    payload = {"version": PAYLOAD_VERSION, "assessment": json_data(asdict(assessment)),
+               "flows": json_data(asdict(flow_result)) if flow_result else None}
+    if heating_hours is not None:
+        payload["heating_hours"] = json_data(heating_hours)
+    return payload
 
 
 def _reject_floats(value):
@@ -112,7 +116,7 @@ def decode_input(payload, *, expected_version=None):
         raise ValueError("焦炭输入载荷缺项或结构无效") from exc
 
 
-def require_binding(request, snapshot, *, verify_flows=True, historical_identity=None):
+def require_binding(request, snapshot, *, verify_derived=True, historical_identity=None):
     marker = ADOPTION_MARKER
     if historical_identity is not None:
         if historical_identity not in READABLE_IDENTITIES:
@@ -136,11 +140,19 @@ def require_binding(request, snapshot, *, verify_flows=True, historical_identity
         raise ValueError("焦炭输入炉型、产品与规则快照不一致")
     if request.inputs or request.energy_lines or request.production_lines or request.cement_lines or request.cement_shared_energy:
         raise ValueError("焦炭专属输入不能与其他输入通道同时生效")
+    hours = request.coke_payload.get("heating_hours")
+    if hours is not None:
+        if (assessment.heating_fuel != "mixed_gas" or not isinstance(hours, dict)
+                or hours.keys() != {"mixed_gas_hours", "total_heating_hours"}
+                or any(value is not None and not isinstance(value, str) for value in hours.values())):
+            raise ValueError("焦炭加热时长载荷结构无效")
+        if verify_derived and mixed_gas_time_ratio(**hours) != assessment.mixed_gas_ratio:
+            raise ValueError("混合煤气使用时间占比与加热时长不一致")
     flows = request.coke_payload.get("flows")
     if flows is not None and (not isinstance(flows, dict) or not isinstance(flows.get("rows"), list)
             or any(not isinstance(row, dict) or not isinstance(row.get("flow"), dict) for row in flows["rows"])):
         raise ValueError("焦炭原始能流载荷结构无效")
-    if flows is not None and verify_flows:
+    if flows is not None and verify_derived:
         from uebench.domain.coke_flows import aggregate_flows, CokeFlow, COMPONENTS
         rows = flows.get("rows", [])
         # 显式零分量保留在总量中；有明细的分量不允许以零声明覆盖。
@@ -167,7 +179,7 @@ def require_complete(request, result, snapshot, *, historical=False):
     identity = (payload.get("version"), result.calculator_version,
                 saved.get("rule_revision") if isinstance(saved, dict) else None,
                 result.numeric_behavior_version, snapshot.source_sha256)
-    require_binding(request, snapshot, verify_flows=False,
+    require_binding(request, snapshot, verify_derived=False,
                     historical_identity=identity if historical else None)
     digest = hashlib.sha256(json.dumps(request.coke_payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     if (payload.get("version") != (identity[0] if historical else PAYLOAD_VERSION) or payload.get("input_sha256") != digest

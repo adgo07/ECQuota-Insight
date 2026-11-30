@@ -13,6 +13,8 @@ from uebench.application.industry_benchmark import (
     STANDARDS, adapter_for, context_fields, evaluate_metric, load_rules, product_groups,
 )
 from uebench.domain.models import Grade, StandardDefinition
+from uebench.domain.nx15.construction_products import share_groups
+from uebench.domain.trial_basic_inputs import basic_recipe
 
 
 def inspect_standard(standard_id):
@@ -51,11 +53,23 @@ def inspect_standard(standard_id):
                 passed = grade == Grade(f"LEVEL_{expected}")
             if not passed:
                 raise ValueError(f"{standard_id}/{key} {case!r} 实际等级 {grade.value}")
+        detail = dict(adapter.fields(standard_id, key))
+        context = dict(context_fields(adapter, standard_id, key))
+        recipes = {}
+        for kind, fields in (("detail", detail), ("context", context)):
+            for name, caption in fields.items():
+                recipe = basic_recipe(standard_id, key, kind, name, caption)
+                if recipe is not None:
+                    recipes.setdefault(kind, {})[name] = {
+                        "operation": recipe.operation, "unit": recipe.output_unit,
+                        "inputs": [column.caption for column in recipe.inputs],
+                        "formula": recipe.formula, "instructions": recipe.instructions,
+                    }
         metrics.append({
             "key": key, "label": row["label"], "metric": row["metric"], "unit": row["unit"],
             "basis": row["basis"], "reference": row["reference"],
-            "detail_inputs": dict(adapter.fields(standard_id, key)),
-            "condition_inputs": dict(context_fields(adapter, standard_id, key)),
+            "detail_inputs": detail, "condition_inputs": context, "basic_inputs": recipes,
+            "share_groups": share_groups(standard_id, key),
             "cases": vectors,
         })
     if by_row:

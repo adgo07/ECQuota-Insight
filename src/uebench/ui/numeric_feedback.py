@@ -87,8 +87,8 @@ class DecimalField(QLineEdit):
     def _observe_edit(self, _text):
         self._touched = True
 
-    def _input_error(self, editing):
-        raw = self.text().strip()
+    def _input_error(self, editing, raw=None):
+        raw = (self.text() if raw is None else raw).strip()
         if not raw:
             return ""
         label = self.accessibleName()
@@ -110,6 +110,10 @@ class DecimalField(QLineEdit):
                     return error
             return ""
         return decimal_error(raw, label, editing=editing, **self._rules)
+
+    def validate_value(self, raw):
+        """按本字段规则检查派生值，保留现有编辑和提示状态。"""
+        return self._input_error(False, raw)
 
     def refresh_feedback(self, _text=None, *, complete=False):
         editing = self.hasFocus() and not complete
