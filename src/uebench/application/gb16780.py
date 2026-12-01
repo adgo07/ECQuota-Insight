@@ -1,7 +1,5 @@
 """水泥正式保存策略；与界面及存储实现无关。"""
 from __future__ import annotations
-import hashlib
-import json
 from decimal import Decimal
 
 from uebench.domain.gb16780 import (
@@ -25,14 +23,9 @@ APPROVED_RULE_SHA256 = "5c1c6a879cabc2ad7da64924dc564f084ff86ead8128ad08db31c2e2
 RULE_UNAVAILABLE = "配套水泥规则须为已采用冻结映射 V1.2 的签名版本，请安装完整的配套软件。"
 
 
-def _snapshot_sha256(snapshot: StandardDefinition) -> str:
-    return hashlib.sha256(json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False,
-                                     sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-
-
 def approved_rule_adopted(snapshot: StandardDefinition) -> bool:
     """核对已配套 r3 的完整规范规则身份，旧快照的历史读取另走原路径。"""
-    return adopted(snapshot) and _snapshot_sha256(snapshot) == APPROVED_RULE_SHA256
+    return adopted(snapshot) and snapshot.snapshot_sha256() == APPROVED_RULE_SHA256
 
 
 def require_approved_rule(snapshot: StandardDefinition) -> None:
@@ -71,7 +64,7 @@ def completeness_problems(request, result, snapshot, *, require_period=True, his
             or result.numeric_behavior_version not in ({NUMERIC_BEHAVIOR_VERSION, "gb16780-v1.2-full-value-v1"} if historical_read else {NUMERIC_BEHAVIOR_VERSION})
             or result.numeric_profile_id != "ECQUOTA_DECIMAL_FULL_VALUE_V1"):
         problems.append("请求、结果与水泥规则身份不一致")
-    if result.rule_snapshot_sha256 != _snapshot_sha256(snapshot):
+    if result.rule_snapshot_sha256 != snapshot.snapshot_sha256():
         problems.append("结果与保存规则快照校验不一致")
     if require_period:
         first = (request.notes or "").splitlines()

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -384,6 +386,11 @@ class StandardDefinition(StrictModel):
     obsolete_date: date | None = None
     replaced_by: list[str] = Field(default_factory=list)
     supersedes: list[str] = Field(default_factory=list)
+
+    def snapshot_sha256(self) -> str:
+        payload = json.dumps(self.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
     @property
     def family_id(self) -> str:
         """Return the stable family identifier, deriving it for legacy JSON."""

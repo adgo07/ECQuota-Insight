@@ -22,7 +22,8 @@ from uebench.application.official_sources import (
 )
 from uebench.bootstrap import create_context
 from uebench.domain.engine import EvaluationEngine
-from uebench.domain.models import Grade, InputMode, InputValue, StandardDefinition, parse_decimal
+from uebench.application.gb29446 import decode_period_notes
+from uebench.domain.models import GRADE_LABELS, Grade, InputMode, InputValue, StandardDefinition, parse_decimal
 from uebench.ui.main_window import MainWindow, _rich_text
 
 from .test_gb29446 import PROCESSES, _request
@@ -314,7 +315,7 @@ def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch)
     assert window.gb29446_custom_period.isHidden()
 
     # Existing records that stored the former all-year label remain readable.
-    assert MainWindow._decode_gb29446_notes("核算周期：1月～12月") == ("全年", "", "")
+    assert decode_period_notes("核算周期：1月～12月") == ("全年", "", "")
     window.close()
     context.database.dispose()
 
@@ -610,7 +611,7 @@ def test_gb29446_reference_form_all_twelve_factors_enter_same_engine(reference_w
     saved = context.application.get_evaluation(window.last_result_id)[1].results[0]
     assert saved.actual_value == expected.actual_value == Decimal(factor)
     assert saved.display_values["process_factor"] == Decimal(factor)
-    assert window.gb29446_result_grade.text() == MainWindow._gb29446_grade_label(expected.grade)
+    assert window.gb29446_result_grade.text() == GRADE_LABELS[expected.grade]
     assert process in window.gb29446_explanation.text()
 
 
@@ -739,21 +740,21 @@ def test_gb29446_typed_result_grade_and_coal_basis_ignore_internal_trace(referen
     for step in item.calculation_trace:
         if step.operation == "grade_comparison":
             step.expression = "numeric_behavior=not-a-display-protocol; malformed internal text"
-    window._show_gb29446_result(request, result)
+    window.evaluation_editor(request.standard_id).show_result(window.context.application, request, result)
     basis = window.gb29446_basis.text()
     assert ("等级依据：第3.1条，表1" if coal == "炼焦煤" else "等级依据：第3.2条，表2") in basis
     assert ("第3.2条" if coal == "炼焦煤" else "第3.1条") not in basis
     assert "计算依据：第5.2条，式（1）" in basis
     assert "折算系数依据：附录A表A.1" in basis
     assert "第4." not in basis
-    assert window.gb29446_result_grade.text() == MainWindow._gb29446_grade_label(expected_grade)
+    assert window.gb29446_result_grade.text() == GRADE_LABELS[expected_grade]
     text = window.gb29446_explanation.text()
     # A5：判定行给出等级与必要标准依据；数字比较已按 Owner 确认口径移出普通说明
     # （完整值语义由 test_gb29446_full_value_boundary_explanation_matches_formal_grade 覆盖）。
     lines = text.split("<br>")
     judgement = next(line for line in lines if line.startswith("判定："))
     assert judgement.startswith(
-        f"判定：{MainWindow._gb29446_grade_label(expected_grade)}（"
+        f"判定：{GRADE_LABELS[expected_grade]}（"
     )
     assert "等级依据：" in judgement and "计算依据：" in judgement
     for internal in ["Decimal", "numeric_behavior=", "malformed", "calculator", "rule_id", item.indicator_id]:

@@ -15,7 +15,6 @@ _LOGGER = logging.getLogger(__name__)
 from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer
 from PySide6.QtGui import QDesktopServices, QIcon, QColor
 from .brand import BrandLabel
-from .coal_desktop import GB29446_RULE_INCOMPATIBLE_MESSAGE, gb29446_rule_is_compatible, warning_for_display
 from .window_placement import WindowPlacement
 from .responsive_page import ResponsivePage
 from .message_box import ChineseMessageButtons
@@ -76,7 +75,6 @@ from uebench.application.gb29446 import (
     GB29446_STANDARD_ID,
     PERIOD_CUSTOM,
     decode_period_notes,
-    encode_period_notes,
 )
 from uebench.application.official_sources import (
     NO_OFFICIAL_SOURCE_LABEL,
@@ -1780,26 +1778,6 @@ class MainWindow(QMainWindow):
             project_name=self.eval_project.text().strip() or None,
             notes=self.eval_notes.text().strip() or None,
         )
-
-    # 兼容既有离线验收脚本。专页正式计算由桌面注册分派。
-    _encode_gb29446_notes = staticmethod(encode_period_notes)
-    _decode_gb29446_notes = staticmethod(decode_period_notes)
-    _gb29446_warning_for_display = warning_for_display
-
-    @staticmethod
-    def _gb29446_grade_label(grade: Grade) -> str:
-        return GRADE_LABELS[grade]
-
-    def _collect_gb29446_request(self) -> EvaluationRequest:
-        return self.evaluation_editor(GB29446_STANDARD_ID).collect_request(self._selection_mode())
-
-    def _gb29446_coal_changed(self) -> None:
-        editor = self.evaluation_editor(GB29446_STANDARD_ID)
-        editor._gb29446_coal_changed()
-        self._sync_editor_product(editor.selected_product_id())
-
-    def _show_gb29446_result(self, request: EvaluationRequest, result: EvaluationResult) -> bool:
-        return self.evaluation_editor(GB29446_STANDARD_ID).show_result(self.context.application, request, result)
 
     def calculate_evaluation(
         self, request: EvaluationRequest | None = None, checked: bool = False

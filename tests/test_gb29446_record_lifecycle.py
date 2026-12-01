@@ -23,6 +23,7 @@ from uebench.application.official_sources import official_source_url
 from uebench.bootstrap import create_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EvaluationRequest, EvaluationResult, Grade, InputValue, StandardDefinition, StandardSelectionMode
+from uebench.application.gb29446 import encode_period_notes
 from uebench.ui.main_window import MainWindow
 from .test_gb29446 import _request
 from .test_engine import make_standard
@@ -39,7 +40,7 @@ def standard_r2():
 def request_r2(standard, electricity="560"):
     request = _request(standard, "炼焦煤", process="重介", electricity=electricity, raw_coal="100")
     request.organization_name = "宁夏测试企业"
-    request.notes = MainWindow._encode_gb29446_notes("自定义", "2026年6月", "生命周期测试")
+    request.notes = encode_period_notes("自定义", "2026年6月", "生命周期测试")
     return request
 
 

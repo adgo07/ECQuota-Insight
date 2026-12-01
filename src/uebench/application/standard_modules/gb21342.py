@@ -65,7 +65,7 @@ def calculate_record(request: EvaluationRequest, snapshot: StandardDefinition) -
         numeric_profile_id=result.numeric_profile_id,
         calculator_version=result.calculator_version,
         numeric_behavior_version=result.numeric_behavior_version,
-        rule_snapshot_sha256=coke_records.snapshot_hash(snapshot),
+        rule_snapshot_sha256=snapshot.snapshot_sha256(),
         results=[indicator],
         coke_payload=payload,
         warnings=list(result.warnings),

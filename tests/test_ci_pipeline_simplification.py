@@ -138,7 +138,8 @@ def test_artifact_gate_has_exactly_one_authoritative_execution_point() -> None:
 
     builder = (SCRIPTS / "build_candidate.ps1").read_text(encoding="utf-8")
     assert "UEBENCH_ARTIFACT_DIR" in builder, "构建脚本必须自己启用 Artifact Gate"
-    assert "Artifact Gate 未通过" in builder, "Artifact Gate 失败必须让构建整体失败"
+    gate = builder.split("tests\\test_release_artifacts.py", 1)[1]
+    assert re.search(r"if\s*\(\$LASTEXITCODE -ne 0\).*?\bthrow\b", gate, re.DOTALL)
 
     # workflow 也不得再对同一个 Candidate 重跑一次同样的 Gate（按真实绑定/调用判断，
     # 不把说明文字里提到环境变量名当成执行）。

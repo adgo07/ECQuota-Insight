@@ -25,9 +25,9 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from uebench.bootstrap import create_context
 from uebench.domain.models import StandardDefinition
-from uebench.ui.main_window import (
+from uebench.ui.main_window import MainWindow
+from uebench.ui.coal_desktop import (
     GB29446_RULE_INCOMPATIBLE_MESSAGE,
-    MainWindow,
     gb29446_rule_is_compatible,
 )
 

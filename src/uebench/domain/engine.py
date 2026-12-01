@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import hashlib
-import json
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from uuid import uuid4
@@ -352,7 +350,7 @@ class EvaluationEngine:
             )
             for indicator in product.indicators
         ]
-        snapshot_sha256 = self._snapshot_sha256(standard)
+        snapshot_sha256 = standard.snapshot_sha256()
         return EvaluationResult(
             evaluation_id=str(uuid4()),
             evaluated_at=datetime.now(timezone.utc),
@@ -375,12 +373,6 @@ class EvaluationEngine:
             results=results,
             rule_snapshot_sha256=snapshot_sha256,
         )
-
-    @staticmethod
-    def _snapshot_sha256(standard: StandardDefinition) -> str:
-        snapshot = standard.model_dump(mode="json")
-        snapshot_bytes = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        return hashlib.sha256(snapshot_bytes).hexdigest()
 
     def _incomplete_result(
         self,
@@ -420,7 +412,7 @@ class EvaluationEngine:
                 )
                 for indicator in product.indicators
             ],
-            rule_snapshot_sha256=self._snapshot_sha256(standard),
+            rule_snapshot_sha256=standard.snapshot_sha256(),
             warnings=[warning],
         )
 

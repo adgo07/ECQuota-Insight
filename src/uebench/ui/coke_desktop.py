@@ -3,7 +3,7 @@
 import logging
 
 from uebench.application.coke_records import (
-    PRODUCTS, CokeRecordSaveError, IncompleteCokeEvaluationError, is_adopted_snapshot, snapshot_hash,
+    PRODUCTS, CokeRecordSaveError, IncompleteCokeEvaluationError, is_adopted_snapshot,
 )
 from uebench.domain.coke_rules import parse_rule_parameters
 
@@ -73,7 +73,7 @@ class CokeEditor(EvaluationEditor):
         self.notice.setText("最高等级已确定，已生成一条对标记录。")
         snapshot = standard
         if request.coke_payload.get("flows") and (
-            snapshot is None or snapshot_hash(snapshot) != result.rule_snapshot_sha256
+            snapshot is None or snapshot.snapshot_sha256() != result.rule_snapshot_sha256
         ):
             snapshot = None
             try:

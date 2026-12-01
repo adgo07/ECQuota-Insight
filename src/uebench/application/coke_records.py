@@ -80,11 +80,6 @@ def json_data(value):
     return json.loads(json.dumps(value, default=default, ensure_ascii=False))
 
 
-def snapshot_hash(snapshot):
-    return hashlib.sha256(json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False,
-                                    sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-
-
 def input_payload(assessment, *, flow_result=None, heating_hours=None):
     payload = {"version": PAYLOAD_VERSION, "assessment": json_data(asdict(assessment)),
                "flows": json_data(asdict(flow_result)) if flow_result else None}
@@ -183,7 +178,7 @@ def require_complete(request, result, snapshot, *, historical=False):
                     historical_identity=identity if historical else None)
     digest = hashlib.sha256(json.dumps(request.coke_payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     if (payload.get("version") != (identity[0] if historical else PAYLOAD_VERSION) or payload.get("input_sha256") != digest
-            or result.rule_snapshot_sha256 != snapshot_hash(snapshot)
+            or result.rule_snapshot_sha256 != snapshot.snapshot_sha256()
             or result.standard_id != request.standard_id or result.product_id != request.product_id
             or result.rule_revision != snapshot.rule_revision or result.standard_version != snapshot.version
             or result.standard_number != snapshot.number or result.standard_title != snapshot.title

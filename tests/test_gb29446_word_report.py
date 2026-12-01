@@ -22,7 +22,7 @@ from uebench.domain.models import (
     EvaluationRequest, EvaluationResult, Grade, InputMode, InputValue, StandardDefinition,
 )
 from uebench.infrastructure.word_report import WordReportWriter
-from uebench.ui.main_window import MainWindow
+from uebench.ui.coal_desktop import warning_for_display
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -131,7 +131,7 @@ def test_ui_and_word_share_warning_terms_without_changing_saved_warning():
     raw = "electricity_consumption 待核对；GB 29446-2019 第5.2条不变；unrecognized_key 保留"
     result.warnings.append(raw)
     view = build_report_view(request, result, standard)
-    shown = MainWindow._gb29446_warning_for_display(object(), request, raw, standard)
+    shown = warning_for_display(request, raw, standard)
     assert view.warnings == (shown,)
     assert "统计期内选煤电力消耗量 E_d 待核对" in shown
     assert "GB 29446-2019 第5.2条不变；unrecognized_key 保留" in shown
