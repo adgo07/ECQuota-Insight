@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import pytest
 
-from uebench.application.coke_records import candidate_snapshot, calculate_record
+from uebench.application.coke_records import calculate_record
 from uebench.domain.coke_rules import parse_rule_parameters, verified_rule_payload
 from uebench.domain.models import StandardDefinition
 from tests.test_coke_records import sample
@@ -69,8 +69,6 @@ def test_optional_field_does_not_change_existing_snapshot_serialization():
     import hashlib
     expected = hashlib.sha256(json.dumps(previous_shape, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     assert snapshot.snapshot_sha256() == expected
-    before = snapshot.model_dump(mode="json")
-    candidate = candidate_snapshot(snapshot)
-    assert snapshot.model_dump(mode="json") == before
-    assert candidate.coke_rule_parameters == verified_rule_payload()
+    approved = StandardDefinition.model_validate_json((root / "data/definitions/gb-21342-2025.json").read_bytes())
+    assert approved.coke_rule_parameters == verified_rule_payload()
 

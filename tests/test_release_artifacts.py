@@ -338,7 +338,7 @@ def test_sha256sums_does_not_claim_to_hash_itself(
 ) -> None:
     """A file cannot contain its own hash.
 
-    ``tools/build_source_zip.py`` / ``scripts/sync_release.ps1`` therefore do not
+    ``tools/build_source_zip.py`` and the Candidate builder do not
     register ``SHA256SUMS.txt`` in itself — the same rule this gate applies.
     """
     assert names["sha256sums"] not in sha256sums, (

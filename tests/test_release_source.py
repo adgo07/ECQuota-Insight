@@ -5,16 +5,16 @@ assert facts provable from source and configuration, and it must never require a
 built artifact.  Anything that genuinely depends on a Candidate artifact belongs
 in ``tests/test_release_artifacts.py`` (the Artifact Gate) instead.
 
-Three rules are enforced here:
+Two rules are enforced here:
 
 1. **No artifact dependency.**  No path under ``dist/`` is asserted to exist.
-2. **Version consistency** is re-checked (the same authority as
-   ``tests/test_release_version_consistency.py``, so the Source Gate is a single
-   entry point for CI).
-3. **Pinned inputs are pinned.**  The standard package is a tracked release
+2. **Pinned inputs are pinned.**  The standard package is a tracked release
    input at ``release/standard-packages/`` with a recorded SHA256 in
    ``PIN.json``; the PyInstaller spec must bundle *that* file, never the copy a
    clean checkout does not have.
+
+Release workflows run this module alongside ``tests/test_release_version_consistency.py``,
+which checks the generated version files.
 """
 
 from __future__ import annotations
@@ -62,11 +62,6 @@ MANDATED_GOVERNANCE_FILES: tuple[str, ...] = (
     "参考标准开发路线.md",
 )
 
-#: ICU builds that must never be bundled next to Qt6Core (Poppler's ICU 78
-#: exports version-suffixed symbols such as ``ucnv_open_78``).
-FORBIDDEN_PAYLOAD_BINARIES: tuple[str, ...] = ("icuuc.dll", "icudt78.dll")
-
-
 # --------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------
@@ -84,18 +79,6 @@ def _load_sibling_module(name: str, path: Path) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-@pytest.fixture(scope="module")
-def release_version() -> ModuleType:
-    from tests.test_release_version_consistency import load_release_version
-
-    return load_release_version()
-
-
-@pytest.fixture(scope="module")
-def version(release_version: ModuleType) -> str:
-    return release_version.project_version()
 
 
 def _git_tracks(relative: str) -> bool:
@@ -136,16 +119,8 @@ def _sha256(path: Path) -> str:
 
 
 # --------------------------------------------------------------------------
-# 1. Version consistency (Source Gate entry point)
+# 1. Source Gate independence from build outputs
 # --------------------------------------------------------------------------
-
-
-def test_source_gate_version_consistency(release_version: ModuleType) -> None:
-    problems = release_version.check(ROOT)
-    assert problems == [], (
-        "派生版本文件与 pyproject.toml 不一致；请运行 "
-        f"python tools/release_version.py --generate\n问题：{problems}"
-    )
 
 
 def test_source_gate_asserts_nothing_about_built_artifacts() -> None:
@@ -405,7 +380,7 @@ def test_pinned_package_public_key_is_the_pin_verifying_key(pin: dict[str, Any])
 def test_source_zip_includes_the_mandated_governance_files(tmp_path: Path) -> None:
     from tools.build_source_zip import MANDATORY_ROOT_FILES, build_source_zip
 
-    assert set(MANDATED_GOVERNANCE_FILES) | {"run_uebench.py", "run_stage_d_cement.py", "uebench.spec", "uebench-stage-d.spec", ".gitattributes"} == set(MANDATORY_ROOT_FILES), (
+    assert set(MANDATED_GOVERNANCE_FILES) | {"run_uebench.py", "uebench.spec", ".gitattributes"} == set(MANDATORY_ROOT_FILES), (
         "Source Gate 与 tools/build_source_zip.py 的强制治理文件清单不一致"
     )
     output = tmp_path / "source.zip"

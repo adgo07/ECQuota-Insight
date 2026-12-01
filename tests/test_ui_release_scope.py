@@ -66,7 +66,6 @@ MICROSECONDS = re.compile(r"\.\d{3,}")
 
 #: 标准库表格保留的列（顺序即用户看到的顺序）。
 COLUMN_SUPPORT_STATUS = 4
-COLUMN_OFFICIAL_SOURCE = 5
 #: 「计算与判定说明」的富文本行分隔符。
 EXPLANATION_LINE_BREAK = "<br>"
 

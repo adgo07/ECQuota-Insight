@@ -313,11 +313,6 @@ def _text_from_cell(cell, *, sheet: str, cell_ref: str, issues: list[ImportIssue
     return value.strip()
 
 
-def _json_cell(value) -> str:
-    """Render a metadata value deterministically for comparison."""
-    return json.dumps(value, ensure_ascii=False, sort_keys=True)
-
-
 def _gb29446_process_options(standard: StandardDefinition) -> list[str]:
     """Declared washing-process choices, read from the definition.
 
@@ -475,7 +470,6 @@ class WorkbookTemplateService:
         # Dropdowns: periods, coal types and all declared processes.  The same
         # full process list is offered for both coal types; the importer then
         # validates the coal/process combination against the definition.
-        from openpyxl.utils.cell import coordinate_from_string  # local import keeps top tidy
         row_of = {label: index for index, (label, _hint) in enumerate(GB29446_DATA_ROWS, start=2)}
 
         period_validation = DataValidation(
@@ -1278,10 +1272,6 @@ class WorkbookImportService:
             )
             return None
         return value
-
-    def _parse(self, workbook, issues: list[ImportIssue]) -> EvaluationRequest | None:
-        """Backwards-compatible alias for the generic parser."""
-        return self._parse_generic(workbook, issues)
 
     def _parse_generic(self, workbook, issues: list[ImportIssue]) -> EvaluationRequest | None:
         info_sheet = workbook["评价信息"]

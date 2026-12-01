@@ -87,7 +87,6 @@ def test_repository_guide_describes_the_current_test_and_build_model() -> None:
     assert "UEBench-0.1.0-win-x64.zip" not in guide, "不得再把本机旧 ZIP 当作测试前提"
     assert "build_candidate.ps1" in guide, "必须写明唯一正式 Candidate 构建入口"
     assert "Git exact commit / release tag" in guide, "必须写明源码权威是 Git 提交/标签"
-    assert "已弃用" in guide, "build_release.ps1 / sync_release.ps1 必须写明已弃用"
 
 
 def test_agents_has_exactly_one_minimum_reading_order() -> None:

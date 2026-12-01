@@ -8,5 +8,5 @@
 对应关系：home→home、standards→book、new→plus、records→records、
 excel→excel、factors→library、settings→settings、back→back。
 保留 24×24 viewBox、path 几何与 1.7 stroke，仅拆为独立 SVG 并替换颜色。
-`*-white.svg` 用于深色任务卡；Qt SVG icon engine / QPainter 按 DIP 绘制，
+`standards-white.svg` 用于首页深色标准库任务卡；Qt SVG icon engine / QPainter 按 DIP 绘制，
 不先栅格化成固定物理像素。radio 图标保留本产品原有资源。

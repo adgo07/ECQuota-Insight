@@ -153,13 +153,13 @@ def test_legacy_optional_source_projection_preserves_snapshot():
 
 
 def test_saved_report_retains_q_h_without_recalculation(tmp_path,monkeypatch):
-    from uebench.application.coke_records import candidate_snapshot,input_payload,calculate_record
+    from uebench.application.coke_records import input_payload,calculate_record
     from uebench.application import coke_records
     from uebench.domain.models import StandardDefinition,EvaluationRequest,InputMode
     from uebench.bootstrap import create_context
     from docx import Document
     root=Path(__file__).resolve().parents[1]
-    snapshot=candidate_snapshot(StandardDefinition.model_validate_json((root/'data/definitions/gb-21342-2025.json').read_text(encoding='utf-8')))
+    snapshot=StandardDefinition.model_validate_json((root/'data/definitions/gb-21342-2025.json').read_bytes())
     flows=aggregate_flows([fuel(quantity="200")],zero_components=[k for k in COMPONENTS if k != COMPONENTS[1]])
     assessment=CokeAssessmentInput(flows.energy_input("1","included_or_not_external"),oven_type="top_charging",heating_fuel="coke_oven_gas",dry_volatile_pct="23",total_moisture_pct="10",oven_age_years="20",quenching_method="dry",conventional_oven=True)
     request=EvaluationRequest(evaluation_date=date(2026,11,18),standard_id=snapshot.id,product_id="top-charging-coke-oven",input_mode=InputMode.DETAIL,inputs={},coke_payload=input_payload(assessment,flow_result=flows),notes="2026年11月（合成数据）")
@@ -168,7 +168,7 @@ def test_saved_report_retains_q_h_without_recalculation(tmp_path,monkeypatch):
         context.evaluations.save(request,result,snapshot)
         def fail(*args, **kwargs):
             pytest.fail("历史不得调用当前判级、能流归集或公共Engine")
-        monkeypatch.setattr(coke_records, 'preview_coke', fail)
+        monkeypatch.setattr("uebench.application.gb21342.preview_coke", fail)
         monkeypatch.setattr(coke_records, 'assess_coke', fail)
         monkeypatch.setattr('uebench.domain.coke_flows.aggregate_flows', fail)
         monkeypatch.setattr('uebench.domain.engine.EvaluationEngine.evaluate', fail)

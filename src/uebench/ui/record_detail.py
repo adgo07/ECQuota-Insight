@@ -2,7 +2,7 @@
 from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtGui import QIcon
 from pathlib import Path
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTabWidget, QTextEdit
+from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTabWidget, QTextEdit
 from .record_presentation import snapshot_history_html
 from .standard_ui import standard_adapter
 from uebench.application.official_sources import official_source_url, NO_OFFICIAL_SOURCE_LABEL

@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QLineEdit,
     QPushButton, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView,
-    QListWidget, QListWidgetItem, QAbstractItemView, QTextEdit,
+    QListWidget, QListWidgetItem, QAbstractItemView,
 )
 from uebench.application.scientific_symbols import symbols_html
 from .numeric_feedback import DecimalField, bind_decimal_columns

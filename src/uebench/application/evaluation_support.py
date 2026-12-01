@@ -118,7 +118,7 @@ def supports_formal_evaluation(standard_id: str | StandardDefinition) -> bool:
     ``publication_status`` is deliberately ignored.
     """
     identity = _standard_id_of(standard_id)
-    if identity not in (SUPPORTED_EVALUATION_STANDARD_IDS | _DEVELOPMENT_EVALUATION_IDS.get()):
+    if identity not in SUPPORTED_EVALUATION_STANDARD_IDS:
         return False
     if isinstance(standard_id, StandardDefinition) and identity == CEMENT_STANDARD_ID:
         from .gb16780 import approved_rule_adopted
@@ -129,8 +129,6 @@ def supports_formal_evaluation(standard_id: str | StandardDefinition) -> bool:
 
 def evaluation_support_label(standard_id: str | StandardDefinition) -> str:
     """Return the Chinese user-facing support label for ``standard_id``."""
-    if _standard_id_of(standard_id) in _DEVELOPMENT_EVALUATION_IDS.get():
-        return "开发验收专用，尚未正式支持"
     if supports_formal_evaluation(standard_id):
         return FORMAL_EVALUATION_SUPPORTED_LABEL
     return FORMAL_EVALUATION_UNSUPPORTED_LABEL
@@ -172,24 +170,3 @@ def filter_formally_evaluable(
     standards it may offer as a formal evaluation task.
     """
     return [definition for definition in standards if supports_formal_evaluation(definition)]
-
-
-# 仅独立开发验收入口在其整个进程范围显式设置；默认正式集合保持不变。
-from contextvars import ContextVar
-_DEVELOPMENT_EVALUATION_IDS = ContextVar("development_evaluation_ids", default=frozenset())
-
-
-from contextlib import contextmanager
-
-
-@contextmanager
-def development_evaluation_scope(standard_ids):
-    """显式隔离开发入口使用；退出及异常均恢复调用者作用域。"""
-    ids = frozenset(standard_ids)
-    if not ids or any(not isinstance(item, str) or not item for item in ids):
-        raise ValueError("开发评价范围须为明确的标准标识集合")
-    token = _DEVELOPMENT_EVALUATION_IDS.set(ids)
-    try:
-        yield
-    finally:
-        _DEVELOPMENT_EVALUATION_IDS.reset(token)

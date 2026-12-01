@@ -91,6 +91,7 @@ def build_legacy(root: Path, evidence: Path) -> tuple[Path, Path]:
         commands = (
             [sys.executable, "-m", "venv", legacy / ".venv"],
             [python, "-m", "pip", "install", "-r", "requirements.lock"],
+            # This script comes from LEGACY_COMMIT, the checkout at cwd=legacy.
             ["pwsh", "-NoProfile", "-File", "scripts/build_release.ps1", "-SkipTests"],
         )
         for command in commands:

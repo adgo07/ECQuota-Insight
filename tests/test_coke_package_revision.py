@@ -3,17 +3,14 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from tools import build_gb29446_package_revision as tool
-from uebench.application.coke_records import candidate_snapshot
 from uebench.domain.models import StandardDefinition
 from tests.test_cement_package_revision import synthetic, key_file, rewrite, PREDECESSOR, ROOT
 
 
 @pytest.fixture
 def definition(tmp_path):
-    base = StandardDefinition.model_validate_json((ROOT / "data/definitions/gb-21342-2025.json").read_text(encoding="utf-8"))
-    candidate = candidate_snapshot(base)
     path = tmp_path / "SYNTHETIC-coke-r2.json"
-    path.write_text(candidate.model_dump_json(), encoding="utf-8")
+    path.write_bytes((ROOT / "data/definitions/gb-21342-2025.json").read_bytes())
     return path
 
 

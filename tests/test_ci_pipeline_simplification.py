@@ -146,12 +146,3 @@ def test_artifact_gate_has_exactly_one_authoritative_execution_point() -> None:
     for name, text in _workflow_texts().items():
         assert not _ARTIFACT_DIR_BINDING_RE.search(text), f"{name} 不应再单独执行 Artifact Gate"
         assert _ARTIFACT_GATE_RUN_RE not in text, f"{name} 不应再单独执行 Artifact Gate"
-
-
-def test_legacy_release_scripts_are_marked_deprecated_in_favour_of_the_single_entry() -> None:
-    """普通维护者只需要知道一个 Candidate build 入口。"""
-
-    for name in ("build_release.ps1", "sync_release.ps1"):
-        text = (SCRIPTS / name).read_text(encoding="utf-8")
-        assert "DEPRECATED" in text, f"{name} 必须明确标注已弃用"
-        assert "build_candidate.ps1" in text, f"{name} 必须指向唯一正式入口"

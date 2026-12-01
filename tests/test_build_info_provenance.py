@@ -670,21 +670,15 @@ def test_active_marker_is_refused_without_the_payload_digest(
 # --------------------------------------------------------------------------
 
 
-def test_build_scripts_refuse_a_dirty_tree_and_pass_the_identity() -> None:
-    for name in ("build_release.ps1", "sync_release.ps1", "build_candidate.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "git -C" in text and "status --porcelain" in text, (
-            f"{name} 必须用 git status --porcelain 判断工作区是否干净"
-        )
-        assert "rev-parse HEAD" in text, f"{name} 必须由 git rev-parse HEAD 取得源提交"
-        assert "--require-clean" in text, (
-            f"{name} 必须以 --require-clean 调用 tools/write_build_info.py"
-        )
-        assert "-AllowDirty" in text, f"{name} 必须提供仅用于本地实验的 -AllowDirty"
-        assert "throw" in text
-        # No hard-coded artifact name may creep back in.
-        assert "UEBench-0.2.0" not in text
-        assert "UEBench-Setup-0.2.0" not in text
+def test_candidate_builder_refuses_a_dirty_tree_and_passes_the_identity() -> None:
+    text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
+    assert "git -C" in text and "status --porcelain" in text
+    assert "rev-parse HEAD" in text
+    assert "--require-clean" in text
+    assert "-AllowDirty" in text
+    assert "throw" in text
+    assert "UEBench-0.2.0" not in text
+    assert "UEBench-Setup-0.2.0" not in text
 
 
 def test_windowed_candidate_self_check_waits_for_report_process() -> None:
@@ -699,43 +693,25 @@ def test_windowed_candidate_self_check_waits_for_report_process() -> None:
     assert "-Wait -PassThru -WindowStyle Hidden" in evidence
     assert "$selfCheckProcess.ExitCode" in evidence
 
-def test_build_scripts_pass_the_candidate_suffix_to_iscc() -> None:
-    for name in ("build_release.ps1", "build_candidate.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "/DMyAppCandidateSuffix=-$CandidateId" in text, (
-            f"{name} 必须把候选后缀以 ISCC /D 符号传入，而不是写进 version.iss"
-        )
-    # The two scripts that ASSEMBLE a Candidate directory must also declare which
-    # Candidate that directory holds (§11 单一 ACTIVE Candidate).
-    for name in ("build_candidate.ps1", "sync_release.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "ACTIVE-CANDIDATE.json" in text, f"{name} 必须声明 ACTIVE 候选"
-        assert "清空候选目录" in text, f"{name} 必须清空装配目录后再装配"
-    # build_release.ps1 builds the payload, it does not assemble a delivery
-    # directory: it must still clear the stale dist\release, and must NOT claim
-    # an ACTIVE candidate it never produced.
-    release = (ROOT / "scripts" / "build_release.ps1").read_text(encoding="utf-8")
-    assert "清空候选目录" in release
-    assert "ACTIVE-CANDIDATE.json" not in release
+def test_candidate_builder_passes_the_candidate_suffix_to_iscc() -> None:
+    text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
+    assert "/DMyAppCandidateSuffix=-$CandidateId" in text
+    assert "ACTIVE-CANDIDATE.json" in text
 
 
 def test_allow_dirty_local_experiments_cannot_claim_active() -> None:
     """``-AllowDirty`` must not be able to produce an ACTIVE Candidate.
 
     A dirty tree can never satisfy the Candidate gates (``audit_release``
-    rejects ``source_dirty``), so the assemblers refuse to write the marker and
+    rejects ``source_dirty``), so the builder refuses to write the marker and
     say so; the CI workflow never passes ``-AllowDirty``.
     """
-    for name in ("build_candidate.ps1", "sync_release.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "if ($AllowDirty)" in text, f"{name} 必须区分本地实验与正式候选"
-        guard = text.index("if ($AllowDirty)")
-        marker = text.index("ACTIVE-CANDIDATE.json", guard)
-        branch = text[guard:marker]
-        assert "本地实验模式" in branch, f"{name} 必须在实验分支明确警告"
-        # The warning branch must be closed and an else-branch opened before the
-        # marker is written, i.e. the marker really is formal-path only.
-        assert "else" in branch, f"{name} 的 ACTIVE 标记必须位于 else（正式）分支"
+    text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
+    guard = text.index("if ($AllowDirty)")
+    marker = text.index("ACTIVE-CANDIDATE.json", guard)
+    branch = text[guard:marker]
+    assert "本地实验模式" in branch
+    assert "else" in branch, "ACTIVE 标记必须位于正式构建分支"
 
 
 def test_build_info_provenance_does_not_leak_into_generated_version_files() -> None:
@@ -748,14 +724,10 @@ def test_build_info_provenance_does_not_leak_into_generated_version_files() -> N
 
 def test_candidate_cleanup_fails_loudly() -> None:
     """A locked file must abort the assembly, not be skipped silently."""
-    for name in ("sync_release.ps1", "build_candidate.ps1", "build_release.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "清空候选目录" in text, f"{name} 必须清空候选目录"
-        assert "-ErrorAction Stop" in text, f"{name} 清理目录时必须硬失败"
-        cleanup = text.split("清空候选目录")[1].split("else")[0]
-        assert "SilentlyContinue" not in cleanup, (
-            f"{name} 清理装配目录时不得使用 -ErrorAction SilentlyContinue"
-        )
+    text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
+    cleanup = text.split("清空候选目录")[1].split("else")[0]
+    assert "-ErrorAction Stop" in cleanup
+    assert "SilentlyContinue" not in cleanup
 
 
 def test_version_iss_stays_commit_independent() -> None:

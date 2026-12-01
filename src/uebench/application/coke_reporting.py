@@ -1,6 +1,6 @@
 """焦炭保存快照投影；复用现有多指标报告载体和两页签，不运行计算器。"""
 from dataclasses import dataclass
-from .coke_records import require_complete, PRODUCTS
+from .coke_records import require_complete
 from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text
 from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import LABELS, MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL

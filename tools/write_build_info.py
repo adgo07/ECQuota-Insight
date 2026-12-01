@@ -26,8 +26,7 @@ hashes it like any other payload file.
    states which one a directory currently holds, so a tester cannot mistake a
    stale payload for the current one.  It is written only after the files are
    assembled -- ``scripts/build_candidate.ps1`` writes it and then lets its
-   Artifact Gate validate it (removing it again if the gate fails), while
-   ``scripts/sync_release.ps1`` writes it after its audit -- and it is
+   Artifact Gate validate it (removing it again if the gate fails). It is
    deliberately not part of ``SHA256SUMS.txt``: a document naming the assembly
    cannot be one of the files it pins.
 

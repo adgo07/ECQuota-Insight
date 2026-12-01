@@ -1,4 +1,4 @@
-"""完整主应用链、真实签包启动对账以及独立开发入口。"""
+"""焦炭主应用链、配套签包启动对账和历史记录。"""
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from pathlib import Path
@@ -7,8 +7,8 @@ from contextlib import contextmanager
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-from uebench.application.evaluation_support import development_evaluation_scope, supports_formal_evaluation, SUPPORTED_EVALUATION_STANDARD_IDS
-from uebench.coke_candidate import isolated_coke_context, prepare_isolated_root, STANDARD_ID
+from uebench.application.coke_records import STANDARD_ID
+from uebench.application.evaluation_support import SUPPORTED_EVALUATION_STANDARD_IDS
 from uebench.ui.main_window import MainWindow
 from .test_coke_product import populate
 
@@ -253,46 +253,43 @@ def test_standard_limits_follow_selected_standard(window):
         assert [indicator_table.item(i, 0).text() for i in range(indicator_table.rowCount())] == products
 
 
-def test_development_scope_restores_after_exception_and_never_changes_formal_set():
-    trial_id = "gb-21252-2023"
-    assert not supports_formal_evaluation(trial_id)
-    with pytest.raises(RuntimeError):
-        with development_evaluation_scope({trial_id}):
-            assert supports_formal_evaluation(trial_id)
-            assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", STANDARD_ID, "gb-16780-2021"})
-            raise RuntimeError("合成异常")
-    assert not supports_formal_evaluation(trial_id)
-
-
-def test_isolation_rejects_unmarked_and_user_data(monkeypatch):
-    with tempfile.TemporaryDirectory(prefix="ecq-coke-boundary-") as directory:
-        root = Path(directory)
-        (root/"unrelated.txt").write_text("keep",encoding="utf-8")
-        with pytest.raises(ValueError,match="已标记"):
-            prepare_isolated_root(root)
-        assert (root/"unrelated.txt").read_text() == "keep"
-        protected = root/"user-data"
-        monkeypatch.setenv("UEBENCH_DATA_DIR", str(protected))
-        with pytest.raises(ValueError,match="正式用户"):
-            prepare_isolated_root(protected/"child")
-
-
-def test_source_smoke_reopens_saved_snapshots_without_calculator(tmp_path, monkeypatch):
-    from uebench.coke_candidate import _smoke, _readback
+def test_signed_coke_reopens_saved_snapshots_without_calculator(tmp_path, monkeypatch):
     from uebench.application import coke_records
-    with tempfile.TemporaryDirectory(prefix="ecq-coke-reopen-") as directory:
-        root = Path(directory)
-        result = _smoke(root)
-        from uebench.domain import coke_flows
-        from uebench.domain.engine import EvaluationEngine
-        def forbidden(*args, **kwargs):
-            pytest.fail("历史不得重算")
-        monkeypatch.setattr(coke_records, "preview_coke", forbidden)
-        monkeypatch.setattr(coke_records, "assess_coke", forbidden)
-        monkeypatch.setattr(coke_flows, "aggregate_flows", forbidden)
-        monkeypatch.setattr(EvaluationEngine, "evaluate", forbidden)
-        reopened = _readback(root)
-        assert reopened["snapshots_unchanged"] and reopened["record_id"] == result["record_id"]
+    from uebench.domain import coke_flows
+    from uebench.domain.engine import EvaluationEngine
+    from uebench.infrastructure.database import EvaluationRow
+    from .test_coke_records import sample
+
+    def saved_payloads(context, evaluation_id):
+        with context.database.session() as session:
+            row = session.get(EvaluationRow, evaluation_id)
+            return row.request_json, row.result_json, row.rule_snapshot_json
+
+    root = tmp_path / "signed-coke"
+    request, _ = sample()
+    with application_context(root) as context:
+        result = context.application.evaluate(request)
+        assert result.results[0].grade.value == "LEVEL_1"
+        assert context.evaluations.count() == 1
+        before = saved_payloads(context, result.evaluation_id)
+        audit_before = context.audit.list_recent()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("历史不得重算")
+
+    monkeypatch.setattr("uebench.application.gb21342.preview_coke", forbidden)
+    monkeypatch.setattr(coke_records, "assess_coke", forbidden)
+    monkeypatch.setattr(coke_flows, "aggregate_flows", forbidden)
+    monkeypatch.setattr(EvaluationEngine, "evaluate", forbidden)
+    with application_context(root) as context:
+        view = context.application.get_report_view(result.evaluation_id)
+        assert view.lines[0].metrics[0].grade == "1级"
+        report = tmp_path / "焦炭历史.docx"
+        assert context.application.export_word_report(result.evaluation_id, report) == report
+        assert report.is_file()
+        assert context.evaluations.count() == 1
+        assert saved_payloads(context, result.evaluation_id) == before
+        assert context.audit.list_recent() == audit_before
 
 
 def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, monkeypatch, caplog):
@@ -350,16 +347,18 @@ def test_application_save_error_retains_cause_and_single_computed_preview(window
     assert context.evaluations.count() == before
 
 
-def test_real_readiness_without_reconciliation_blocks_even_development_scope(monkeypatch):
+def test_real_readiness_without_reconciliation_blocks_even_with_installed_coke():
     from uebench.bootstrap import create_context
-    from uebench.application.coke_records import candidate_snapshot
-    from uebench.domain.models import StandardDefinition
+    from uebench.bundled_resources import locate_public_key, locate_standard_package
+    from uebench.infrastructure.logging import close_logging
+
     app = QApplication.instance() or QApplication([])
-    base = StandardDefinition.model_validate_json((Path(__file__).resolve().parents[1]/"data/definitions/gb-21342-2025.json").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory(prefix="ecq-coke-not-ready-") as directory:
-        context = create_context(Path(directory), enforce_standard_library_readiness=True)  # 显式启用，避免conftest隔离默认覆盖。
-        with development_evaluation_scope({STANDARD_ID}):
-            context.standards.install(candidate_snapshot(base))
+        context = create_context(
+            Path(directory), public_key_path=locate_public_key(), enforce_standard_library_readiness=True,
+        )
+        try:
+            context.package_service.install(locate_standard_package())
             widget = MainWindow(context)
             try:
                 assert widget.open_evaluation_for_standard(STANDARD_ID)
@@ -368,9 +367,10 @@ def test_real_readiness_without_reconciliation_blocks_even_development_scope(mon
                 assert context.application.formal_evaluation_block_message()
             finally:
                 widget.close()
-                context.database.dispose()
-                from uebench.infrastructure.logging import close_logging
-                close_logging()
+                app.processEvents()
+        finally:
+            context.database.dispose()
+            close_logging()
 
 
 
@@ -387,8 +387,6 @@ def test_formal_badge_official_source_and_inferred_heat_unit(window):
     from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
     from uebench.ui.presentation import software_support_text
     assert window.eval_support_label.text() == "正式支持"
-    with development_evaluation_scope({STANDARD_ID}):
-        assert software_support_text(STANDARD_ID) == "开发验收专用，尚未正式支持"
     assert software_support_text("gb-29446-2019") == "正式支持"
     assert software_support_text("gb-21340-2019") == "可按指标试算"
     assert window.eval_standard_open.isEnabled()

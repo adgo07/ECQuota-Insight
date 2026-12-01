@@ -136,7 +136,7 @@ def test_gb21342_external_energy_and_unsorted_limits_survive_as_saved(context, m
 
     monkeypatch.setattr(context.evaluation_service.engine, "evaluate", _forbidden)
     monkeypatch.setattr(coke_records, "assess_coke", _forbidden)
-    monkeypatch.setattr(coke_records, "preview_coke", _forbidden)
+    monkeypatch.setattr("uebench.application.gb21342.preview_coke", _forbidden)
     monkeypatch.setattr(context.standards, "get_published", _forbidden)
     view = context.application.get_report_view(boundary_id)
     metric, = view.lines[0].metrics
@@ -157,8 +157,11 @@ def test_gb16780_combined_altitude_and_ratio_boundary_preserves_pr36_record(cont
     context.standards.install(current)
     monkeypatch.setattr(evaluation_support, "SUPPORTED_EVALUATION_STANDARD_IDS", frozenset({current.id}))
     base = ROOT / "tests/fixtures/gb16780/pr36-records"
-    saved = {name: (base / f"partial_purchased-{name}.json").read_text(encoding="utf-8")
-             for name in ("request", "result", "snapshot")}
+    saved = {
+        "request": (base / "partial_purchased-request.json").read_text(encoding="utf-8"),
+        "result": (base / "partial_purchased-result.json").read_text(encoding="utf-8"),
+        "snapshot": (base / "rule-snapshot.json").read_text(encoding="utf-8"),
+    }
     historic_result = EvaluationResult.model_validate_json(saved["result"])
     with context.database.session() as session:
         session.add(EvaluationRow(evaluation_id=historic_result.evaluation_id, created_at=historic_result.evaluated_at,

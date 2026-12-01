@@ -10,9 +10,8 @@ from uebench.domain.gb21342 import (
     mixed_gas_time_ratio,
 )
 from uebench.domain.models import Grade, InputMode
-from .gb21342 import preview_coke
 from uebench.domain.gb21342 import assess_coke
-from uebench.domain.coke_rules import parse_rule_parameters, verified_rule_payload
+from uebench.domain.coke_rules import parse_rule_parameters
 
 PAYLOAD_VERSION = "gb21342-record-v2"
 ADOPTION_MARKER = f"gb21342-calculator-adoption:{ASSESSMENT_CALCULATOR_VERSION}:{ASSESSMENT_RULE_REVISION}:{SOURCE_SHA256}"
@@ -45,19 +44,6 @@ class CokeRecordSaveError(RuntimeError):
         super().__init__("保存失败，未生成记录，可重试。")
         self.preview_result = preview_result
         self.rule_snapshot = rule_snapshot
-
-
-def candidate_snapshot(base_definition):
-    """从已加载定义生成内存r2，供隔离开发验证；不写生产源或签包。"""
-    if base_definition.id != STANDARD_ID or base_definition.source_sha256 != SOURCE_SHA256:
-        raise ValueError("焦炭候选基线身份不匹配")
-    snapshot = base_definition.model_copy(deep=True)
-    snapshot.rule_revision = 2
-    snapshot.supersedes = ["gb-21342-2013"]
-    snapshot.corrections = [v for v in snapshot.corrections if not v.startswith("gb21342-calculator-adoption:")]
-    snapshot.corrections.append(ADOPTION_MARKER)
-    snapshot.coke_rule_parameters = verified_rule_payload()
-    return snapshot
 
 
 def is_adopted_snapshot(snapshot):

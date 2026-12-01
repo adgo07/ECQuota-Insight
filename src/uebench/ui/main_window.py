@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from collections import Counter
 from datetime import date
 from decimal import Decimal
@@ -27,7 +26,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QComboBox,
-    QCompleter,
     QDateEdit,
     QDialog,
     QFileDialog,
@@ -44,7 +42,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QScrollArea,
-    QSpinBox,
     QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
@@ -83,12 +80,10 @@ from uebench.application.official_sources import (
     VIEW_OFFICIAL_SOURCE_BUTTON_TEXT,
     official_source_url,
 )
-from uebench.application.scientific_symbols import symbols_html as _rich_text
 from uebench.application.trial_provenance import current_trial_build
 from uebench.domain.models import (
     EnergyLine,
     EvaluationRequest,
-    EvaluationResult,
     DataType,
     GRADE_LABELS,
     Grade,
@@ -100,7 +95,6 @@ from uebench.domain.models import (
     ProductionLine,
     StandardDefinition,
     StorageCorruptionError,
-    parse_decimal,
 )
 from uebench.ui.presentation import format_local_date, format_local_datetime, software_support_text, standard_status_text
 from uebench.ui.settings_page import SettingsPage
@@ -117,94 +111,6 @@ def _item(value, *, align_right: bool = False) -> QTableWidgetItem:
     if align_right:
         item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     return item
-
-
-
-
-# Rule JSON keeps stable machine-readable note codes.  The desktop UI must
-# never expose those implementation codes to Chinese users, so translate the
-# common codes at the presentation boundary and keep a Chinese fallback for
-# newly added rules.
-_NOTE_TRANSLATIONS = {
-    "requires_independent_review": "需独立复核后使用",
-    "original_pdf_transcribed": "已从标准原文转录",
-    "candidate_from_original_pdf": "由标准原文提取的候选规则",
-    "not_for_formal_evaluation": "尚未发布，不能用于正式评价",
-    "product_specification_factor_from_table_footnotes": "产品规格修正系数取自表格脚注",
-    "statistics_scope_and_80_percent_rule_in_clause_6": "统计范围及80%规则见第6章",
-    "winter_heating_scope_note_in_table": "采暖范围按表中说明执行",
-    "statistics_and_yield_conversion_in_clause_6": "统计范围和产量折算见第6章",
-    "thickness_column_from_table_3": "厚度修正取表3",
-    "paper_process_modifier_from_table_2_notes": "纸种和工艺修正取表2注",
-    "detail_formula_blocked_until_factor_model_review": "修正因子模型复核完成前，明细模式返回不完整",
-    "non_monotonic_source_values_preserved": "保留标准原文中的非单调限额值",
-    "table_rows_transcribed_from_current_mandatory_text": "已从现行强制性标准原文表格转录",
-    "special_process_boundary_or_product_conversion_requires_clause_review": "特殊工艺边界或产品折算需按条款复核",
-    "product_indicator_split_confirmed": "产品和指标已按规则拆分",
-    "missing_grade_preserved": "标准原文缺少该等级，按缺级保留",
-    "detail_energy_lines_are_scoped_to_the_selected_product": "能源明细仅计入所选产品或工序范围",
-    "standard_scope_excludes_special_glass_fibers": "标准范围不包括特殊玻璃纤维",
-    "qualified_product_must_meet_GB_T_32469_for_TDI_or_GB_T_13941_for_MDI": "合格产品应满足标准引用的产品质量要求",
-}
-
-
-def _translate_note(note: str) -> str:
-    text = str(note).strip()
-    if not text:
-        return ""
-    if text in _NOTE_TRANSLATIONS:
-        return _NOTE_TRANSLATIONS[text]
-    if text.startswith("visual_reviewed_"):
-        return "已对照标准原文复核"
-    if text.startswith("detail_input_category:"):
-        return "明细录入分类按标准规则设置"
-    if text.startswith("detail_energy_category_keys:"):
-        return "明细能源分类按标准规则设置"
-    if text.startswith("detail_") and text.endswith("_review"):
-        return "明细计算口径需按标准条款复核"
-    if text.startswith("formula_") or text.endswith("_formula") or "_formula_" in text:
-        return "修正公式已结构化，计算时按标准条款执行"
-    if text.startswith("capacity_") or text.startswith("fuel_") or text.startswith("heating_"):
-        return "修正参数按标准表格和条款执行"
-    # Do not leak a new English rule code before its translation is added.
-    if any("a" <= char.lower() <= "z" for char in text):
-        return "规则说明已登记，具体以标准原文依据为准"
-    return text
-
-
-def _condition_description(condition) -> str:
-    """Render a concise Chinese applicability description for the library."""
-    op = getattr(condition, "op", "always")
-    if op == "always":
-        return ""
-    operators = {
-        "eq": "等于",
-        "ne": "不等于",
-        "lt": "小于",
-        "lte": "小于或等于",
-        "gt": "大于",
-        "gte": "大于或等于",
-        "in": "属于规定选项",
-    }
-    if op in {"all", "any"}:
-        parts = [_condition_description(item) for item in getattr(condition, "args", [])]
-        parts = [item for item in parts if item]
-        connector = "且" if op == "all" else "或"
-        return connector.join(parts) if parts else "按标准规定确认"
-    if op == "not":
-        parts = [_condition_description(item) for item in getattr(condition, "args", [])]
-        return "不满足（" + "且".join(item for item in parts if item) + "）"
-    if op == "range":
-        minimum = getattr(condition, "minimum", None)
-        maximum = getattr(condition, "maximum", None)
-        left = "不小于" if getattr(condition, "include_minimum", True) else "大于"
-        right = "不大于" if getattr(condition, "include_maximum", True) else "小于"
-        return f"相关参数{left}{minimum}且{right}{maximum}"
-    if op == "in":
-        values = "、".join(str(item) for item in getattr(condition, "values", []))
-        return f"相关参数属于{values or '标准规定选项'}"
-    value = getattr(condition, "value", None)
-    return f"相关参数{operators.get(op, '满足')} {value if value is not None else '标准规定值'}"
 
 
 def _friendly_error(exc: Exception, operation: str) -> str:
@@ -308,7 +214,7 @@ class MainWindow(QMainWindow):
         self.sidebar.setFixedWidth(242)
         side_layout = QVBoxLayout(self.sidebar)
         side_layout.setContentsMargins(8, 24, 8, 18)
-        side_layout.addWidget(self._brand(180), 0, Qt.AlignmentFlag.AlignHCenter)
+        side_layout.addWidget(BrandLabel(), 0, Qt.AlignmentFlag.AlignHCenter)
         brand_caption = QLabel("单位产品能耗限额\n评价软件")
         brand_caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
         side_layout.addWidget(brand_caption)
@@ -378,13 +284,9 @@ class MainWindow(QMainWindow):
         self.refresh_all()
 
     @staticmethod
-    def _icon(name: str, color: str = "#197CC2") -> QIcon:
+    def _icon(name: str) -> QIcon:
         source = Path(__file__).resolve().parents[1] / "resources" / "icons" / f"{name}.svg"
-        return QIcon(str(source.with_stem(source.stem + "-white") if color == "#FFFFFF" else source))
-
-    @staticmethod
-    def _brand(width: int = 180) -> QLabel:
-        return BrandLabel()
+        return QIcon(str(source))
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -453,7 +355,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(36, 30, 36, 28)
         layout.setSpacing(26)
         header = QHBoxLayout()
-        header.addWidget(self._brand(180))
+        header.addWidget(BrandLabel())
         title = QLabel("单位产品能耗限额评价软件")
         title.setWordWrap(True)
         title.setStyleSheet("font-size: 30px; font-weight: 800; color: #18364F;")
@@ -468,13 +370,13 @@ class MainWindow(QMainWindow):
         tasks = TaskCardGrid()
         self.home_task_buttons = {}
         for key, title, description, icon_name, enabled in (
-            ("standards", "标准库", "", "standards", True),
+            ("standards", "标准库", "", "standards-white", True),
             ("evaluation", "新建对标", "", "new", True),
             ("import", "表格导入", "暂未开放", "excel", False),
             ("records", "对标记录", "", "records", True),
             ("factors", "折标系数库", "暂未开放", "factors", False),
         ):
-            button = TaskCard(title, description, self._icon(icon_name, "#FFFFFF" if key == "standards" else "#197CC2"), emphasized=key == "standards")
+            button = TaskCard(title, description, self._icon(icon_name), emphasized=key == "standards")
             button.setEnabled(enabled)
             if not enabled:
                 button.setToolTip("当前暂未开放")
@@ -494,7 +396,6 @@ class MainWindow(QMainWindow):
         self.home_compatibility_notice.hide()
         layout.addWidget(self.home_compatibility_notice)
         card, card_layout = self._card()
-        self.home_recent_card = card
         row = QHBoxLayout()
         heading = QLabel("最近对标")
         heading.setProperty("class", "sectionTitle")
@@ -2051,10 +1952,6 @@ class MainWindow(QMainWindow):
             )
         return True
 
-    def copy_selected_record(self) -> None:
-        # 保留已有调用入口，统一为基于原记录开始新评价。
-        self.recalculate_selected_record()
-
     def recalculate_selected_record(self) -> None:
         evaluation_id = self._selected_record_id()
         if not evaluation_id:
@@ -2118,10 +2015,6 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "导出成功", path)
         except Exception as exc:
             QMessageBox.critical(self, "导出失败", _friendly_error(exc, "导出Excel"))
-
-    def export_latest_word_report(self) -> None:
-        if self.last_result_id:
-            self.export_word_record(self.last_result_id)
 
     def export_word_record(self, evaluation_id: str) -> None:
         loaded = self.context.application.get_evaluation(evaluation_id)

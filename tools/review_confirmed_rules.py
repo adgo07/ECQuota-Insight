@@ -2,8 +2,9 @@ from __future__ import annotations
 
 """Promote draft rules to ``reviewed`` after a completed confirmation workbook.
 
-This is the first half of the release gate.  It deliberately does not publish a
-package; ``publish_confirmed_rules.py`` remains the second, separate step.
+This tool reviews a draft workspace from the historical workbook workflow.
+``publish_confirmed_rules.py`` provides read-only verification of historical
+confirmation workbooks.
 Only draft indicators are required to be confirmed, so a workbook can contain
 the already-published rows without forcing users to re-sign historical rules.
 """
