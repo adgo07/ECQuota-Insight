@@ -55,15 +55,16 @@ def test_actual_size_table_columns_and_context(records, size):
 def test_closed_combos_do_not_wheel_change_saved_result(window, focused):
     fill_and_calculate(window)
     QApplication.processEvents()
-    before = (window.gb29446_process.currentIndex(), window.gb29446_factor.text(), window.last_result_id)
-    for combo in (window.gb29446_process, window.gb29446_period):
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    before = (coal_editor.gb29446_process.currentIndex(), coal_editor.gb29446_factor.text(), window.last_result_id)
+    for combo in (coal_editor.gb29446_process, coal_editor.gb29446_period):
         window.evaluation_scroll.ensureWidgetVisible(combo)
         window.evaluation_scroll.verticalScrollBar().setValue(0)
         QApplication.processEvents()
         if focused:
             combo.setFocus()
         else:
-            window.gb29446_electricity.setFocus()
+            coal_editor.gb29446_electricity.setFocus()
         index = combo.currentIndex()
         scroll_before = window.evaluation_scroll.verticalScrollBar().value()
         event = QWheelEvent(QPointF(combo.rect().center()), QPointF(combo.mapToGlobal(combo.rect().center())), QPoint(), QPoint(0, -120), Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False)
@@ -71,9 +72,9 @@ def test_closed_combos_do_not_wheel_change_saved_result(window, focused):
         QApplication.processEvents()
         assert combo.currentIndex() == index
         assert window.evaluation_scroll.verticalScrollBar().value() > scroll_before
-    assert (window.gb29446_process.currentIndex(), window.gb29446_factor.text(), window.last_result_id) == before
+    assert (coal_editor.gb29446_process.currentIndex(), coal_editor.gb29446_factor.text(), window.last_result_id) == before
     assert window.context.application.count_evaluations() == 1
-    combo = window.gb29446_period
+    combo = coal_editor.gb29446_period
     combo.setFocus()
     old = combo.currentIndex()
     QTest.keyClick(combo, Qt.Key_Down)
@@ -122,12 +123,13 @@ def test_official_request_is_honest_and_always_copyable(window, monkeypatch, out
 
 def test_radio_text_keyboard_and_visible_indicator(window):
     window.start_formal_evaluation()
-    buttons = window.coal_button_group.buttons()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    buttons = coal_editor.coal_button_group.buttons()
     for button in (buttons[1], buttons[0]):
         QTest.mouseClick(button, Qt.LeftButton, pos=QPoint(button.width() - 10, button.height() // 2))
         assert button.isChecked()
         assert sum(b.isChecked() for b in buttons) == 1
-        assert window.gb29446_coal_type.currentText() == button.text()
+        assert coal_editor.gb29446_coal_type.currentText() == button.text()
     buttons[1].setFocus()
     QTest.keyClick(buttons[1], Qt.Key_Space)
     assert buttons[1].isChecked()

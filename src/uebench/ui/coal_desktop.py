@@ -213,16 +213,7 @@ class CoalWidgets:
         result_actions.addWidget(self.gb29446_view_record)
         result_actions.addWidget(self.gb29446_export_word)
         gb29446_layout.addLayout(result_actions)
-        # 区段名仍供旧自动化查询；说明和依据已与结果合并在同一卡片。
-        self.gb29446_explanation_section = QFrame(self.gb29446_result_section)
-        self.gb29446_basis_section = QFrame(self.gb29446_result_section)
-        self.gb29446_explanation_section.hide()
-        self.gb29446_basis_section.hide()
         self.gb29446_result_card.setStyleSheet("QFrame#card, QWidget#coreMetric, QWidget#coreMetrics { background: transparent; border: none; }")
-
-    @property
-    def widget_aliases(self):
-        return {name: name for name in vars(self) if name.startswith("gb29446_") or name == "coal_button_group"}
 
 
 GB29446_COAL_TYPE_KEY = "coal_type"
@@ -323,7 +314,6 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.result_section = self.gb29446_result_section
         self.view_record = self.gb29446_view_record
         self.export_word = self.gb29446_export_word
-        self.legacy_widgets = self.widget_aliases
         self.current_standard = None
         self._result_invalidated = False
         for field in (self.gb29446_organization, self.gb29446_custom_period, self.gb29446_electricity,

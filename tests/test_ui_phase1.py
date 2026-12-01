@@ -41,10 +41,11 @@ def row_for(window, sid):
 
 def fill_and_calculate(window):
     window.start_formal_evaluation()
-    window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findText("炼焦煤"))
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介、浮选联合"))
-    window.gb29446_electricity.setText("8000000")
-    window.gb29446_raw_coal.setText("1000000")
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText("炼焦煤"))
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介、浮选联合"))
+    coal_editor.gb29446_electricity.setText("8000000")
+    coal_editor.gb29446_raw_coal.setText("1000000")
     window.calculate_button.click()
     assert window.last_result_id
 
@@ -112,17 +113,18 @@ def test_result_saved_once_navigation_preserves_input_and_edits_invalidate(windo
     fill_and_calculate(window)
     rid = window.last_result_id
     assert window.context.application.count_evaluations() == 1
-    assert window.gb29446_result_grade.text() == "2级"
-    assert window.gb29446_result_ed.text() == "6.64 kW·h/t"
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_grade.text() == "2级"
+    assert coal_editor.gb29446_result_ed.text() == "6.64 kW·h/t"
     window.navigate("standards")
     window.start_formal_evaluation()
-    assert window.gb29446_electricity.text() == "8000000"
+    assert coal_editor.gb29446_electricity.text() == "8000000"
     assert window.last_result_id == rid
-    window.gb29446_electricity.setText("9000000")
+    coal_editor.gb29446_electricity.setText("9000000")
     assert window.last_result_id is None
-    assert "数据已修改" in window.gb29446_result_message.text()
-    assert not window.gb29446_export_word.isEnabled()
-    assert not window.gb29446_view_record.isEnabled()
+    assert "数据已修改" in coal_editor.gb29446_result_message.text()
+    assert not coal_editor.export_word.isEnabled()
+    assert not coal_editor.view_record.isEnabled()
     assert window.context.application.count_evaluations() == 1
 
 def test_radio_linkage_and_responsive_fields(window):
@@ -130,18 +132,19 @@ def test_radio_linkage_and_responsive_fields(window):
     assert not window.eval_standard.isHidden()
     assert "GB 29446-2019" in window.eval_standard.currentText()
     assert "选煤电力消耗限额" in window.eval_standard.currentText()
-    radio = next(b for b in window.coal_button_group.buttons() if b.text() == "动力煤")
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    radio = next(b for b in coal_editor.coal_button_group.buttons() if b.text() == "动力煤")
     radio.click()
-    assert window.gb29446_coal_type.currentText() == "动力煤"
-    assert window.gb29446_process.currentData() is None
-    assert window.gb29446_factor.text() == ""
-    assert window.gb29446_factor.isReadOnly()
+    assert coal_editor.gb29446_coal_type.currentText() == "动力煤"
+    assert coal_editor.gb29446_process.currentData() is None
+    assert coal_editor.gb29446_factor.text() == ""
+    assert coal_editor.gb29446_factor.isReadOnly()
     window.resize(1180,760)
     QApplication.processEvents()
-    assert window.gb29446_business_fields.columns == 1
+    assert coal_editor.gb29446_business_fields.columns == 1
     window.resize(1440,900)
     QApplication.processEvents()
-    assert window.gb29446_business_fields.columns == 2
+    assert coal_editor.gb29446_business_fields.columns == 2
 
 def test_home_failure_is_retryable_and_recent_values_are_saved(window, monkeypatch):
     fill_and_calculate(window)
@@ -175,19 +178,20 @@ def test_saved_action_transition_never_recalculates_on_view(window, monkeypatch,
     saved = window.last_result_id
     assert len(calls) == 1
     assert window.calculate_button.text() == "重新计算并生成新记录"
-    assert window.gb29446_view_record.isEnabled()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.view_record.isEnabled()
     if render_failure:
-        assert "记录已保存" in window.gb29446_result_message.text()
-        assert not window.gb29446_export_word.isEnabled()
-    window.gb29446_view_record.click()
+        assert "记录已保存" in coal_editor.gb29446_result_message.text()
+        assert not coal_editor.export_word.isEnabled()
+    coal_editor.view_record.click()
     assert window.record_detail_page.record_id == saved
     assert len(calls) == 1
     assert window.context.application.count_evaluations() == 1
-    window.gb29446_electricity.setText("9000000")
+    coal_editor.gb29446_electricity.setText("9000000")
     assert window.calculate_button.text() == "计算并判级"
     assert window.last_result_id is None
-    assert not window.gb29446_view_record.isEnabled()
-    assert not window.gb29446_export_word.isEnabled()
+    assert not coal_editor.view_record.isEnabled()
+    assert not coal_editor.export_word.isEnabled()
     window.navigate("evaluation")
     window.calculate_button.click()
     assert len(calls) == 2
@@ -198,9 +202,10 @@ def test_saved_record_remains_accessible_if_result_rendering_fails(window, monke
     monkeypatch.setattr(window.evaluation_editor(), "show_result", lambda *a: (_ for _ in ()).throw(RuntimeError("render")))
     fill_and_calculate(window)
     assert window.context.application.count_evaluations() == 1
-    assert "记录已保存" in window.gb29446_result_message.text()
-    assert window.gb29446_view_record.isEnabled()
-    assert not window.gb29446_export_word.isEnabled()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert "记录已保存" in coal_editor.gb29446_result_message.text()
+    assert coal_editor.view_record.isEnabled()
+    assert not coal_editor.export_word.isEnabled()
 
 def test_standard_read_failure_has_retry(window, monkeypatch):
     original = window.context.application.list_library_standards
@@ -231,17 +236,18 @@ def test_calculation_scrolls_to_heading_and_core_result_only_on_success(window, 
     for _ in range(4):
         QApplication.processEvents()
     viewport = window.evaluation_scroll.viewport()
-    for widget in (window.gb29446_result_heading, window.gb29446_result_ed, window.gb29446_result_grade):
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    for widget in (coal_editor.gb29446_result_heading, coal_editor.gb29446_result_ed, coal_editor.gb29446_result_grade):
         position = widget.mapTo(viewport, QPoint(0, 0))
         assert position.y() >= 0
         assert position.y() + widget.height() <= viewport.height()
     assert window.context.application.count_evaluations() == 1
-    window.gb29446_electricity.setText("0")
+    coal_editor.gb29446_electricity.setText("0")
     assert window.last_result_id is None
-    assert not window.gb29446_view_record.isEnabled()
+    assert not coal_editor.view_record.isEnabled()
     window.calculate_button.click()
     QApplication.processEvents()
-    position = window.gb29446_electricity.mapTo(viewport, QPoint(0, 0))
+    position = coal_editor.gb29446_electricity.mapTo(viewport, QPoint(0, 0))
     assert 0 <= position.y() < viewport.height()
-    assert window.gb29446_electricity.hasFocus()
+    assert coal_editor.gb29446_electricity.hasFocus()
     assert window.context.application.count_evaluations() == 1

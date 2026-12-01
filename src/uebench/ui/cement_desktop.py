@@ -19,10 +19,6 @@ class CementEditor(EvaluationEditor):
     save_notice = "全部适用指标完整时自动生成一条对标记录"
     rule_unavailable = RULE_UNAVAILABLE
     rule_adopted = staticmethod(approved_rule_adopted)
-    legacy_widgets = {
-        "cement_form": "form", "cement_result_section": "result_section", "cement_notice": "notice",
-        "cement_results": "results", "cement_view_record": "view_record", "cement_export_word": "export_word",
-    }
 
     def __init__(self):
         super().__init__()

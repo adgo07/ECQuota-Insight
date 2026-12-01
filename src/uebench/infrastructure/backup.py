@@ -21,6 +21,7 @@ from alembic.script import ScriptDirectory
 
 from uebench.application.backup_errors import BackupValidationError, RestoreSafetyError
 
+from .archive_names import is_safe_archive_file_name
 from .backup_paths import (
     PRE_MIGRATION_PREFIX,
     PRE_PACKAGE_PREFIX,
@@ -321,20 +322,6 @@ class BackupScope(str, Enum):
 APPLICATION_DATA_ROOTS: tuple[str, ...] = ("standards", "imports", "logs")
 
 
-def _safe_member(name: str) -> bool:
-    pure = PurePosixPath(name)
-    # ZIP member names are POSIX paths.  Reject Windows separators as well so
-    # a name such as ``standards\\..\\uebench.sqlite3`` cannot be interpreted
-    # differently by ``zipfile`` on a Windows host.
-    return (
-        bool(name)
-        and not pure.is_absolute()
-        and ".." not in pure.parts
-        and "\\" not in name
-        and ":" not in pure.parts[0]
-    )
-
-
 class _ApplicationDataRestore:
     """Keep originals for the files owned by this merge until it commits."""
 
@@ -537,8 +524,8 @@ class BackupService:
 
     def validate(self, path: Path) -> dict:
         with zipfile.ZipFile(path, "r") as archive:
-            names = archive.namelist()
-            if any(not _safe_member(name) for name in names):
+            names = [member.orig_filename for member in archive.infolist()]
+            if any(not is_safe_archive_file_name(name) for name in names):
                 raise BackupValidationError("备份包包含不安全路径")
             duplicate_names = sorted(name for name, count in Counter(names).items() if count > 1)
             if duplicate_names:
@@ -560,7 +547,7 @@ class BackupService:
             files = manifest.get("files")
             if not isinstance(files, dict) or not files:
                 raise BackupValidationError("备份清单中的 files 无效")
-            if any(not isinstance(name, str) or not _safe_member(name) for name in files):
+            if any(not isinstance(name, str) or not is_safe_archive_file_name(name) for name in files):
                 raise BackupValidationError("备份清单包含不安全路径")
             allowed_roots = ("standards/", "imports/", "logs/")
             if any(name != "uebench.sqlite3" and not name.startswith(allowed_roots) for name in files):
@@ -633,12 +620,13 @@ class BackupService:
                     # ``validate`` has already checked the manifest and hashes;
                     # extract only registered files and verify the resolved target
                     # remains inside the temporary directory as a second guard.
-                    for member in archive.namelist():
-                        if member == "manifest.json":
+                    for member in archive.infolist():
+                        name = member.orig_filename
+                        if name == "manifest.json":
                             continue
-                        if not _safe_member(member):
+                        if not is_safe_archive_file_name(name):
                             raise BackupValidationError("备份包包含不安全路径")
-                        target = (temporary_path / PurePosixPath(member)).resolve()
+                        target = (temporary_path / PurePosixPath(name)).resolve()
                         if temporary_path.resolve() not in target.parents:
                             raise BackupValidationError("备份文件路径越界")
                         target.parent.mkdir(parents=True, exist_ok=True)

@@ -80,18 +80,19 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
 
     assert window.eval_standard.currentData() == standard.id
-    assert [window.gb29446_period.itemText(i) for i in range(window.gb29446_period.count())] == [
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert [coal_editor.gb29446_period.itemText(i) for i in range(coal_editor.gb29446_period.count())] == [
         "全年", *(f"{month}月" for month in range(1, 13)), "自定义"
     ]
-    assert window.gb29446_period.currentData() == "全年"
-    assert not window.gb29446_custom_period.isVisible()
-    assert window.gb29446_factor.isReadOnly()
-    assert window.gb29446_process.currentData() is None
-    assert window.gb29446_factor.text() == ""
+    assert coal_editor.gb29446_period.currentData() == "全年"
+    assert not coal_editor.gb29446_custom_period.isVisible()
+    assert coal_editor.gb29446_factor.isReadOnly()
+    assert coal_editor.gb29446_process.currentData() is None
+    assert coal_editor.gb29446_factor.text() == ""
     assert not window.input_controls_container.isVisible()
     assert not window.generic_form_container.isVisible()
     assert not window.generic_result_section.isVisible()
-    assert window.gb29446_result_section.isVisible()
+    assert coal_editor.result_section.isVisible()
     assert window.eval_inputs.rowCount() == 0
 
     visible_text = " ".join(
@@ -112,11 +113,11 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     ):
         assert internal_label not in visible_text
 
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    assert window.gb29446_factor.text() == "1.12"
-    window.gb29446_electricity.setText("560")
-    window.gb29446_raw_coal.setText("100")
-    window.gb29446_notes.setText("页面回归备注")
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    assert coal_editor.gb29446_factor.text() == "1.12"
+    coal_editor.gb29446_electricity.setText("560")
+    coal_editor.gb29446_raw_coal.setText("100")
+    coal_editor.gb29446_notes.setText("页面回归备注")
     request = window._collect_request()
     assert set(request.inputs) == {
         "washing_process", "electricity_consumption", "raw_coal_input"
@@ -126,10 +127,10 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
 
     window.calculate_evaluation()
     assert window.last_result_id is not None
-    assert window.gb29446_result_ed.text() == "6.27 kW·h/t"
-    assert window.gb29446_result_grade.text() == "2级"
+    assert coal_editor.gb29446_result_ed.text() == "6.27 kW·h/t"
+    assert coal_editor.gb29446_result_grade.text() == "2级"
     # A5：普通情形只有三行 —— 选煤工艺与折算系数 / 代入计算 / 判定与必要标准依据。
-    explanation = window.gb29446_explanation.text()
+    explanation = coal_editor.gb29446_explanation.text()
     lines = explanation.split("<br>")
     assert len(lines) == 3, explanation
     assert lines[0] == "选煤工艺类型：重介，选煤工艺类型折算系数 k = 1.12"
@@ -140,17 +141,16 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     for basis in ("等级依据：第3.1条", "计算依据：第5.2条", "折算系数依据：附录A表A.1"):
         assert basis in lines[2]
     # A4：说明里的 E_d / e_d 是真下标（富文本），不是字面量 “<sub>”，也不是纯 ASCII 写法。
-    assert window.gb29446_explanation.textFormat() is Qt.TextFormat.RichText
+    assert coal_editor.gb29446_explanation.textFormat() is Qt.TextFormat.RichText
     assert "e_d" not in explanation and "E_d" not in explanation
     # 四、标准依据 卡片仍与说明同源，且不泄露本机 PDF 页码。
-    assert "PDF第" not in window.gb29446_basis.text()
-    assert "第3.1条" in window.gb29446_basis.text()
-    assert "第5.2条" in window.gb29446_basis.text()
-    assert "附录A表A.1" in window.gb29446_basis.text()
+    assert "PDF第" not in coal_editor.gb29446_basis.text()
+    assert "第3.1条" in coal_editor.gb29446_basis.text()
+    assert "第5.2条" in coal_editor.gb29446_basis.text()
+    assert "附录A表A.1" in coal_editor.gb29446_basis.text()
     # A1：「四、标准依据」里重复的「查看标准原文」已删除；页面顶部统一入口仍走官方来源登记表。
-    assert not hasattr(window, "gb29446_basis_open")
     assert VIEW_OFFICIAL_SOURCE_BUTTON_TEXT not in [
-        button.text() for button in window.gb29446_basis_section.findChildren(QPushButton)
+        button.text() for button in coal_editor.result_section.findChildren(QPushButton)
     ]
     opened: list[str] = []
     monkeypatch.setattr(
@@ -166,31 +166,31 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     assert loaded is not None
     saved_request, saved_result, _snapshot = loaded
     shared = context.application.get_report_view(saved_result.evaluation_id)
-    assert window.gb29446_result_ed.text() == f"{shared.actual.value} {shared.actual.unit}"
-    assert window.gb29446_result_grade.text() == shared.grade.value
-    assert window.gb29446_explanation.text() == _rich_text("\n".join((*shared.explanation, *shared.warnings)))
+    assert coal_editor.gb29446_result_ed.text() == f"{shared.actual.value} {shared.actual.unit}"
+    assert coal_editor.gb29446_result_grade.text() == shared.grade.value
+    assert coal_editor.gb29446_explanation.text() == _rich_text("\n".join((*shared.explanation, *shared.warnings)))
     assert saved_request.organization_name is None
     assert "enterprise_status" not in saved_request.inputs
     assert "single_coal_single_process" not in saved_request.inputs
     assert saved_request.notes == "核算周期：全年\n备注：页面回归备注"
     assert saved_result.results[0].compliance_result is None
 
-    window.gb29446_electricity.setText("1000")
+    coal_editor.gb29446_electricity.setText("1000")
     assert window.last_result_id is None
-    assert window.gb29446_result_ed.text() == "— kW·h/t"
-    assert window.gb29446_result_grade.text() == "—"
-    assert window.gb29446_result_message.text() == "数据已修改，请重新计算"
+    assert coal_editor.gb29446_result_ed.text() == "— kW·h/t"
+    assert coal_editor.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_message.text() == "数据已修改，请重新计算"
     window.calculate_evaluation()
-    assert window.gb29446_result_ed.text() == "11.20 kW·h/t"
-    assert window.gb29446_result_grade.text() == "未达3级"
-    assert "未达标" not in window.gb29446_result_grade.text()
+    assert coal_editor.gb29446_result_ed.text() == "11.20 kW·h/t"
+    assert coal_editor.gb29446_result_grade.text() == "未达3级"
+    assert "未达标" not in coal_editor.gb29446_result_grade.text()
 
-    assert not window.gb29446_scope_details.isVisible()
-    window.gb29446_scope_toggle.click()
+    assert not coal_editor.gb29446_scope_details.isVisible()
+    coal_editor.gb29446_scope_toggle.click()
     application.processEvents()
-    assert window.gb29446_scope_details.isVisible()
-    assert "统计起点：原煤输送至选煤厂；统计终点：选煤产品运输出选煤厂" in window.gb29446_scope_details.text()
-    assert "化验室" in window.gb29446_scope_details.text()
+    assert coal_editor.gb29446_scope_details.isVisible()
+    assert "统计起点：原煤输送至选煤厂；统计终点：选煤产品运输出选煤厂" in coal_editor.gb29446_scope_details.text()
+    assert "化验室" in coal_editor.gb29446_scope_details.text()
     window.close()
     context.database.dispose()
 
@@ -202,29 +202,30 @@ def test_gb29446_coal_and_process_linkage_uses_appendix_a_factors(tmp_path: Path
     window = MainWindow(context)
     window.navigation.setCurrentRow(2)
 
-    process_items = [window.gb29446_process.itemData(i) for i in range(1, window.gb29446_process.count())]
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    process_items = [coal_editor.gb29446_process.itemData(i) for i in range(1, coal_editor.gb29446_process.count())]
     assert process_items == [
         "跳汰", "跳汰、浮选联合", "重介", "重介、浮选联合", "重介、跳汰、浮选联合"
     ]
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    assert window.gb29446_factor.text() == "1.12"
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    assert coal_editor.gb29446_factor.text() == "1.12"
 
-    power_index = window.gb29446_coal_type.findText("动力煤")
-    window.gb29446_coal_type.setCurrentIndex(power_index)
-    power_processes = [window.gb29446_process.itemData(i) for i in range(1, window.gb29446_process.count())]
+    power_index = coal_editor.gb29446_coal_type.findText("动力煤")
+    coal_editor.gb29446_coal_type.setCurrentIndex(power_index)
+    power_processes = [coal_editor.gb29446_process.itemData(i) for i in range(1, coal_editor.gb29446_process.count())]
     assert power_processes == [
         "干法选煤", "跳汰", "跳汰、浮选联合", "跳汰、重介联合", "重介", "重介、浮选联合", "重介、跳汰、浮选联合"
     ]
-    assert window.gb29446_process.currentData() == "重介"
-    assert window.gb29446_factor.text() == "0.89"
+    assert coal_editor.gb29446_process.currentData() == "重介"
+    assert coal_editor.gb29446_factor.text() == "0.89"
 
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("干法选煤"))
-    coking_index = window.gb29446_coal_type.findText("炼焦煤")
-    window.gb29446_coal_type.setCurrentIndex(coking_index)
-    assert window.gb29446_process.currentData() is None
-    assert window.gb29446_factor.text() == ""
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("跳汰"))
-    assert window.gb29446_factor.text() == "1.26"
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("干法选煤"))
+    coking_index = coal_editor.gb29446_coal_type.findText("炼焦煤")
+    coal_editor.gb29446_coal_type.setCurrentIndex(coking_index)
+    assert coal_editor.gb29446_process.currentData() is None
+    assert coal_editor.gb29446_factor.text() == ""
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("跳汰"))
+    assert coal_editor.gb29446_factor.text() == "1.26"
     window.close()
     context.database.dispose()
 
@@ -236,24 +237,25 @@ def test_gb29446_clears_result_when_coal_or_process_changes(tmp_path: Path, monk
     window = MainWindow(context)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    window.gb29446_electricity.setText("560")
-    window.gb29446_raw_coal.setText("100")
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    coal_editor.gb29446_electricity.setText("560")
+    coal_editor.gb29446_raw_coal.setText("100")
     window.calculate_evaluation()
-    assert window.gb29446_result_grade.text() == "2级"
+    assert coal_editor.gb29446_result_grade.text() == "2级"
 
-    window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findText("动力煤"))
-    assert window.gb29446_result_grade.text() == "—"
-    assert window.gb29446_result_message.text() == "数据已修改，请重新计算"
+    coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText("动力煤"))
+    assert coal_editor.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_message.text() == "数据已修改，请重新计算"
     assert window.last_result_id is None
 
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("干法选煤"))
-    window.gb29446_electricity.setText("100")
-    window.gb29446_raw_coal.setText("100")
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("干法选煤"))
+    coal_editor.gb29446_electricity.setText("100")
+    coal_editor.gb29446_raw_coal.setText("100")
     window.calculate_evaluation()
-    assert window.gb29446_result_grade.text() == "1级"
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    assert window.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_grade.text() == "1级"
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    assert coal_editor.gb29446_result_grade.text() == "—"
     assert window.last_result_id is None
 
     window.close()
@@ -273,16 +275,17 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
         lambda _parent, _title, message: warnings.append(message),
     )
     window.navigation.setCurrentRow(2)
-    window.gb29446_period.setCurrentIndex(window.gb29446_period.findData("自定义"))
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    assert not window.gb29446_custom_period.isHidden()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("自定义"))
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    assert not coal_editor.gb29446_custom_period.isHidden()
     window.calculate_evaluation()
     assert warnings == ["请填写自定义统计期。"]
     assert context.application.list_recent_evaluations() == []
 
-    window.gb29446_custom_period.setText("2026年第一季度")
-    window.gb29446_electricity.setText("560")
-    window.gb29446_raw_coal.setText("100")
+    coal_editor.gb29446_custom_period.setText("2026年第一季度")
+    coal_editor.gb29446_electricity.setText("560")
+    coal_editor.gb29446_raw_coal.setText("100")
     window.calculate_evaluation()
     assert window.last_result_id is not None
     saved = context.application.get_evaluation(window.last_result_id)
@@ -300,10 +303,11 @@ def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch)
     window = MainWindow(context)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
-    window.gb29446_period.setCurrentIndex(window.gb29446_period.findData("6月"))
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    window.gb29446_electricity.setText("560")
-    window.gb29446_raw_coal.setText("100")
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("6月"))
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    coal_editor.gb29446_electricity.setText("560")
+    coal_editor.gb29446_raw_coal.setText("100")
     window.calculate_evaluation()
 
     assert window.last_result_id is not None
@@ -311,8 +315,8 @@ def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch)
     assert saved is not None
     assert saved[0].notes == "核算周期：6月"
     assert window._load_request_into_form(saved[0])
-    assert window.gb29446_period.currentData() == "6月"
-    assert window.gb29446_custom_period.isHidden()
+    assert coal_editor.gb29446_period.currentData() == "6月"
+    assert coal_editor.gb29446_custom_period.isHidden()
 
     # Existing records that stored the former all-year label remain readable.
     assert decode_period_notes("核算周期：1月～12月") == ("全年", "", "")
@@ -353,15 +357,16 @@ def test_gb29446_error_card_uses_chinese_labels_and_no_grade(
         lambda _parent, _title, message: warnings.append(message),
     )
     window.navigation.setCurrentRow(2)
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
-    window.gb29446_electricity.setText(electricity)
-    window.gb29446_raw_coal.setText(raw_coal)
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
+    coal_editor.gb29446_electricity.setText(electricity)
+    coal_editor.gb29446_raw_coal.setText(raw_coal)
     window.calculate_evaluation()
 
-    assert window.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_grade.text() == "—"
     # A4：提示卡里的 E_d 以真下标（富文本）渲染，且仍然完整说明是哪一个输入项。
-    rendered_message = window.gb29446_result_message.text()
-    assert window.gb29446_result_message.textFormat() is Qt.TextFormat.RichText
+    rendered_message = coal_editor.gb29446_result_message.text()
+    assert coal_editor.gb29446_result_message.textFormat() is Qt.TextFormat.RichText
     assert expected_message.replace("E_d", "E<sub>d</sub>") in rendered_message
     assert internal_key not in rendered_message
     assert "electricity_consumption" not in rendered_message
@@ -381,16 +386,17 @@ def test_gb29446_full_value_boundary_explanation_matches_formal_grade(tmp_path: 
     window = MainWindow(context)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("跳汰、浮选联合"))
-    window.gb29446_electricity.setText("5.0000004")
-    window.gb29446_raw_coal.setText("1")
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("跳汰、浮选联合"))
+    coal_editor.gb29446_electricity.setText("5.0000004")
+    coal_editor.gb29446_raw_coal.setText("1")
     window.calculate_evaluation()
 
-    assert window.gb29446_result_grade.text() == "2级"
+    assert coal_editor.gb29446_result_grade.text() == "2级"
     # Numeric v1：判级使用**完整计算值**。5.0000004 已超过 1 级限值（5.00），
     # 两位小数的界面显示值看起来仍是 1 级 —— 必须如实说明展示口径。
-    assert window.gb29446_result_ed.text() == "5.00 kW·h/t"
-    explanation = window.gb29446_explanation.text()
+    assert coal_editor.gb29446_result_ed.text() == "5.00 kW·h/t"
+    explanation = coal_editor.gb29446_explanation.text()
     lines = explanation.split("<br>")
     assert len(lines) == 4, explanation
     assert "5.0000004" in lines[1], explanation
@@ -425,10 +431,11 @@ def reference_window(tmp_path: Path, monkeypatch):
 
 
 def _fill_reference_form(window, *, coal="炼焦煤", process="重介", electricity="560", raw_coal="100"):
-    window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findText(coal))
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData(process))
-    window.gb29446_electricity.setText(electricity)
-    window.gb29446_raw_coal.setText(raw_coal)
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText(coal))
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData(process))
+    coal_editor.gb29446_electricity.setText(electricity)
+    coal_editor.gb29446_raw_coal.setText(raw_coal)
 
 
 def test_gb29446_scope63_is_historical_r2_with_unchanged_numeric_rules():
@@ -493,7 +500,7 @@ def test_gb29446_discovery_to_new_evaluation(reference_window):
     assert window.current_standard.rule_revision == 3
     _fill_reference_form(window)
     window.calculate_evaluation()
-    assert window.gb29446_result_grade.text() == "2级"
+    assert window.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "2级"
 
 
 @pytest.mark.parametrize("entry", ["library", "evaluation"])
@@ -600,8 +607,9 @@ def test_gb29446_source_open_verifies_test_file_hash(tmp_path: Path, monkeypatch
 def test_gb29446_reference_form_all_twelve_factors_enter_same_engine(reference_window, coal, process, factor):
     window, context, standard = reference_window
     _fill_reference_form(window, coal=coal, process=process, electricity="100", raw_coal="100")
-    assert window.gb29446_factor.isReadOnly()
-    assert window.gb29446_factor.text() == factor
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_factor.isReadOnly()
+    assert coal_editor.gb29446_factor.text() == factor
     request = window._collect_request()
     assert "process_factor" not in request.inputs
     assert request.inputs["electricity_consumption"].unit == "kW·h"
@@ -611,8 +619,8 @@ def test_gb29446_reference_form_all_twelve_factors_enter_same_engine(reference_w
     saved = context.application.get_evaluation(window.last_result_id)[1].results[0]
     assert saved.actual_value == expected.actual_value == Decimal(factor)
     assert saved.display_values["process_factor"] == Decimal(factor)
-    assert window.gb29446_result_grade.text() == GRADE_LABELS[expected.grade]
-    assert process in window.gb29446_explanation.text()
+    assert coal_editor.gb29446_result_grade.text() == GRADE_LABELS[expected.grade]
+    assert process in coal_editor.gb29446_explanation.text()
 
 
 @pytest.mark.parametrize("field", ["electricity_consumption", "raw_coal_input"])
@@ -643,13 +651,14 @@ def test_gb29446_bad_input_clears_previous_grade_without_internal_error(referenc
     monkeypatch.setattr(QMessageBox, "critical", lambda _parent, _title, message: critical.append(message))
     _fill_reference_form(window)
     window.calculate_evaluation()
-    assert window.gb29446_result_grade.text() == "2级"
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_grade.text() == "2级"
     _fill_reference_form(window, **{field: lexical})
     window.calculate_evaluation()
-    assert window.gb29446_result_grade.text() == "—"
-    assert window.gb29446_result_ed.text() == "— kW·h/t"
+    assert coal_editor.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_ed.text() == "— kW·h/t"
     assert warnings and not critical
-    message = window.gb29446_result_message.text() + " ".join(warnings)
+    message = coal_editor.gb29446_result_message.text() + " ".join(warnings)
     for internal in ["decimal.InvalidOperation", "ValidationError", "CalculationStep", "value.decimal", "numeric_behavior", "electricity_consumption", "raw_coal_input"]:
         assert internal not in message
     # §五 MUST BLOCK：坏输入（空值 / 0 / 负数 / 非数字 / 非有限值）在生成评价请求之前
@@ -681,8 +690,9 @@ def test_gb29446_attempt_failure_clears_stale_result_before_work(reference_windo
         monkeypatch.setattr(context.application, "evaluate", fail)
         window.calculate_evaluation(request)
     assert messages
-    assert window.gb29446_result_grade.text() == "—"
-    assert window.gb29446_result_ed.text() == "— kW·h/t"
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_ed.text() == "— kW·h/t"
     assert window.last_result_id is None
     assert "CalculationStep" not in " ".join(messages)
     assert [item.evaluation_id for item in context.application.list_recent_evaluations()] == [saved_id]
@@ -695,11 +705,12 @@ def test_gb29446_unselected_or_illegal_process_cannot_produce_grade(reference_wi
     window.calculate_evaluation()
     assert warnings == ["请选择选煤工艺类型。"]
     assert window.last_result_id is None
-    assert window.gb29446_result_grade.text() == "—"
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_grade.text() == "—"
     request = _request(standard, "炼焦煤", process="干法选煤")
     window.calculate_evaluation(request)
-    assert window.gb29446_result_grade.text() == "—"
-    assert "选煤工艺" in window.gb29446_result_message.text()
+    assert coal_editor.gb29446_result_grade.text() == "—"
+    assert "选煤工艺" in coal_editor.gb29446_result_message.text()
 
 
 @pytest.mark.parametrize("widget", ["gb29446_organization", "gb29446_period", "gb29446_custom_period", "gb29446_notes"])
@@ -707,14 +718,15 @@ def test_gb29446_metadata_change_invalidates_visible_result(reference_window, wi
     window, context, standard = reference_window
     _fill_reference_form(window)
     window.calculate_evaluation()
-    control = getattr(window, widget)
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    control = getattr(coal_editor, widget)
     if widget == "gb29446_period":
         control.setCurrentIndex(control.findData("6月"))
     else:
         control.setText("元数据变更")
     assert window.last_result_id is None
-    assert window.gb29446_result_grade.text() == "—"
-    assert window.gb29446_result_message.text() == "数据已修改，请重新计算"
+    assert coal_editor.gb29446_result_grade.text() == "—"
+    assert coal_editor.gb29446_result_message.text() == "数据已修改，请重新计算"
 
 
 @pytest.mark.parametrize("coal,process,electricity,expected_grade", [
@@ -741,14 +753,15 @@ def test_gb29446_typed_result_grade_and_coal_basis_ignore_internal_trace(referen
         if step.operation == "grade_comparison":
             step.expression = "numeric_behavior=not-a-display-protocol; malformed internal text"
     window.evaluation_editor(request.standard_id).show_result(window.context.application, request, result)
-    basis = window.gb29446_basis.text()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    basis = coal_editor.gb29446_basis.text()
     assert ("等级依据：第3.1条，表1" if coal == "炼焦煤" else "等级依据：第3.2条，表2") in basis
     assert ("第3.2条" if coal == "炼焦煤" else "第3.1条") not in basis
     assert "计算依据：第5.2条，式（1）" in basis
     assert "折算系数依据：附录A表A.1" in basis
     assert "第4." not in basis
-    assert window.gb29446_result_grade.text() == GRADE_LABELS[expected_grade]
-    text = window.gb29446_explanation.text()
+    assert coal_editor.gb29446_result_grade.text() == GRADE_LABELS[expected_grade]
+    text = coal_editor.gb29446_explanation.text()
     # A5：判定行给出等级与必要标准依据；数字比较已按 Owner 确认口径移出普通说明
     # （完整值语义由 test_gb29446_full_value_boundary_explanation_matches_formal_grade 覆盖）。
     lines = text.split("<br>")
@@ -766,7 +779,7 @@ def test_gb29446_finite_scientific_input_has_no_invented_business_maximum(refere
     assert parse_decimal("1e999", field_name="电力消耗量") == Decimal("1e999")
     _fill_reference_form(window, process="跳汰、浮选联合", electricity="1e999", raw_coal="1")
     window.calculate_evaluation()
-    assert window.gb29446_result_grade.text() == "未达3级"
+    assert window.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "未达3级"
     item = context.application.get_evaluation(window.last_result_id)[1].results[0]
     assert item.actual_value == Decimal("1e999")
     assert item.actual_value.is_finite()
@@ -776,11 +789,12 @@ def test_gb29446_explanation_preserves_exact_small_boundary_difference(reference
     window, context, standard = reference_window
     _fill_reference_form(window, process="跳汰、浮选联合", electricity="5.0000000000000001", raw_coal="1")
     window.calculate_evaluation()
-    assert window.gb29446_result_ed.text() == "5.00 kW·h/t"
-    assert window.gb29446_result_grade.text() == "2级"
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_ed.text() == "5.00 kW·h/t"
+    assert coal_editor.gb29446_result_grade.text() == "2级"
     # Numeric v1：完整计算值 5.0000000000000001 仍判为 2 级（不是显示值 5.00 的 1 级），
     # 计算行保留完整值，并如实说明界面显示值只作简化展示。
-    explanation = window.gb29446_explanation.text()
+    explanation = coal_editor.gb29446_explanation.text()
     lines = explanation.split("<br>")
     assert "5.0000000000000001" in lines[1], explanation
     assert next(line for line in lines if line.startswith("判定：")).startswith("判定：2级")

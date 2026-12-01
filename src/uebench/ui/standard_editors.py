@@ -16,8 +16,6 @@ class EvaluationEditor:
     calculate_label_after_save = "已生成记录"
     repeat_after_save = False
     refresh_readiness_on_input = True
-    # 旧版窗口控件名称继续供既有自动化查询。
-    legacy_widgets = {}
 
     def __init__(self):
         self.saved_id = None

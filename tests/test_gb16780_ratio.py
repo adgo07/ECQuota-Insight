@@ -114,7 +114,7 @@ def test_repeated_load_preserves_values_without_duplicating_fuels():
 
 
 def test_automatic_save_once_and_production_change_invalidates(window):
-    line = window.cement_form.lines[0]
+    line = window.evaluation_editor("gb-16780-2021").form.lines[0]
     window.calculate_evaluation()
     first_id = window.last_result_id
     assert first_id and state(window.context) == (1, 1)

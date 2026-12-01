@@ -309,7 +309,12 @@ def test_restore_still_reads_a_pre_split_full_archive(tmp_path: Path) -> None:
     assert restore_rows and json.loads(restore_rows[0].details_json)["scope"] == "full-environment"
 
 
-def test_backup_rejects_windows_path_traversal(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "member_name",
+    ["", ".", "./.", "standards/", "/outside", "C:/outside", "standards/../outside",
+     r"standards\..\outside", "standards/file\x00suffix"],
+)
+def test_backup_rejects_unsafe_zip_member(tmp_path: Path, member_name: str) -> None:
     _paths, database, audit = setup_database(tmp_path)
     service = BackupService(AppPaths.from_root(tmp_path / "appdata"), database, audit)
     malicious = tmp_path / "malicious.uebackup"
@@ -320,8 +325,10 @@ def test_backup_rejects_windows_path_traversal(tmp_path: Path) -> None:
     }
     with zipfile.ZipFile(malicious, "w") as archive:
         archive.writestr("manifest.json", json.dumps(manifest))
-        archive.writestr(r"standards\..\outside.txt", b"bad")
-    with pytest.raises(BackupValidationError, match="不安全路径|未登记文件"):
+        member = zipfile.ZipInfo()
+        member.filename = member_name  # 保留恶意原始名称，避免写入时归一化。
+        archive.writestr(member, b"")
+    with pytest.raises(BackupValidationError, match="不安全路径"):
         service.validate(malicious)
 
 

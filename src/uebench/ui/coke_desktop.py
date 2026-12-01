@@ -19,7 +19,6 @@ class CokeEditor(EvaluationEditor):
     save_notice = "最高等级可确定时自动生成一条对标记录"
     rule_unavailable = "配套焦炭规则尚未采用新计算链，请等待完整配套版本。"
     rule_adopted = staticmethod(is_adopted_snapshot)
-    legacy_widgets = {"coke_form": "form"}
 
     def __init__(self):
         super().__init__()

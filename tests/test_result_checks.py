@@ -40,11 +40,12 @@ def test_coal_extreme_input_saves_exact_value_and_normal_exceedance_has_no_notic
     application = coal_window.context.application
     _, ordinary, _ = application.get_evaluation(coal_window.last_result_id)
     assert ordinary.results[0].grade is Grade.NOT_QUALIFIED
-    assert "数据核对" not in coal_window.gb29446_explanation.text()
-    coal_window.gb29446_electricity.setText("1e999")
-    coal_window.gb29446_raw_coal.setText("1")
+    coal_editor = coal_window.evaluation_editor("gb-29446-2019")
+    assert "数据核对" not in coal_editor.gb29446_explanation.text()
+    coal_editor.gb29446_electricity.setText("1e999")
+    coal_editor.gb29446_raw_coal.setText("1")
     coal_window.calculate_button.click()
-    explanation = coal_window.gb29446_explanation.text()
+    explanation = coal_editor.gb29446_explanation.text()
     assert "数据核对" in explanation and "MW·h" in explanation and "原煤量按吨" in explanation
     _, saved, _ = application.get_evaluation(coal_window.last_result_id)
     assert saved.results[0].actual_value == Decimal("1.04e999")
@@ -53,7 +54,7 @@ def test_coal_extreme_input_saves_exact_value_and_normal_exceedance_has_no_notic
 
 
 def test_coke_checks_kgce_output_tonnes_and_recovered_heat_after_save(coke_window):
-    form = coke_window.coke_form
+    form = coke_window.evaluation_editor("gb-21342-2025").form
     quench = form.choices["quenching_method"]
     quench.setCurrentIndex(quench.findData("dry"))
     form.fields["raw_coal_energy_kgce"].setText("1e9")
@@ -70,14 +71,15 @@ def test_coke_checks_kgce_output_tonnes_and_recovered_heat_after_save(coke_windo
 
 
 def test_cement_line_notice_is_only_in_new_result(cement_window, monkeypatch):
-    line = cement_window.cement_form.lines[0]
+    cement_editor = cement_window.evaluation_editor("gb-16780-2021")
+    line = cement_editor.form.lines[0]
     line.fields["cement.preparation_electricity_kwh"].setText("1e12")
     cement_window.calculate_button.click()
     assert state(cement_window.context) == (1, 1)
-    content = cement_window.cement_results.toPlainText()
+    content = cement_editor.results.toPlainText()
     assert "数据核对" in content and "本线合格产量是否按吨" in content
     trial = CementTrialDialog(cement_window.current_standard, cement_window.context.word_report_writer, cement_window)
-    trial.form.load(cement_window.cement_form.collect(StandardSelectionMode.CURRENT))
+    trial.form.load(cement_editor.form.collect(StandardSelectionMode.CURRENT))
     opened = []
     monkeypatch.setattr(ResultDialog, "exec", lambda self: opened.append(self))
     trial.run()

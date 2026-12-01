@@ -42,18 +42,19 @@ def window(monkeypatch):
             assert not widget.eval_standard.isHidden() and widget.eval_standard.isEnabled()
             widget.eval_standard.setCurrentIndex(widget.eval_standard.findData(STANDARD_ID))
             assert widget.current_standard.id == STANDARD_ID
-            populate(widget.coke_form)
-            widget.coke_form.fields["object_name"].setText("合成焦炭对象")
-            widget.coke_form.fields["period"].setText("2026年10月")
+            form = widget.evaluation_editor(STANDARD_ID).form
+            populate(form)
+            form.fields["object_name"].setText("合成焦炭对象")
+            form.fields["period"].setText("2026年10月")
             yield widget
             widget.close()
             app.processEvents()
 
 
 def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypatch, tmp_path):
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     assert window.current_standard.id == STANDARD_ID
-    assert window.generic_form_container.isHidden() and window.cement_form.isHidden()
+    assert window.generic_form_container.isHidden() and window.evaluation_editor("gb-16780-2021").form.isHidden()
     assert not form.isHidden()
     assert window.context.application.formal_evaluation_block_message() is None
     assert SUPPORTED_EVALUATION_STANDARD_IDS == frozenset({"gb-29446-2019", STANDARD_ID, "gb-16780-2021"})
@@ -97,7 +98,7 @@ def test_mixed_gas_form_saves_full_ratio_and_reopens_original_hours(window, monk
     from docx import Document
     from uebench.application import coke_records
 
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     fuel = form.choices["heating_fuel"]
     fuel.setCurrentIndex(fuel.findData("mixed_gas"))
     with localcontext() as ambient:
@@ -137,7 +138,7 @@ def test_mixed_gas_form_saves_full_ratio_and_reopens_original_hours(window, monk
 
 @pytest.mark.parametrize("condition", ["partial", "not_applicable"])
 def test_partial_and_not_applicable_keep_preview_without_record(window, condition):
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     if condition == "partial":
         form.fields["dry_volatile_pct"].clear()
     else:
@@ -153,17 +154,18 @@ def test_partial_and_not_applicable_keep_preview_without_record(window, conditio
 
 @pytest.mark.parametrize("key,label", [("period","统计期"), ("object_name","对象名称")])
 def test_required_product_metadata_errors_are_inline(window, key, label):
-    window.coke_form.fields[key].setText("   ")
+    form = window.evaluation_editor(STANDARD_ID).form
+    form.fields[key].setText("   ")
     before = window.context.evaluations.count()
     window.calculate_button.click()
-    assert label in window.coke_form.notice.text()
+    assert label in form.notice.text()
     assert window.last_result_id is None and window.context.evaluations.count() == before
     assert window.calculate_button.isEnabled()
 
 
 @pytest.mark.parametrize("snapshot_state", ["matching", "stale", "unreadable"])
 def test_flow_mode_real_main_application_ignores_hidden_totals_and_syncs_oven(window, monkeypatch, snapshot_state):
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     oven = form.choices["oven_type"]
     oven.setCurrentIndex(oven.findData("stamp_charging"))
     assert window.eval_product.currentData() == "stamp-charging-coke-oven"
@@ -205,7 +207,7 @@ def test_flow_mode_real_main_application_ignores_hidden_totals_and_syncs_oven(wi
 def test_mixed_measured_flows_save_and_export_with_optional_source(window, tmp_path):
     from docx import Document
 
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))
     flows = form.flows_form
     for row, (kind, method, unit, quantity, column, value) in enumerate((
@@ -305,7 +307,7 @@ def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, mo
     window.calculate_button.click()
     assert context.evaluations.count() == before and window.last_result_id is None
     assert context.audit.list_recent() == audit_before
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     assert "保存失败，未生成记录，可重试" in form.notice.text()
     assert "技术细节" not in form.notice.text() and "已生成一条" not in form.notice.text()
     assert "实际能耗" in form.output.toPlainText() and "111" in form.output.toPlainText()
@@ -326,7 +328,7 @@ def test_application_save_error_retains_cause_and_single_computed_preview(window
     from uebench.application.coke_records import CokeRecordSaveError
     from uebench.application import coke_records
     context = window.context
-    request = window.coke_form.collect_request(window._selection_mode())
+    request = window.evaluation_editor(STANDARD_ID).collect_request(window._selection_mode())
     failure = RuntimeError("合成保存异常")
     computed = []
     original = coke_records.assess_coke
@@ -373,7 +375,7 @@ def test_real_readiness_without_reconciliation_blocks_even_development_scope(mon
 
 
 def test_formal_service_requires_coke_payload(window):
-    request = window.coke_form.collect_request(window._selection_mode())
+    request = window.evaluation_editor(STANDARD_ID).collect_request(window._selection_mode())
     request.coke_payload = None
     before = window.context.evaluations.count()
     with pytest.raises(ValueError, match="焦炭输入载荷版本"):
@@ -392,7 +394,7 @@ def test_formal_badge_official_source_and_inferred_heat_unit(window):
     assert window.eval_standard_open.isEnabled()
     assert window.eval_standard_open.toolTip() == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
     assert window.eval_official_status.text() == "国家标准全文公开系统"
-    form = window.coke_form
+    form = window.evaluation_editor(STANDARD_ID).form
     form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))
     form.flows_form.add()
     table = form.flows_form.table

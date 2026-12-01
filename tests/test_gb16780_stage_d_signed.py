@@ -89,7 +89,8 @@ def test_signed_cement_uses_same_r3_for_multiline_trial_formal_and_history(qt_ap
             window.standard_table.selectRow(row)
             assert not window.industry_button.isHidden() and window.standard_evaluate_button.isEnabled()
             assert window.open_evaluation_for_standard(CEMENT_ID)
-            window.cement_form.load(request)
+            cement_editor = window.evaluation_editor(CEMENT_ID)
+            cement_editor.form.load(request)
             _click(window.calculate_button)
             record_id = window.last_result_id
             assert record_id and context.application.count_evaluations() == 1
@@ -120,7 +121,7 @@ def test_signed_cement_uses_same_r3_for_multiline_trial_formal_and_history(qt_ap
             notices = []
             monkeypatch.setattr(QMessageBox, "information", lambda _w, title, detail: notices.append((title, detail)))
             monkeypatch.setattr(QMessageBox, "critical", lambda _w, _title, detail: pytest.fail(detail))
-            _click(window.cement_export_word)
+            _click(cement_editor.export_word)
             assert notices == [("导出完成", str(first_report))]
             report = _report_text(first_report)
             assert all(fragment in report for fragment in ("93.32515", "100.9588", "100.9588001", "未达3级"))

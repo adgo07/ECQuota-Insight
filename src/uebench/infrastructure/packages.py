@@ -25,6 +25,7 @@ from sqlalchemy import desc, select
 from uebench import RULE_ENGINE_VERSION, __version__
 from uebench.domain.models import PackageHistoryEntry, PublicationStatus, StandardDefinition
 
+from .archive_names import is_safe_archive_file_name, is_safe_archive_path
 from .backup import BackupService
 from .backup_paths import PRE_PACKAGE_PREFIX, reserve_unique_backup_path
 from .database import DatabaseManager, PackageRow, StandardRow
@@ -125,16 +126,7 @@ class PackageFile(BaseModel):
 
     @model_validator(mode="after")
     def validate_path_kind(self) -> "PackageFile":
-        pure = PurePosixPath(self.path)
-        if (
-            not self.path
-            or self.path.endswith("/")
-            or pure.is_absolute()
-            or "\\" in self.path
-            or ":" in self.path
-            or ".." in pure.parts
-            or pure.name in {"", ".", ".."}
-        ):
+        if not is_safe_archive_file_name(self.path) or ":" in self.path:
             raise ValueError("标准包文件路径不安全或为空")
         if self.kind == "definition" and not (
             self.path.startswith("definitions/") and self.path.endswith(".json")
@@ -245,17 +237,6 @@ def _sha256_path(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _safe_name(name: str) -> bool:
-    pure = PurePosixPath(name)
-    return (
-        bool(name)
-        and not pure.is_absolute()
-        and ".." not in pure.parts
-        and "\\" not in name
-        and ":" not in pure.parts[0]
-    )
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -479,7 +460,7 @@ class StandardPackageBuilder:
             if _sha256_bytes(source_data) != definition.source_sha256.lower():
                 raise StandardPackageError(f"标准原文哈希与定义不一致：{definition.source_file}")
             source_path = f"sources/{definition.source_file}"
-            if not _safe_name(definition.source_file):
+            if not is_safe_archive_file_name(definition.source_file):
                 raise StandardPackageError(f"标准原文文件名不安全：{definition.source_file}")
             existing_source = entries.get(source_path)
             if existing_source is not None and existing_source != source_data:
@@ -618,8 +599,8 @@ class StandardPackageService:
             return PackageValidationReport(valid=False, errors=errors)
         try:
             with zipfile.ZipFile(path, "r") as archive:
-                names = archive.namelist()
-                if any(not _safe_name(name) for name in names):
+                names = [member.orig_filename for member in archive.infolist()]
+                if any(not is_safe_archive_file_name(name) for name in names):
                     raise StandardPackageError("标准包包含不安全路径")
                 duplicate_names = sorted(name for name, count in Counter(names).items() if count > 1)
                 if duplicate_names:
@@ -631,7 +612,7 @@ class StandardPackageService:
                 except InvalidSignature as exc:
                     raise StandardPackageError("标准包签名无效") from exc
                 manifest = PackageManifest.model_validate_json(manifest_bytes)
-                if not _safe_name(manifest.package_id):
+                if not is_safe_archive_path(manifest.package_id):
                     errors.append("标准包 package_id 包含不安全路径字符")
                 if Version(manifest.minimum_app_version) > Version(__version__):
                     errors.append(

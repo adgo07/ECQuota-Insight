@@ -83,7 +83,7 @@ def main():
     window.setWindowTitle("水泥源码隔离验收（签名包未完成，非正式支持）")
     index = window.eval_standard.findData("gb-16780-2021")
     window.eval_standard.setCurrentIndex(index)
-    window.cement_form.load(sample(args.scenario))
+    window.evaluation_editor("gb-16780-2021").form.load(sample(args.scenario))
     banner = QLabel("隔离验收夹具：仅测试尚未开放的源码路径；当前默认正式范围仍仅选煤，水泥配套签名包及候选待验。")
     banner.setWordWrap(True)
     banner.setStyleSheet("color:#956420; font-weight:bold;")

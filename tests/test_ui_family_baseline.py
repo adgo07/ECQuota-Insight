@@ -69,7 +69,8 @@ def test_settings_keeps_entry_context(window):
 def test_empty_list_actions_clear_only_filters_and_preserve_unsaved_inputs(window, monkeypatch):
     window.start_formal_evaluation()
     precise = "12345.12345678901234567890123456789"
-    window.gb29446_electricity.setText(precise)
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_electricity.setText(precise)
     window.navigate("standards")
     window.standard_search.setText("不会匹配的标准")
     assert window.standard_count_label.text() == "没有匹配的标准"
@@ -86,7 +87,7 @@ def test_empty_list_actions_clear_only_filters_and_preserve_unsaved_inputs(windo
     assert window.record_empty_action.text() == "清除筛选"
     window.record_empty_action.click()
     assert window.record_search.text() == ""
-    assert window.gb29446_electricity.text() == precise
+    assert coal_editor.gb29446_electricity.text() == precise
     query = window.context.application.query_evaluations
     monkeypatch.setattr(window.context.application, "query_evaluations", lambda **kw: (_ for _ in ()).throw(RuntimeError("read failed")))
     window.refresh_records()
@@ -104,22 +105,36 @@ def test_first_calculation_consequence_and_single_result_placeholder(window):
     window.start_formal_evaluation()
     assert not window.calculation_save_notice.isHidden()
     assert "自动生成一条对标记录" in window.calculation_save_notice.text()
-    assert window.gb29446_result_message.text() == "填写数据后计算"
-    assert window.gb29446_explanation.text() == window.gb29446_basis.text() == ""
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_message.text() == "填写数据后计算"
+    assert coal_editor.gb29446_explanation.text() == coal_editor.gb29446_basis.text() == ""
     fill_and_calculate(window)
     assert window.calculation_save_notice.isHidden()
     assert window.calculate_button.text() == "重新计算并生成新记录"
-    assert window.gb29446_view_record.property("role") == "primary"
-    assert window.gb29446_explanation.text() and window.gb29446_basis.text()
-    window.gb29446_electricity.setText("9")
-    assert window.gb29446_result_message.text() == "数据已修改，请重新计算"
-    assert window.gb29446_explanation.text() == window.gb29446_basis.text() == ""
+    assert coal_editor.view_record.property("role") == "primary"
+    assert coal_editor.gb29446_explanation.text() and coal_editor.gb29446_basis.text()
+    coal_editor.gb29446_electricity.setText("9")
+    assert coal_editor.gb29446_result_message.text() == "数据已修改，请重新计算"
+    assert coal_editor.gb29446_explanation.text() == coal_editor.gb29446_basis.text() == ""
 
 
 def test_empty_record_new_action_respects_readiness_but_filter_clear_stays_available(window, monkeypatch):
     window.navigate("records")
+    assert window.record_empty_action.isEnabled()
+    window.record_empty_action.click()
+    assert window.pages.currentWidget() is window.page_widgets["evaluation"]
+    window.navigate("home")
     monkeypatch.setattr(window.context.application, "formal_evaluation_block_message", lambda: "当前安装文件不完整")
     window.refresh_formal_evaluation_readiness()
+    window.refresh_home()
+    assert not window.home_compatibility_notice.isHidden()
+    assert "当前安装文件不完整" in window.home_compatibility_notice.text()
+    assert not window.home_start_evaluation.isEnabled()
+    assert not window.home_empty_start.isEnabled()
+    window.home_start_evaluation.click()
+    window.home_empty_start.click()
+    assert window.pages.currentWidget() is window.page_widgets["home"]
+    window.navigate("records")
     assert not window.record_empty_action.isEnabled()
     window.record_search.setText("无匹配")
     window._record_filters_changed()
@@ -140,11 +155,25 @@ def test_home_copy_and_content_limit_follow_current_guideline(window, monkeypatc
         assert all(label.isHidden() for label in descriptions)
     assert not window.home_empty_start.isHidden()
     assert window.home_all_records.isHidden()
-    monkeypatch.setattr(window.context.application, "list_recent_evaluations", lambda *_: (_ for _ in ()).throw(RuntimeError("read failed")))
+    app = window.context.application
+    recent = app.list_recent_evaluations
+
+    def unrelated_read(*args, **kwargs):
+        raise AssertionError("刷新首页只需读取最近记录")
+
+    for method in ("list_current_standards", "list_all_standards", "list_library_standards",
+                   "count_evaluations", "standard_library_version"):
+        monkeypatch.setattr(app, method, unrelated_read)
+    monkeypatch.setattr(app, "list_recent_evaluations", lambda *_: (_ for _ in ()).throw(RuntimeError("read failed")))
     window.refresh_home()
     assert window.home_recent_notice.text() == "最近对标读取失败"
     assert not window.home_retry.isHidden()
     assert window.home_empty_start.isHidden() and window.home_all_records.isHidden()
+    monkeypatch.setattr(app, "list_recent_evaluations", recent)
+    window.home_retry.click()
+    assert window.home_recent_notice.text() == "暂无对标记录"
+    assert window.home_retry.isHidden()
+    assert not window.home_empty_start.isHidden()
 
 
 def test_standard_requirement_table_does_not_clip_last_row(window):
@@ -181,19 +210,20 @@ def test_controls_keep_40_dip_and_focus_does_not_change_size(window):
     window.start_formal_evaluation()
     app = QApplication.instance()
     app.processEvents()
-    for widget in (window.gb29446_electricity, window.gb29446_raw_coal, window.gb29446_process, window.calculate_button):
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    for widget in (coal_editor.gb29446_electricity, coal_editor.gb29446_raw_coal, coal_editor.gb29446_process, window.calculate_button):
         assert widget.height() == 40
         before = widget.size()
         widget.setFocus()
         app.processEvents()
         assert widget.size() == before
     text = "123456789.12345678901234567890123456789"
-    window.gb29446_electricity.setText(text)
-    window.gb29446_raw_coal.setFocus()
-    assert window.gb29446_electricity.text() == text
-    window.gb29446_electricity.clear()
-    assert window.gb29446_electricity.text() == ""
-    combo = window.gb29446_period
+    coal_editor.gb29446_electricity.setText(text)
+    coal_editor.gb29446_raw_coal.setFocus()
+    assert coal_editor.gb29446_electricity.text() == text
+    coal_editor.gb29446_electricity.clear()
+    assert coal_editor.gb29446_electricity.text() == ""
+    combo = coal_editor.gb29446_period
     combo.setFocus()
     previous = combo.currentIndex()
     QTest.keyClick(combo, Qt.Key.Key_Down)
