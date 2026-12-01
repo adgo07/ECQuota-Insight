@@ -69,7 +69,7 @@ def _exposed_note_inputs(window: MainWindow) -> list[str]:
     """
 
     found: list[str] = []
-    for form in (window.generic_form_container, window.gb29446_form_container):
+    for form in (window.generic_form_container, window.evaluation_editor("gb-29446-2019").form):
         layout = form.layout()
         for row in range(layout.rowCount()):
             label_item = layout.itemAt(row, QFormLayout.ItemRole.LabelRole)
@@ -108,7 +108,12 @@ def test_main_window_starts_with_empty_database(tmp_path: Path) -> None:
     context = create_context(tmp_path / "appdata")
     window = MainWindow(context)
     assert window.navigation.count() == 6
-    assert window.home_standard_count.text() == "0/0"
+    assert window.home_recent_notice.text() == "暂无对标记录"
+    assert not window.home_start_evaluation.isEnabled()
+    assert not window.home_empty_start.isEnabled()
+    assert "没有已纳入正式评价范围的标准" in window.home_compatibility_notice.text()
+    window.navigate("records")
+    assert not window.record_empty_action.isEnabled()
     window.close()
     context.database.dispose()
 
@@ -119,7 +124,6 @@ def test_main_window_lists_published_standard(tmp_path: Path) -> None:
     context.standards.install(make_standard())
     window = MainWindow(context)
     window.refresh_all()
-    assert window.home_standard_count.text() == "1/1"
     assert window.standard_table.rowCount() == 1
     # 库里“有”这个标准 ≠ 软件“正式支持评价”这个标准（RS05 §三）：标准库照旧列出它，
     # 但「新建评价」下拉框一个都不提供，可评价性由独立的支持状态列承载。
@@ -305,7 +309,6 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     assert [window.navigation.item(i).text() for i in range(window.navigation.count())] == [
         "首页", "标准库", "新建对标", "表格导入 · 暂未开放", "对标记录", "折标系数库 · 暂未开放"
     ]
-    assert window.home_standard_library_version.text() == "2026.10-published.4"
     window.navigate("settings")
     page = window.settings_page
     assert page.standard_library_version_value.text() == "2026.10-published.4"
@@ -381,7 +384,7 @@ def test_evaluation_hides_date_and_project_and_uses_mode_buttons(tmp_path: Path,
     assert window.eval_support_label.text() == "正式支持"
     # 「四、标准依据」里不再有重复的「查看标准原文」；页面顶部统一入口保留。
     assert VIEW_OFFICIAL_SOURCE_BUTTON_TEXT not in [
-        button.text() for button in window.gb29446_basis_section.findChildren(QPushButton)
+        button.text() for button in window.evaluation_editor("gb-29446-2019").result_section.findChildren(QPushButton)
     ]
     assert window.eval_standard_open.text() == VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
     window.detail_mode_button.click()

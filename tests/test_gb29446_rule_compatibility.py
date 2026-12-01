@@ -174,7 +174,8 @@ def test_incompatible_definition_shows_chinese_message_and_refuses_evaluation(
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     try:
         # 1) explicit Chinese message: 不完整/不兼容 + 安装完整的新版本
-        message = window.gb29446_incompatibility_message
+        coal_editor = window.evaluation_editor("gb-29446-2019")
+        message = coal_editor.gb29446_incompatibility_message
         assert message.isVisible(), "不兼容规则必须显示中文提示"
         text = message.text()
         assert "不完整" in text or "不兼容" in text
@@ -182,23 +183,23 @@ def test_incompatible_definition_shows_chinese_message_and_refuses_evaluation(
         assert text == GB29446_RULE_INCOMPATIBLE_MESSAGE
 
         # 2) no selector that looks usable while being empty/meaningless
-        assert not window.gb29446_coal_type.isVisible()
-        assert not window.gb29446_process.isVisible()
-        assert window.gb29446_coal_type.count() == 0
-        assert window.gb29446_process.count() <= 1  # 至多一个“请选择”占位项
+        assert not coal_editor.gb29446_coal_type.isVisible()
+        assert not coal_editor.gb29446_process.isVisible()
+        assert coal_editor.gb29446_coal_type.count() == 0
+        assert coal_editor.gb29446_process.count() <= 1  # 至多一个“请选择”占位项
 
         # 4) never use product.name as if it were a 煤种
         for product in incompatible.products:
-            assert window.gb29446_coal_type.findText(product.name) < 0
+            assert coal_editor.gb29446_coal_type.findText(product.name) < 0
 
         # 3) the evaluate action is refused and no formal record is produced
         assert window.calculate_button.isEnabled() is False
-        window.gb29446_electricity.setText("350")
-        window.gb29446_raw_coal.setText("63")
+        coal_editor.gb29446_electricity.setText("350")
+        coal_editor.gb29446_raw_coal.setText("63")
         window.calculate_evaluation()
         assert window.last_result_id is None
         assert context.application.list_recent_evaluations() == []
-        assert GB29446_RULE_INCOMPATIBLE_MESSAGE in window.gb29446_result_message.text()
+        assert GB29446_RULE_INCOMPATIBLE_MESSAGE in coal_editor.gb29446_result_message.text()
         assert any(GB29446_RULE_INCOMPATIBLE_MESSAGE in item for item in warnings), (
             "必须给出明确原因，而不是笼统错误"
         )
@@ -231,25 +232,26 @@ def test_normal_r2_path_still_evaluates_coking_coal_by_jig(tmp_path: Path, monke
     monkeypatch.setattr(QMessageBox, "critical", lambda *args, **kwargs: None)
     try:
         assert window.calculate_button.isEnabled() is True
-        assert not window.gb29446_incompatibility_message.isVisible()
-        assert [window.gb29446_coal_type.itemText(i) for i in range(window.gb29446_coal_type.count())] == [
+        coal_editor = window.evaluation_editor("gb-29446-2019")
+        assert not coal_editor.gb29446_incompatibility_message.isVisible()
+        assert [coal_editor.gb29446_coal_type.itemText(i) for i in range(coal_editor.gb29446_coal_type.count())] == [
             "炼焦煤",
             "动力煤",
         ]
 
         # 炼焦煤 / 跳汰 → k = 1.26；E_d=350, m=63 → e_d = 350 × 1.26 / 63 = 7.0 → 2级
-        window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findText("炼焦煤"))
-        assert window.gb29446_coal_type.currentData() == COKING_COAL_PRODUCT_ID
-        window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("跳汰"))
-        assert window.gb29446_factor.text() == "1.26"
-        window.gb29446_electricity.setText("350")
-        window.gb29446_raw_coal.setText("63")
+        coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText("炼焦煤"))
+        assert coal_editor.gb29446_coal_type.currentData() == COKING_COAL_PRODUCT_ID
+        coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("跳汰"))
+        assert coal_editor.gb29446_factor.text() == "1.26"
+        coal_editor.gb29446_electricity.setText("350")
+        coal_editor.gb29446_raw_coal.setText("63")
 
         window.calculate_evaluation()
 
         assert window.last_result_id is not None
-        assert window.gb29446_result_ed.text() == "7.00 kW·h/t"
-        assert window.gb29446_result_grade.text() == "2级"
+        assert coal_editor.gb29446_result_ed.text() == "7.00 kW·h/t"
+        assert coal_editor.gb29446_result_grade.text() == "2级"
         assert not any(GB29446_RULE_INCOMPATIBLE_MESSAGE in item for item in warnings)
         records = context.application.list_recent_evaluations()
         assert len(records) == 1

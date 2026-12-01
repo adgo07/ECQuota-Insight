@@ -8,7 +8,7 @@ name: Pull Request Gate
 #
 # 收敛之后：
 #   * 专项 Gate 继续在各自 workflow 里真实执行——Frozen Numeric v1 Conformance、
-#     N01-A vectors / Excel/openpyxl 探针、release Source Gate；
+#     N01-A vectors / Excel/openpyxl 探针；发布源码检查随全量套件执行；
 #   * literal full suite 只有本 workflow 的这一个 job，严格执行一次：
 #     不用 continue-on-error，也不在失败后再无条件重跑；
 #   * 同一 PR 新 Head 推送后，旧 Head 的运行由 concurrency 自动取消；
@@ -49,14 +49,6 @@ jobs:
       - name: Compile and static import check
         shell: pwsh
         run: python -m compileall -q src tests tools
-
-      - name: Execute release source gate
-        shell: pwsh
-        run: |
-          # 版本一致性 / 源码卫生 / Candidate 身份 / 构建溯源：这些是源码树层面就能
-          # 判定的事实，先跑一遍以便失败时给出更直接的信号（它们在下面的全量套件里
-          # 也会被收集执行，这里不是替代，只是前置）。
-          python -m pytest tests/test_release_version_consistency.py tests/test_release_source.py tests/test_candidate_identity.py tests/test_build_info_provenance.py -q -ra -p no:cacheprovider
 
       - name: Execute the single strict literal full suite
         shell: pwsh

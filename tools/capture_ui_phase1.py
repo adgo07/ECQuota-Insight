@@ -74,13 +74,14 @@ def main() -> None:
             shot("detail-" + name + "-1440")
         window.start_formal_evaluation()
         shot("form-1440")
-        window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findText("炼焦煤"))
-        window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介、浮选联合"))
-        window.gb29446_electricity.setText("8000000")
-        window.gb29446_raw_coal.setText("1000000")
+        coal_editor = window.evaluation_editor("gb-29446-2019")
+        coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText("炼焦煤"))
+        coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介、浮选联合"))
+        coal_editor.gb29446_electricity.setText("8000000")
+        coal_editor.gb29446_raw_coal.setText("1000000")
         window.calculate_button.click()
         assert window.last_result_id and context.application.count_evaluations() == 1
-        assert window.gb29446_result_grade.text() == "2级"
+        assert coal_editor.gb29446_result_grade.text() == "2级"
         settle()
         window.evaluation_scroll.verticalScrollBar().setValue(window.evaluation_scroll.verticalScrollBar().maximum())
         shot("result-1440")

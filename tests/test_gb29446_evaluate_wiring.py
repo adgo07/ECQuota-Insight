@@ -97,22 +97,23 @@ def window(qt_app: QApplication, tmp_path: Path):
 
 
 def _fill_power_coal(win: MainWindow, process: str = "干法选煤") -> None:
-    coal = win.gb29446_coal_type
+    coal_editor = win.evaluation_editor("gb-29446-2019")
+    coal = coal_editor.gb29446_coal_type
     for index in range(coal.count()):
         if coal.itemData(index) == POWER_COAL_PRODUCT_ID:
             coal.setCurrentIndex(index)
             break
     else:  # pragma: no cover - data problem
         pytest.fail("煤种下拉框缺少动力煤")
-    combo = win.gb29446_process
+    combo = coal_editor.gb29446_process
     for index in range(combo.count()):
         if str(combo.itemData(index)) == process:
             combo.setCurrentIndex(index)
             break
     else:  # pragma: no cover - data problem
         pytest.fail(f"选煤工艺下拉框缺少 {process}")
-    win.gb29446_electricity.setText("1000")
-    win.gb29446_raw_coal.setText("200")
+    coal_editor.gb29446_electricity.setText("1000")
+    coal_editor.gb29446_raw_coal.setText("200")
 
 
 def test_setup_has_both_revisions_installed(window) -> None:
@@ -136,8 +137,9 @@ def test_clicked_signal_does_not_pass_its_bool_into_the_request(window) -> None:
     # click() emits clicked(False) into the connected slot — what a user does.
     monkeypatch_target.click()
 
-    assert "未预期错误" not in window.gb29446_result_message.text()
-    explanation = window.gb29446_explanation.text()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert "未预期错误" not in coal_editor.gb29446_result_message.text()
+    explanation = coal_editor.gb29446_explanation.text()
     assert explanation.strip(), "点击后应显示本次代入计算与阈值说明"
     assert "e_d" in explanation or "折算" in explanation
 
@@ -163,7 +165,7 @@ def test_power_coal_with_dry_cleaning_is_accepted(window) -> None:
     """动力煤 + 干法选煤 is a valid combination (干法选煤 is in 动力煤's choices)."""
     _fill_power_coal(window, process="干法选煤")
     window.calculate_evaluation()
-    explanation = window.gb29446_explanation.text()
+    explanation = window.evaluation_editor("gb-29446-2019").gb29446_explanation.text()
     assert "不在允许选项中" not in explanation
     # k = 1.04 and e_d = 1000 * 1.04 / 200 = 5.2 -> beyond level 3 for 动力煤
     assert "5.2" in explanation, explanation
@@ -174,7 +176,7 @@ def test_bool_first_argument_is_treated_as_no_request(window) -> None:
     _fill_power_coal(window)
     window.calculate_evaluation(False)  # what clicked(bool) can hand over
     window.calculate_evaluation(True)
-    assert "未预期错误" not in window.gb29446_result_message.text()
+    assert "未预期错误" not in window.evaluation_editor("gb-29446-2019").gb29446_result_message.text()
 
 
 def test_unexpected_error_is_reported_not_swallowed(window, monkeypatch) -> None:

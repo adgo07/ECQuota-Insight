@@ -494,6 +494,26 @@ def test_package_file_rejects_unsafe_archive_paths() -> None:
         PackageFile(path="sources/../source.pdf", sha256="0" * 64, size=1, kind="source")
 
 
+@pytest.mark.parametrize(
+    "member_name",
+    ["", ".", "./.", "definitions/", "/outside", "C:/outside", "definitions/../outside",
+     r"definitions\..\outside", "definitions/file\x00suffix"],
+)
+def test_package_preview_rejects_unsafe_zip_member(tmp_path: Path, member_name: str) -> None:
+    private_key = Ed25519PrivateKey.generate()
+    _, _, _, service = make_service(tmp_path, private_key)
+    package = tmp_path / "unsafe.uebench"
+    with zipfile.ZipFile(package, "w") as archive:
+        member = zipfile.ZipInfo()
+        member.filename = member_name  # 保留恶意原始名称，避免写入时归一化。
+        archive.writestr(member, b"")
+
+    report = service.preview(package)
+
+    assert not report.valid
+    assert report.errors == ["标准包包含不安全路径"]
+
+
 def test_builder_rejects_unsafe_source_filename(tmp_path: Path) -> None:
     private_key = Ed25519PrivateKey.generate()
     definition = make_standard()

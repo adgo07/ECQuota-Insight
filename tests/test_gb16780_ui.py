@@ -17,7 +17,7 @@ def window(cement_context, monkeypatch):
     for name in ("information", "warning", "critical"):
         monkeypatch.setattr(QMessageBox, name, lambda *args: None)
     widget = MainWindow(cement_context)
-    widget.cement_form.load(request())
+    widget.evaluation_editor("gb-16780-2021").form.load(request())
     yield widget
     widget.close()
     app.processEvents()
@@ -26,15 +26,15 @@ def window(cement_context, monkeypatch):
 def test_cement_detail_page_reuses_shell_and_hides_direct_ui(window):
     assert window.current_standard.id == "gb-16780-2021"
     assert window.input_controls_container.isHidden()
-    assert not window.cement_form.isHidden()
-    assert window.gb29446_form_container.isHidden()
+    assert not window.evaluation_editor("gb-16780-2021").form.isHidden()
+    assert window.evaluation_editor("gb-29446-2019").form.isHidden()
     assert window._collect_request().input_mode.value == "DETAIL"
     assert window.eval_standard_open.isEnabled()
     assert window.eval_official_status.text() == "国家标准全文公开系统"
 
 
 def test_four_deductions_blank_placeholder_and_decimal_text_are_preserved(window):
-    line = window.cement_form.lines[0]
+    line = window.evaluation_editor("gb-16780-2021").form.lines[0]
     for key in DEDUCTIONS:
         line.fields[key].clear()
         assert line.fields[key].placeholderText() == "若已扣除，则不填"
@@ -49,36 +49,39 @@ def test_saved_once_double_signal_no_second_save_and_edit_invalidates(window):
     window.calculate_evaluation()
     rid = window.last_result_id
     assert rid and state(window.context) == (1, 1)
-    assert window.cement_view_record.isEnabled() and window.cement_export_word.isEnabled()
+    cement_editor = window.evaluation_editor("gb-16780-2021")
+    assert cement_editor.view_record.isEnabled() and cement_editor.export_word.isEnabled()
     assert not window.calculate_button.isEnabled()
     window.calculate_evaluation()
     assert window.last_result_id == rid and state(window.context) == (1, 1)
-    window.cement_form.lines[0].fields["cement.production_t"].setText("2001")
+    cement_editor.form.lines[0].fields["cement.production_t"].setText("2001")
     assert window.last_result_id is None
     assert window.calculate_button.isEnabled()
-    assert not window.cement_export_word.isEnabled()
-    assert "数据已修改" in window.cement_notice.text()
+    assert not cement_editor.export_word.isEnabled()
+    assert "数据已修改" in cement_editor.notice.text()
 
 
 def test_partial_preview_keeps_complete_indicators_and_no_record(window):
-    window.cement_form.lines[0].fuels.table.item(0, 1).setText("")
+    cement_editor = window.evaluation_editor("gb-16780-2021")
+    cement_editor.form.lines[0].fuels.table.item(0, 1).setText("")
     window.calculate_evaluation()
     assert state(window.context) == (0, 0) and window.last_result_id is None
-    assert "部分预览" in window.cement_notice.text()
-    text = window.cement_results.toPlainText()
+    assert "部分预览" in cement_editor.notice.text()
+    text = cement_editor.results.toPlainText()
     assert "57.00" in text and "34.00" in text
-    assert not window.cement_view_record.isEnabled() and not window.cement_export_word.isEnabled()
+    assert not cement_editor.view_record.isEnabled() and not cement_editor.export_word.isEnabled()
 
 
 def test_mode_switch_does_not_submit_hidden_kiln_data(window):
-    line = window.cement_form.lines[0]
+    cement_editor = window.evaluation_editor("gb-16780-2021")
+    line = cement_editor.form.lines[0]
     line.mode.setCurrentIndex(line.mode.findData("purchased_clinker_grinding"))
     collected = window._collect_request().cement_lines[0]
     assert set(collected.inputs) == {"cement.production_t", "cement.preparation_electricity_kwh"}
     assert not collected.fuels
     window.calculate_evaluation()
     assert state(window.context) == (1, 1)
-    assert window.cement_results.toPlainText().count("不适用") == 4
+    assert cement_editor.results.toPlainText().count("不适用") == 4
 
 
 def test_readonly_saved_record_two_tabs_and_no_engine(window, monkeypatch):
@@ -103,7 +106,7 @@ def test_readonly_saved_record_two_tabs_and_no_engine(window, monkeypatch):
 
 
 def test_shared_form_collects_selected_participants_and_raw_fuel(window):
-    form = window.cement_form
+    form = window.evaluation_editor("gb-16780-2021").form
     second = form.lines[0].collect().model_copy(deep=True, update={"line_id": "second", "line_name": "第二线"})
     form.add_line(second)
     form.add_shared()
@@ -124,9 +127,10 @@ def test_shared_form_collects_selected_participants_and_raw_fuel(window):
 
 def test_add_remove_lines_and_rename_invalidate_result_and_shared_labels(window):
     window.calculate_evaluation()
-    form = window.cement_form
+    cement_editor = window.evaluation_editor("gb-16780-2021")
+    form = cement_editor.form
     second = form.add_line()
-    assert window.last_result_id is None and not window.cement_export_word.isEnabled()
+    assert window.last_result_id is None and not cement_editor.export_word.isEnabled()
     form.add_shared()
     second.name.setText("很长的第二生产线中文名称")
     labels = [form.shared[0].participants.item(i).text() for i in range(form.shared[0].participants.count())]

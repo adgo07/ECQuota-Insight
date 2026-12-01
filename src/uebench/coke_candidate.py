@@ -44,12 +44,12 @@ def isolated_coke_context(root):
     from .application.evaluation_support import development_evaluation_scope
     from .application.coke_records import candidate_snapshot, is_adopted_snapshot
     from .bootstrap import create_context
+    from .bundled_resources import locate_public_key
     from .main import reconcile_standard_package
     from .infrastructure.logging import close_logging
     root = prepare_isolated_root(root)
-    key = Path(__file__).resolve().parent/"resources/update_public_key.pem"
     with development_evaluation_scope({STANDARD_ID}):
-        context = create_context(root, public_key_path=key, enforce_standard_library_readiness=True)
+        context = create_context(root, public_key_path=locate_public_key(), enforce_standard_library_readiness=True)
         try:
             reconcile_standard_package(context)
             context.package_reconciliation.require_formal_evaluation_ready()

@@ -169,6 +169,17 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from uebench import RULE_ENGINE_VERSION, __version__
+from uebench.bundled_resources import (
+    PACKAGE_FILENAME_GLOB as PACKAGE_FILENAME_GLOB,
+    PACKAGED_RESOURCE_DIRECTORY as PACKAGED_RESOURCE_DIRECTORY,
+    PREFERRED_PACKAGE_FILENAME as PREFERRED_PACKAGE_FILENAME,
+    PUBLIC_KEY_FILENAME as PUBLIC_KEY_FILENAME,
+    RELEASE_PACKAGE_DIRECTORY as RELEASE_PACKAGE_DIRECTORY,
+    locate_public_key,
+    locate_standard_package,
+    source_root,
+    standard_package_candidates,
+)
 from uebench.domain.models import (
     EvaluationRequest,
     InputMode,
@@ -205,13 +216,6 @@ EXIT_USAGE = 2
 #: 报告顶层标识与版本；升级报告结构时必须同时递增 ``schema_version``。
 REPORT_SCHEMA = "uebench.self-check-report"
 REPORT_SCHEMA_VERSION = 1
-
-#: 内置标准包/公钥的固定文件名与相对位置。
-PREFERRED_PACKAGE_FILENAME = "initial-standard-package-published.uebench"
-PACKAGE_FILENAME_GLOB = "initial-standard-package-*.uebench"
-PUBLIC_KEY_FILENAME = "update_public_key.pem"
-RELEASE_PACKAGE_DIRECTORY = ("release", "standard-packages")
-PACKAGED_RESOURCE_DIRECTORY = ("uebench", "resources")
 
 #: ECQ-RS05 发布基线：Alembic head 为 ``0003``（schema 变更时必须同步）。
 EXPECTED_SCHEMA_REVISION = "0003"
@@ -336,92 +340,6 @@ class SelfCheckError(RuntimeError):
 # ---------------------------------------------------------------------------
 # 路径与格式化工具
 # ---------------------------------------------------------------------------
-
-
-def source_root() -> Path | None:
-    """返回源码检出根目录；打包运行时返回 ``None``。
-
-    本模块位于 ``<root>/src/uebench/application/self_check.py``，因此
-    ``parents[3]`` 即仓库根。
-    """
-    if getattr(sys, "frozen", False) or hasattr(sys, "_MEIPASS"):
-        return None
-    candidate = Path(__file__).resolve().parents[3]
-    return candidate if (candidate / "src" / "uebench").is_dir() else None
-
-
-def _packaged_resource_roots() -> list[Path]:
-    """PyInstaller 打包后可能暴露资源的位置（一对一 folder 与 onefile 均覆盖）。"""
-    roots: list[Path] = []
-    frozen_root = getattr(sys, "_MEIPASS", None)
-    if frozen_root is not None:
-        base = Path(frozen_root)
-        roots.extend([base, base / "_internal"])
-    if getattr(sys, "frozen", False):
-        executable_root = Path(sys.executable).resolve().parent
-        roots.extend([executable_root, executable_root / "_internal"])
-    return roots
-
-
-def _package_candidates() -> list[Path]:
-    """按优先级列出内置标准包候选路径（去重、保序）。"""
-    candidates: list[Path] = []
-    for root in _packaged_resource_roots():
-        resource_directory = root.joinpath(*PACKAGED_RESOURCE_DIRECTORY)
-        candidates.append(resource_directory / PREFERRED_PACKAGE_FILENAME)
-        candidates.extend(sorted(resource_directory.glob(PACKAGE_FILENAME_GLOB)))
-    root = source_root()
-    if root is not None:
-        release_directory = root.joinpath(*RELEASE_PACKAGE_DIRECTORY)
-        candidates.append(release_directory / PREFERRED_PACKAGE_FILENAME)
-        candidates.extend(sorted(release_directory.glob(PACKAGE_FILENAME_GLOB)))
-        candidates.extend(
-            sorted(root.joinpath("src", *PACKAGED_RESOURCE_DIRECTORY).glob(PACKAGE_FILENAME_GLOB))
-        )
-    unique: list[Path] = []
-    seen: set[str] = set()
-    for candidate in candidates:
-        key = str(candidate)
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(candidate)
-    return unique
-
-
-def locate_standard_package() -> Path | None:
-    """定位内置已签名标准包；找不到时返回 ``None``。
-
-    打包运行：``sys._MEIPASS`` / ``_internal`` 下的 ``uebench/resources``。
-    源码运行：``release/standard-packages/initial-standard-package-published.uebench``
-    （其次 ``src/uebench/resources/``）。
-    """
-    candidates = _package_candidates()
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
-
-
-def _public_key_candidates() -> list[Path]:
-    candidates: list[Path] = []
-    for root in _packaged_resource_roots():
-        candidates.append(root.joinpath(*PACKAGED_RESOURCE_DIRECTORY) / PUBLIC_KEY_FILENAME)
-    root = source_root()
-    if root is not None:
-        candidates.append(root.joinpath("src", *PACKAGED_RESOURCE_DIRECTORY) / PUBLIC_KEY_FILENAME)
-    candidates.append(
-        Path(__file__).resolve().parents[1].joinpath("resources") / PUBLIC_KEY_FILENAME
-    )
-    return candidates
-
-
-def locate_public_key() -> Path | None:
-    """定位内置 Ed25519 公钥 ``update_public_key.pem``；找不到时返回 ``None``。"""
-    for candidate in _public_key_candidates():
-        if candidate.is_file():
-            return candidate
-    return None
 
 
 def _repository_definition_path(standard_id: str) -> Path | None:
@@ -660,7 +578,7 @@ class _Runner:
         package_path = self.package_path or locate_standard_package()
         details: dict[str, Any] = {
             "package_path": str(package_path) if package_path is not None else None,
-            "package_candidates": [str(path) for path in _package_candidates()],
+            "package_candidates": [str(path) for path in standard_package_candidates()],
         }
         if package_path is None or not package_path.is_file():
             reason = (

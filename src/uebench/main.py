@@ -69,8 +69,8 @@ def reconcile_standard_package(context, bundled_directory: Path | None = None):
 
 def create_self_check_context(data_dir: Path):
     """为自检构造真实应用上下文（真实 DB / 仓储 / ApplicationFacade）。"""
-    from .application.self_check import locate_public_key
     from .bootstrap import create_context
+    from .bundled_resources import locate_public_key
 
     context = create_context(data_dir, public_key_path=locate_public_key())
     reconcile_standard_package(context)
@@ -175,6 +175,7 @@ def _run_desktop_application(*, root=None, candidate_definition=None, candidate_
     from PySide6.QtWidgets import QApplication
 
     from .bootstrap import create_context
+    from .bundled_resources import locate_public_key
     from .infrastructure.logging import close_logging
     from .ui.main_window import create_main_window
 
@@ -185,8 +186,7 @@ def _run_desktop_application(*, root=None, candidate_definition=None, candidate_
     if bundled_icon.exists():
         application.setWindowIcon(QIcon(str(bundled_icon)))
     configure_application_font(application)
-    resource_key = Path(__file__).resolve().parent / "resources" / "update_public_key.pem"
-    context = create_context(root=root, public_key_path=resource_key)
+    context = create_context(root=root, public_key_path=locate_public_key())
     try:
         try:
             reconcile_standard_package(context)

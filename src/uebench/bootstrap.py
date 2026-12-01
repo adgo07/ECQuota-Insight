@@ -6,8 +6,8 @@ from pathlib import Path
 
 from uebench.application.facade import ApplicationFacade
 from uebench.application.package_reconciliation import PackageReconciliationService
-from uebench.application.self_check import locate_standard_package
 from uebench.application.services import EvaluationService
+from uebench.bundled_resources import locate_standard_package
 from uebench.infrastructure.backup import BackupService
 from uebench.infrastructure.database import DatabaseManager
 from uebench.infrastructure.logging import configure_logging

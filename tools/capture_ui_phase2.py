@@ -84,6 +84,7 @@ def main():
         else:
             for name in ("information", "warning", "critical"):
                 setattr(QMessageBox, name, lambda *a, **k: QMessageBox.Ok)
+            coal_editor = win.evaluation_editor("gb-29446-2019")
             if args.round2_evidence:
                 for width, height in ((1256,624),(1180,760),(1440,900),(900,600)):
                     win.resize(width,height)
@@ -107,7 +108,7 @@ def main():
                 win.start_formal_evaluation()
                 win.evaluation_scroll.verticalScrollBar().setValue(0)
                 for index, name in ((0,"coking"),(1,"thermal"),(0,"coking-return")):
-                    win.coal_button_group.buttons()[index].click()
+                    coal_editor.coal_button_group.buttons()[index].click()
                     shot("radio-" + name + "-1256")
                 environment["captures"] = captures
                 (args.output / "capture-environment.json").write_text(json.dumps(environment,ensure_ascii=False,indent=2),encoding="utf-8")
@@ -142,10 +143,10 @@ def main():
                 for size in ((1440, 900), (900, 600)):
                     win.resize(*size)
                     win.start_formal_evaluation()
-                    win.gb29446_coal_type.setCurrentText("炼焦煤")
-                    win.gb29446_process.setCurrentIndex(win.gb29446_process.findData("重介、浮选联合"))
-                    win.gb29446_electricity.setText("8000000")
-                    win.gb29446_raw_coal.setText("1000000")
+                    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
+                    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介、浮选联合"))
+                    coal_editor.gb29446_electricity.setText("8000000")
+                    coal_editor.gb29446_raw_coal.setText("1000000")
                     win.calculate_button.click()
                     shot(f"success-result-{size[0]}")
                 for grade, name in ((Grade.INCOMPLETE, "incomplete"), (Grade.NOT_APPLICABLE, "not-applicable")):

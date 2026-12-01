@@ -238,35 +238,38 @@ def test_get_standard_falls_back_to_the_catalogue_without_installing_it(tmp_path
 
 
 def test_refresh_all_keeps_its_existing_results(context, qt_app):
-    """刷新计数、标准库表、评价下拉框都必须照旧。"""
+    """刷新后标准库计数、评价选择和新建入口可用。"""
 
     window = MainWindow(context)
     try:
         window.refresh_all()
-        assert window.home_standard_count.text() == f"{LIBRARY_SIZE}/{LIBRARY_SIZE}"
         assert window.standard_table.rowCount() == LIBRARY_SIZE
+        assert window.standard_count_label.text() == f"共 {LIBRARY_SIZE} 项标准"
         assert window.eval_standard.count() == 1
         assert window.eval_standard.currentData() == GB29446_ID
-        assert window.home_formal_scope_count.text() == "1 项"
+        assert window.home_start_evaluation.isEnabled()
     finally:
         window.close()
 
 
 def test_refresh_still_filters_current_standards_by_effective_date(context, qt_app):
-    """读取路径不得改变"当前有效"过滤：尚未实施的标准不计入当前数量。"""
+    """标准库的「当前有效」筛选排除尚未实施的标准。"""
 
     future = identity_variant(
         "gb-77777-2099",
         "GB 77777-2099",
         "2099",
-        publication_date="2098-01-01",
         effective_date="2099-01-01",
     )
     context.standards.install(future)
     window = MainWindow(context)
     try:
-        assert window.home_standard_count.text() == f"{LIBRARY_SIZE}/{LIBRARY_SIZE + 1}"
         assert window.standard_table.rowCount() == LIBRARY_SIZE + 1
+        window.standard_status_filter.setCurrentText("当前有效")
+        assert window.standard_table.rowCount() == LIBRARY_SIZE
+        window.standard_status_filter.setCurrentText("尚未实施")
+        assert window.standard_table.rowCount() == 1
+        assert window.standard_table.item(0, 0).text() == future.number
     finally:
         window.close()
 

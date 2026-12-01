@@ -96,10 +96,11 @@ def _fill(
     electricity: str = "560",
     raw_coal: str = "100",
 ) -> None:
-    window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findText(coal))
-    window.gb29446_process.setCurrentIndex(window.gb29446_process.findData(process))
-    window.gb29446_electricity.setText(electricity)
-    window.gb29446_raw_coal.setText(raw_coal)
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText(coal))
+    coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData(process))
+    coal_editor.gb29446_electricity.setText(electricity)
+    coal_editor.gb29446_raw_coal.setText(raw_coal)
 
 
 def _forbid_engine(monkeypatch, context) -> list[str]:
@@ -124,7 +125,7 @@ def test_valid_input_computes_and_saves_exactly_one_record(window) -> None:
 
     assert warnings == []
     assert win.last_result_id is not None
-    assert win.gb29446_result_grade.text() == "2级"
+    assert win.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "2级"
     assert context.application.count_evaluations() == 1
 
 
@@ -146,9 +147,10 @@ def test_empty_required_quantity_blocks_before_the_engine(window, monkeypatch, f
     assert win.last_result_id is None
     assert context.application.count_evaluations() == 0
     # 页面提示按真下标呈现该输入项，且不泄露内部键。
-    assert label.replace("E_d", "E<sub>d</sub>") in win.gb29446_result_message.text()
-    assert "electricity_consumption" not in win.gb29446_result_message.text()
-    assert "raw_coal_input" not in win.gb29446_result_message.text()
+    coal_editor = win.evaluation_editor("gb-29446-2019")
+    assert label.replace("E_d", "E<sub>d</sub>") in coal_editor.gb29446_result_message.text()
+    assert "electricity_consumption" not in coal_editor.gb29446_result_message.text()
+    assert "raw_coal_input" not in coal_editor.gb29446_result_message.text()
 
 
 @pytest.mark.parametrize("field", ["electricity", "raw_coal"])
@@ -178,7 +180,7 @@ def test_non_numeric_required_quantity_blocks_before_the_engine(
     assert calls == []
     assert win.last_result_id is None
     assert context.application.count_evaluations() == 0
-    assert "decimal.InvalidOperation" not in win.gb29446_result_message.text()
+    assert "decimal.InvalidOperation" not in win.evaluation_editor("gb-29446-2019").gb29446_result_message.text()
 
 
 @pytest.mark.parametrize(
@@ -205,7 +207,7 @@ def test_non_positive_required_quantity_blocks_including_zero_denominator(
     assert calls == []
     assert win.last_result_id is None
     assert context.application.count_evaluations() == 0
-    assert win.gb29446_result_grade.text() == "—"
+    assert win.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "—"
 
 
 def test_extreme_but_finite_values_are_warn_only_and_still_computed(window) -> None:
@@ -217,7 +219,7 @@ def test_extreme_but_finite_values_are_warn_only_and_still_computed(window) -> N
 
     assert warnings == []
     assert win.last_result_id is not None
-    assert win.gb29446_result_grade.text() == "未达3级"
+    assert win.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "未达3级"
     saved = context.application.get_evaluation(win.last_result_id)[1].results[0]
     assert saved.actual_value == Decimal("1e999") and saved.actual_value.is_finite()
     assert saved.grade is Grade.NOT_QUALIFIED
@@ -228,7 +230,7 @@ def test_optional_metadata_never_blocks(window) -> None:
 
     win, context, warnings = window
     _fill(win)
-    assert win.gb29446_organization.text() == ""
+    assert win.evaluation_editor("gb-29446-2019").gb29446_organization.text() == ""
 
     win.calculate_button.click()
 
@@ -273,31 +275,33 @@ def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> 
     coke_definition = ROOT / "data" / "definitions" / "gb-21342-2025.json"
     context.standards.install(StandardDefinition.model_validate_json(coke_definition.read_text(encoding="utf-8")))
     win.refresh_standard_combo()
-    labels = [label.text() for label in win.gb29446_business_fields.labels.values()]
+    coal_editor = win.evaluation_editor("gb-29446-2019")
+    labels = [label.text() for label in coal_editor.gb29446_business_fields.labels.values()]
     assert labels == [
         "选煤企业类型", "选煤工艺类型",
         "选煤工艺类型折算系数 k（自动匹配，只读） · 来源：附录A 表A.1",
         "统计期内选煤电力消耗量 E<sub>d</sub>（kW·h）",
         "统计期内入选原煤量 m（t）",
     ]
-    assert win.gb29446_factor.isReadOnly()
-    assert len(win.gb29446_form_container.findChildren(QLineEdit)) == 6
+    assert coal_editor.gb29446_factor.isReadOnly()
+    assert len(coal_editor.form.findChildren(QLineEdit)) == 6
     assert not any("备注" in text for text in labels)
 
     win.show()
     QApplication.processEvents()
     page = win.page_widgets["evaluation"]
-    assert win.pages.currentWidget() is page and win.gb29446_form_container.isVisible()
+    assert win.pages.currentWidget() is page and coal_editor.form.isVisible()
     assert win.current_standard.id == "gb-29446-2019"
     assert win.eval_standard.isVisible() and win.eval_standard.isEnabled()
     assert win.eval_standard.findData("gb-21342-2025") >= 0
-    assert not win.coke_form.isVisible()
-    assert not any(checkbox.isVisible() for checkbox in win.coke_form.findChildren(QCheckBox))
-    win.gb29446_organization.setFocus()
+    coke_editor = win.evaluation_editor("gb-21342-2025")
+    assert not coke_editor.form.isVisible()
+    assert not any(checkbox.isVisible() for checkbox in coke_editor.form.findChildren(QCheckBox))
+    coal_editor.gb29446_organization.setFocus()
     focused = QApplication.focusWidget()
     visited = set()
     while focused is not None and focused not in visited:
-        assert focused is not win.coke_form and not win.coke_form.isAncestorOf(focused)
+        assert focused is not coke_editor.form and not coke_editor.form.isAncestorOf(focused)
         visited.add(focused)
         QTest.keyClick(focused, Qt.Key.Key_Tab)
         focused = QApplication.focusWidget()
@@ -311,10 +315,10 @@ def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> 
 
     assert win.open_evaluation_for_standard("gb-21342-2025")
     assert win.current_standard.id == "gb-21342-2025"
-    assert win.coke_form.isVisible()
-    assert not win.gb29446_form_container.isVisible()
+    assert coke_editor.form.isVisible()
+    assert not coal_editor.form.isVisible()
 
     assert win.open_evaluation_for_standard("gb-29446-2019")
     assert win.current_standard.id == "gb-29446-2019"
-    assert win.gb29446_form_container.isVisible()
-    assert not win.coke_form.isVisible()
+    assert coal_editor.form.isVisible()
+    assert not coke_editor.form.isVisible()

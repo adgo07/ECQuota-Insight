@@ -92,7 +92,6 @@ from uebench.domain.models import (
     DataType,
     GRADE_LABELS,
     Grade,
-    LifecycleStatus,
     InputMode,
     InputValue,
     RECORD_CORRUPTED_LABEL,
@@ -108,6 +107,9 @@ from uebench.ui.settings_page import SettingsPage
 from uebench.ui.design_tokens import APP_STYLE
 from uebench.ui.task_card import TaskCard, TaskCardGrid
 from uebench.ui.record_detail import RecordDetailPage
+
+
+_NO_FORMAL_STANDARD = "本机标准库中没有已纳入正式评价范围的标准，请安装完整的新版本。"
 
 
 def _item(value, *, align_right: bool = False) -> QTableWidgetItem:
@@ -463,15 +465,6 @@ class MainWindow(QMainWindow):
         settings.clicked.connect(lambda: self.navigate("settings"))
         header.addWidget(settings)
         layout.addLayout(header)
-        # 兼容现有就绪状态投影；统计与包身份不进入首页可见布局。
-        self.home_standard_count = QLabel(page)
-        self.home_formal_scope_count = QLabel(page)
-        self.home_evaluation_count = QLabel(page)
-        self.home_standard_library_version = QLabel(page)
-        self.home_scope_label = QLabel(page)
-        for widget in (self.home_standard_count, self.home_formal_scope_count,
-                       self.home_evaluation_count, self.home_standard_library_version, self.home_scope_label):
-            widget.hide()
         tasks = TaskCardGrid()
         self.home_task_buttons = {}
         for key, title, description, icon_name, enabled in (
@@ -762,8 +755,6 @@ class MainWindow(QMainWindow):
             editor.export_word.clicked.connect(
                 lambda _checked=False, linked=editor: self.export_word_record(linked.saved_id) if linked.saved_id else None
             )
-            for name, widget in editor.legacy_widgets.items():
-                setattr(self, name, getattr(editor, widget))
         layout.addWidget(form_card)
 
         self.input_controls_container = QWidget()
@@ -1019,37 +1010,32 @@ class MainWindow(QMainWindow):
         except Exception:
             message = "当前安装文件不完整或已损坏，请重新安装完整版本。历史记录和备份仍可继续使用。"
         message = str(message).strip() if message else None
-        # ECQ-RS05 M2 §四：没有正式可评价标准时，新建评价必须被禁用并给出用户真正
-        # 能执行的动作；不得保留“空选择但仍可点击计算”。这只是一个额外阻断条件，
-        # 不改变任何判定语义，也不影响“评价记录”里的历史记录查看。
-        if message is None and hasattr(self, "eval_standard") and self.eval_standard.count() == 0:
-            message = self._formal_scope_hint()
+        # 新建入口和计算共用已从正式评价选择路径加载的标准。
+        if message is None and self.current_standard is None:
+            message = _NO_FORMAL_STANDARD
+        can_start = message is None
         if hasattr(self, "home_compatibility_notice"):
             self.home_compatibility_notice.setText(message or "")
             self.home_compatibility_notice.setVisible(message is not None)
-            has_formal_scope = self.home_formal_scope_count.text() != "0 项"
-            self.home_start_evaluation.setEnabled(has_formal_scope and message is None)
-            self.home_empty_start.setEnabled(has_formal_scope and message is None)
+            self.home_start_evaluation.setEnabled(can_start)
+            self.home_empty_start.setEnabled(can_start)
             if hasattr(self, "record_empty_action"):
                 clearing_filters = bool(self.record_search.text() or self.record_status_filter.currentIndex())
-                self.record_empty_action.setEnabled(clearing_filters or (has_formal_scope and message is None))
+                self.record_empty_action.setEnabled(clearing_filters or can_start)
         if hasattr(self, "evaluation_readiness_notice"):
             self.evaluation_readiness_notice.setText(message or "")
             self.evaluation_readiness_notice.setVisible(message is not None)
         if hasattr(self, "standard_evaluate_button"):
             self.standard_evaluate_button.setEnabled(
-                message is None and bool(self.standard_evaluate_button.property("formalSupport"))
+                can_start and bool(self.standard_evaluate_button.property("formalSupport"))
             )
         if hasattr(self, "calculate_button"):
-            has_evaluable_standard = (
-                self.eval_standard.count() > 0 if hasattr(self, "eval_standard") else False
-            )
             editor = self.evaluation_editor()
             editor_ready = editor is None or (
                 editor.check_ready(self.current_standard) and (editor.saved_id is None or editor.repeat_after_save)
             )
             self.calculate_button.setEnabled(
-                message is None and has_evaluable_standard and editor_ready and not getattr(self, "_calculating", False)
+                can_start and editor_ready and not getattr(self, "_calculating", False)
             )
             self._sync_evaluation_actions()
 
@@ -1088,26 +1074,7 @@ class MainWindow(QMainWindow):
             self.home_retry.show()
 
     def _refresh_home_data(self) -> None:
-        today = date.today()
-        standards = self.context.application.list_current_standards(today)
-        all_standards = self.context.application.list_all_standards()
         records = self.context.application.list_recent_evaluations(6)
-        scoped_standards = [item for item in all_standards if item.lifecycle_status is not LifecycleStatus.OBSOLETE]
-        self.home_standard_count.setText(f"{len(standards)}/{len(scoped_standards)}")
-        # 「可正式评价」只由正式评价范围注册表决定，与标准文档是否已发布无关。
-        evaluable = filter_formally_evaluable(self.context.application.list_library_standards())
-        self.home_formal_scope_count.setText(f"{len(evaluable)} 项")
-        if evaluable:
-            scope_names = "、".join(f"{item.number} {item.title}" for item in evaluable)
-            self.home_scope_label.setText(
-                f"正式评价范围：{scope_names}。软件只对已纳入正式评价范围的标准给出正式评价结论。"
-            )
-            self.home_start_evaluation.setEnabled(True)
-        else:
-            self.home_scope_label.setText("本机标准库中没有已纳入正式评价范围的标准，请安装完整的新版本。")
-            self.home_start_evaluation.setEnabled(False)
-        self.home_evaluation_count.setText(str(self.context.application.count_evaluations()))
-        self.home_standard_library_version.setText(self._standard_library_version_text())
         self.home_recent.setRowCount(0)
         self.home_retry.hide()
         self.home_all_records.setVisible(bool(records))
@@ -1333,22 +1300,14 @@ class MainWindow(QMainWindow):
 
         return sorted(standards, key=primary, reverse=True)
 
-    def _formal_scope_hint(self) -> str:
-        """用于说明“为什么只有这些标准可选”的中文提示（来自注册表，不写死编号）。"""
-
-        evaluable = filter_formally_evaluable(self.context.application.list_library_standards())
-        if not evaluable:
-            return "本机标准库中没有已纳入正式评价范围的标准，请安装完整的新版本。"
-        names = "、".join(f"{item.number} {item.title}" for item in evaluable)
-        return f"本版本正式评价范围：{names}。"
-
     def refresh_standard_combo(self) -> None:
         selected = self.eval_standard.currentData() if self.eval_standard.count() else None
         self.eval_standard.blockSignals(True)
         self.eval_standard.clear()
         # 库里“有”这个标准 ≠ 软件“正式支持评价”这个标准。下拉框只提供正式评价
         # 范围内的标准，其余标准仍留在标准库中作为目录/参考资料。
-        for standard in self._formally_evaluable_standards():
+        evaluable = self._formally_evaluable_standards()
+        for standard in evaluable:
             self.eval_standard.addItem(f"{standard.number} {standard.title}", standard.id)
         restored = False
         if selected:
@@ -1366,7 +1325,8 @@ class MainWindow(QMainWindow):
         self.eval_standard.setVisible(multiple_standards)
         self.eval_standard.setEnabled(multiple_standards)
         self.eval_standard_summary.setVisible(not multiple_standards)
-        self.eval_standard.setToolTip(self._formal_scope_hint())
+        names = "、".join(f"{item.number} {item.title}" for item in evaluable)
+        self.eval_standard.setToolTip(f"本版本正式评价范围：{names}。" if names else _NO_FORMAL_STANDARD)
         self._standard_changed()
 
     @staticmethod
@@ -1582,7 +1542,7 @@ class MainWindow(QMainWindow):
             # 说明；只有规则数据本身带出的警告（例如尚未实施）才显示。
             self.eval_standard_status.setText(warning or "")
         else:
-            self.eval_standard_status.setText("本机标准库中没有已纳入正式评价范围的标准，请安装完整的新版本。")
+            self.eval_standard_status.setText(_NO_FORMAL_STANDARD)
         self.eval_standard_status.setVisible(bool(self.eval_standard_status.text()))
         self.eval_product.blockSignals(False)
         self._refresh_official_source_controls()
@@ -2396,7 +2356,7 @@ class MainWindow(QMainWindow):
         evaluable = self._formally_evaluable_standards()
         if not evaluable:
             QMessageBox.information(
-                self, "暂无可正式评价的标准", "本机标准库中没有已纳入正式评价范围的标准，请安装完整的新版本。"
+                self, "暂无可正式评价的标准", _NO_FORMAL_STANDARD
             )
             return
         current_id = self.eval_standard.currentData()

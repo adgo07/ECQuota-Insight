@@ -26,6 +26,7 @@ from pathlib import Path
 import pytest
 
 import uebench
+from uebench import bundled_resources
 from uebench.application import self_check as self_check_module
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,6 +166,11 @@ def test_fresh_isolated_data_dir_passes_with_every_required_section(cli_run: dic
     assert found["standard_package"]["details"]["packaged_golden_rule_revision"] == (
         self_check_module.GOLDEN_RULE_REVISION
     )
+    package_details = found["standard_package"]["details"]
+    assert package_details["package_candidates"] == [
+        str(path) for path in bundled_resources.standard_package_candidates()
+    ]
+    assert package_details["package_path"] in package_details["package_candidates"]
     assert found["golden_replay"]["details"]["rule_source"] == "standard-package"
 
 
@@ -204,6 +210,54 @@ def test_frozen_layout_locates_packaged_standard_package(
         assert self_check_module.source_root() is None
         assert self_check_module.locate_standard_package() == package, base_name
         assert self_check_module.locate_public_key() == public_key, base_name
+
+
+def test_source_layout_prefers_release_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    resources = tmp_path / "src" / "uebench" / "resources"
+    resources.mkdir(parents=True)
+    fallback = resources / "initial-standard-package-source.uebench"
+    fallback.touch()
+    (resources / bundled_resources.PUBLIC_KEY_FILENAME).touch()
+    release = tmp_path / "release" / "standard-packages"
+    release.mkdir(parents=True)
+    alternative = release / "initial-standard-package-alt.uebench"
+    alternative.touch()
+    preferred = release / bundled_resources.PREFERRED_PACKAGE_FILENAME
+    preferred.touch()
+    monkeypatch.setattr(bundled_resources, "__file__", str(resources.parent / "bundled_resources.py"))
+
+    assert bundled_resources.source_root() == tmp_path
+    assert bundled_resources.locate_public_key() == resources / bundled_resources.PUBLIC_KEY_FILENAME
+    assert bundled_resources.locate_standard_package() == preferred
+    preferred.unlink()
+    assert bundled_resources.locate_standard_package() == alternative
+    alternative.unlink()
+    assert bundled_resources.locate_standard_package() == fallback
+
+
+def test_normal_startup_context_does_not_import_self_check(tmp_path: Path) -> None:
+    script = """\
+import sys
+from pathlib import Path
+from uebench.bootstrap import create_context
+from uebench.bundled_resources import locate_public_key
+from uebench.infrastructure.logging import close_logging
+from uebench.main import reconcile_standard_package
+
+context = create_context(Path(sys.argv[1]), public_key_path=locate_public_key())
+try:
+    reconcile_standard_package(context)
+    context.package_reconciliation.require_formal_evaluation_ready()
+    assert 'uebench.application.self_check' not in sys.modules
+finally:
+    context.database.dispose()
+    close_logging()
+"""
+    subprocess.run(
+        [sys.executable, "-c", script, str(tmp_path / "data")],
+        env={**os.environ, "PYTHONPATH": str(SRC)},
+        check=True,
+    )
 
 
 # ---------------------------------------------------------------------------

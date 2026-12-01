@@ -169,18 +169,19 @@ def _first_unsupported_id(window: MainWindow) -> str:
 def _evaluate_gb29446(window: MainWindow, *, electricity: str = "560", raw_coal: str = "100") -> None:
     """Fill the real GB 29446 form and press the real 计算并判级 button."""
 
-    coal = window.gb29446_coal_type
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal = coal_editor.gb29446_coal_type
     index = coal.findText("炼焦煤")
     assert index >= 0, "煤种下拉框缺少炼焦煤"
     coal.setCurrentIndex(index)
-    process = window.gb29446_process
+    process = coal_editor.gb29446_process
     index = process.findData("重介")
     assert index >= 0, "选煤工艺下拉框缺少重介"
     process.setCurrentIndex(index)
-    window.gb29446_electricity.setText(electricity)
-    window.gb29446_raw_coal.setText(raw_coal)
+    coal_editor.gb29446_electricity.setText(electricity)
+    coal_editor.gb29446_raw_coal.setText(raw_coal)
     window.calculate_button.click()
-    assert window.last_result_id is not None, window.gb29446_result_message.text()
+    assert window.last_result_id is not None, coal_editor.gb29446_result_message.text()
 
 
 # ---------------------------------------------------------------------------
@@ -212,14 +213,13 @@ def test_unsupported_standard_cannot_reach_formal_evaluation(window) -> None:
 
 
 def test_home_page_affords_formal_evaluation_only_from_the_registry(window) -> None:
-    assert window.home_formal_scope_count.text() == "3 项"
-    assert "GB 29446-2019" in window.home_scope_label.text()
-    assert "GB 21342-2025" in window.home_scope_label.text()
-    assert "GB 16780-2021" in window.home_scope_label.text()
-    assert window.home_start_evaluation.isEnabled()
-    window.home_start_evaluation.click()
-    assert window.navigation.currentRow() == 2
-    assert window.eval_standard.currentData() == GB29446_ID
+    for button in (window.home_start_evaluation, window.home_empty_start):
+        window.navigate("home")
+        assert not button.isHidden()
+        assert button.isEnabled()
+        button.click()
+        assert window.pages.currentWidget() is window.page_widgets["evaluation"]
+        assert window.eval_standard.currentData() == GB29446_ID
 
 
 # ---------------------------------------------------------------------------
@@ -470,12 +470,11 @@ def test_basis_area_has_no_duplicate_official_source_button(window, monkeypatch)
 
     window.navigation.setCurrentRow(2)
     basis_buttons = [
-        button for button in window.gb29446_basis_section.findChildren(QPushButton)
+        button for button in window.evaluation_editor("gb-29446-2019").result_section.findChildren(QPushButton)
     ]
     assert VIEW_OFFICIAL_SOURCE_BUTTON_TEXT not in [
         button.text() for button in basis_buttons
     ]
-    assert not hasattr(window, "gb29446_basis_open")
 
     window.eval_standard_open.click()
     assert [url.toString() for url in opened] == [expected]
@@ -577,7 +576,8 @@ def test_new_evaluation_page_reads_the_full_standard_and_is_not_duplicated(windo
 
 def test_calculation_explanation_keeps_the_basis_in_plain_language(window) -> None:
     _evaluate_gb29446(window)
-    explanation = window.gb29446_explanation.text()
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    explanation = coal_editor.gb29446_explanation.text()
     # 普通情形只有三行：选煤工艺与折算系数 / 代入计算 / 判定与必要标准依据。
     lines = explanation.split(EXPLANATION_LINE_BREAK)
     assert len(lines) == 3, explanation
@@ -591,7 +591,7 @@ def test_calculation_explanation_keeps_the_basis_in_plain_language(window) -> No
         assert basis in lines[2]
     assert "附录A表A.1" in lines[2]
     # E_d / e_d 是真下标（富文本），不是字面量 “<sub>” 也不是纯 ASCII 的 E_d。
-    assert window.gb29446_explanation.textFormat() is Qt.TextFormat.RichText
+    assert coal_editor.gb29446_explanation.textFormat() is Qt.TextFormat.RichText
     assert "e<sub>d</sub>" in explanation and "E<sub>d</sub>" in explanation
     assert "e_d" not in explanation and "E_d" not in explanation
     # 不堆叠内部追踪术语。
@@ -612,21 +612,22 @@ def test_full_value_boundary_adds_the_display_caveat(window) -> None:
     base = coking_indicator.base_thresholds or coking_indicator.thresholds
     level_2 = Decimal(str(base.level_2.value))
 
-    coal = window.gb29446_coal_type
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal = coal_editor.gb29446_coal_type
     coal.setCurrentIndex(coal.findText("炼焦煤"))
-    process = window.gb29446_process
+    process = coal_editor.gb29446_process
     # k = 1.00，因此 e_d = E_d ÷ m 可以精确落在 2 级限值之上一点点。
     process.setCurrentIndex(process.findData("跳汰、浮选联合"))
-    assert window.gb29446_factor.text() == "1.00"
-    window.gb29446_electricity.setText(str(level_2 + Decimal("0.0000000000000001")))
-    window.gb29446_raw_coal.setText("1")
+    assert coal_editor.gb29446_factor.text() == "1.00"
+    coal_editor.gb29446_electricity.setText(str(level_2 + Decimal("0.0000000000000001")))
+    coal_editor.gb29446_raw_coal.setText("1")
     window.calculate_button.click()
 
     assert window.last_result_id is not None
     # 两位小数的界面显示值看起来仍是 2 级，但完整计算值已经超过 2 级限值。
-    assert window.gb29446_result_ed.text() == f"{level_2:.2f} kW·h/t"
-    assert window.gb29446_result_grade.text() == "3级"
-    explanation = window.gb29446_explanation.text()
+    assert coal_editor.gb29446_result_ed.text() == f"{level_2:.2f} kW·h/t"
+    assert coal_editor.gb29446_result_grade.text() == "3级"
+    explanation = coal_editor.gb29446_explanation.text()
     assert explanation.split(EXPLANATION_LINE_BREAK)[-1] == (
         "判级使用完整计算值 7.0000000000000001 kW·h/t；7.00 kW·h/t 仅用于显示。"
     )

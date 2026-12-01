@@ -74,8 +74,9 @@ def main(argv=None):
     try:
         if arguments.self_check or arguments.readback:
             from .bootstrap import create_context
+            from .bundled_resources import locate_public_key
             from .main import reconcile_standard_package
-            context = create_context(root, public_key_path=Path(__file__).resolve().parent / "resources/update_public_key.pem")
+            context = create_context(root, public_key_path=locate_public_key())
             try:
                 reconcile_standard_package(context)
                 context.standards.install(definition)

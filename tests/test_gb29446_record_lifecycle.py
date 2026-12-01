@@ -198,13 +198,14 @@ def test_view_is_readonly_no_engine_no_current_metadata(lifecycle, monkeypatch):
     context, window, request, result, standard = lifecycle
     select_record(window, result.evaluation_id)
     before = raw_state(context, result.evaluation_id)
-    workspace = (window.last_result_id, window.gb29446_electricity.text())
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    workspace = (window.last_result_id, coal_editor.gb29446_electricity.text())
     monkeypatch.setattr(EvaluationEngine, "evaluate", forbidden)
     monkeypatch.setattr(context.application, "get_standard", forbidden)
     monkeypatch.setattr(context.application, "get_standard_for_evaluation", forbidden)
     window.view_selected_record()
     assert raw_state(context, result.evaluation_id) == before
-    assert workspace == (window.last_result_id, window.gb29446_electricity.text())
+    assert workspace == (window.last_result_id, coal_editor.gb29446_electricity.text())
     ordinary = detail_text(window)
     for expected in [
         "宁夏测试企业",
@@ -370,12 +371,13 @@ def test_total_count_is_not_recent_ten_and_ids_are_hidden(lifecycle):
         context.application.evaluate(request)
     window.refresh_all()
     assert context.application.count_evaluations() == 12
-    assert window.home_evaluation_count.text() == "12"
     assert window.home_recent.rowCount() == 6
     assert window.home_recent.columnCount() == 6
     # ECQ-RS05 M3：「评价记录」页首次进入时才加载。这里显式进入，使下面的记录表
     # 循环保持非空（否则该循环会静默变成空转）。
-    window.navigate("records")
+    window.home_all_records.click()
+    assert window.pages.currentWidget() is window.page_widgets["records"]
+    assert "共 12 条" in window.record_count_label.text()
     assert window.record_table.rowCount() == 12
     assert window.record_table.columnCount() == 7
     for table in [window.home_recent, window.record_table]:
@@ -474,20 +476,21 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
     assert context.application.count_evaluations() == before
     assert window.last_result_id is None
     assert window.navigation.currentRow() == 2
-    assert window.gb29446_organization.text() == "宁夏测试企业"
-    assert window.gb29446_custom_period.text() == "2026年6月"
-    assert window.gb29446_notes.text() == "生命周期测试"
-    assert window.gb29446_electricity.text() == "560"
-    assert window.gb29446_raw_coal.text() == "100"
-    assert window.gb29446_coal_type.currentData() == request.product_id
-    assert window.gb29446_process.currentData() == "重介"
-    assert window.gb29446_result_message.text() == "填写数据后计算"
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_organization.text() == "宁夏测试企业"
+    assert coal_editor.gb29446_custom_period.text() == "2026年6月"
+    assert coal_editor.gb29446_notes.text() == "生命周期测试"
+    assert coal_editor.gb29446_electricity.text() == "560"
+    assert coal_editor.gb29446_raw_coal.text() == "100"
+    assert coal_editor.gb29446_coal_type.currentData() == request.product_id
+    assert coal_editor.gb29446_process.currentData() == "重介"
+    assert coal_editor.gb29446_result_message.text() == "填写数据后计算"
     if drift:
         assert len(notices) == 1
         assert all(part in notices[0][1] for part in ["规则修订 2", "规则修订 3", "原记录不会被修改"])
     else:
         assert notices == []
-    window.gb29446_electricity.setText("600")
+    coal_editor.gb29446_electricity.setText("600")
     window.calculate_evaluation()
     assert window.last_result_id != result.evaluation_id
     saved_b = context.application.get_evaluation(window.last_result_id)
@@ -624,7 +627,7 @@ assert context.application.count_evaluations()==1
 assert any("规则修订 2" in m and "规则修订 3" in m for m in notices)
 assert normalized(context.application.get_evaluation(a["id"]))==a["models"]
 EvaluationEngine.evaluate=original_engine
-window.gb29446_electricity.setText("600")
+window.evaluation_editor("gb-29446-2019").gb29446_electricity.setText("600")
 window.calculate_evaluation()
 assert window.last_result_id!=a["id"]
 assert context.application.count_evaluations()==2
