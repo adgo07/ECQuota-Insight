@@ -194,7 +194,7 @@ def test_legacy_flow_report_reads_cross_unit_basis_without_current_rules(monkeyp
     flows["rows"][0].pop("conversion_trace")
     snapshot.coke_rule_parameters = None
     snapshot.corrections = [f"gb21342-calculator-adoption:{calculator}:{rule}:{source}"]
-    result.rule_snapshot_sha256 = coke_records.snapshot_hash(snapshot)
+    result.rule_snapshot_sha256 = snapshot.snapshot_sha256()
     result.calculator_version = calculator
     payload = result.coke_payload
     payload.pop("rule_parameters_sha256")

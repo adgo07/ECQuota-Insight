@@ -898,7 +898,7 @@ def test_real_gui_form_request_equals_excel_request(ctx, tmp_path, monkeypatch):
 
     The previous case compared Excel against a hand-built request.  Here the
     real ``MainWindow`` widgets are filled through the real Qt slots, and the
-    request that ``_collect_gb29446_request`` returns must equal the Excel
+    request that ``_collect_request`` returns must equal the Excel
     adapter's canonical request.
     """
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -914,7 +914,6 @@ def test_real_gui_form_request_equals_excel_request(ctx, tmp_path, monkeypatch):
         window.eval_standard.setCurrentIndex(window.eval_standard.findData(STANDARD_ID))
         window._standard_changed()
         window.gb29446_coal_type.setCurrentIndex(window.gb29446_coal_type.findData("gb_29446-2019-coking-coal"))
-        window._gb29446_coal_changed()
         window.gb29446_process.setCurrentIndex(window.gb29446_process.findData("重介"))
         window.gb29446_organization.setText("宁夏测试企业")
         window.gb29446_period.setCurrentIndex(window.gb29446_period.findData(gb.PERIOD_CUSTOM))
@@ -922,7 +921,7 @@ def test_real_gui_form_request_equals_excel_request(ctx, tmp_path, monkeypatch):
         window.gb29446_electricity.setText("560")
         window.gb29446_raw_coal.setText("100")
         window.gb29446_notes.setText("同一内容")
-        gui = window._collect_gb29446_request()
+        gui = window._collect_request()
     finally:
         window.close()
 

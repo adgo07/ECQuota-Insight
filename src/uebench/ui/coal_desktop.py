@@ -297,9 +297,8 @@ def grade_basis(item: IndicatorResult) -> str:
 
 
 def warning_for_display(
-    self, request: EvaluationRequest, warning: str, snapshot: StandardDefinition | None = None,
+    request: EvaluationRequest, warning: str, standard: StandardDefinition | None,
 ) -> str:
-    standard = snapshot if snapshot is not None else self.current_standard
     product = next(
         (
             item
@@ -653,7 +652,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
                 _rich_text(
                     "无法计算："
                     + "；".join(
-                        warning_for_display(self, request, warning) for warning in item.warnings
+                        warning_for_display(request, warning, self.current_standard) for warning in item.warnings
                     )
                 )
             )

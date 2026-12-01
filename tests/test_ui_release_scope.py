@@ -42,10 +42,10 @@ from uebench.application.official_sources import (
 )
 from uebench.bootstrap import create_context
 from uebench.domain.models import StandardDefinition
+from uebench.ui.coal_desktop import gb29446_rule_is_compatible
 from uebench.ui.main_window import (
     STANDARD_SCOPE_PENDING_LABEL,
     MainWindow,
-    gb29446_rule_is_compatible,
 )
 from uebench.ui.presentation import format_local_datetime
 

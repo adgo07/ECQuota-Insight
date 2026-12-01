@@ -57,7 +57,7 @@ def _industry_modules() -> dict[str, tuple[str, ...]]:
         CEMENT_NUMERIC_BEHAVIOR_VERSION,
         {"domain/gb16780.py": (), "domain/engine.py": (), "domain/numeric.py": (),
          "domain/models.py": ("parse_decimal",)},
-        {"gb16780-v1.2-calculated-ratio-v2": "06d9d5ad32c48845c5804ae7595cb0d459fb58d87c19557a71232c3f0bfdcbb3"},
+        {"gb16780-v1.2-calculated-ratio-v2": "68e644eac0f126c8b103dc22c301355e9b79caf3ac90b48a79bef92542b085e7"},
     ),
 ], ids=["industry", "cement"])
 def test_reviewed_implementation_matches_numeric_behavior_version(version, modules, reviewed_implementations):

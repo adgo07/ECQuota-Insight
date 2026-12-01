@@ -448,5 +448,5 @@ def evaluate_cement(
         numeric_profile_id=engine.numeric_profile.numeric_profile_id,
         calculator_version=CALCULATOR_VERSION, numeric_behavior_version=NUMERIC_BEHAVIOR_VERSION,
         product_id=product.id, product_name=product.name, results=results,
-        rule_snapshot_sha256=engine._snapshot_sha256(standard),
+        rule_snapshot_sha256=standard.snapshot_sha256(),
     )

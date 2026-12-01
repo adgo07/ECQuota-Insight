@@ -9,8 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import timezone
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
-import hashlib
-import json
 import re
 
 from uebench.application.gb29446 import decode_period_notes
@@ -124,8 +122,7 @@ def _saved_snapshot_hash(snapshot: StandardDefinition) -> str:
     from uebench.domain.coal_history import HistoricalCoalStandard
     if isinstance(snapshot, HistoricalCoalStandard):
         return snapshot.original_hash()
-    payload = json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return snapshot.snapshot_sha256()
 
 
 def _local_datetime_text(value) -> str:
