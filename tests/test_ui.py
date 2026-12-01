@@ -321,8 +321,9 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     assert not hasattr(window, "package_history_table")
     assert not hasattr(window, "audit_table")
     all_text = "\n".join(widget.text() for widget in window.findChildren(QLabel))
-    assert "标准库随软件版本一起更新，无需单独安装。" in all_text
-    assert "恢复会替换当前数据，软件会先创建恢复前保护。" in all_text
+    assert page.create_backup_button.text() == "备份数据库"
+    assert page.restore_backup_button.text() == "从备份恢复数据库"
+    assert "恢复会替换当前数据库" in all_text and "试算文件需单独复制" in all_text
     assert "安装标准包" not in all_text
     assert "扫描标准包" not in all_text
     assert "package_id" not in all_text

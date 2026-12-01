@@ -110,6 +110,45 @@ def _interact_with_modal(button, expected_type, interact):
     assert visited, "点击后未进入应有对话框"
 
 
+def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(desktop):
+    _click(desktop.home_task_buttons["trials"])
+    assert desktop.standard_library_title.text() == "各行业试算（测试）"
+    assert desktop.standard_trial_notice.isVisible()
+    assert "不生成正式对标记录" in desktop.standard_trial_notice.text()
+    assert desktop.standard_table.rowCount() == 62
+    assert {desktop.standard_table.item(row, 0).data(Qt.ItemDataRole.UserRole)
+            for row in range(desktop.standard_table.rowCount())} == set(STANDARDS)
+
+    # 搜索唯一标准即可直接试算，无需先打开详情。
+    _fill(desktop.standard_search, "GB 31823-2021")
+    assert desktop.standard_table.rowCount() == 1
+    assert desktop.standard_table.item(0, 4).text() == "测试试算"
+    assert desktop.standard_library_evaluate_button.isHidden()
+    def verify_trial(dialog):
+        assert dialog.standard.id == "gb-31823-2021"
+
+    _interact_with_modal(desktop.standard_library_trial_button, IndustryDialog, verify_trial)
+    detail = desktop.standard_library_detail_button
+    detail.setFocus()
+    QTest.keyClick(detail, Qt.Key.Key_Space)
+    assert desktop.pages.currentWidget() is desktop.page_widgets["standard_detail"]
+    assert desktop.industry_button.text() == "测试试算"
+    _click(_button(desktop, "返回标准库"))
+    assert desktop.standard_search.text() == "GB 31823-2021"
+    assert desktop.standard_table.rowCount() == 1
+
+    _click(desktop.standard_all_button)
+    assert desktop.standard_library_title.text() == "标准库"
+    assert desktop.standard_trial_notice.isHidden()
+    assert desktop.standard_table.rowCount() == 65
+    _fill(desktop.standard_search, "GB 16780-2021")
+    assert desktop.standard_library_trial_button.text() == "开始试算"
+    assert desktop.standard_library_trial_button.isEnabled()
+    _click(desktop.standard_library_evaluate_button)
+    assert desktop.pages.currentWidget() is desktop.page_widgets["evaluation"]
+    assert desktop.eval_standard.currentData() == "gb-16780-2021"
+
+
 def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
     standard = desktop.context.standards.get_published("gb-21342-2025").model_copy(update={
         "id": "gb-99999-2026",

@@ -53,9 +53,8 @@ def test_shell_disabled_entries_and_named_navigation(window):
     assert window.sidebar.isHidden()
     assert window.home_recent.isHidden()
     assert not window.home_empty_start.isHidden()
-    assert list(window.home_task_buttons) == ["standards", "evaluation", "import", "records", "factors"]
+    assert list(window.home_task_buttons) == ["standards", "evaluation", "trials", "records"]
     for key, row in (("import", 3), ("factors", 5)):
-        assert not window.home_task_buttons[key].isEnabled()
         assert not (window.navigation.item(row).flags() & Qt.ItemIsEnabled)
         window.navigate(key)
         assert window.pages.currentWidget() is window.page_widgets["home"]
@@ -84,7 +83,7 @@ def test_standard_number_and_title_open_same_detail_and_preserve_context(window,
 
 def test_three_standard_states_and_status_filter(window):
     assert window.standard_table.columnCount() == 5
-    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "可按指标试算")):
+    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式对标记录")):
         window.standard_table.selectRow(row_for(window, sid))
         window.show_standard_detail()
         assert phrase in window.standard_confirmation_label.text()

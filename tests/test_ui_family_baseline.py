@@ -312,7 +312,10 @@ def test_home_recent_rows_grow_for_long_chinese(window):
     assert table.height() >= table.horizontalHeader().height() + table.rowHeight(0)
 
 
-@pytest.mark.parametrize("title,action", [("确认删除", "删除记录(&Y)"), ("确认恢复", "恢复并替换(&Y)")])
+@pytest.mark.parametrize("title,action", [
+    ("确认删除", "删除记录(&Y)"), ("确认恢复", "恢复并替换(&Y)"),
+    ("移除生产线", "移除生产线(&Y)"), ("移除共用系统用量", "移除用量(&Y)"),
+])
 def test_chinese_confirmation_preserves_safe_default(title, action):
     app = QApplication.instance() or QApplication([])
     box = QMessageBox()

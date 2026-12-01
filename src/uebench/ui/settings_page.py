@@ -12,6 +12,8 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QFrame,
     QSizePolicy,
+    QStyle,
+    QToolTip,
 )
 
 
@@ -77,24 +79,37 @@ class SettingsPage(ResponsivePage):
             candidate.setObjectName("settingsCandidateId")
             candidate.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             app_form.addRow("候选编号", candidate)
-        app_form.addRow("标准库版本", self.standard_library_version_value)
+        version_row = QHBoxLayout()
+        version_row.addWidget(self.standard_library_version_value)
+        library_help = QToolButton()
+        library_help.setAutoRaise(True)
+        library_help.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation))
+        library_help.setAccessibleName("标准库更新方式")
+        library_help.setToolTip("标准库随软件版本一起更新。")
+        library_help.setAccessibleDescription(library_help.toolTip())
+        library_help.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        library_help.clicked.connect(lambda: QToolTip.showText(
+            library_help.mapToGlobal(library_help.rect().bottomLeft()), library_help.toolTip(), library_help
+        ))
+        version_row.addWidget(library_help)
+        version_row.addStretch()
+        app_form.addRow("标准库版本", version_row)
         app_form.addRow("数据存储位置", self.data_directory_value)
-        app_form.addRow(QLabel("标准库随软件版本一起更新，无需单独安装。"))
         root.addWidget(app_group)
 
         backup_group, backup_layout = self._section("数据与备份")
         backup_buttons = QHBoxLayout()
-        self.create_backup_button = QPushButton("创建备份")
+        self.create_backup_button = QPushButton("备份数据库")
         self.create_backup_button.setObjectName("settingsCreateBackup")
         self.create_backup_button.clicked.connect(self.create_backup_requested)
-        self.restore_backup_button = QPushButton("恢复备份")
+        self.restore_backup_button = QPushButton("从备份恢复数据库")
         self.restore_backup_button.setObjectName("settingsRestoreBackup")
         self.restore_backup_button.clicked.connect(self.restore_backup_requested)
         backup_buttons.addWidget(self.create_backup_button)
         backup_buttons.addWidget(self.restore_backup_button)
         backup_buttons.addStretch()
         backup_layout.addLayout(backup_buttons)
-        backup_hint = QLabel("恢复会替换当前数据，软件会先创建恢复前保护。")
+        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。试算文件需单独复制。")
         backup_hint.setWordWrap(True)
         backup_layout.addWidget(backup_hint)
         root.addWidget(backup_group)

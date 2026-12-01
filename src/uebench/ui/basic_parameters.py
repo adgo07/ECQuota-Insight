@@ -73,9 +73,8 @@ class _BasicRow(QGroupBox):
         self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         layout.addLayout(self.form)
         self.remove_button = QPushButton("删除本行")
-        if repeatable:
-            layout.addWidget(self.remove_button, alignment=Qt.AlignmentFlag.AlignRight)
-        else:
+        if not repeatable:
+            self.remove_button.setParent(self)
             self.remove_button.hide()
         self.remove_button.clicked.connect(lambda: self.remove_requested.emit(self))
 
@@ -110,6 +109,8 @@ class _NumericRow(_BasicRow):
                                          maximum=maximum, domain=domain, required=column.default is None)
                 editor.textChanged.connect(self.changed)
                 self.editors.append(editor)
+        if first_editor := next((editor for editor in self.editors if editor is not None), None):
+            self.setFocusProxy(first_editor)
 
     def raw(self):
         return [editor.currentData() if isinstance(editor, WheelSafeComboBox) else
@@ -130,6 +131,7 @@ class _EnergyRow(_BasicRow):
         self.name = QLineEdit(row.get("name", ""))
         self.name.setAccessibleName("能源名称")
         self.form.addRow("能源名称（选填）", self.name)
+        self.setFocusProxy(self.name)
         self.mode = _selector("能源填报方式")
         self.mode.addItem("实物量 × 低位热值或热量系数" if heat else "实物量 × 折算系数", "custom")
         self.mode.addItem("已核定能源量", "converted")
@@ -247,6 +249,7 @@ class _BasicParameterDialog(QDialog):
         if recipe.instructions:
             layout.addWidget(_text_label(recipe.instructions))
         self.scroll = QScrollArea()
+        self.scroll.setAccessibleName("基础量明细")
         self.scroll.setWidgetResizable(True)
         content = QWidget()
         self.row_layout = QVBoxLayout(content)
@@ -269,6 +272,8 @@ class _BasicParameterDialog(QDialog):
         cancel = buttons.addButton("取消", QDialogButtonBox.ButtonRole.RejectRole)
         cancel.clicked.connect(self.reject)
         apply = buttons.addButton("采用计算值", QDialogButtonBox.ButtonRole.AcceptRole)
+        apply.setProperty("role", "primary")
+        apply.setDefault(True)
         apply.clicked.connect(self.apply)
         layout.addWidget(buttons)
         for row in rows or [None]:
@@ -279,6 +284,8 @@ class _BasicParameterDialog(QDialog):
             row = _EnergyRow(self.recipe, raw)
         else:
             row = _NumericRow(self.recipe, raw, self.source_value)
+        if self.recipe.repeatable:
+            row.layout().addWidget(row.remove_button, alignment=Qt.AlignmentFlag.AlignRight)
         row.changed.connect(self.refresh)
         row.remove_requested.connect(self.remove_row)
         self.row_editors.append(row)
@@ -289,16 +296,22 @@ class _BasicParameterDialog(QDialog):
             self.scroll.ensureWidgetVisible(row)
 
     def remove_row(self, row):
+        index = self.row_editors.index(row)
         self.row_editors.remove(row)
         self.row_layout.removeWidget(row)
         row.hide()
         row.deleteLater()
         self.refresh_rows()
+        if self.row_editors:
+            next_row = self.row_editors[min(index, len(self.row_editors) - 1)]
+            next_row.setFocus()
+            self.scroll.ensureWidgetVisible(next_row)
 
     def refresh_rows(self):
         for index, row in enumerate(self.row_editors, 1):
             if self.recipe.repeatable:
                 row.setTitle(f"第 {index} 行")
+                row.remove_button.setAccessibleName(f"删除第 {index} 行")
             row.remove_button.setEnabled(len(self.row_editors) > 1)
         self.refresh()
 

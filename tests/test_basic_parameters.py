@@ -2,7 +2,9 @@ from decimal import Decimal, localcontext
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from uebench.domain.basic_parameters import (
     BasicInput, BasicRecipe, EnergyFactor, describe_basic_rows, evaluate_basic_recipe,
@@ -137,6 +139,26 @@ def test_energy_dialog_preserves_explicit_heat_and_standard_coefficient_units():
     assert dialog.chosen_rows[0]["coefficient_output_unit"] == "kJ"
     assert dialog.chosen_rows[1]["source"] == "热力口径"
     app.processEvents()
+
+
+def test_keyboard_add_and_remove_energy_row_keeps_focus_in_form():
+    app = QApplication.instance() or QApplication(["basic-parameters", "-platform", "offscreen"])
+    dialog = _BasicParameterDialog("热量", BasicRecipe("energy", (), "MJ"), None, None, lambda _: "", None)
+    dialog.show()
+    dialog.activateWindow()
+    app.processEvents()
+    try:
+        add = next(button for button in dialog.findChildren(QPushButton) if button.text() == "添加一行")
+        add.setFocus()
+        QTest.keyClick(add, Qt.Key.Key_Space)
+        second = dialog.row_editors[1]
+        assert app.focusWidget() is second.name
+        assert second.remove_button.accessibleName() == "删除第 2 行"
+        second.remove_button.setFocus()
+        QTest.keyClick(second.remove_button, Qt.Key.Key_Space)
+        assert app.focusWidget() is dialog.row_editors[0].name
+    finally:
+        dialog.close()
 
 
 def _industry_dialog(sid, group):

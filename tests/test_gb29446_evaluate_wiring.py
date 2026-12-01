@@ -158,7 +158,9 @@ def test_clicked_signal_saves_an_evaluation_record(window, monkeypatch) -> None:
     after = window.context.application.count_evaluations()
 
     assert after == before + 1, "通过按钮点击必须真正生成评价记录"
-    assert any("已生成评价记录" in text for text in shown), shown
+    coal_editor = window.evaluation_editor("gb-29446-2019")
+    assert coal_editor.gb29446_result_message.text() == "已生成对标记录。"
+    assert shown == [], "正常保存通过结果区反馈即可"
 
 
 def test_power_coal_with_dry_cleaning_is_accepted(window) -> None:

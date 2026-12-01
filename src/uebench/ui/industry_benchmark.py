@@ -29,6 +29,27 @@ def note(text):
     return label
 
 
+def add_calculation_actions(layout, run, open_saved):
+    actions = QHBoxLayout()
+    history = QPushButton("打开已保存试算")
+    history.clicked.connect(open_saved)
+    actions.addWidget(history)
+    actions.addStretch()
+    calculate = QPushButton("计算并查看结果")
+    calculate.setProperty("role", "primary")
+    calculate.setDefault(True)
+    calculate.clicked.connect(run)
+    actions.addWidget(calculate)
+    layout.addLayout(actions)
+    return history, calculate
+
+
+def _input_form():
+    form = QFormLayout()
+    form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+    return form
+
+
 def field(form, label):
     editor = QLineEdit()
     editor.setAccessibleName(label)
@@ -87,13 +108,17 @@ class IndustryDialog(QDialog):
         self.standard = standard
         self.writer = writer
         self.groups = product_groups(load_rules(standard)[0])
-        self.setWindowTitle(f"{standard.number} · 指标试算")
+        self.setWindowTitle(f"{standard.number} · 指标试算（测试）")
         self.resize(740, 650)
         layout = QVBoxLayout(self)
-        layout.addWidget(note(standard.title))
+        title = note(standard.title)
+        title.setProperty("class", "sectionTitle")
+        layout.addWidget(title)
         if notice := edition_notice(standard):
             layout.addWidget(note(notice))
-        form = QFormLayout()
+        form = _input_form()
+        self.search_status = note("")
+        self.search_status.hide()
         if len(self.groups) > 12:
             search = field(form, "筛选工艺")
             search.setPlaceholderText("输入产品、工序或规格关键词")
@@ -103,7 +128,9 @@ class IndustryDialog(QDialog):
             self.completer.setWidget(search)
             self.completer.activated[str].connect(self.select_match)
             search.textEdited.connect(self.filter_groups)
+            form.addRow(self.search_status)
         self.product = WheelSafeComboBox()
+        self.product.setAccessibleName("产品 / 工艺")
         for key, rows in self.groups.items():
             self.product.addItem(" / ".join(dict.fromkeys(r["label"] for r in rows)), key)
         if len(self.groups) > 1:
@@ -114,19 +141,12 @@ class IndustryDialog(QDialog):
         self.period = field(form, "统计期（选填）")
         layout.addLayout(form)
         self.scroll = QScrollArea()
+        self.scroll.setAccessibleName("试算输入")
         self.scroll.setWidgetResizable(True)
         layout.addWidget(self.scroll, 1)
         self.error = note("")
         layout.addWidget(self.error)
-        buttons = QHBoxLayout()
-        history = QPushButton("打开已保存试算")
-        history.clicked.connect(self.open_saved)
-        buttons.addWidget(history)
-        buttons.addStretch()
-        run = QPushButton("计算并查看结果")
-        run.clicked.connect(self.run)
-        buttons.addWidget(run)
-        layout.addLayout(buttons)
+        self.trial_actions = add_calculation_actions(layout, self.run, self.open_saved)
         self.product.currentIndexChanged.connect(self.build_fields)
         self.build_fields()
 
@@ -135,12 +155,15 @@ class IndustryDialog(QDialog):
         matches = [name for name in names if all(t.casefold() in name.casefold() for t in text.split())]
         self.search_model.setStringList(matches)
         self.completer.complete()
-        self.error.setText(f"匹配 {len(matches)} 项，请选择工艺" if text else "")
+        message = f"匹配 {len(matches)} 项，请选择工艺" if matches else "未找到匹配的工艺"
+        self.search_status.setText(message if text else "")
+        self.search_status.setVisible(bool(text))
 
     def select_match(self, name):
         index = self.product.findText(name)
         if index >= 0:
             self.product.setCurrentIndex(index)
+            self.search_status.hide()
 
     def build_fields(self):
         pane = QWidget()
@@ -151,7 +174,7 @@ class IndustryDialog(QDialog):
         group = self.product.currentData()
         shared_fields = getattr(adapter, "shared_fields", None)
         shared_keys = set(shared_fields(self.standard.id, group)) if shared_fields and group is not None else set()
-        shared_form = QFormLayout()
+        shared_form = _input_form()
         layout.addLayout(shared_form)
         shared_inputs = {}
         field_rows = {}
@@ -167,9 +190,11 @@ class IndustryDialog(QDialog):
         separate_controls = {}
         self.derived_inputs = {}
         condition_inputs = {}
+        if group is None:
+            layout.addWidget(note("选择产品 / 工艺后填写试算数据。"))
         for row in self.groups.get(group, []):
             layout.addWidget(note(row["basis"] + "（" + row["reference"] + "）"))
-            form = QFormLayout()
+            form = _input_form()
             layout.addLayout(form)
             minimum = None if row.get("allow_negative") else Decimal(row.get("minimum_actual", "0"))
             actual = decimal_field(form, f"{row['metric']}（{row['unit']}）", minimum=minimum, required=True)
@@ -196,7 +221,7 @@ class IndustryDialog(QDialog):
             detail_inputs = {}
             if details:
                 form.addRow(switch)
-                detail_form = QFormLayout()
+                detail_form = _input_form()
                 detail_panel = QWidget()
                 detail_panel.setLayout(detail_form)
                 layout.addWidget(detail_panel)
@@ -297,6 +322,16 @@ class IndustryDialog(QDialog):
         refresh_visibility()
         layout.addStretch()
         self.scroll.setWidget(pane)
+        # 切换产品会重建明细控件，键盘仍须先经过输入区再到页脚。
+        last = self.scroll
+        widget = pane.nextInFocusChain()
+        while pane.isAncestorOf(widget):
+            if widget.focusPolicy() & Qt.FocusPolicy.TabFocus:
+                last = widget
+            widget = widget.nextInFocusChain()
+        for action in self.trial_actions:
+            self.setTabOrder(last, action)
+            last = action
 
     def _basic_field_active(self, row_key, kind, name):
         return (kind == "context" or self.editors[row_key][2].isChecked()) and self._uses_field(row_key, kind, name)
@@ -329,6 +364,7 @@ class IndustryDialog(QDialog):
     def run(self):
         if self.product.currentData() is None:
             self.error.setText("请先选择适用的产品和工艺")
+            self.product.setFocus()
             return
         entries = {}
         problems = {}
@@ -408,14 +444,17 @@ class ResultDialog(QDialog):
     def __init__(self, record, writer, parent=None, *, new_result=False):
         super().__init__(parent)
         self.record, self.writer = record, writer
-        self.setWindowTitle("指标试算结果")
+        self.setWindowTitle("试算结果（测试）")
         self.resize(700, 480)
         layout = QVBoxLayout(self)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setAccessibleName("试算结果与依据")
         body = QWidget()
         content = QVBoxLayout(body)
-        content.addWidget(note(record.standard_number + " " + record.title))
+        title = note(record.standard_number + " " + record.title)
+        title.setProperty("class", "sectionTitle")
+        content.addWidget(title)
         if record.organization or record.period:
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
         if record.edition_note:
@@ -423,7 +462,9 @@ class ResultDialog(QDialog):
         if record.period_note:
             content.addWidget(note(record.period_note))
         for item in record.results:
-            content.addWidget(note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}"))
+            result = note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}")
+            result.setProperty("class", "sectionTitle")
+            content.addWidget(result)
             if new_result and item.grade != "暂不能判定":
                 if record.standard_id == CEMENT_STANDARD_ID:
                     guidance = CEMENT_CHECK
@@ -449,6 +490,7 @@ class ResultDialog(QDialog):
                 details = note("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
                 if record.format_version != "uebench.industry.1" and item.grade != "暂不能判定":
                     toggle = QCheckBox("查看本项计算输入")
+                    toggle.setAccessibleName(f"查看计算输入：{item.label} · {item.metric}")
                     content.addWidget(toggle)
                     details.hide()
                     toggle.toggled.connect(details.setVisible)
@@ -456,12 +498,17 @@ class ResultDialog(QDialog):
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)
-        layout.addWidget(note("试算记录单独保存为 JSON 文件，换机时请随项目资料一起复制。"))
+        layout.addWidget(note("试算记录单独保存为 JSON，换机时随项目资料复制。"))
         actions = QHBoxLayout()
-        for title, handler in (("保存试算记录", self.save), ("导出 Word", self.export)):
-            button = QPushButton(title)
-            button.clicked.connect(handler)
-            actions.addWidget(button)
+        actions.addStretch()
+        export = QPushButton("导出 Word")
+        export.clicked.connect(self.export)
+        actions.addWidget(export)
+        save = QPushButton("保存试算记录")
+        save.setProperty("role", "primary")
+        save.setDefault(True)
+        save.clicked.connect(self.save)
+        actions.addWidget(save)
         layout.addLayout(actions)
 
     def save(self):

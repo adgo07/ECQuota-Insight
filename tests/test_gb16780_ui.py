@@ -2,7 +2,7 @@
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 from PySide6.QtCore import Qt
 import pytest
 
@@ -137,3 +137,30 @@ def test_add_remove_lines_and_rename_invalidate_result_and_shared_labels(window)
     assert "很长的第二生产线中文名称" in labels
     form.remove_line(second)
     assert len(form.lines) == 1 and form.shared[0].participants.count() == 1
+
+
+def test_removing_populated_line_preserves_data_until_confirmed(monkeypatch):
+    from uebench.ui.gb16780_form import CementForm
+
+    app = QApplication.instance() or QApplication([])
+    form = CementForm()
+    line = form.lines[0]
+    line.fuels.add()
+    form.add_shared()
+    form.shared[0].participants.item(0).setCheckState(Qt.CheckState.Checked)
+    button = next(button for button in line.findChildren(QPushButton) if button.text() == "移除此线")
+    replies = iter((QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes))
+
+    def question(_parent, _title, text, _buttons, default):
+        assert "参与生产线" in text
+        assert default == QMessageBox.StandardButton.No
+        return next(replies)
+
+    monkeypatch.setattr(QMessageBox, "question", question)
+    button.click()
+    assert line in form.lines and line.fuels.table.rowCount() == 1
+    assert form.shared[0].participants.item(0).checkState() == Qt.CheckState.Checked
+    button.click()
+    assert not form.lines and form.shared[0].participants.count() == 0
+    form.close()
+    app.processEvents()

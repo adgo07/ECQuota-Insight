@@ -70,12 +70,15 @@ def software_support_text(standard) -> str:
     """只投影已批准正式范围；存在旧 Rule 不代表接入已验收。"""
     from uebench.application.evaluation_support import (
         evaluation_support_label, FORMAL_EVALUATION_SUPPORTED_LABEL,
-        FORMAL_EVALUATION_UNSUPPORTED_LABEL,
+        FORMAL_EVALUATION_UNSUPPORTED_LABEL, supports_formal_evaluation,
     )
-    from uebench.application.industry_benchmark import STANDARDS
+    from .standard_ui import standard_adapter
     label = evaluation_support_label(standard)
-    if label == FORMAL_EVALUATION_UNSUPPORTED_LABEL and (getattr(standard, "id", standard) in STANDARDS or getattr(standard, "id", standard) == "gb-16780-2021"):
-        return "可按指标试算"
+    if label == FORMAL_EVALUATION_UNSUPPORTED_LABEL:
+        standard_id = getattr(standard, "id", standard)
+        adapter = standard_adapter(standard_id)
+        if adapter and adapter.trial_dialog is not None:
+            return "可试算" if supports_formal_evaluation(standard_id) else "测试试算"
     return {FORMAL_EVALUATION_SUPPORTED_LABEL:"正式支持",
             FORMAL_EVALUATION_UNSUPPORTED_LABEL:"未开放"}.get(label, label)
 

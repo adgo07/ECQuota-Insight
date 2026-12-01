@@ -497,7 +497,8 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
     assert saved_b[1].rule_revision == (3 if drift else 2)
     assert context.application.count_evaluations() == before + 1
     assert raw_state(context, result.evaluation_id)[0] == original
-    assert any("已生成评价记录" in message for _title, message in notices)
+    assert coal_editor.gb29446_result_message.text() == "已生成对标记录。"
+    assert len(notices) == int(drift)
 
 
 def test_shared_based_on_record_entry_keeps_generic_standard(lifecycle, monkeypatch):

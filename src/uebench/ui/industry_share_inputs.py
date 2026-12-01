@@ -24,6 +24,7 @@ def build_share_inputs(standard_id, row_key, form, editors, existing):
         return existing[identity]
     percent_editors = [editors[key] for key in share_condition_keys(standard_id, row_key)]
     use_percent = QCheckBox("使用已核定的分档占比")
+    use_percent.setAccessibleDescription("选中后填写核定占比，取消选中后填写同期分档合格品产量。")
     form.addRow(use_percent)
     panel = QGroupBox("同期分档合格品产量")
     layout = QVBoxLayout(panel)
@@ -31,10 +32,11 @@ def build_share_inputs(standard_id, row_key, form, editors, existing):
     for name, (unit, bands) in groups.items():
         group = QGroupBox(name)
         group_form = QFormLayout(group)
+        group_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         amounts = {}
         for key, label, _ in bands:
             title = f"{label}（{unit}）"
-            editor = DecimalField(title, domain="nonnegative")
+            editor = DecimalField(f"{name} · {title}", domain="nonnegative")
             editor.setPlaceholderText("无产量可留空")
             caption = QLabel(title)
             caption.setBuddy(editor)
