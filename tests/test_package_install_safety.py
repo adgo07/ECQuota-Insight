@@ -150,23 +150,6 @@ def make_service_with_public_key(tmp_path: Path, public_key_path: Path, *, root:
     return paths, database, standards, audit, service
 
 
-def real_key_paths(tmp_path: Path):
-    """数据目录 + 真实产品公钥（校验仓库内固定正式包时必须用它）。"""
-    from cryptography.hazmat.primitives import serialization
-
-    assert PUBLIC_KEY.is_file(), f"缺少内置更新公钥：{PUBLIC_KEY}"
-    paths = AppPaths.from_root(tmp_path / "real-appdata")
-    paths.ensure()
-    database = DatabaseManager(paths.database)
-    database.initialize()
-    audit = AuditRepository(database)
-    backup = BackupService(paths, database, audit)
-    standards = SqlStandardRepository(database, audit)
-    public_key = serialization.load_pem_public_key(PUBLIC_KEY.read_bytes())
-    service = StandardPackageService(paths, database, public_key, backup, standards, audit)
-    return paths, database, standards, audit, service
-
-
 def definition_with_source(tmp_path: Path, *, rule_revision: int = 1):
     """一个 published 定义 + 与之哈希匹配的原文文件。"""
     definition = make_standard()

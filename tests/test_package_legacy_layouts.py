@@ -1188,10 +1188,6 @@ def protocol_methods(name: str) -> set[str]:
     return methods
 
 
-def legacy_pdfs_under(root: Path) -> list[Path]:
-    return sorted(path for path in root.rglob("*.pdf") if path.is_file())
-
-
 def cleanup_audit_rows(audit: AuditRepository) -> list:
     return audit_rows(audit, AUDIT_LEGACY_SOURCES_REMOVED)
 

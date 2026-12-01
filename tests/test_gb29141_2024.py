@@ -68,7 +68,7 @@ def test_scope_uses_new_standard_and_history_stays_out_of_current_rows() -> None
 
 def test_history_29141_product_indicator_split() -> None:
     history = StandardDefinition.model_validate_json(
-        Path("data/history/definitions/gb-29141-2012.json").read_text(encoding="utf-8")
+        Path("data/definitions/gb-29141-2012.json").read_text(encoding="utf-8")
     )
     sulfur_indicators = [
         indicator.name

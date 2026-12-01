@@ -7,7 +7,7 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 import pytest
 
-from uebench.application.evaluation_support import development_evaluation_scope
+from uebench.application import evaluation_support
 from uebench.application.facade import ApplicationFacade
 from uebench.application.industry_benchmark import load_rules
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
@@ -72,7 +72,7 @@ def _request_for(standard):
     )
 
 
-def test_application_rejects_legacy_equipment_previews_and_guards_definitions(scope_context):
+def test_application_rejects_legacy_equipment_previews_and_guards_definitions(scope_context, monkeypatch):
     application = scope_context.application
     equipment = scope_context.standards.get_published(LEGACY_ID)
     request = _request_for(equipment)
@@ -86,9 +86,12 @@ def test_application_rejects_legacy_equipment_previews_and_guards_definitions(sc
         assert all(item.id != LEGACY_ID for item in application.list_standards_for_selection(request.evaluation_date, mode))
         with pytest.raises(ValueError, match="不属于单位产品能耗限额"):
             application.preview_evaluation(request.model_copy(update={"selection_mode": mode}))
-    with development_evaluation_scope([LEGACY_ID]):
-        with pytest.raises(ValueError, match="不能用该标准"):
-            application.evaluate(request)
+    monkeypatch.setattr(
+        evaluation_support, "SUPPORTED_EVALUATION_STANDARD_IDS",
+        evaluation_support.SUPPORTED_EVALUATION_STANDARD_IDS | {LEGACY_ID},
+    )
+    with pytest.raises(ValueError, match="不能用该标准"):
+        application.evaluate(request)
     assert application.count_evaluations() == 0
 
 

@@ -20,11 +20,8 @@ INCLUDE_ROOTS = ["src", "tests", "tools", "scripts", "packaging", "migrations", 
 ROOT_FILES = [
     "README.md",
     "pyproject.toml",
-    "requirements.txt",
     "requirements.lock",
     "run_uebench.py",
-    "run_stage_d_cement.py",
-    "uebench-stage-d.spec",
     "uebench.spec",
     ".gitattributes",
     "alembic.ini",
@@ -44,8 +41,6 @@ ROOT_FILES = [
 MANDATORY_ROOT_FILES = frozenset(
     {
         "run_uebench.py",
-        "run_stage_d_cement.py",
-        "uebench-stage-d.spec",
         "uebench.spec",
         ".gitattributes",
         "AGENTS.md",

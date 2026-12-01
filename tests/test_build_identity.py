@@ -31,7 +31,6 @@ from uebench.application.build_identity import (
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITION_PATH = ROOT / "data" / "definitions" / "gb-29446-2019.json"
-STANDARD_ID = "gb-29446-2019"
 
 WELL_FORMED_IDENTITY = {
     "schema": "ecq.build-identity.v1",
@@ -294,35 +293,6 @@ def _conflict_outcome():
         reason=ReconciliationReason.SAME_DATA_VERSION_DIFFERENT_IDENTITY,
         message="数据版本相同（2026.10-published.3）但包身份不同（已安装=pkg-installed-conflict，"
         "内置=pkg-bundled-2026.10），不覆盖已安装标准包。",
-        installed_before=installed,
-        bundled=bundled,
-    )
-
-
-def _noop_outcome():
-    from uebench.application.package_reconciliation import (
-        BundledPackageIdentity,
-        InstalledPackageIdentity,
-        ReconciliationAction,
-        ReconciliationOutcome,
-        ReconciliationReason,
-    )
-
-    bundled = BundledPackageIdentity(
-        path="C:/payload/uebench/resources/initial-standard-package-published.uebench",
-        package_id="pkg-same",
-        data_version="2026.09-published.2",
-        package_sha256="d" * 64,
-    )
-    installed = InstalledPackageIdentity(
-        package_id="pkg-same",
-        data_version="2026.09-published.2",
-        package_sha256="d" * 64,
-    )
-    return ReconciliationOutcome(
-        action=ReconciliationAction.NOOP,
-        reason=ReconciliationReason.IDENTICAL_PACKAGE,
-        message="内置标准包与已安装包完全相同（pkg-same / 2026.09-published.2），无需处理。",
         installed_before=installed,
         bundled=bundled,
     )

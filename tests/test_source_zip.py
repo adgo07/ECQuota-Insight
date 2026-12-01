@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import zipfile
+from pathlib import Path
+
+import pytest
 
 from tools.build_source_zip import build_source_zip
 
@@ -21,11 +24,7 @@ def test_source_zip_contains_development_standard_baseline(tmp_path):
     assert any(name.startswith("data/definitions/") for name in names)
 
 
-import pytest
-
-@pytest.mark.parametrize("spec_name", ["uebench.spec", "uebench-stage-d.spec"])
-def test_extracted_source_has_real_spec_inputs(tmp_path, monkeypatch, spec_name):
-    from pathlib import Path
+def test_extracted_source_has_real_spec_inputs(tmp_path):
     archive_path = build_source_zip(tmp_path / "source.zip")
     root = tmp_path / "extracted"
     with zipfile.ZipFile(archive_path) as archive:
@@ -40,10 +39,8 @@ def test_extracted_source_has_real_spec_inputs(tmp_path, monkeypatch, spec_name)
     namespace = {"SPECPATH": str(root), "Analysis": analysis,
                  "PYZ": lambda *a, **k: Stub(), "EXE": lambda *a, **k: Stub(),
                  "COLLECT": lambda *a, **k: Stub()}
-    identity = tmp_path / "build-identity.json"
-    identity.write_text("{}")
-    monkeypatch.setenv("ECQ_CEMENT_DEVELOPMENT_BUILD_INFO", str(identity))
-    exec(compile((root / spec_name).read_text(encoding="utf-8"), spec_name, "exec"), namespace)
+    spec = root / "uebench.spec"
+    exec(compile(spec.read_text(encoding="utf-8"), spec.name, "exec"), namespace)
     for path in captured["entries"] + captured["runtime_hooks"]:
         assert Path(path).is_file(), path
     for path, _ in captured["datas"]:
@@ -53,7 +50,6 @@ def test_extracted_source_has_real_spec_inputs(tmp_path, monkeypatch, spec_name)
 
 
 def test_source_zip_rejects_missing_real_entry(tmp_path, monkeypatch):
-    import pytest
     import tools.build_source_zip as tool
     monkeypatch.setattr(tool, "project_root", lambda: tmp_path)
     with pytest.raises(SystemExit, match="run_uebench.py"):

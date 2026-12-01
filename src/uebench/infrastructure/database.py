@@ -12,8 +12,7 @@ from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from alembic.util.exc import CommandError
-from sqlalchemy import Date, DateTime, ForeignKey, Index, Integer, String, Text, create_engine, event, inspect, text
-from sqlalchemy.engine import Engine
+from sqlalchemy import Date, DateTime, Index, Integer, String, Text, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 if TYPE_CHECKING:  # pragma: no cover - import cycle guard

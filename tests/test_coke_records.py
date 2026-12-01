@@ -1,11 +1,11 @@
-"""仅在夹具内注入未发布采用标记；不改变生产规则或正式范围。"""
+"""焦炭正式记录、历史快照和同源报告。"""
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
 import json
 import pytest
 
-from uebench.application.coke_records import ADOPTION_MARKER, input_payload, calculate_record, require_complete, candidate_snapshot
+from uebench.application.coke_records import ADOPTION_MARKER, input_payload, calculate_record, require_complete
 from uebench.domain.models import StandardDefinition, EvaluationRequest, InputMode, Grade
 from uebench.domain.gb21342 import CokeAssessmentInput, CokeEnergyInput
 
@@ -20,7 +20,6 @@ def sample():
         product_id="top-charging-coke-oven",input_mode=InputMode.DETAIL,inputs={},
         coke_payload=input_payload(assessment),organization_name="合成焦炭验收对象",notes="2026年10月（合成数据）")
     snapshot = StandardDefinition.model_validate_json((ROOT / "data/definitions/gb-21342-2025.json").read_text(encoding="utf-8"))
-    snapshot = candidate_snapshot(snapshot)
     return request,snapshot
 
 
@@ -116,7 +115,7 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
         original = (row.request_json,row.result_json,row.rule_snapshot_json)
     def fail(*args,**kwargs):
         raise AssertionError("历史不得重算")
-    monkeypatch.setattr(coke_records,"preview_coke",fail)
+    monkeypatch.setattr("uebench.application.gb21342.preview_coke", fail)
     monkeypatch.setattr(coke_records,"assess_coke",fail)
     loaded = context.application.get_evaluation(result.evaluation_id)
     view = build_report_view(*loaded)
@@ -163,7 +162,7 @@ def test_flows_record_saved_readback_and_report(tmp_path, monkeypatch):
     monkeypatch.setattr(evaluation_support, "SUPPORTED_EVALUATION_STANDARD_IDS", frozenset({snapshot.id}))
     try:
         result = context.application.evaluate(request)
-        monkeypatch.setattr(coke_records, "preview_coke", lambda *_: pytest.fail("历史不得重算"))
+        monkeypatch.setattr("uebench.application.gb21342.preview_coke", lambda *_: pytest.fail("历史不得重算"))
         monkeypatch.setattr(coke_records, "assess_coke", lambda *a, **k: pytest.fail("历史不得重算"))
         loaded = context.application.get_evaluation(result.evaluation_id)
         assert loaded[0].coke_payload == request.coke_payload
@@ -249,7 +248,7 @@ def test_saved_v2_survives_current_version_upgrade_and_write_stays_strict(tmp_pa
     monkeypatch.setattr(coke_records, "ASSESSMENT_RULE_REVISION", "future-rule-v2")
     monkeypatch.setattr(coke_records, "ASSESSMENT_NUMERIC_BEHAVIOR_VERSION", "future-numeric-v2")
     monkeypatch.setattr(coke_records, "ADOPTION_MARKER", "gb21342-calculator-adoption:future-v2:future-rule-v2:"+snapshot.source_sha256)
-    monkeypatch.setattr(coke_records, "preview_coke", lambda *_: pytest.fail("历史不得重算"))
+    monkeypatch.setattr("uebench.application.gb21342.preview_coke", lambda *_: pytest.fail("历史不得重算"))
     monkeypatch.setattr(coke_records, "assess_coke", lambda *a, **k: pytest.fail("历史不得重算"))
     context = create_context(tmp_path / "historical", enforce_standard_library_readiness=False)
     try:
@@ -302,7 +301,7 @@ def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch
     result = calculate_record(request, snapshot)
     context = create_context(tmp_path / "desktop", enforce_standard_library_readiness=False)
     context.evaluations.save(request, result, snapshot)
-    monkeypatch.setattr(coke_records, "preview_coke", lambda *_: pytest.fail("历史不得重算"))
+    monkeypatch.setattr("uebench.application.gb21342.preview_coke", lambda *_: pytest.fail("历史不得重算"))
     monkeypatch.setattr(coke_records, "assess_coke", lambda *a, **k: pytest.fail("历史不得重算"))
     for name in ("warning", "critical", "information"):
         monkeypatch.setattr(QMessageBox, name, lambda *a, **k: QMessageBox.Ok)

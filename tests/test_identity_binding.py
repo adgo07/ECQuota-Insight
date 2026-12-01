@@ -255,20 +255,15 @@ def test_active_marker_must_agree_with_the_identity(tmp_path: Path) -> None:
     assert any(ACTIVE_MARKER_NAME in e and "source_commit" in e for e in errors), errors
 
 
-def test_build_scripts_bind_explicit_commit_to_head() -> None:
-    """The PowerShell resolvers must refuse a commit that is not HEAD."""
-    for name in ("build_candidate.ps1", "build_release.ps1", "sync_release.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "rev-parse HEAD" in text, f"{name} 必须读取真实 HEAD"
-        assert re.search(r"\$commit\s+-ne\s+\$head", text), (
-            f"{name} 必须把显式提交与 HEAD 比较，而不是直接采用"
-        )
-        assert "拒绝构建" in text, f"{name} 不一致时必须拒绝"
+def test_candidate_builder_binds_explicit_commit_to_head() -> None:
+    text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
+    assert "rev-parse HEAD" in text
+    assert re.search(r"\$commit\s+-ne\s+\$head", text)
+    assert "拒绝构建" in text
 
 
-def test_no_build_script_adopts_an_explicit_commit_verbatim() -> None:
+def test_candidate_builder_does_not_adopt_an_explicit_commit_verbatim() -> None:
     """Guard against re-introducing `commit = $Explicit` as the returned value."""
-    for name in ("build_candidate.ps1", "build_release.ps1", "sync_release.ps1"):
-        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
-        assert "$commit   = $Explicit" not in text
-        assert "return $commit.ToLowerInvariant()" not in text
+    text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
+    assert "$commit   = $Explicit" not in text
+    assert "return $commit.ToLowerInvariant()" not in text

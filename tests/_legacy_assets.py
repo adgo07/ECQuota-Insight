@@ -22,9 +22,7 @@ So this module can build them from scratch:
   private key is ever committed or read from ``work/signing/``.
 
 **Archived historical packages (evidence only).**
-The old standard packages and the old ``reviewed`` user library were moved out of
-the repository into a read-only archive outside the project, per the operator's
-decision:
+The old standard packages were moved to a read-only archive outside the project:
 
 * they must never be a runtime / build / packaging / release input;
 * the archived originals are read-only and must NOT be used in place;
@@ -43,7 +41,7 @@ Pointer entries (``release/standard-packages/LEGACY-REFERENCE.json``):
     its LEGACY (r1) input, so this key must keep naming that exact file.
 ``source_bearing_predecessor``
     ``2026.10-published.3`` — SUPERSEDED: the last package that still shipped
-    ``sources/*`` PDFs, and the **direct** parent of the current pinned package.
+    ``sources/*`` PDFs, and the direct parent of ``2026.10-published.4``.
 """
 from __future__ import annotations
 
@@ -51,15 +49,12 @@ import hashlib
 import json
 import shutil
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 POINTER_PATH = ROOT / "release" / "standard-packages" / "LEGACY-REFERENCE.json"
-
-#: Pointer keys that name a single archived ``.uebench`` package.
-PACKAGE_KEYS = ("parent_baseline", "source_bearing_predecessor")
 
 #: The two legacy on-disk shapes this module can materialise, plus their mix.
 LEGACY_LAYOUT_FLAT = "flat"
@@ -77,10 +72,6 @@ DUMMY_PDF_BYTES = b"%PDF-1.4\n% dummy legacy standard original - synthetic fixtu
 def dummy_pdf_bytes(index: int = 0) -> bytes:
     """Deterministic, minimal dummy PDF payload (never a real standard原文)."""
     return DUMMY_PDF_BYTES + f"fixture-{index:02d}\n".encode("ascii")
-
-
-def dummy_pdf_sha256(index: int = 0) -> str:
-    return hashlib.sha256(dummy_pdf_bytes(index)).hexdigest()
 
 
 _COPY_ROOT: Path | None = None
@@ -103,12 +94,10 @@ class SyntheticLegacyLibrary:
 
     package: Path
     package_id: str
-    data_version: str
     private_key: object
     public_key_path: Path
     definition: object
     source_file_name: str
-    source_bytes: bytes = field(default=DUMMY_PDF_BYTES)
 
 
 def synthetic_legacy_library(
@@ -176,12 +165,10 @@ def synthetic_legacy_library(
     return SyntheticLegacyLibrary(
         package=package,
         package_id=package_id,
-        data_version=data_version,
         private_key=private_key,
         public_key_path=public_key_path,
         definition=definition,
         source_file_name=definition.source_file,
-        source_bytes=source_bytes,
     )
 
 
@@ -332,21 +319,3 @@ def session_legacy_package() -> Path:
 def session_source_bearing_predecessor() -> Path:
     """WRITABLE COPY of the archived, SUPERSEDED ``2026.10-published.3`` package."""
     return legacy_package("source_bearing_predecessor")
-
-
-def session_user_library() -> Path:
-    """WRITABLE COPY of the archived legacy ``reviewed`` user library."""
-    entry = pointer()["user_library"]
-    target = _copy_root() / "user-library"
-    source = Path(pointer()["archive_root"]) / entry["relative_path"]
-    if target.is_dir():
-        return target
-    if not source.is_dir():
-        return target
-    shutil.copytree(source, target)
-    for path in target.rglob("*"):
-        try:
-            path.chmod(0o755 if path.is_dir() else 0o644)
-        except OSError:
-            pass
-    return target

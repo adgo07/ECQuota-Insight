@@ -8,15 +8,16 @@ from uebench.application.reporting import build_report_view
 from .test_gb16780_core import golden_request
 
 ROOT = Path(__file__).resolve().parents[1]
+PR36_RECORDS = ROOT / "tests/fixtures/gb16780/pr36-records"
+PR36_SNAPSHOT = PR36_RECORDS / "rule-snapshot.json"
 
 
 @pytest.mark.parametrize("mode", ["integrated", "partial_purchased", "clinker_only", "grinding_station"])
 def test_real_pr36_saved_snapshot_report(mode):
     from uebench.domain.models import EvaluationResult
-    base = ROOT / "tests/fixtures/gb16780/pr36-records"
-    request = parse_saved(EvaluationRequest, (base / (mode + "-request.json")).read_text(encoding="utf-8"))
-    snapshot = parse_saved(StandardDefinition, (base / (mode + "-snapshot.json")).read_text(encoding="utf-8"))
-    result = EvaluationResult.model_validate_json((base / (mode + "-result.json")).read_text(encoding="utf-8"))
+    request = parse_saved(EvaluationRequest, (PR36_RECORDS / f"{mode}-request.json").read_text(encoding="utf-8"))
+    snapshot = parse_saved(StandardDefinition, PR36_SNAPSHOT.read_text(encoding="utf-8"))
+    result = EvaluationResult.model_validate_json((PR36_RECORDS / f"{mode}-result.json").read_text(encoding="utf-8"))
     assert result.rule_snapshot_sha256 == original_hash(snapshot)
     before = result.model_dump_json()
     view = build_report_view(request, result, snapshot)
@@ -48,9 +49,11 @@ def test_raw_sqlite_read_list_word_preserves_all_three_payloads(tmp_path, mode):
     from uebench.domain.models import EvaluationResult, StorageCorruptionError
     from uebench.infrastructure.database import EvaluationRow
     from uebench.infrastructure.word_report import WordReportWriter
-    base = ROOT / "tests/fixtures/gb16780/pr36-records"
-    raw = {name: (base / (mode + "-" + name + ".json")).read_text(encoding="utf-8")
-           for name in ("request", "result", "snapshot")}
+    raw = {
+        "request": (PR36_RECORDS / f"{mode}-request.json").read_text(encoding="utf-8"),
+        "result": (PR36_RECORDS / f"{mode}-result.json").read_text(encoding="utf-8"),
+        "snapshot": PR36_SNAPSHOT.read_text(encoding="utf-8"),
+    }
     request = parse_saved(EvaluationRequest, raw["request"])
     result = EvaluationResult.model_validate_json(raw["result"])
     context = create_context(tmp_path / "isolated", enforce_standard_library_readiness=False)
@@ -84,7 +87,7 @@ def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_pat
     from uebench.infrastructure.database import StandardRow
     from uebench.domain.engine import EvaluationEngine, EvaluationValidationError
     from uebench.domain.models import EvaluationRequest
-    payload = (ROOT / "tests/fixtures/gb16780/pr36-records/integrated-snapshot.json").read_text(encoding="utf-8")
+    payload = PR36_SNAPSHOT.read_text(encoding="utf-8")
     context = create_context(tmp_path / "legacy-library", enforce_standard_library_readiness=False)
     try:
         old = parse_saved(StandardDefinition, payload)
@@ -99,7 +102,7 @@ def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_pat
         context.standards.install(candidate)
         assert {(item.id, item.rule_revision) for item in context.standards.list_by_id(old.id)} == {(old.id, 2), (old.id, 3)}
         assert context.standards.get_published(old.id).rule_revision == 3
-        request_payload = (ROOT / "tests/fixtures/gb16780/pr36-records/integrated-request.json").read_text(encoding="utf-8")
+        request_payload = (PR36_RECORDS / "integrated-request.json").read_text(encoding="utf-8")
         request = parse_saved(EvaluationRequest, request_payload)
         with pytest.raises(EvaluationValidationError):
             EvaluationEngine().evaluate(loaded, request)
@@ -109,7 +112,7 @@ def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_pat
 
 
 def test_mutated_historical_model_cannot_reuse_original_hash():
-    snapshot = parse_saved(StandardDefinition, (ROOT / "tests/fixtures/gb16780/pr36-records/integrated-snapshot.json").read_text(encoding="utf-8"))
+    snapshot = parse_saved(StandardDefinition, PR36_SNAPSHOT.read_text(encoding="utf-8"))
     digest = original_hash(snapshot)
     snapshot.products[0].indicators[0].name = "altered"
     with pytest.raises(ValueError, match="字段被改变"):

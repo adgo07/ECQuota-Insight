@@ -57,8 +57,6 @@ RELEASE_CHAIN_FILES: tuple[Path, ...] = (
     ROOT / "tools" / "build_payload_manifest.py",
     ROOT / "tools" / "build_release_templates.py",
     ROOT / "tools" / "write_build_info.py",
-    ROOT / "scripts" / "build_release.ps1",
-    ROOT / "scripts" / "sync_release.ps1",
     ROOT / "scripts" / "验收助手.ps1",
     ROOT / "scripts" / "验收助手.cmd",
 )

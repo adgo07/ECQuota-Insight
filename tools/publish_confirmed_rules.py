@@ -3,15 +3,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from openpyxl import load_workbook
 
 from uebench.domain.models import PublicationStatus, StandardDefinition
-from uebench.infrastructure.packages import StandardPackageBuilder
 
 
 def validate_confirmation(
@@ -69,15 +65,16 @@ def validate_confirmation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="核验规则确认表并生成published离线标准包")
+    parser = argparse.ArgumentParser(description="只读核验历史规则确认表")
     parser.add_argument("confirmation", type=Path)
-    parser.add_argument("source_dir", type=Path)
+    parser.add_argument("source_dir", type=Path, nargs="?", help=argparse.SUPPRESS)
     parser.add_argument("--data-dir", type=Path, default=Path("data"), help="规则数据目录，默认data")
     parser.add_argument("--scope", type=Path, help="范围清单；省略时优先使用data-dir/scope-63.json或scope-44.json")
-    parser.add_argument("--private-key", type=Path, default=Path("work/signing/development-private-key.pem"))
-    parser.add_argument("--output", type=Path, default=Path("dist/standard-packages/initial-standard-package-published.uebench"))
-    parser.add_argument("--data-version", default="2026.08-published.1", help="写入标准包清单的数据版本")
-    parser.add_argument("--apply", action="store_true", help="确认验证通过后实际写入published状态并构建标准包")
+    # Accept the old options so saved read-only commands still work.
+    parser.add_argument("--private-key", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--output", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--data-version", help=argparse.SUPPRESS)
+    parser.add_argument("--apply", action="store_true", help="兼容旧命令，指定后拒绝写入")
     args = parser.parse_args()
     # Current governance: TASK_STATE.md:131 and HANDOFF.md:49 retain only the
     # read-only confirmation check. The former multi-definition writer is retired.
@@ -95,12 +92,10 @@ def main() -> None:
     scope_numbers = set(json.loads(scope_path.read_text(encoding="utf-8")).get("standards", []))
     if not scope_numbers:
         raise ValueError(f"范围清单没有标准编号：{scope_path}")
-    definition_paths = []
     definitions = []
     for path in sorted((data_dir / "definitions").glob("*.json")):
         definition = StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
         if definition.number in scope_numbers:
-            definition_paths.append(path)
             definitions.append(definition)
     if not definitions:
         raise ValueError(f"范围内没有规则定义：{scope_path}")
@@ -145,42 +140,7 @@ def main() -> None:
         extra = sorted(confirmed - reviewed_ids)
         raise ValueError(f"确认指标集合不一致；缺少={missing}；多出={extra}")
     print(f"确认表验证通过：{len(confirmed)}个指标。")
-    if not args.apply:
-        print("未指定 --apply，未修改规则状态、未生成published标准包。")
-        return
-
-    published_definitions: list[StandardDefinition] = []
-    for path, definition in zip(definition_paths, definitions, strict=True):
-        if definition.publication_status is PublicationStatus.REVIEWED:
-            definition = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
-            path.write_text(definition.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        published_definitions.append(definition)
-    catalog_path = data_dir / "catalog.json"
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    published_numbers = {item.number for item in published_definitions if item.publication_status is PublicationStatus.PUBLISHED}
-    for item in catalog["standards"]:
-        if item["number"] in published_numbers:
-            item["status"] = "published"
-    catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    private_key = serialization.load_pem_private_key(args.private_key.resolve().read_bytes(), password=None)
-    if not isinstance(private_key, Ed25519PrivateKey):
-        raise TypeError("签名私钥不是Ed25519私钥")
-    source_dir = args.source_dir.resolve()
-    source_files = {definition.source_file: source_dir / definition.source_file for definition in published_definitions}
-    corrections_path = data_dir / "corrections" / "catalog-corrections.json"
-    corrections = json.loads(corrections_path.read_text(encoding="utf-8"))["corrections"] if corrections_path.exists() else []
-    StandardPackageBuilder(private_key).build(
-        args.output.resolve(),
-        published_definitions,
-        source_files,
-        data_version=args.data_version,
-        minimum_app_version="0.1.0",
-        corrections=corrections,
-        package_id=f"initial-{scope_count}-standards-published-{datetime.now():%Y%m%d%H%M%S}",
-        issued_at=datetime.now(timezone.utc),
-    )
-    print(args.output.resolve())
+    print("未指定 --apply，未修改规则状态、未生成published标准包。")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,6 @@ from uebench.domain.nx15 import power_metals as pm
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ZERO_BLEND = {"rare_earth": "0", "vanadium_titanium": "0", "laterite_nickel": "0"}
 COAL_FUEL = {"volatility": "10", "ash": "30", "sulfur": "1", "moisture": "20", "lhv": "20000"}
 GAS_ISO = {"inlet_temp": "1250", "iso_capacity": "600", "turbines": "2"}
 GAS_FACTORS = {

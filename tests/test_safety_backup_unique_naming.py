@@ -81,7 +81,6 @@ from .test_migration_backup import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "uebench"
-MIGRATIONS = ROOT / "migrations"
 
 #: 自动安全备份的三个调用点对应的源码模块。
 AUTO_BACKUP_CALL_SITES = (

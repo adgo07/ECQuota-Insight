@@ -85,7 +85,6 @@ CURRENT_PACKAGE = PACKAGE_DIR / "initial-standard-package-published.uebench"
 OLD_PACKAGE = session_legacy_package()
 
 GB29446 = "gb-29446-2019"
-GB29446_COKING_PRODUCT = "gb_29446-2019-coking-coal"
 AUDIT_ACTION_INSTALL = "STANDARD_PACKAGE_INSTALL"
 
 
@@ -204,14 +203,6 @@ def evaluation_rows(context, evaluation_id: str) -> int:
         )
 
 
-def developer_private_key() -> Ed25519PrivateKey:
-    """临时（ephemeral）Ed25519 私钥：由测试现场生成，绝不读取仓库内私钥。
-
-    键名保留是为了不改动调用点；语义已从「开发私钥」变为「本用例的临时签名密钥」。
-    """
-    return Ed25519PrivateKey.generate()
-
-
 def synthetic_bundled_package(
     directory: Path,
     private_key: Ed25519PrivateKey,
@@ -300,53 +291,6 @@ def unsigned_copy(source: Path, target: Path) -> Path:
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for member, data in entries.items():
             archive.writestr(member, data)
-    return target
-
-
-def mutate_pinned_definition(
-    source: Path,
-    target: Path,
-    private_key: Ed25519PrivateKey,
-    *,
-    package_id: str,
-    data_version: str,
-    issued_at: str,
-) -> Path:
-    """取真实固定包，改一个 GB29446 r2 阈值（保持 id / version / rule_revision），重新签名。
-
-    这是现场“用户库的规则来自其它渠道包、与内置包同 (标准, 版本, 规则版本) 但内容
-    不同”的最小复现：包本身签名/哈希全部有效，但装不进已有规则行。
-    """
-    with zipfile.ZipFile(source) as archive:
-        entries = {name: archive.read(name) for name in archive.namelist()}
-    manifest = json.loads(entries["manifest.json"])
-    member = next(
-        item
-        for item in manifest["files"]
-        if item["kind"] == "definition" and "gb-29446" in item["path"]
-    )
-    definition = json.loads(entries[member["path"]])
-    assert definition["id"] == GB29446 and definition["rule_revision"] == 2
-    definition["products"][0]["indicators"][0]["thresholds"]["level_1"]["value"] = "5.5"
-    payload = json.dumps(
-        definition, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    ).encode("utf-8")
-    entries[member["path"]] = payload
-    member["sha256"] = hashlib.sha256(payload).hexdigest()
-    member["size"] = len(payload)
-    manifest["package_id"] = package_id
-    manifest["data_version"] = data_version
-    manifest["issued_at"] = issued_at
-    manifest_bytes = json.dumps(
-        manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    ).encode("utf-8")
-    entries["manifest.json"] = manifest_bytes
-    entries["signature.ed25519"] = private_key.sign(manifest_bytes)
-
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for name, data in entries.items():
-            archive.writestr(name, data)
     return target
 
 

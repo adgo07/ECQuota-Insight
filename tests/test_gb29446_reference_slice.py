@@ -24,7 +24,8 @@ from uebench.bootstrap import create_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.application.gb29446 import decode_period_notes
 from uebench.domain.models import GRADE_LABELS, Grade, InputMode, InputValue, StandardDefinition, parse_decimal
-from uebench.ui.main_window import MainWindow, _rich_text
+from uebench.application.scientific_symbols import symbols_html
+from uebench.ui.main_window import MainWindow
 
 from .test_gb29446 import PROCESSES, _request
 
@@ -168,7 +169,7 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     shared = context.application.get_report_view(saved_result.evaluation_id)
     assert coal_editor.gb29446_result_ed.text() == f"{shared.actual.value} {shared.actual.unit}"
     assert coal_editor.gb29446_result_grade.text() == shared.grade.value
-    assert coal_editor.gb29446_explanation.text() == _rich_text("\n".join((*shared.explanation, *shared.warnings)))
+    assert coal_editor.gb29446_explanation.text() == symbols_html("\n".join((*shared.explanation, *shared.warnings)))
     assert saved_request.organization_name is None
     assert "enterprise_status" not in saved_request.inputs
     assert "single_coal_single_process" not in saved_request.inputs

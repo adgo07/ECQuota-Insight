@@ -33,7 +33,6 @@ from uebench.ui.coal_desktop import (
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITION_PATH = ROOT / "data" / "definitions" / "gb-29446-2019.json"
-STANDARD_ID = "gb-29446-2019"
 COKING_COAL_PRODUCT_ID = "gb_29446-2019-coking-coal"
 
 
