@@ -121,6 +121,9 @@ def _finite(value: Decimal | None) -> bool:
 
 
 def _saved_snapshot_hash(snapshot: StandardDefinition) -> str:
+    from uebench.domain.coal_history import HistoricalCoalStandard
+    if isinstance(snapshot, HistoricalCoalStandard):
+        return snapshot.original_hash()
     payload = json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -267,10 +270,16 @@ def build_report_view(
     if not all(_finite(item.corrected_thresholds.get(key)) for key in ("LEVEL_1", "LEVEL_2", "LEVEL_3")):
         raise ValueError("评价记录缺少有效的等级限值，无法导出正式报告。")
     enterprise_value = product.selection_values.get("coal_type")
-    if not enterprise_value:
+    # r1 的直接录入按产品选项区分企业；规则和请求均未设置后续版本的工艺字段。
+    legacy_direct = (
+        snapshot.rule_revision == 1 and request.input_mode is InputMode.DIRECT
+        and not any(field.key == "coal_type" for field in snapshot.selection_schema)
+        and _field_definition(product, "washing_process") is None
+    )
+    if not enterprise_value and not legacy_direct:
         raise ValueError("规则快照缺少选煤企业类型，无法导出报告。")
     process = request.inputs.get("washing_process")
-    if process is None:
+    if process is None and not legacy_direct:
         raise ValueError("评价记录缺少选煤工艺类型，无法导出报告。")
 
     # r2 的标签及映射采用状态可能不同；兼容投影使用批准词，但不修改历史快照。
@@ -303,9 +312,11 @@ def build_report_view(
         for key, grade in (("LEVEL_1", Grade.LEVEL_1), ("LEVEL_2", Grade.LEVEL_2), ("LEVEL_3", Grade.LEVEL_3))
         if key in item.corrected_thresholds
     )
-    explanation: list[str] = [
-        f"{labels['washing_process']}：{_plain(process.value)}，{factor.label} = {factor.value}"
-    ]
+    process_text = _plain(process.value) if process is not None else "原记录未单列"
+    explanation: list[str] = (
+        [f"原记录所选产品：{product.name}。"] if legacy_direct else
+        [f"{labels['washing_process']}：{process_text}，{factor.label} = {factor.value}"]
+    )
     if request.input_mode is InputMode.DETAIL:
         if electricity is None or raw_coal is None or factor_value is None:
             raise ValueError("明细计算记录缺少 E_d、m 或 k，无法导出报告。")
@@ -336,8 +347,8 @@ def build_report_view(
         evaluated_at=ReportField("evaluated_at", "评价时间", _local_datetime_text(result.evaluated_at)),
         organization=ReportField("organization", "企业名称", request.organization_name or "未填写", "", "§12"),
         period=period,
-        enterprise_type=ReportField("coal_type", labels["coal_type"], enterprise_value, "", "§3.2、§4"),
-        process_type=ReportField("washing_process", labels["washing_process"], _plain(process.value), "", "§3.2、§9"),
+        enterprise_type=ReportField("coal_type", labels["coal_type"], enterprise_value or "原记录未单列", "", "§3.2、§4"),
+        process_type=ReportField("washing_process", labels["washing_process"], process_text, "", "§3.2、§9"),
         electricity=electricity,
         raw_coal=raw_coal,
         factor=factor,

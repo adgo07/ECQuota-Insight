@@ -147,6 +147,32 @@ def test_non_final_result_cannot_generate_formal_report(grade):
         build_report_view(request, result, standard)
 
 
+def test_r1_history_uses_original_hash_and_only_saved_inputs(tmp_path: Path):
+    from uebench.infrastructure.repositories import SqlEvaluationRepository
+
+    # 旧版 a83a838 和签包 4f025b8a 生成的直接录入记录。
+    fixture = json.loads((ROOT / "tests/fixtures/gb29446_record_r1.json").read_bytes())
+    request = EvaluationRequest.model_validate_json(fixture["request_json"])
+    result = EvaluationResult.model_validate_json(fixture["result_json"])
+
+    def load_rule(raw):
+        return SqlEvaluationRepository._parse_payload(result.evaluation_id, "rule_snapshot_json", raw, StandardDefinition)
+
+    rule = load_rule(fixture["rule_snapshot_json"])
+    view = build_report_view(request, result, rule)
+    assert view.actual_full_value == "7" and view.grade.value == "2级"
+    assert view.process_type.value == "原记录未单列"
+    assert view.saved_rule_snapshot_sha256 == result.rule_snapshot_sha256
+    assert WordReportWriter().write(view, tmp_path / "历史选煤.docx").is_file()
+    changed = json.loads(fixture["rule_snapshot_json"])
+    changed["title"] += "（已改）"
+    with pytest.raises(ValueError, match="身份不一致"):
+        build_report_view(request, result, load_rule(json.dumps(changed)))
+    rule.title = changed["title"]
+    with pytest.raises(ValueError, match="快照内容已改变"):
+        build_report_view(request, result, rule)
+
+
 def test_historical_saved_three_part_fixture_exports_without_current_rule_or_engine(tmp_path: Path):
     fixture_path = ROOT / "tests/fixtures/gb29446_record_r2.json"
     original = fixture_path.read_bytes()

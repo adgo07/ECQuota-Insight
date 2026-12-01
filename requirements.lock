@@ -1,5 +1,5 @@
 # Generated from the verified Python 3.13.3 Windows x64 environment.
-# Runtime, test, and release dependencies are pinned exactly for reproducible builds.
+# Runtime, test, release, and editable build dependencies are pinned exactly.
 alembic==1.19.1
 altgraph==0.17.5
 annotated-types==0.8.0
@@ -8,8 +8,10 @@ cffi==2.1.1
 colorama==0.4.6
 coverage==7.15.4
 cryptography==46.0.7
+editables==0.5
 et_xmlfile==2.0.0
 greenlet==3.5.5
+hatchling==1.27.0
 hypothesis==6.165.10
 iniconfig==2.3.0
 jsonschema==4.26.0
@@ -19,6 +21,7 @@ Mako==1.4.1
 MarkupSafe==3.0.3
 openpyxl==3.1.5
 packaging==26.3
+pathspec==0.12.1
 pefile==2024.8.26
 pluggy==1.6.0
 pycparser==3.0
@@ -40,5 +43,6 @@ setuptools==84.0.0
 shiboken6==6.10.1
 sortedcontainers==2.4.0
 SQLAlchemy==2.0.52
+trove-classifiers==2025.5.9.12
 typing-inspection==0.4.4
 typing_extensions==4.16.0

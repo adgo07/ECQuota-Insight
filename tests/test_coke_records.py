@@ -103,6 +103,9 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
     from uebench.application import coke_records
     from uebench.application.reporting import build_report_view
     from uebench.infrastructure.database import EvaluationRow
+    from uuid import UUID
+    monkeypatch.setattr("uebench.application.standard_modules.gb21342.uuid4",
+                        lambda: UUID("4582c6c9-a364-419c-b5cf-c0015acf06a5"))
     request,snapshot = sample()
     context = create_context(tmp_path / "isolated")
     context.standards.install(snapshot)
@@ -119,7 +122,8 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
     view = build_report_view(*loaded)
     assert view.lines[0].metrics[0].grade == "1级"
     assert view.lines[0].metrics[0].thresholds[2].value == "待确定"
-    assert "001" not in str(view) and "最高级别" not in str(view)
+    assert "ECQ-STD-GB21342-001" not in str(view)
+    assert "最高级别" not in str(view)
     with context.database.session() as session:
         row = session.get(EvaluationRow,result.evaluation_id)
         assert original == (row.request_json,row.result_json,row.rule_snapshot_json)

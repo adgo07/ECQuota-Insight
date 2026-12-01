@@ -78,7 +78,7 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
         dialog.run()
         assert len(observed) == 1, dialog.error.text()
         result = observed[0]
-        assert result.format_version == "uebench.industry.3"
+        assert result.format_version == "uebench.industry.4"
         assert result.calculator_version == "industry-benchmark-v5"
         saved = IndustrySnapshot.model_validate_json(result.model_dump_json())
         assert saved == result
@@ -87,6 +87,8 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
             assert item.grade != "暂不能判定" and item.limits_text()
             assert any(item.grade in line and item.actual_text in line for line in paragraphs)
             assert any(item.limits_text() in line for line in paragraphs)
+            if item.numeric_subprofile:
+                assert any(item.numeric_subprofile in line for line in paragraphs)
             if item.criterion:
                 assert item.grade in {"符合" + item.criterion, "未达到" + item.criterion}
     finally:

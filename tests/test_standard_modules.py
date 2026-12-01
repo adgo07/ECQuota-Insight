@@ -108,6 +108,8 @@ def test_cement_trial_keeps_request_and_result_in_same_snapshot(monkeypatch):
     assert saved["request"] == request.model_dump(mode="json")
     assert saved["result"]["rule_revision"] == 3
     assert saved["result"]["rule_snapshot_sha256"] == trial.rule_revision
+    assert trial.build_identity is not None
+    assert saved["result"]["numeric_behavior_version"] == trial.numeric_behavior_version
 
 
 def test_formal_flow_uses_coke_operations_and_blocks_unapproved_trials(monkeypatch):

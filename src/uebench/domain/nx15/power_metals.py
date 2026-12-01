@@ -33,7 +33,8 @@ _IRON_OUTPUT = {
 }
 _BALANCE = (("gross", "统计范围内消耗能源折标量（kgce）"),
             ("recovered", "应扣除的回收能源折标量（kgce）"))
-_POWER_DETAIL = (("allocated_coal", "按供电/供热分摊后的本指标折标能耗（kgce）"),)
+def is_condensing_power(row_key: str) -> bool:
+    return row_key.endswith(".condensing.power")
 
 
 def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
@@ -41,7 +42,9 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
         return [*_BALANCE, ("output", _STEEL_OUTPUT[row_key] + "产量（t）")]
     if standard_id in (COAL_POWER, GAS_POWER):
         output = "同统计期净供电量（kW·h）" if row_key.endswith(".power") else "同统计期有效供热量（GJ）"
-        return [*_POWER_DETAIL, ("output", output)]
+        fuel = ("本纯凝机组供电统计边界内的折标能耗（kgce）" if is_condensing_power(row_key)
+                else "已核定的本指标供电或供热分摊折标能耗（kgce）")
+        return [("allocated_coal", fuel), ("output", output)]
     if standard_id == IRON_ORE:
         kind = row_key.split("-", 1)[0]
         result = [*_BALANCE, ("output", _IRON_OUTPUT[kind])]

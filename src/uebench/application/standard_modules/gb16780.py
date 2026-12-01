@@ -4,7 +4,10 @@ from uebench.application import gb16780 as cement_records
 from uebench.application.gb29446 import decode_period_notes
 from uebench.application.standard_record_operations import StandardRecordOperations
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
-from uebench.application.industry_benchmark import IndustrySnapshot, MetricSnapshot, edition_notice
+from uebench.application.industry_benchmark import (
+    INDUSTRY_SNAPSHOT_FORMAT, IndustrySnapshot, MetricSnapshot, edition_notice,
+)
+from uebench.application.trial_provenance import current_trial_build
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EvaluationRequest, Grade, GRADE_LABELS, StandardDefinition
 
@@ -47,10 +50,11 @@ def assess(catalogue: StandardDefinition, request: EvaluationRequest) -> Industr
     if not metrics:
         raise ValueError("未找到适用于所选生产方式的指标")
     period, custom, _ = decode_period_notes(request.notes)
-    return IndustrySnapshot(format_version="uebench.industry.3", standard_id=definition.id,
+    return IndustrySnapshot(format_version=INDUSTRY_SNAPSHOT_FORMAT, standard_id=definition.id,
         standard_number=definition.number, title=definition.title, source_sha256=definition.source_sha256,
         rule_revision=result.rule_snapshot_sha256, calculator_version=result.calculator_version,
         numeric_contract_version=result.numeric_contract_version, numeric_profile_id=result.numeric_profile_id,
+        numeric_behavior_version=result.numeric_behavior_version, build_identity=current_trial_build(),
         evaluated_at=result.evaluated_at.isoformat(), organization=request.organization_name or "",
         period=custom if period == "自定义" else period, group_key="cement-lines",
         edition_note=edition_notice(catalogue),

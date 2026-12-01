@@ -282,7 +282,11 @@ def test_future_standard_calculation_is_preview_only(tmp_path: Path, monkeypatch
     window.close()
     context.database.dispose()
 
-def test_settings_page_hides_package_management_details_by_default(tmp_path: Path) -> None:
+def test_settings_page_hides_package_management_details_by_default(tmp_path: Path, monkeypatch) -> None:
+    from uebench.application.trial_provenance import TrialBuildIdentity
+    monkeypatch.setattr("uebench.ui.main_window.current_trial_build", lambda: TrialBuildIdentity(
+        kind="embedded", product_version="0.2.0", source_commit="1" * 40,
+        build_time_utc="2026-12-01T00:00:00Z", candidate_id="rc-1234567"))
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
     entry = PackageHistoryEntry(
@@ -305,6 +309,7 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     window.navigate("settings")
     page = window.settings_page
     assert page.standard_library_version_value.text() == "2026.10-published.4"
+    assert page.findChild(QLabel, "settingsCandidateId").text() == "rc-1234567"
     assert page.advanced_content.isHidden()
     assert page.advanced_toggle.text() == "高级"
     assert [button.text() for button in page.advanced_content.findChildren(QPushButton)] == [
@@ -575,7 +580,8 @@ def test_backup_success_still_reports_completion(tmp_path: Path, monkeypatch) ->
     window.create_backup()
 
     assert target.exists()  # 真的写出了备份文件
-    assert information == [("备份完成", str(target))]
+    assert len(information) == 1 and information[0][0] == "备份完成"
+    assert str(target) in information[0][1] and "另行复制项目的试算 JSON" in information[0][1]
 
     window.close()
     context.database.dispose()

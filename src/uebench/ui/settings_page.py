@@ -33,6 +33,7 @@ class SettingsPage(ResponsivePage):
         software_version: str,
         standard_library_version: str,
         data_directory: str,
+        candidate_id: str | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -71,6 +72,11 @@ class SettingsPage(ResponsivePage):
         self.data_directory_value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.data_directory_value.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         app_form.addRow("软件版本", self.software_version_value)
+        if candidate_id:
+            candidate = QLabel(candidate_id)
+            candidate.setObjectName("settingsCandidateId")
+            candidate.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            app_form.addRow("候选编号", candidate)
         app_form.addRow("标准库版本", self.standard_library_version_value)
         app_form.addRow("数据存储位置", self.data_directory_value)
         app_form.addRow(QLabel("标准库随软件版本一起更新，无需单独安装。"))

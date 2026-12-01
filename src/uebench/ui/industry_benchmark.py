@@ -456,6 +456,7 @@ class ResultDialog(QDialog):
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)
+        layout.addWidget(note("试算记录单独保存为 JSON 文件，换机时请随项目资料一起复制。"))
         actions = QHBoxLayout()
         for title, handler in (("保存试算记录", self.save), ("导出 Word", self.export)):
             button = QPushButton(title)
@@ -466,8 +467,12 @@ class ResultDialog(QDialog):
     def save(self):
         path, _ = QFileDialog.getSaveFileName(self, "保存试算记录", self.record.standard_number + " 试算.json", "试算记录 (*.json)")
         if path:
+            try:
+                data = self.record.saved_json().encode("utf-8")
+            except ValueError as exc:
+                QMessageBox.warning(self, "保存失败", str(exc))
+                return
             output = QSaveFile(path)
-            data = self.record.model_dump_json(indent=2).encode("utf-8")
             if not output.open(QIODevice.OpenModeFlag.WriteOnly) or output.write(data) != len(data) or not output.commit():
                 QMessageBox.warning(self, "保存失败", output.errorString())
 

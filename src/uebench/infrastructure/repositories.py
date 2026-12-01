@@ -360,7 +360,11 @@ class SqlEvaluationRepository:
     def _parse_payload(evaluation_id: str, field: str, payload: str, model):
         try:
             from uebench.domain.cement_history import parse_saved
-            return parse_saved(model, payload)
+            value = parse_saved(model, payload)
+            if field == "rule_snapshot_json":
+                from uebench.domain.coal_history import retain_saved_coal_fields
+                return retain_saved_coal_fields(value, payload)
+            return value
         except ValueError as exc:
             _log_corruption(evaluation_id, field, exc)
             raise StorageCorruptionError(

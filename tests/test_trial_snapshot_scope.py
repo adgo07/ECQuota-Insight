@@ -96,6 +96,38 @@ def test_legacy_snapshot_reopens_and_exports_unchanged(
     assert record.read_bytes() == original
 
 
+def test_resaving_v3_raw_snapshot_from_desktop_preserves_origin_and_inputs(
+    trial_window, saved_trial, tmp_path, monkeypatch,
+):
+    standard = StandardDefinition.model_validate_json(
+        (ROOT / "data" / "definitions" / "gb-36888-2018.json").read_bytes()
+    )
+    raw_inputs = {"detail": {"energy": [["10.00", "2.0"]]}}
+    metric = saved_trial.results[0].model_copy(update={"basic_inputs": raw_inputs})
+    legacy = saved_trial.model_copy(update={
+        "format_version": "uebench.industry.3", "title": standard.title, "results": [metric],
+    })
+    original = tmp_path / "旧试算.json"
+    original.write_text(legacy.model_dump_json(), encoding="utf-8")
+    original_content = original.read_bytes()
+    destination = tmp_path / "另存试算.json"
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(original), ""))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(destination), ""))
+    monkeypatch.setattr(QMessageBox, "warning", lambda _parent, title, message: pytest.fail(f"{title} {message}"))
+
+    def resave(dialog):
+        assert dialog.record == legacy
+        _click(_button(dialog, "保存试算记录"))
+
+    _interact_with_modal(_button(trial_window, "打开已保存试算"), ResultDialog, resave)
+    saved = IndustrySnapshot.model_validate_json(destination.read_bytes())
+    assert saved.format_version == "uebench.industry.4"
+    assert saved.legacy_format_version == legacy.format_version
+    assert saved.build_identity is None and saved.numeric_behavior_version is None
+    assert saved.results[0].basic_inputs == raw_inputs and saved.results == legacy.results
+    assert original.read_bytes() == original_content
+
+
 @pytest.mark.parametrize(("standard_id", "number", "title"), [
     ("gb-47834-2026", "GB 47834-2026", "晶体硅光伏组件和逆变器能效限定值及能效等级"),
     ("gb-99999-2026", "GB 99999-2026", "碳排放限额"),

@@ -14,7 +14,7 @@ from uebench.application.industry_benchmark import (
 )
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.domain.nx15.construction_products import share_groups
-from uebench.domain.trial_basic_inputs import basic_recipe
+from uebench.domain.trial_basic_inputs import basic_recipe, verified_input
 
 
 def inspect_standard(standard_id):
@@ -56,19 +56,35 @@ def inspect_standard(standard_id):
         detail = dict(adapter.fields(standard_id, key))
         context = dict(context_fields(adapter, standard_id, key))
         recipes = {}
+        verified_fields = {}
         for kind, fields in (("detail", detail), ("context", context)):
             for name, caption in fields.items():
+                verified = verified_input(standard_id, key, kind, name)
+                if verified is not None:
+                    unit, reason = verified
+                    verified_fields.setdefault(kind, {})[name] = {
+                        "data_type": "decimal", "unit": unit, "reason": reason,
+                    }
                 recipe = basic_recipe(standard_id, key, kind, name, caption)
                 if recipe is not None:
                     recipes.setdefault(kind, {})[name] = {
                         "operation": recipe.operation, "unit": recipe.output_unit,
                         "inputs": [column.caption for column in recipe.inputs],
+                        "columns": [
+                            {"label": column.label, "data_type": "choice" if column.choices else "decimal",
+                             "unit": column.unit, "minimum": column.minimum,
+                             "maximum": column.maximum, "allow_zero": column.allow_zero,
+                             "scale": column.scale, "choices": column.choices, "reference": column.reference,
+                             "allow_manual_fallback": column.allow_manual_fallback, "default": column.default}
+                            for column in recipe.inputs
+                        ],
                         "formula": recipe.formula, "instructions": recipe.instructions,
                     }
         metrics.append({
             "key": key, "label": row["label"], "metric": row["metric"], "unit": row["unit"],
             "basis": row["basis"], "reference": row["reference"],
             "detail_inputs": detail, "condition_inputs": context, "basic_inputs": recipes,
+            "verified_only_inputs": verified_fields,
             "share_groups": share_groups(standard_id, key),
             "cases": vectors,
         })
@@ -90,7 +106,7 @@ def main():
     ids = [args.standard] if args.standard else sorted(STANDARDS)
     results = [inspect_standard(sid) for sid in ids]
     if args.json:
-        print(json.dumps(results, ensure_ascii=False, indent=2))
+        print(json.dumps(results, ensure_ascii=False, indent=2, default=str))
         return
     print("| 标准与逐项映射 | 工况 | 指标 | 含明细录入的指标 | 有逐项 JSON 用例的指标 | 边界用例 |")
     print("| --- | ---: | ---: | ---: | ---: | ---: |")

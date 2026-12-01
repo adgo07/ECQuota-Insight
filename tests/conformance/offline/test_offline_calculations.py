@@ -53,6 +53,12 @@ def replay():
         assert indicator.actual_value == Decimal(expected["actual"]), standard_id
         assert indicator.unit == expected["unit"] and indicator.grade.value == expected["grade"], standard_id
     inventory = {sid: inspect_standard(sid) for sid in sorted(STANDARDS)}
+    for sid, standard in inventory.items():
+        for metric in standard["metrics"]:
+            verified = metric["verified_only_inputs"].get("detail", {})
+            assert not verified.keys() & metric["basic_inputs"].get("detail", {}).keys(), (sid, metric["key"])
+            for field, definition in verified.items():
+                assert f"（{definition['unit']}" in metric["detail_inputs"][field], (sid, metric["key"], field)
 
     detail_cases = json.loads(Path(__file__).with_name("trial_detail_cases.json").read_bytes())
     assert {case["sid"] for case in detail_cases} == STANDARDS
@@ -83,20 +89,32 @@ def replay():
                     coal_heat="29308000", oil_heat="0", gas_heat="0", electricity="2600", output="2"
                 )
             baseline = assess(definition, case["group"], entries)
-            if standard_id == "gb-30183-2013":
-                partial = deepcopy(entries)
-                partial["comparable-energy--existing"]["basic_inputs"] = {
-                    "detail": {"total": [{"quantity": "1", "unit": "t", "mode": "custom"}]}
-                }
-                tested = {r.row_key: r for r in assess(definition, case["group"], partial).results}
-                invalid = tested["comparable-energy--existing"]
-                assert invalid.input_mode == "detail" and invalid.grade == "暂不能判定"
-                assert "折算系数" in invalid.inputs["待补或待核"]
-                assert tested["comparable-coke--existing"].actual == items["comparable-coke--existing"].actual
+            used_basic_inputs = False
             for metric in inventory[standard_id]["metrics"]:
                 key = metric["key"]
                 entry = entries.get(key, {})
                 detail = entry.get("detail", {})
+                for field, metadata in metric["verified_only_inputs"].get("detail", {}).items():
+                    if field not in detail:
+                        continue
+                    forbidden = deepcopy(case["entries"])
+                    forbidden[key]["basic_inputs"] = {"detail": {field: [
+                        {"quantity": "90000", "unit": metadata["unit"], "mode": "converted"},
+                    ]}}
+                    if len(items) == 1:
+                        try:
+                            assess(definition, case["group"], forbidden)
+                        except ValueError as exc:
+                            assert "仅接受核定值" in str(exc), (standard_id, key)
+                        else:
+                            raise AssertionError((standard_id, key, field))
+                        continue
+                    rejected = {r.row_key: r for r in assess(definition, case["group"], forbidden).results}
+                    invalid = rejected[key]
+                    assert invalid.input_mode == "detail" and invalid.grade == "暂不能判定", (standard_id, key)
+                    assert "仅接受核定值" in invalid.inputs["待补或待核"], (standard_id, key)
+                    for other_key in items.keys() - {key}:
+                        assert rejected[other_key].actual == items[other_key].actual, (standard_id, other_key)
                 for field, recipe in metric["basic_inputs"].get("detail", {}).items():
                     if detail.get(field) in (None, ""):
                         continue
@@ -109,8 +127,9 @@ def replay():
                         continue
                     entry.setdefault("basic_inputs", {}).setdefault("detail", {})[field] = rows
                     detail[field] = "99999999"
+                    used_basic_inputs = True
             result = assess(definition, case["group"], entries)
-            assert any(item.basic_inputs and item.actual != "—" for item in result.results), standard_id
+            assert any(item.basic_inputs and item.actual != "—" for item in result.results) == used_basic_inputs, standard_id
             for actual, expected in zip(result.results, baseline.results, strict=True):
                 assert (actual.row_key, actual.grade, actual.limits) == (
                     expected.row_key, expected.grade, expected.limits

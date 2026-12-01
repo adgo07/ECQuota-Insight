@@ -112,7 +112,7 @@ def period_note(standard_id: str, period: str) -> str:
 
 
 def validate_group(standard_id: str, entries: dict) -> None:
-    if standard_id != "gb-36888-2018":
+    if standard_id != "gb-36888-2018" or not {"production", "transport"} <= entries.keys():
         return
     production = entries["production"].get("detail")
     transport = entries["transport"].get("detail")

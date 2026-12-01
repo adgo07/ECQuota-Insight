@@ -1090,7 +1090,7 @@ Win11 实机、多显示器跨屏拖动、DPI、断网与安装后载荷人工�
 
 中央交付 Policy §5 的 Win11 基本兼容与高 DPI 可用不能由本任务自行取消；跨屏是本仓既有待验项，也必须以实际证据或 Owner 明确决定处置，不写成已测。0.1.0 安装器虽已找到且哈希吻合，真实安装器覆盖仍取决于安全隔离条件；若不能实测，须由 Owner 决定用户文档升级承诺的风险处置。当前 `Authenticode=UNSIGNED` 是既有交付决定，安装包／EXE 必须如实声明，`.uebench` 的 Ed25519 内容签名不能替代代码签名；若目标企业环境要求 Authenticode，另由 Owner 决定证书与交付渠道，不把签名凭空设为已完成门禁。最终由 Owner 在证据和残余风险清单上决定 RS05 是否收口；在此之前维持 `RS05=IN PROGRESS`、`Reference Standard Product Closure=PARTIAL`、`0.2.0=NOT RELEASED`、`RS06=NOT STARTED`。Excel 正式工作簿继续暂缓，水泥不在本任务启动。
 
-正式发布是后续独立动作：`windows-formal-release.yml` 要求已发布且非 prerelease 的 GitHub Release、与产品版本严格相符的 tag、tag commit 属于 `main` 历史、干净源码，并重新构建、运行完整门禁后上传正式资产。RS05 证据闭合与 Owner 审查在前，不把 `rc-4e43490` 文件改名视作正式发布，也不在本计划阶段建 tag 或发布 Release。
+正式发布是后续独立动作，须先完成 RS05 证据闭合与 Owner 审查。维护者按[当前正式发布流程](../仓库使用说明.md#经批准后的正式发布)手动触发 `windows-formal-release.yml`，以该版本 tag 重新构建和执行完整门禁。GitHub 草稿中的四项正式资产均通过远端哈希核验后才会公开。本计划阶段仍保留 `rc-4e43490` 的候选身份。
 
 ### 2026-10-20 本机执行结果（与上述计划分列）
 

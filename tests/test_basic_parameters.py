@@ -142,8 +142,50 @@ def test_energy_dialog_preserves_explicit_heat_and_standard_coefficient_units():
 def _industry_dialog(sid, group):
     path = Path(__file__).resolve().parents[1] / "data" / "definitions" / f"{sid}.json"
     dialog = IndustryDialog(StandardDefinition.model_validate_json(path.read_bytes()), writer=None)
-    dialog.product.setCurrentIndex(dialog.product.findData(group))
+    dialog.product.setCurrentIndex(0 if group is None else dialog.product.findData(group))
     return dialog
+
+
+@pytest.mark.parametrize(("sid", "row", "verified", "derivable"), [
+    ("gb-21345-2024", "yellow-phosphorus-electric",
+     ("carbon", "allocated", "acid", "chemicals", "imported_mud"), ("other", "p2o5")),
+    ("gb-21258-2024", None, ("allocated_coal",), ()),
+    ("gb-45247-2025", None, ("allocated_coal",), ()),
+])
+def test_industry_verified_values_have_no_basic_control(sid, row, verified, derivable):
+    app = QApplication.instance() or QApplication(["basic-parameters", "-platform", "offscreen"])
+    dialog = _industry_dialog(sid, row)
+    try:
+        if row is None:
+            condensing = next(group for group in dialog.groups if group.endswith(".condensing"))
+            dialog.product.setCurrentIndex(dialog.product.findData(condensing))
+            for _, _, _, details in dialog.editors.values():
+                assert details["allocated_coal"] in dialog.basic_controls
+            heating = next(group for group in dialog.groups if group.endswith(".heating"))
+            dialog.product.setCurrentIndex(dialog.product.findData(heating))
+        assert dialog.editors
+        for _, _, _, details in dialog.editors.values():
+            for field in verified:
+                assert details[field] not in dialog.basic_controls
+            for field in derivable:
+                assert details[field] in dialog.basic_controls
+    finally:
+        dialog.close()
+        app.processEvents()
+
+
+def test_mineral_wool_limits_external_rounding_to_comprehensive_energy():
+    app = QApplication.instance() or QApplication(["basic-parameters", "-platform", "offscreen"])
+    dialog = _industry_dialog("gb-30183-2013", "existing")
+    try:
+        controls = {
+            key.partition("--")[0]: details["total"] in dialog.basic_controls
+            for key, (_, _, _, details) in dialog.editors.items()
+        }
+        assert controls == {"comparable-energy": False, "comparable-coke": True}
+    finally:
+        dialog.close()
+        app.processEvents()
 
 
 def test_industry_link_refreshes_across_mode_switch_and_round_trips_raw_rows(monkeypatch):

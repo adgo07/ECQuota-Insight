@@ -86,6 +86,7 @@ from uebench.application.official_sources import (
     official_source_url,
 )
 from uebench.application.scientific_symbols import symbols_html as _rich_text
+from uebench.application.trial_provenance import current_trial_build
 from uebench.domain.models import (
     EnergyLine,
     EvaluationRequest,
@@ -946,6 +947,7 @@ class MainWindow(QMainWindow):
     def _build_settings(self) -> QWidget:
         self.settings_page = SettingsPage(
             software_version=__version__,
+            candidate_id=current_trial_build().candidate_id,
             standard_library_version=self._standard_library_version_text(),
             data_directory=str(self.context.paths.root),
             parent=self,
@@ -2223,7 +2225,7 @@ class MainWindow(QMainWindow):
             _LOGGER.exception("创建备份失败：%s", path)
             QMessageBox.critical(self, "备份失败", _backup_failure_message(exc))
             return
-        QMessageBox.information(self, "备份完成", path)
+        QMessageBox.information(self, "备份完成", f"数据库备份已保存到：{path}\n换机时，请另行复制项目的试算 JSON 文件。")
 
     def restore_backup(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "恢复备份", "", "UEBench备份 (*.uebackup)")
