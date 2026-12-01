@@ -477,7 +477,9 @@ def test_new_evaluation_is_disabled_when_no_formally_evaluable_standard(
     assert window.eval_standard.currentData() is None
     assert window.calculate_button.isEnabled() is False
     assert window.home_start_evaluation.isEnabled() is False
-    assert "请安装完整的新版本" in window.eval_standard_status.text()
+    assert not window.evaluation_readiness_notice.isHidden()
+    assert "请安装完整的新版本" in window.evaluation_readiness_notice.text()
+    assert window.eval_standard_status.isHidden()
 
     # 首页入口同样给出可执行动作，而不是留下一个空下拉框。
     information: list[str] = []
