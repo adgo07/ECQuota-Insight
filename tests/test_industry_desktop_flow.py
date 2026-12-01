@@ -132,7 +132,8 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     detail.setFocus()
     QTest.keyClick(detail, Qt.Key.Key_Space)
     assert desktop.pages.currentWidget() is desktop.page_widgets["standard_detail"]
-    assert desktop.industry_button.text() == "测试试算"
+    assert desktop.industry_button.text() == "开始试算"
+    assert desktop.industry_button.property("role") == "primary"
     _click(_button(desktop, "返回标准库"))
     assert desktop.standard_search.text() == "GB 31823-2021"
     assert desktop.standard_table.rowCount() == 1
@@ -143,6 +144,7 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     assert desktop.standard_table.rowCount() == 65
     _fill(desktop.standard_search, "GB 16780-2021")
     assert desktop.standard_library_trial_button.text() == "开始试算"
+    assert desktop.standard_library_trial_button.property("role") == "secondary"
     assert desktop.standard_library_trial_button.isEnabled()
     _click(desktop.standard_library_evaluate_button)
     assert desktop.pages.currentWidget() is desktop.page_widgets["evaluation"]

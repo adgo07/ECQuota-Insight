@@ -487,7 +487,7 @@ class MainWindow(QMainWindow):
         actions = QHBoxLayout()
         self.standard_library_detail_button = QPushButton("查看详情")
         self.standard_library_detail_button.clicked.connect(self.show_standard_detail)
-        self.standard_library_trial_button = QPushButton("测试试算")
+        self.standard_library_trial_button = QPushButton("开始试算")
         self.standard_library_trial_button.clicked.connect(self.open_industry_benchmark)
         self.standard_library_evaluate_button = QPushButton("正式对标")
         self.standard_library_evaluate_button.setProperty("role", "primary")
@@ -523,7 +523,7 @@ class MainWindow(QMainWindow):
         self.standard_evaluate_button.clicked.connect(self.start_evaluation_for_selected_standard)
         actions.addWidget(self.standard_official_status)
         actions.addWidget(self.standard_official_button)
-        self.industry_button = QPushButton("测试试算")
+        self.industry_button = QPushButton("开始试算")
         self.industry_button.hide()
         self.industry_button.clicked.connect(self.open_industry_benchmark)
         actions.addWidget(self.industry_button)
@@ -1148,12 +1148,15 @@ class MainWindow(QMainWindow):
         has_trial = adapter is not None and adapter.trial_dialog is not None
         supported = standard is not None and supports_formal_evaluation(standard)
         in_formal_scope = standard_id is not None and supports_formal_evaluation(standard_id)
-        trial_action = "开始试算" if in_formal_scope else "测试试算"
         self.standard_library_detail_button.setEnabled(standard is not None)
         for button in (self.industry_button, self.standard_library_trial_button):
             button.setVisible(has_trial)
             button.setEnabled(has_trial)
-            button.setText(trial_action)
+            role = "secondary" if supported else "primary"
+            if button.property("role") != role:
+                button.setProperty("role", role)
+                button.style().unpolish(button)
+                button.style().polish(button)
             button.setAccessibleDescription(_TRIAL_NOTICE)
         for button in (self.standard_evaluate_button, self.standard_library_evaluate_button):
             button.setVisible(supported)
