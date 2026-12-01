@@ -70,6 +70,8 @@ class BuildIdentity:
     embedded: bool = False
     #: 生效的身份文件路径（未嵌入时为 ``None``）。
     source_path: Path | None = None
+    build_channel: str | None = None
+    release_tag: str | None = None
 
     @property
     def source_dirty_text(self) -> str:
@@ -255,6 +257,8 @@ def read_build_identity(path: Path | str) -> BuildIdentity:
         build_time_utc=_text_field(raw, "build_time_utc"),
         embedded=True,
         source_path=Path(path),
+        build_channel=raw.get("build_channel") if isinstance(raw.get("build_channel"), str) else None,
+        release_tag=raw.get("release_tag") if isinstance(raw.get("release_tag"), str) else None,
     )
 
 

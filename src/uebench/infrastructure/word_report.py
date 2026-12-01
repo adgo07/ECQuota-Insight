@@ -57,6 +57,44 @@ class WordReportWriter:
             elif item.inputs:
                 document.add_paragraph("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
             document.add_paragraph(f"{item.reference}　{item.basis}")
+        trace_fields = []
+        if identity := snapshot.build_identity:
+            identity_kind = {
+                "embedded": "嵌入构建",
+                "source": "源码运行",
+                "executable": "可执行文件",
+                "unavailable": "构建身份不可用",
+            }[identity.kind]
+            trace_fields.extend((
+                ("软件版本", identity.product_version),
+                ("构建身份来源", identity_kind),
+                ("构建通道", identity.build_channel),
+                ("发布标签", identity.release_tag),
+                ("候选构建", identity.candidate_id),
+                ("源码提交", identity.source_commit),
+                ("构建时源码有未提交修改", {True: "是", False: "否"}.get(identity.source_dirty)),
+                ("构建时间", identity.build_time_utc),
+                ("构建内容 SHA256", identity.content_sha256),
+            ))
+        if trace_fields or snapshot.legacy_format_version:
+            document.add_heading("试算追溯", level=2)
+            if identity is None:
+                document.add_paragraph("原记录为第 3 版，计算时的软件构建身份未记录。")
+            trace_fields.extend((
+                ("试算时间", snapshot.evaluated_at),
+                ("标准原文 SHA256", snapshot.source_sha256),
+                ("试算规则版本", snapshot.rule_revision),
+                ("计算器版本", snapshot.calculator_version),
+                ("数值契约版本", snapshot.numeric_contract_version),
+                ("数值配置", snapshot.numeric_profile_id),
+                ("数值行为版本", snapshot.numeric_behavior_version),
+            ))
+            for label, value in trace_fields:
+                if value:
+                    document.add_paragraph(f"{label}：{value}")
+            for item in snapshot.results:
+                if item.numeric_subprofile:
+                    document.add_paragraph(f"{item.label} · {item.metric}数值子配置：{item.numeric_subprofile}")
         return self._save(document, path)
 
     def write(self, view: ReportView | CementReportView, path: Path) -> Path:

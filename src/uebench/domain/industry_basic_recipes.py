@@ -162,30 +162,21 @@ def _chemistry(row_key, key):
     return None
 
 
-def special_recipe(standard_id, row_key, kind, key):
-    """仍使用原标准的指标入口，返回对应参数的基础量录入定义。"""
-    if kind == "context":
-        if standard_id == "gb-21256-2025":
-            return _steel(row_key, key)
-        if standard_id == "gb-21340-2019":
-            return _glass(row_key, key)
-        if standard_id in {"gb-21258-2024", "gb-45247-2025"}:
-            return _power(standard_id, key)
-        return None
-
-    if kind != "detail":
-        return None
-    if standard_id == "gb-31823-2021" and row_key == "bulk-share" and key == "share":
+def port(row_key, key):
+    if row_key == "bulk-share" and key == "share":
         return _ratio(("同期卸船量", "万吨"), ("同期总吞吐量", "万吨"), "%",
                       percent=True, reference="output", fallback=False)
-    if standard_id == "gb-29145-2023" and key == "concentration_ratio" and _concentrate_factors(row_key):
+
+
+def tungsten_molybdenum(row_key, key):
+    if key == "concentration_ratio" and _concentrate_factors(row_key):
         return BasicRecipe(
             "special", (BasicInput("同期原矿处理量", "t", allow_zero=False),
                         BasicInput("同流程精矿实物量", "t", allow_zero=False)),
             "", "采用附录C精确表点。精矿实物量与能耗分母的折标准品位产量分别计量。",
             calculator=partial(_concentrate_ratio, row_key), formula="原矿处理量÷同流程精矿实物量，精确匹配附录C",
         )
-    if standard_id == "gb-29145-2023" and key == "output":
+    if key == "output":
         factor = "65" if row_key.endswith("-tungsten") else "48" if row_key.startswith("roast-") else "45"
         component = "三氧化钨" if factor == "65" else "钼"
         return BasicRecipe(
@@ -195,79 +186,161 @@ def special_recipe(standard_id, row_key, kind, key):
             calculator=partial(_grade_equivalent, Decimal(factor)),
             formula=f"各批合格精矿实物量×实测品位÷标准品位{factor}%，再累计",
         )
-    if standard_id == "gb-21257-2024":
-        return _chemistry(row_key, key)
-    if standard_id == "gb-29141-2012" and key == "pure":
+
+
+def sulfuric_acid(row_key, key):
+    if key == "pure":
         return _weighted_assay("该批硫酸折100%当量比例（发烟硫酸可高于100）", "该批合格硫酸实物量",
                                allow_above_100=True)
-    if standard_id == "gb-21345-2024" and key in {"p2o5", "fe2o3", "co2"}:
+
+
+def yellow_phosphorus(row_key, key):
+    if key in {"p2o5", "fe2o3", "co2"}:
         material = {"p2o5": "五氧化二磷", "fe2o3": "三氧化二铁", "co2": "二氧化碳"}[key]
         return _weighted_assay(f"该批配合炉料实测{material}质量分数", "该批配合炉料量")
-    if standard_id == "gb-29141-2024" and row_key == "acetic-acid" and key == "acetic_equivalent":
+
+
+def acetic_acid(row_key, key):
+    if row_key == "acetic-acid" and key == "acetic_equivalent":
         return _fold("各批合格冰醋酸实物量", "对应实测醋酸质量分数")
-    if standard_id == "gb-21344-2023":
-        return _fertilizer(row_key, key)
-    if standard_id == "gb-30251-2024" and row_key == "refinery" and key == "weighted_units":
-        return REFINERY_UNITS
-    if standard_id == "gb-32032-2024" and key == "factor_sum":
-        return gold_factors(row_key)
-    if standard_id == "gb-29140-2024" and key == "to_heavy":
+
+
+def soda_ash(row_key, key):
+    if key == "to_heavy":
         return _fold("各批用于生产重质纯碱的轻碱或自产碱液实物量", "对应折轻质纯碱当量比例",
                      instructions="按6.3式（2）累计。已按标准计量的轻质纯碱填100%，自产碱液填核定的实物折算比例。")
-    if standard_id == "gb-25323-2023" and key == "output" and row_key in {
+
+
+def zinc(row_key, key):
+    if key == "output" and row_key in {
         "zinc-secondary-oxide", "zinc-secondary-roasted", "zinc-enriched-oxide-roasted"
     }:
         return _fold("各批合格富集氧化锌或焙砂实物量", "对应实测锌质量分数")
-    if standard_id in {"gb-29447-2022", "gb-29447-2026"} and key == "output" and row_key.startswith("germanium-"):
+
+
+def germanium(row_key, key):
+    if key == "output" and row_key.startswith("germanium-"):
         return BasicRecipe(
             "sum_products", (BasicInput("各批合格产品实物量", "kg"),
                              BasicInput("对应实测锗质量分数", "%", maximum="100", scale="0.01")),
             "kg",
         )
-    if standard_id == "gb-29445-2025" and row_key == "underground" and key == "mechanization":
+
+
+def coal_mining(row_key, key):
+    if row_key == "underground" and key == "mechanization":
         return _ratio(("可以机械化采煤方式采出的原煤量", "t"), ("同期原煤总量", "t"), "%",
                       percent=True, reference="output", fallback=False)
-    if standard_id == "gb-30526-2019" and key == "hard_material_percent":
+
+
+def sandstone(row_key, key):
+    if key == "hard_material_percent":
         return _ratio(("需破碎硬质原料量", "t"), ("同期原料总量", "t"), "%", percent=True)
-    if standard_id == "gb-21346-2022" and row_key == "liquid-ac" and key in {"dc_total", "start_voltage"}:
+
+
+def aluminium(row_key, key):
+    if row_key == "liquid-ac" and key in {"dc_total", "start_voltage"}:
         label = "电解系列直流电压" if key == "dc_total" else "每台槽适用焙烧启动电压"
         return BasicRecipe(
             "sum_products", (BasicInput(f"该段{label}", "V"), BasicInput("对应计量时长", "d")),
             "V·d" if key == "dc_total" else "V·d/台",
             "按相同统计口径分段填报计量电压和持续天数，时间段不得重叠。",
         )
-    if standard_id == "gb-30530-2024" and key in {"silicon_rate", "chloromethane_rate"}:
+
+
+def siloxane(row_key, key):
+    if key in {"silicon_rate", "chloromethane_rate"}:
         material = "硅粉" if key == "silicon_rate" else "氯甲烷"
         return _ratio((f"本企业当期生产{material}的综合能耗", "kgce"),
                       (f"本企业当期合格{material}产量", "t"), "kgce/t",
                       instructions="按当期监测值核算；无监测条件时采用原字段的标准参考值路径。")
-    if standard_id == "gb-31335-2024" and key == "distance":
+
+
+def iron_ore(row_key, key):
+    if key == "distance":
         return BasicRecipe(
             "weighted_mean", (BasicInput("分路实测运输距离", "km"),
                               BasicInput("该路同期矿岩运输量", "t")),
             "km", "按同一采区、同一运输方式和同一统计期的矿岩运输量加权。",
         )
-    if standard_id == "gb-32044-2015" and key == "output":
+
+
+def sugar(row_key, key):
+    if key == "output":
         return _fold("各品种、等级的合格产品实物产量", "依据GB/T 9289核定的等折一级白砂糖系数",
                      percent=False, instructions="按品种及等级分行。系数以核定的 GB/T 9289 换算依据为准。")
-    if standard_id == "gb-38263-2019" and key == "output":
+
+
+def concrete_products(row_key, key):
+    if key == "output":
         return BasicRecipe(
             "sum_products", (BasicInput("该批合格产品实物量（与系数分母同单位）"),
                              BasicInput("按本品种口径核定的体积换算系数")),
             "m³", "同品种按适用依据折算合格体积；本处用于累计已有依据的实物量与系数。",
         )
-    if standard_id == "gb-30180-2024" and row_key in {"direct-liquefaction", "indirect-liquefaction"} and key == "output":
+
+
+def coal_liquefaction(row_key, key):
+    if row_key in {"direct-liquefaction", "indirect-liquefaction"} and key == "output":
         return BasicRecipe(
             "special_sum", (BasicInput("本工艺适用的液化产品实物量", "t"),
                              BasicInput("按产品实测或有效依据核定的收到基低位发热量", "MJ/t")),
             "toe", "仅填本工艺在6.2.1规定的六类产品。热值按6.2.3取值，41 868 MJ折1吨标准油。",
             calculator=_liquid_fuel_equivalent, formula="各产品实物量×对应低位发热量之和÷41 868 MJ/toe",
         )
-    if key.split(".")[-1] in {"auxiliary", "subsidiary", "allocated"}:
-        if standard_id == "gb-25324-2022":
-            return _allocation("辅助附属部门分摊范围内的用能折标量", "能源折标量", basis_unit="kgce")
-        if standard_id == "gb-21350-2023":
-            return _allocation("对应公共系统能源折标量", "经产量和生产难易程度折算的分摊基数")
-        if standard_id == "gb-21351-2023":
-            return _allocation("对应公共系统能源折标量", "按适用工序核定的分摊基数")
-    return None
+
+
+def _allocation_recipe(system, basis, fields, *, basis_unit=""):
+    recipe = _allocation(system, basis, basis_unit=basis_unit)
+
+    def lookup(_row, key):
+        if key.rsplit(".", 1)[-1] in fields:
+            return recipe
+
+    return lookup
+
+
+_SPECIAL_RECIPES = {
+    ("gb-25324-2022", "detail"): _allocation_recipe(
+        "辅助附属部门分摊范围内的用能折标量", "能源折标量", ("auxiliary",), basis_unit="kgce",
+    ),
+    ("gb-21350-2023", "detail"): _allocation_recipe(
+        "对应公共系统能源折标量", "经产量和生产难易程度折算的分摊基数", ("auxiliary", "subsidiary"),
+    ),
+    ("gb-21351-2023", "detail"): _allocation_recipe(
+        "对应公共系统能源折标量", "按适用工序核定的分摊基数", ("auxiliary", "subsidiary"),
+    ),
+    ("gb-30530-2024", "detail"): siloxane,
+    ("gb-31335-2024", "detail"): iron_ore,
+    ("gb-32044-2015", "detail"): sugar,
+    ("gb-38263-2019", "detail"): concrete_products,
+    ("gb-30180-2024", "detail"): coal_liquefaction,
+    ("gb-29140-2024", "detail"): soda_ash,
+    ("gb-25323-2023", "detail"): zinc,
+    ("gb-29447-2022", "detail"): germanium,
+    ("gb-29447-2026", "detail"): germanium,
+    ("gb-29445-2025", "detail"): coal_mining,
+    ("gb-30526-2019", "detail"): sandstone,
+    ("gb-21346-2022", "detail"): aluminium,
+    ("gb-31823-2021", "detail"): port,
+    ("gb-29145-2023", "detail"): tungsten_molybdenum,
+    ("gb-29141-2012", "detail"): sulfuric_acid,
+    ("gb-21345-2024", "detail"): yellow_phosphorus,
+    ("gb-29141-2024", "detail"): acetic_acid,
+    ("gb-21256-2025", "context"): _steel,
+    ("gb-21340-2019", "context"): _glass,
+    ("gb-21258-2024", "context"): lambda _row, key: _power("gb-21258-2024", key),
+    ("gb-45247-2025", "context"): lambda _row, key: _power("gb-45247-2025", key),
+    ("gb-21257-2024", "detail"): _chemistry,
+    ("gb-21344-2023", "detail"): _fertilizer,
+    ("gb-32032-2024", "detail"): lambda row, key: gold_factors(row) if key == "factor_sum" else None,
+    ("gb-30251-2024", "detail"): lambda row, key: (
+        REFINERY_UNITS if (row, key) == ("refinery", "weighted_units") else None
+    ),
+}
+
+
+def special_recipe(standard_id, row_key, kind, key):
+    """仍使用原标准的指标入口，返回对应参数的基础量录入定义。"""
+    provider = _SPECIAL_RECIPES.get((standard_id, kind))
+    return provider(row_key, key) if provider else None

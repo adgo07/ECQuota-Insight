@@ -203,6 +203,32 @@ def snapshot(database: Path) -> dict:
     }
 
 
+def verify_historical_word(data: Path, evaluation_id: str, evidence: Path) -> dict:
+    """Exercise the candidate application service against the database left by the installer."""
+    from decimal import Decimal
+    from docx import Document
+    from uebench.bootstrap import create_context
+    from uebench.infrastructure.logging import close_logging
+
+    context = create_context(root=data)
+    try:
+        loaded = context.application.get_evaluation(evaluation_id)
+        require(loaded is not None, "升级后无法打开 0.1.0 评价记录")
+        request, result, rule = loaded
+        item = result.results[0]
+        require(rule.rule_revision == result.rule_revision == 1 and item.actual_value == Decimal("7.0"),
+                "升级后重开的选煤记录与旧版规则或单位电耗不一致")
+        path = context.application.export_word_report(evaluation_id, evidence / "legacy-evaluation.docx")
+        table_text = [cell.text for table in Document(path).tables for row in table.rows for cell in row.cells]
+        require(any(request.organization_name in text for text in table_text), "导出的旧记录缺少原评价企业")
+        require(f"{item.actual_value:.2f} {item.unit}" in table_text, "导出的旧记录缺少原单位电耗")
+        return {"evaluation_id": evaluation_id, "rule_revision": rule.rule_revision,
+                "actual": str(item.actual_value), "grade": item.grade.value, "sha256": sha256(path)}
+    finally:
+        context.database.dispose()
+        close_logging()
+
+
 def verify_upgrade(candidate: Path, evidence: Path) -> None:
     import winreg
 
@@ -298,6 +324,7 @@ def verify_upgrade(candidate: Path, evidence: Path) -> None:
         launch("candidate_upgrade", CANDIDATE_MAIN_WINDOW_TITLE)
         verify_retained("upgraded_and_opened")
         launch("candidate_reopen", CANDIDATE_MAIN_WINDOW_TITLE)
+        report["historical_word"] = verify_historical_word(data, old_snapshot["evaluation_id"], evidence)
         verify_retained("reopened")
 
         run_installer(candidate, "candidate-reinstall")

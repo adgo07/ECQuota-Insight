@@ -11,11 +11,21 @@ from uebench.domain.basic_parameters import evaluate_basic_recipe
 from uebench.domain.industry_basic_recipes import special_recipe
 from uebench.domain.models import StandardDefinition
 from uebench.domain.nx15.construction_products import share_conditions, share_groups
+from uebench.domain.trial_basic_inputs import basic_recipe
 
 
 def _evaluate(sid, row, key, rows, sources=None, kind="detail"):
     recipe = special_recipe(f"gb-{sid}", row, kind, key)
     return evaluate_basic_recipe(recipe, rows, source_value=sources.get if sources else None)
+
+
+def test_energy_subtotal_uses_edition_and_metric_keys_instead_of_display_labels():
+    label = "输入能源合计（演示单位）"
+    assert basic_recipe("gb-30251-2024", "ethylene", "detail", "energy", label).output_unit == "kgoe"
+    assert basic_recipe("gb-30251-2024", "pta", "detail", "energy", label).output_unit == "kgce"
+    assert basic_recipe("gb-29450-2012", "pool-e-fine", "detail", "energy", label).output_unit == "tce"
+    assert basic_recipe("gb-25324-2022", "roasting", "detail", "2.main", label).output_unit == "kgce"
+    assert basic_recipe("gb-25324-2022", "roasting", "detail", "2.output", label) is None
 
 
 def test_folded_production_and_shared_denominator():

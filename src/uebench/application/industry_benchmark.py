@@ -9,17 +9,22 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from uebench.application import remaining_standards
 from uebench.application.product_scope import (
     OUTSIDE_SCOPE_MESSAGE, is_in_product_scope, is_trial_identity_in_product_scope,
 )
+from uebench.application.trial_provenance import TrialBuildIdentity, current_trial_build
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
 from uebench.domain.nx15 import construction_products
 from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+
+INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
+INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v1"
+INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
 
 COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}
 METALS = {"gb-21346-2022", "gb-21347-2023", "gb-21351-2023", "gb-25324-2022", "gb-21370-2017"}
@@ -90,6 +95,8 @@ def product_groups(spec):
 
 
 class MetricSnapshot(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     label: str
     metric: str
     unit: str
@@ -125,7 +132,9 @@ class MetricSnapshot(BaseModel):
 
 
 class IndustrySnapshot(BaseModel):
-    format_version: str = Field(pattern=r"^uebench\.industry\.[123]$")
+    model_config = ConfigDict(extra="allow")
+
+    format_version: str = Field(pattern=r"^uebench\.industry\.[1-4]$")
     standard_id: str
     standard_number: str
     title: str
@@ -134,6 +143,9 @@ class IndustrySnapshot(BaseModel):
     calculator_version: str
     numeric_contract_version: str
     numeric_profile_id: str
+    numeric_behavior_version: str | None = Field(default=None, min_length=1)
+    build_identity: TrialBuildIdentity | None = None
+    legacy_format_version: Literal["uebench.industry.3"] | None = None
     evaluated_at: str
     organization: str
     period: str
@@ -142,6 +154,33 @@ class IndustrySnapshot(BaseModel):
     group_key: str | None = None
     period_note: str = ""
     results: list[MetricSnapshot] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def require_provenance(self) -> IndustrySnapshot:
+        if self.legacy_format_version is not None:
+            if self.format_version != INDUSTRY_SNAPSHOT_FORMAT or not self._has_raw_quantities():
+                raise ValueError("历史格式标识仅用于保留第 3 版记录中的原始基础量")
+            return self
+        if self.format_version == INDUSTRY_SNAPSHOT_FORMAT and (
+            self.build_identity is None or not self.numeric_behavior_version
+        ):
+            raise ValueError("此版本的试算记录缺少构建身份或数值行为版本")
+        return self
+
+    def _has_raw_quantities(self) -> bool:
+        return any(item.basic_inputs or item.share_quantities for item in self.results)
+
+    def saved_json(self) -> str:
+        """保护曾在第 3 版中提前写入的基础量，防止旧软件读取后另存时丢弃。"""
+        self.require_product_scope()
+        if self.format_version == "uebench.industry.3" and self._has_raw_quantities():
+            saved = self.model_copy(update={
+                "format_version": INDUSTRY_SNAPSHOT_FORMAT,
+                "legacy_format_version": self.format_version,
+            })
+        else:
+            saved = self
+        return saved.model_dump_json(indent=2, exclude_unset=True)
 
     def require_product_scope(self) -> None:
         """按保存的标准身份校验范围，旧试算简称仍按原文显示。"""
@@ -311,12 +350,14 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
         timing = "跨越" if dates[0] < standard.obsolete_date else "已到达或晚于"
         notice = f"统计期{timing}本版替代或废止日（{standard.obsolete_date}），请核对接替版本。"
         period_note = " ".join(filter(None, (notice, period_note)))
-    return IndustrySnapshot(format_version="uebench.industry.3", standard_id=standard.id,
+    return IndustrySnapshot(format_version=INDUSTRY_SNAPSHOT_FORMAT, standard_id=standard.id,
                             group_key=group, period_note=period_note,
                             standard_number=standard.number, title=spec["title"], source_sha256=standard.source_sha256,
-                            rule_revision=revision, calculator_version="industry-benchmark-v5",
+                            rule_revision=revision, calculator_version=INDUSTRY_CALCULATOR_VERSION,
                             numeric_contract_version=PROFILE.numeric_contract_version,
                             numeric_profile_id=PROFILE.numeric_profile_id,
+                            numeric_behavior_version=INDUSTRY_NUMERIC_BEHAVIOR_VERSION,
+                            build_identity=current_trial_build(),
                             evaluated_at=datetime.now(timezone.utc).isoformat(),
                             organization=organization, period=period,
                             edition_note=edition_notice(standard), results=results)

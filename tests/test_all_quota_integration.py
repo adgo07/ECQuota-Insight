@@ -194,11 +194,13 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
         def export(result):
             snapshot = IndustrySnapshot.model_validate_json(record_path.read_bytes())
             assert snapshot == result.record
-            assert snapshot.format_version == "uebench.industry.3"
+            assert snapshot.format_version == "uebench.industry.4"
+            assert snapshot.build_identity is not None
             assert snapshot.group_key == "cement-lines" and snapshot.period == "2025年"
             calculation = snapshot.calculation_record
             assert calculation["result"]["rule_revision"] == 3
             assert calculation["result"]["rule_snapshot_sha256"] == snapshot.rule_revision
+            assert calculation["result"]["numeric_behavior_version"] == snapshot.numeric_behavior_version
             saved_line = calculation["request"]["cement_lines"][0]
             assert saved_line["inputs"]["cement.production_t"]["value"] == "1000"
             assert "水泥试算对象" in " ".join(label.text() for label in result.findChildren(QLabel))
@@ -211,6 +213,7 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
     assert any("甲粉磨站" in p for p in paragraphs)
     assert any("29" in p and "2级" in p for p in paragraphs)
     assert any("≤" in p and "限额" in p for p in paragraphs)
+    assert any("数值行为版本" in p for p in paragraphs)
     assert not desktop.context.application.list_recent_evaluations()
 
 
