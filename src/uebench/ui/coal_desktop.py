@@ -419,7 +419,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
                     (self.gb29446_process, "washing_process", ""),
                     (self.gb29446_electricity, "electricity_consumption", "（kW·h）"),
                     (self.gb29446_raw_coal, "raw_coal_input", "（t）"),
-                    (self.gb29446_factor, "process_factor", ""),
+                    (self.gb29446_factor, "process_factor", "（自动匹配，只读）"),
                 ):
                     field_widget = widget.feedback_widget if isinstance(widget, DecimalField) else widget
                     label_widget = self.gb29446_business_fields.labels.get(field_widget)
