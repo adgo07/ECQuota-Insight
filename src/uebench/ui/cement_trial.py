@@ -13,7 +13,7 @@ class CementTrialDialog(QDialog):
         self.setWindowTitle(f"{standard.number} · 水泥分线试算")
         self.resize(820, 690)
         layout = QVBoxLayout(self)
-        self.form = CementForm(formal=False)
+        self.form = CementForm()
         scroll = QScrollArea()
         scroll.setAccessibleName("水泥分线试算输入")
         scroll.setWidgetResizable(True)

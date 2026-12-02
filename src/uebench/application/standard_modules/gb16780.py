@@ -1,7 +1,7 @@
 """GB 16780—2021 水泥分线试算及正式评价。"""
 
 from uebench.application import gb16780 as cement_records
-from uebench.application.gb29446 import decode_period_notes
+from uebench.application.gb29446 import recorded_period
 from uebench.application.standard_record_operations import StandardRecordOperations
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from uebench.application.industry_benchmark import (
@@ -49,14 +49,13 @@ def assess(catalogue: StandardDefinition, request: EvaluationRequest) -> Industr
         ))
     if not metrics:
         raise ValueError("未找到适用于所选生产方式的指标")
-    period, custom, _ = decode_period_notes(request.notes)
     return IndustrySnapshot(format_version=INDUSTRY_SNAPSHOT_FORMAT, standard_id=definition.id,
         standard_number=definition.number, title=definition.title, source_sha256=definition.source_sha256,
         rule_revision=result.rule_snapshot_sha256, calculator_version=result.calculator_version,
         numeric_contract_version=result.numeric_contract_version, numeric_profile_id=result.numeric_profile_id,
         numeric_behavior_version=result.numeric_behavior_version, build_identity=current_trial_build(),
         evaluated_at=result.evaluated_at.isoformat(), organization=request.organization_name or "",
-        period=custom if period == "自定义" else period, group_key="cement-lines",
+        period=recorded_period(request.notes), group_key="cement-lines",
         edition_note=edition_notice(catalogue),
         rule_source="approved_cement",
         calculation_record={"request": request.model_dump(mode="json"), "result": result.model_dump(mode="json")},

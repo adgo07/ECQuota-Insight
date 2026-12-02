@@ -19,6 +19,7 @@ class LedgerRow:
     result: str
     recorded: str
     key: str
+    trial_file: Path | None = None
 
     def columns(self):
         return (self.kind, self.organization, self.period, self.standard, self.result, self.recorded)
@@ -27,15 +28,21 @@ class LedgerRow:
 COLUMNS = ("记录类型", "企业名称", "统计期", "标准", "保存的结果", "记录时间")
 
 
-def read_trial(path: Path):
-    record = IndustrySnapshot.model_validate_json(path.read_bytes())
+def _validated_trial(data: bytes):
+    record = IndustrySnapshot.model_validate_json(data)
     record.require_product_scope()
     return record
 
 
+def read_trial(row: LedgerRow):
+    data = row.trial_file.read_bytes()
+    if hashlib.sha256(data).hexdigest() != row.key:
+        raise ValueError("试算文件已变化，请重新打开台账后核对。")
+    return _validated_trial(data)
+
+
 def archive_trial(directory: Path, data: bytes) -> Path:
-    record = IndustrySnapshot.model_validate_json(data)
-    record.require_product_scope()
+    _validated_trial(data)
     directory.mkdir(exist_ok=True, parents=True)
     target = directory / (hashlib.sha256(data).hexdigest() + ".json")
     if target.is_file() and target.read_bytes() == data:
@@ -62,14 +69,20 @@ def load_ledger(application, directory):
         if not batch.items or batch.page * batch.page_size >= batch.total:
             break
         page += 1
+    seen = set()
     for path in sorted(directory.glob("*.json")):
         try:
-            record = read_trial(path)
+            data = path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            if digest in seen:
+                continue
+            record = _validated_trial(data)
         except (ValueError, OSError) as exc:
             errors.append(f"{path.name}：{exc}")
             continue
+        seen.add(digest)
         counts = Counter(item.grade for item in record.results)
         grades = " / ".join(f"{grade} {count} 项" for grade, count in counts.items())
         rows.append(LedgerRow("试算记录", record.organization, record.period,
-                              f"{record.standard_number} {record.title}", grades, record.evaluated_at, str(path)))
+                              f"{record.standard_number} {record.title}", grades, record.evaluated_at, digest, path))
     return rows, errors

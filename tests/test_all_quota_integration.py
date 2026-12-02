@@ -177,9 +177,19 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
         _set_choice(line.mode, "purchased_clinker_grinding")
         line.fields["cement.production_t"].setText("1000")
         line.fields["cement.preparation_electricity_kwh"].setText("29000")
+        dialog.run()
+        assert "企业名称" in dialog.error.text()
         dialog.form.organization.setText("水泥试算对象")
+        dialog.form.year.clear()
+        dialog.run()
+        assert "统计年度" in dialog.error.text()
+        dialog.form.year.setText("2026")
         dialog.form.period.setCurrentText("自定义")
-        dialog.form.custom_period.setText("2025年")
+        dialog.form.custom_period.setText("2025年第一季度")
+        dialog.run()
+        assert "年份与统计年度不一致" in dialog.error.text()
+        dialog.form.year.setText("2025")
+        dialog.form.custom_period.setText("第一季度")
 
         def save(result):
             row, = result.record.results
@@ -200,17 +210,31 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
             assert snapshot == result.record
             assert snapshot.format_version == "uebench.industry.4"
             assert snapshot.build_identity is not None
-            assert snapshot.group_key == "cement-lines" and snapshot.period == "2025年"
+            assert snapshot.group_key == "cement-lines" and snapshot.period == "2025年 第一季度"
             calculation = snapshot.calculation_record
+            assert calculation["request"]["notes"] == "核算周期：自定义\n自定义周期：第一季度\n统计年度：2025"
             assert calculation["result"]["rule_revision"] == 3
             assert calculation["result"]["rule_snapshot_sha256"] == snapshot.rule_revision
             assert calculation["result"]["numeric_behavior_version"] == snapshot.numeric_behavior_version
             saved_line = calculation["request"]["cement_lines"][0]
             assert saved_line["inputs"]["cement.production_t"]["value"] == "1000"
             assert "水泥试算对象" in " ".join(label.text() for label in result.findChildren(QLabel))
+            assert not result.include_trace.isChecked()
+            _click(result.include_trace)
             _click(_button(result, "导出 Word"))
 
         _interact_with_modal(_button(dialog, "打开已保存试算"), ResultDialog, export)
+
+        legacy = IndustrySnapshot.model_validate_json(record_path.read_bytes())
+        legacy.period = "全年"
+        legacy.calculation_record["request"]["notes"] = "核算周期：全年"
+        record_path.write_text(legacy.model_dump_json(), encoding="utf-8")
+
+        def check_legacy(result):
+            assert result.record.period == "全年"
+            assert result.record.calculation_record["request"]["notes"] == "核算周期：全年"
+
+        _interact_with_modal(_button(dialog, "打开已保存试算"), ResultDialog, check_legacy)
 
     _interact_with_modal(desktop.industry_button, CementTrialDialog, check_trial)
     paragraphs = [p.text for p in Document(report_path).paragraphs]
@@ -305,7 +329,7 @@ def test_library_details_and_filter_follow_the_legal_edition_boundary(desktop, m
             assert table.rowCount() == 0
 
 
-def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
+def test_signed_desktop_excludes_equipment_energy_efficiency(desktop, monkeypatch):
     legacy_id = "gb-47834-2026"
     assert len(desktop.context.standards.list_all()) == 47
     assert desktop.context.standards.get_published(legacy_id) is None
@@ -330,8 +354,8 @@ def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
     def check_silicon_trial(dialog):
         from .test_industry_benchmark import fill_trial_identity
 
-        fill_trial_identity(dialog)
         monkeypatch.setattr(dialog, "confirm_discard", lambda *_: True)
+        fill_trial_identity(dialog)
         key = "single-crystal-wafer"
         _set_choice(dialog.product, key)
         _, _, use_detail, detail = dialog.editors[key]

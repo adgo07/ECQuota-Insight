@@ -23,6 +23,15 @@ PRESENTATION_VERSION = "gb29446-presentation-2026-10-18"
 ADOPTION_MARKER = f"软件映射采用（非标准勘误）：{MAPPING_ID}; sha256={MAPPING_SHA256}"
 PERIOD_LABEL = "统计期"  # 批准映射 §3.2、§8.2；旧 notes 编码仍称“核算周期”
 
+
+def saved_period(request) -> str:
+    """按记录的原存储格式读取统计期，各展示入口共用。"""
+    from uebench.domain.cement_history import HistoricalCementRequest
+    if isinstance(request, HistoricalCementRequest):
+        field = request.inputs.get("evaluation_period")
+        return str(field.value) if field and field.value is not None else "未记录"
+    return recorded_period(request.notes, allow_free_text=request.standard_id == "gb-21342-2025")
+
 # 映射 §7.1–7.3；“机修”和“等”均为原文范围，不将列举误作封闭清单。
 STATISTICS_SCOPE = (
     "统计起点：原煤输送至选煤厂；统计终点：选煤产品运输出选煤厂。"
@@ -342,7 +351,7 @@ def build_report_view(
     else:
         explanation.append("历史记录的数值规则以原保存结果为准；本报告不重新判级。")
 
-    period = ReportField("period", PERIOD_LABEL, recorded_period(request.notes), "", "§3.2、§8.2")
+    period = ReportField("period", PERIOD_LABEL, saved_period(request), "", "§3.2、§8.2")
     return ReportView(
         record_id=result.evaluation_id,
         title="GB 29446—2019 选煤电力单耗等级评价报告",

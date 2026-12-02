@@ -2,10 +2,9 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
 
 from .gb16780 import MODE_LABELS, completeness_problems
-from .gb29446 import recorded_period
 from .reporting import (
     CementLineReport, CementMetricView, CementReportView, ReportField,
-    _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash,
+    _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash, saved_period,
 )
 from uebench.domain.gb16780 import DEDUCTIONS, NODE_LABELS, adopted
 from uebench.domain.models import GRADE_LABELS, Grade
@@ -151,7 +150,7 @@ def build_cement_report_view(request, result, snapshot):
     return CementReportView(result.evaluation_id, "GB 16780—2021 水泥分线能耗等级评价报告", (
         ReportField("standard", "标准", f"{result.standard_number} {result.standard_title}"),
         ReportField("organization", "企业名称", request.organization_name or "未填写"),
-        ReportField("period", "统计期", recorded_period(request.notes)),
+        ReportField("period", "统计期", saved_period(request)),
         ReportField("evaluation_date", "评价日期", request.evaluation_date.isoformat()),
         ReportField("evaluated_at", "评价时间", _local_datetime_text(result.evaluated_at)),
     ), tuple(lines), tuple(shared), tuple(explanations), snapshot.rule_revision, result.rule_snapshot_sha256,
@@ -213,7 +212,7 @@ def _historical_report(request, result, snapshot):
                 ReportField("organization", "企业名称", request.organization_name or "未填写"),
                 ReportField("date", "评价日期", request.evaluation_date.isoformat()),
                 ReportField("evaluated", "评价时间", _local_datetime_text(result.evaluated_at)),
-                ReportField("period", "统计期", _plain(request.inputs.get("evaluation_period").value) if request.inputs.get("evaluation_period") else "未记录")),
+                ReportField("period", "统计期", saved_period(request))),
                (CementLineReport("保存时评价", {"integrated": "一体化生产", "partial_purchased": "部分外购熟料", "clinker_only": "仅熟料生产", "grinding_station": "水泥粉磨站"}.get(mode, "历史生产模式"), metrics, tuple(fields), calculations,
                    tuple(dict.fromkeys(f"{ref.standard_number} 第{ref.page}页 {ref.clause or ''} {ref.table or ''} {ref.note or ''}" for item in result.results for ref in item.source_references))),), shared,
                tuple(dict.fromkeys(["历史r2只读投影；保留保存值、等级及原始规则哈希，不重新计算或转换为r3。", *snapshot.corrections, *(warning for item in result.results for warning in item.warnings)])),

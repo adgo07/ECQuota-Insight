@@ -14,6 +14,8 @@ explicit statistics year from the desktop form.
 
 from __future__ import annotations
 
+import re
+
 # ---------------------------------------------------------------------------
 # Adapter identity (machine-readable; never shown to end users)
 # ---------------------------------------------------------------------------
@@ -47,6 +49,9 @@ _PERIOD_PREFIX = "核算周期："
 _CUSTOM_PREFIX = "自定义周期："
 _NOTE_PREFIX = "备注："
 _YEAR_PREFIX = "统计年度："
+_EXPLICIT_YEAR = re.compile(
+    r"(?<![0-9])([0-9]{4})(?=\s*(?:年|[-–—~～至]\s*[0-9]{4}\s*年)|[-/][0-9]{1,2}(?![0-9]))"
+)
 
 # ---------------------------------------------------------------------------
 # User-facing field vocabulary
@@ -94,6 +99,10 @@ def encode_period_notes(period: str, custom_period: str, note: str, *, year: str
     if year:
         if not valid_period_year(year):
             raise ValueError("请填写四位统计年度。")
+        if period == PERIOD_CUSTOM:
+            stated_years = set(_EXPLICIT_YEAR.findall(custom_period))
+            if len(stated_years) == 1 and year not in stated_years:
+                raise ValueError("自定义统计期中的年份与统计年度不一致。")
         lines.append(f"{_YEAR_PREFIX}{year}")
     if note.strip():
         lines.append(f"{_NOTE_PREFIX}{note.strip()}")
@@ -151,5 +160,8 @@ def recorded_period(notes: str | None, *, allow_free_text: bool = False) -> str:
     value = custom if period == PERIOD_CUSTOM else period
     if not value:
         return "未记录"
-    year_label = f"{year}年"
-    return f"{year_label} {value}" if year and not value.startswith(year_label) else value
+    first_year = _EXPLICIT_YEAR.search(value)
+    if not year or (first_year and first_year.start() == 0 and first_year[1] == year):
+        return value
+    separator = " · " if first_year else " "
+    return f"{year}年{separator}{value}"

@@ -22,7 +22,7 @@ from uebench.application.official_sources import (
 )
 from uebench.bootstrap import create_context
 from uebench.domain.engine import EvaluationEngine
-from uebench.application.gb29446 import decode_period_notes
+from uebench.application.gb29446 import decode_period_notes, encode_period_notes, recorded_period
 from uebench.domain.models import GRADE_LABELS, Grade, InputMode, InputValue, StandardDefinition, parse_decimal
 from uebench.application.scientific_symbols import symbols_html
 from uebench.ui.main_window import MainWindow
@@ -265,6 +265,7 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
     coal_editor = window.evaluation_editor("gb-29446-2019")
     coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("自定义"))
     coal_editor.gb29446_organization.setText("合成选煤企业")
+    coal_editor.gb29446_year.setText("2026")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     assert not coal_editor.gb29446_custom_period.isHidden()
     window.calculate_evaluation()
@@ -281,6 +282,21 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
     assert saved[0].notes.startswith("核算周期：自定义\n自定义周期：2026年第一季度")
     window.close()
     context.database.dispose()
+
+
+@pytest.mark.parametrize("custom", ["2025年第一季度", "2025 年第一季度", "2025-09"])
+def test_custom_period_requires_consistent_explicit_single_year(custom):
+    old = encode_period_notes("自定义", custom, "")
+    assert recorded_period(old) == custom
+    with pytest.raises(ValueError, match="年份与统计年度不一致"):
+        encode_period_notes("自定义", custom, "", year="2026")
+    assert recorded_period(encode_period_notes("自定义", custom, "", year="2025")) == custom
+
+
+@pytest.mark.parametrize("custom", ["2025年12月—2026年2月", "2025-12-01至2026-02-28", "2025—2026年"])
+def test_custom_period_preserves_explicit_cross_year_range(custom):
+    notes = encode_period_notes("自定义", custom, "", year="2026")
+    assert recorded_period(notes) == f"2026年 · {custom}"
 
 
 def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch) -> None:

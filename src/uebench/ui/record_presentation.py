@@ -1,6 +1,6 @@
 """只读历史记录的通用 HTML，数据来自保存的输入、结果及规则快照。"""
 
-from uebench.application.gb29446 import recorded_period
+from uebench.application.reporting import saved_period
 from uebench.application.scientific_symbols import symbols_html
 from uebench.domain.models import GRADE_LABELS, Grade
 
@@ -16,7 +16,7 @@ def section(title, lines):
 
 
 def history_basics(request, result):
-    period = recorded_period(request.notes, allow_free_text=result.standard_id == "gb-21342-2025")
+    period = saved_period(request)
     basic = [f"标准：{result.standard_number} {result.standard_title}",
              f"企业名称：{request.organization_name or '未填写企业名称'}", f"统计期：{period}",
              f"评价时间：{format_local_datetime(result.evaluated_at)}", f"评价日期：{format_local_date(request.evaluation_date)}"]

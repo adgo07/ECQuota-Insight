@@ -5,8 +5,7 @@ from datetime import datetime
 import json
 
 from uebench.domain.models import EvaluationRequest, EvaluationResult, GRADE_LABELS, RECORD_CORRUPTED_LABEL
-from .gb29446 import recorded_period
-from .reporting import _display_two_places
+from .reporting import _display_two_places, saved_period
 
 
 @dataclass(frozen=True)
@@ -34,7 +33,7 @@ def saved_record_projection(request_json: str, result_json: str) -> str:
         from uebench.domain.cement_history import parse_saved
         request = parse_saved(EvaluationRequest, request_json)
         result = EvaluationResult.model_validate_json(result_json)
-        period = recorded_period(request.notes, allow_free_text=result.standard_id == "gb-21342-2025")
+        period = saved_period(request)
         first = result.results[0] if result.results else None
         status = GRADE_LABELS[first.grade] if first else "无法判定"
         core = f"{_display_two_places(first.actual_value)} {first.unit}" if first and first.actual_value is not None else "未形成有效结果"

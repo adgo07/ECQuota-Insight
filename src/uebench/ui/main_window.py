@@ -73,7 +73,6 @@ from uebench.application.evaluation_support import (
 from uebench.application.industry_benchmark import TRIAL_USE_NOTE, edition_replacement_notice
 from uebench.application.gb29446 import (
     GB29446_STANDARD_ID,
-    recorded_period,
 )
 from uebench.application.official_sources import (
     NO_OFFICIAL_SOURCE_LABEL,
@@ -83,6 +82,7 @@ from uebench.application.official_sources import (
     official_source_url,
 )
 from uebench.application.trial_provenance import current_trial_build
+from uebench.application.reporting import saved_period
 from uebench.domain.models import (
     EnergyLine,
     EvaluationRequest,
@@ -1082,7 +1082,7 @@ class MainWindow(QMainWindow):
             if not record.is_corrupted:
                 try:
                     request, result, _snapshot = self.context.application.get_evaluation(record.evaluation_id)
-                    period = recorded_period(request.notes, allow_free_text=result.standard_id == "gb-21342-2025")
+                    period = saved_period(request)
                     adapter = standard_adapter(result.standard_id)
                     recent_result = adapter.recent_result(request) if adapter and adapter.recent_result else None
                     if recent_result:
@@ -1947,7 +1947,7 @@ class MainWindow(QMainWindow):
         for record in result.items:
             row = self.record_table.rowCount()
             self.record_table.insertRow(row)
-            values = [record.organization, record.period, record.standard, record.core_result, record.status,
+            values = [record.organization or "未填写企业名称", record.period, record.standard, record.core_result, record.status,
                       format_local_datetime(record.created_at), "查看"]
             for column, value in enumerate(values):
                 cell = _item(value, align_right=column == 3)

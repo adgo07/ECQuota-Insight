@@ -371,14 +371,13 @@ class SharedEnergyForm(QGroupBox):
 class CementForm(QWidget):
     changed = Signal()
 
-    def __init__(self, *, formal: bool = True):
+    def __init__(self):
         super().__init__()
-        self.formal = formal
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
         self.period_layout = header = QGridLayout()
         self.organization = QLineEdit()
-        organization_label = QLabel("企业名称" if formal else "企业名称（选填）")
+        organization_label = QLabel("企业名称")
         organization_label.setBuddy(self.organization)
         self.organization.setAccessibleName(organization_label.text())
         self.period = QComboBox()
@@ -391,20 +390,19 @@ class CementForm(QWidget):
         self.custom_period_label.setBuddy(self.custom_period)
         self.custom_period.setAccessibleName(self.custom_period_label.text())
         header.addWidget(organization_label, 0, 0)
-        if formal:
-            self.year = QLineEdit(str(date.today().year))
-            self.year.setAccessibleName("统计年度")
-            year_label = QLabel("统计年度")
-            year_label.setBuddy(self.year)
-            header.addWidget(year_label, 0, 1)
-            header.addWidget(self.year, 1, 1)
+        self.year = QLineEdit(str(date.today().year))
+        self.year.setAccessibleName("统计年度")
+        year_label = QLabel("统计年度")
+        year_label.setBuddy(self.year)
+        header.addWidget(year_label, 0, 1)
+        header.addWidget(self.year, 1, 1)
         header.addWidget(period_label, 0, 2)
         header.addWidget(self.custom_period_label, 0, 3)
         header.addWidget(self.organization, 1, 0)
         header.addWidget(self.period, 1, 2)
         header.addWidget(self.custom_period, 1, 3)
         header.setColumnStretch(0, 2)
-        header.setColumnStretch(1, int(formal))
+        header.setColumnStretch(1, 1)
         header.setColumnStretch(2, 1)
         body.addLayout(header)
         self.line_container = QVBoxLayout()
@@ -422,8 +420,7 @@ class CementForm(QWidget):
         body.addWidget(hint)
         self.lines, self.shared = [], []
         self.organization.textChanged.connect(lambda *_: self.changed.emit())
-        if formal:
-            self.year.textChanged.connect(lambda *_: self.changed.emit())
+        self.year.textChanged.connect(lambda *_: self.changed.emit())
         self.period.currentTextChanged.connect(self._period_changed)
         self.custom_period.textChanged.connect(lambda *_: self.changed.emit())
         self._period_changed()
@@ -474,11 +471,11 @@ class CementForm(QWidget):
 
     def collect(self, selection_mode):
         organization = self.organization.text().strip()
-        if self.formal and not organization:
+        if not organization:
             self.organization.setFocus()
             raise ValueError("请填写企业名称。")
-        year = self.year.text().strip() if self.formal else ""
-        if self.formal and not valid_period_year(year):
+        year = self.year.text().strip()
+        if not valid_period_year(year):
             self.year.setFocus()
             raise ValueError("请填写四位统计年度。")
         if not self.lines:
@@ -486,10 +483,15 @@ class CementForm(QWidget):
         if self.period.currentText() == "自定义" and not self.custom_period.text().strip():
             self.custom_period.setFocus()
             raise ValueError("请填写自定义统计期。")
+        try:
+            notes = encode_period_notes(self.period.currentText(), self.custom_period.text(), "", year=year)
+        except ValueError:
+            self.custom_period.setFocus()
+            raise
         return EvaluationRequest(evaluation_date=date.today(), standard_id=STANDARD_ID, product_id=PRODUCT_ID,
             selection_mode=selection_mode, input_mode=InputMode.DETAIL, inputs={},
-            organization_name=organization or None,
-            notes=encode_period_notes(self.period.currentText(), self.custom_period.text(), "", year=year),
+            organization_name=organization,
+            notes=notes,
             cement_lines=[line.collect() for line in self.lines], cement_shared_energy=[shared.collect() for shared in self.shared])
 
     def load(self, request):
@@ -498,8 +500,7 @@ class CementForm(QWidget):
             widget.deleteLater()
         self.lines, self.shared = [], []
         self.organization.setText(request.organization_name or "")
-        if self.formal:
-            self.year.setText(period_year(request.notes))
+        self.year.setText(period_year(request.notes))
         code, custom, _ = decode_period_notes(request.notes)
         self.period.setCurrentText(code)
         self.custom_period.setText(custom)

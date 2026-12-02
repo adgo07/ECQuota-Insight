@@ -66,7 +66,7 @@ class ManagementRecordsDialog(QDialog):
             for col, value in enumerate(row.columns()):
                 self.table.setItem(index, col, QTableWidgetItem(value))
         self.table.resizeColumnsToContents()
-        enterprises = {row.organization for row in self.visible_rows if row.organization and row.organization != "未记录"}
+        enterprises = {row.organization.strip() for row in self.visible_rows if row.organization.strip()}
         self.count.setText(f"当前筛选共 {len(self.visible_rows)} 条记录，涉及 {len(enterprises)} 个已具名评价对象。")
         self.export_button.setEnabled(bool(self.visible_rows))
 
@@ -101,7 +101,7 @@ class ManagementRecordsDialog(QDialog):
             self.parentWidget().view_record(row.key)
             return
         try:
-            record = read_trial(Path(row.key))
+            record = read_trial(row)
             ResultDialog(record, self.context.word_report_writer, self).exec()
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "试算记录读取失败", str(exc))

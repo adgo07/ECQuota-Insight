@@ -486,7 +486,7 @@ class SqlEvaluationRepository:
             for row in session.execute(statement):
                 summary = json.loads(row.summary)
                 items.append(RecordListItem(row.evaluation_id, row.created_at,
-                    row.organization_name or "未填写企业名称", f"{row.standard_number} {summary['title']}".strip(),
+                    row.organization_name or "", f"{row.standard_number} {summary['title']}".strip(),
                     summary["period"], summary["core"], summary["status"]))
             return RecordPage(tuple(items), total, page, page_size)
 
