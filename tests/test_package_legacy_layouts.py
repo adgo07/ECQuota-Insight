@@ -1234,7 +1234,9 @@ def test_cleanup_legacy_sources_is_the_same_gate_and_is_idempotent(tmp_path: Pat
     )
     service.install(library.package)
     package_directory = paths.standards / library.package_id
-    materialize_legacy_layout(package_directory, LEGACY_LAYOUT_BOTH, pdf_count=3)
+    created = materialize_legacy_layout(package_directory, LEGACY_LAYOUT_BOTH, pdf_count=3)
+    assert created["sources"].is_dir()
+    assert len(all_pdfs(paths.standards)) == 6
 
     # 真实计数（1 个 sources 目录 / 3 个文件 / 3 个平铺 PDF），与内部方法完全一致。
     assert service.cleanup_legacy_sources() == (1, 3, 3)

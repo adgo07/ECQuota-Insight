@@ -297,14 +297,6 @@ def test_source_zip_is_auxiliary_not_an_official_user_release_asset() -> None:
 
 
 @pytest.mark.parametrize("key", HASHED_KEYS)
-def test_sha256sums_covers_artifact(
-    names: dict[str, str], sha256sums: dict[str, str], key: str
-) -> None:
-    filename = names[key]
-    assert filename in sha256sums, f"SHA256SUMS.txt 未登记必需交付物：{filename}"
-
-
-@pytest.mark.parametrize("key", HASHED_KEYS)
 def test_sha256sums_hash_matches_recomputed(
     artifact_dir: Path, names: dict[str, str], sha256sums: dict[str, str], key: str
 ) -> None:

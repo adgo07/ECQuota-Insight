@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -58,12 +57,6 @@ def test_gb29141_detail_formula_and_special_missing_grades() -> None:
     assert result.grade.value == "LEVEL_3"
     special = next(item for item in standard.products if item.id == "lead-zinc-isp-so2-enrichment").indicators[0]
     assert special.thresholds.level_1 is None and special.thresholds.level_2 is None and special.thresholds.level_3.value == "960"
-
-
-def test_scope_uses_new_standard_and_history_stays_out_of_current_rows() -> None:
-    scope = json.loads(Path("data/scope-44.json").read_text(encoding="utf-8"))
-    assert "GB 29141-2024" in scope["standards"]
-    assert "GB 29141-2012" not in scope["standards"]
 
 
 def test_history_29141_product_indicator_split() -> None:

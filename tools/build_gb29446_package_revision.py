@@ -550,13 +550,6 @@ def build_source_free_package(
         for name, data in members.items()
         if name not in STRUCTURAL_MEMBERS and not name.startswith("sources/")
     }
-    expected_kept = {
-        name
-        for name in members
-        if name not in STRUCTURAL_MEMBERS and not name.startswith("sources/")
-    }
-    if set(kept) != expected_kept:  # pragma: no cover - defensive
-        raise SystemExit("去原文构建时意外改动了非 sources/* 成员集合")
 
     definition_count = 0
     rule_count = 0

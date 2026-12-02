@@ -310,7 +310,6 @@ class EvaluationEngine:
                 ):
                     return self._incomplete_result(
                         standard,
-                        request,
                         product,
                         "本软件不接受多种煤种或与所选煤种不一致的输入；请按单一煤种分别计算。",
                     )
@@ -332,7 +331,7 @@ class EvaluationEngine:
         try:
             values, units, pre_steps = self._validate_inputs(definitions, validation_request)
         except EvaluationValidationError as exc:
-            return self._incomplete_result(standard, request, product, str(exc))
+            return self._incomplete_result(standard, product, str(exc))
         input_labels = (
             {key: definition.label for key, definition in definitions.items()}
             if standard.id == "gb-29446-2019"
@@ -377,7 +376,6 @@ class EvaluationEngine:
     def _incomplete_result(
         self,
         standard: StandardDefinition,
-        request: EvaluationRequest,
         product,
         warning: str,
     ) -> EvaluationResult:

@@ -167,14 +167,6 @@ def test_supported_standard_stays_supported_for_every_lifecycle_status() -> None
         assert evaluation_support_label(variant) == FORMAL_EVALUATION_SUPPORTED_LABEL
 
 
-def test_draft_but_supported_standard_is_still_supported() -> None:
-    draft = _definition(SUPPORTED_ID).model_copy(
-        update={"publication_status": PublicationStatus.DRAFT}
-    )
-    assert draft.publication_status is PublicationStatus.DRAFT
-    assert supports_formal_evaluation("gb-29446-2019") is True
-
-
 def test_module_never_references_publication_status() -> None:
     """The capability source must not read or write the lifecycle field.
 

@@ -51,24 +51,6 @@ def _gb29446_standard() -> StandardDefinition:
     return StandardDefinition.model_validate_json(GB29446_STANDARD_PATH.read_text(encoding="utf-8"))
 
 
-
-@pytest.fixture(autouse=True)
-def _silence_message_boxes(monkeypatch):
-    """No modal box may ever block a headless run.
-
-    Phase 7 added rejection paths that call ``QMessageBox.warning`` (standard
-    outside the formal evaluation scope, no registered official source, source
-    hash mismatch, record cannot be re-evaluated).  A real modal box runs a
-    nested Qt event loop, which hangs pytest indefinitely.  Neutralise all three
-    statics here; a test that needs to assert a dialog re-patches the specific
-    static inside itself, so its expectation still holds.
-    """
-    for _name in ("warning", "information", "critical"):
-        monkeypatch.setattr(
-            QMessageBox, _name, staticmethod(lambda *a, **k: QMessageBox.Ok)
-        )
-    yield
-
 def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")

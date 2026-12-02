@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import re
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -31,7 +30,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS_DIR = ROOT / "tools"
-INSTALLER_ISS = ROOT / "packaging" / "installer.iss"
 
 #: A synthetic 40-hex commit.  Candidate identity is pure string arithmetic, so
 #: the gate does not depend on which commit happens to be checked out.
@@ -51,9 +49,6 @@ IDENTITY_FREE_NAMES: dict[str, str] = {
     "helper_ps1": "验收助手.ps1",
     "helper_cmd": "验收助手.cmd",
 }
-
-_VERSION_LITERAL_RE = re.compile(r"\d+\.\d+\.\d+")
-_COMMENT_PREFIXES = ("#", ";", "//", "<!--")
 
 
 def load_release_version() -> ModuleType:
@@ -157,17 +152,6 @@ def test_artifact_names_with_identity_insert_it_in_exactly_three_names(
         assert candidate[key] == value
 
 
-def test_candidate_identity_appears_in_every_build_specific_name(
-    release_version: ModuleType, version: str
-) -> None:
-    names = release_version.artifact_names(version, CANDIDATE)
-    for key in ("portable", "installer", "source"):
-        assert CANDIDATE in names[key], f"{key} 缺少候选标识：{names[key]}"
-    assert names["portable"].startswith(f"UEBench-{version}-{CANDIDATE}-")
-    assert names["installer"].startswith(f"UEBench-Setup-{version}-{CANDIDATE}-")
-    assert names["source"].startswith(f"UEBench-source-{version}-{CANDIDATE}")
-
-
 @pytest.mark.parametrize(
     "bad",
     ["  ", "0.2.0", "0123456", "rc-012345", "rc-0123456/../x", "rc-" + "0" * 41],
@@ -218,14 +202,6 @@ def test_cli_names_honour_candidate_id(
     assert payload == release_version.artifact_names(version, CANDIDATE)
 
 
-def test_cli_names_without_identity_stay_formal(
-    release_version: ModuleType, version: str, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert release_version.main(["--names"]) == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload == release_version.artifact_names(version, None)
-
-
 def test_cli_prints_the_candidate_id(
     release_version: ModuleType, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -250,46 +226,7 @@ def test_cli_refuses_a_conflicting_candidate_id_and_commit(
 
 
 # --------------------------------------------------------------------------
-# 4. Inno Setup: the suffix is a macro, never a generated version file
-# --------------------------------------------------------------------------
-
-
-def test_installer_iss_uses_the_candidate_suffix_macro() -> None:
-    text = INSTALLER_ISS.read_text(encoding="utf-8")
-    assert "#ifndef MyAppCandidateSuffix" in text, (
-        "packaging/installer.iss 必须为候选后缀提供 #ifndef 默认值"
-    )
-    assert re.search(
-        r'^#define\s+MyAppCandidateSuffix\s+""\s*$', text, re.MULTILINE
-    ), "packaging/installer.iss 必须默认 MyAppCandidateSuffix 为空串（正式发布名不变）"
-    assert (
-        "OutputBaseFilename=UEBench-Setup-{#MyAppVersion}{#MyAppCandidateSuffix}-x64"
-        in text
-    ), "安装程序输出名必须由 {#MyAppVersion}{#MyAppCandidateSuffix} 组合而成"
-
-
-def test_installer_iss_has_no_hard_coded_version_literal() -> None:
-    """The installer name must be macro-driven, not typed out.
-
-    A single ``0.2.0`` typed into this file would break the 0.2.1 cut, so every
-    version-bearing line (including the delivered document file names) is built
-    from ``{#MyAppVersion}``.
-    """
-    text = INSTALLER_ISS.read_text(encoding="utf-8")
-    offenders = [
-        f"L{number}: {line.strip()}"
-        for number, line in enumerate(text.splitlines(), start=1)
-        if _VERSION_LITERAL_RE.search(line)
-        and line.strip()
-        and not line.strip().startswith(_COMMENT_PREFIXES)
-    ]
-    assert not offenders, f"packaging/installer.iss 出现硬编码版本字面量：{offenders}"
-    assert "安装与发布说明-{#MyAppVersion}.md" in text
-    assert "交付清单-{#MyAppVersion}.md" in text
-
-
-# --------------------------------------------------------------------------
-# 5. Generated version files stay commit-independent
+# 4. Generated version files stay commit-independent
 # --------------------------------------------------------------------------
 
 

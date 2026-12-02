@@ -534,43 +534,6 @@ def test_second_install_after_cleanup_is_a_noop_for_source_state(tmp_path: Path)
     assert pdf_files(paths.standards) == []
 
 
-def test_cleanup_legacy_sources_port_method_reports_real_counts_and_is_idempotent(
-    tmp_path: Path,
-) -> None:
-    """§五 端口方法：与 ``install`` 用同一个 Gate，返回真实计数且幂等。
-
-    ``StandardPackagePort.cleanup_legacy_sources()`` 是启动/对账路径唯一允许调用
-    的入口（application 层不得导入 infrastructure）。它必须是**同一份**实现：
-    计数、审计、失败语义都与 ``install`` 内部那一次完全一致。
-    """
-    work = tmp_path / "work"
-    library = synthetic_legacy_library(work)
-    paths, _database, _standards, audit, service = make_service_with_public_key(
-        tmp_path, library.public_key_path
-    )
-    first = service.install(library.package)
-    legacy_directory = paths.standards / first.package_id
-    created = materialize_legacy_layout(legacy_directory, LEGACY_LAYOUT_BOTH, pdf_count=2)
-    assert created["sources"].is_dir()
-    assert len(pdf_files(paths.standards)) == 4
-
-    # 真实计数：(1 个 sources 目录, 目录内 2 个文件, 2 个平铺 PDF)。
-    assert service.cleanup_legacy_sources() == (1, 2, 2)
-    assert pdf_files(paths.standards) == []
-    assert not (legacy_directory / "sources").exists()
-    # 非原文产物原样保留。
-    assert (legacy_directory / "corrections.json").is_file()
-    details = json.loads(audit_rows(audit, AUDIT_LEGACY_SOURCES_REMOVED)[0].details_json)
-    assert details["directories_removed"] == 1
-    assert details["files_removed"] == 2
-    assert details["flat_files_removed"] == 2
-    assert details["verified"] is True
-
-    # 幂等：没有旧原文时全零且不新增审计行。
-    assert service.cleanup_legacy_sources() == (0, 0, 0)
-    assert len(audit_rows(audit, AUDIT_LEGACY_SOURCES_REMOVED)) == 1
-
-
 def test_cleanup_legacy_sources_port_method_is_warn_only_when_it_cannot_delete(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

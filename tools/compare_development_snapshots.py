@@ -185,7 +185,7 @@ def main() -> int:
             args.legacy,
             None if str(args.replacements) == "" else args.replacements,
         )
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"快照比较失败：{exc}", file=sys.stderr)
         return 2
     payload = json.dumps(report, ensure_ascii=False, indent=2)

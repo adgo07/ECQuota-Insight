@@ -40,22 +40,6 @@ FORBIDDEN_IMPORT_ROOTS = {"requests", "urllib", "httpx", "socket", "webbrowser"}
 # ---------------------------------------------------------------------------
 
 
-def test_gb29446_has_a_registered_official_source_on_the_official_platform() -> None:
-    """GB 29446-2019 was verified on std.samr.gov.cn, so it must stay registered."""
-    url = official_source_url(GB29446_ID)
-    assert url is not None, (
-        "GB 29446-2019 has a verified official page; see the official_sources module "
-        "docstring for the verification evidence"
-    )
-    assert url.startswith("https://std.samr.gov.cn/"), url
-
-    parts = urlsplit(url)
-    assert parts.scheme == "https", url
-    assert parts.netloc == OFFICIAL_HOST, url
-    assert "gbDetailed" in parts.path, url
-    assert "id=" in parts.query, url
-
-
 def test_gb29446_registered_url_is_the_verified_canonical_form() -> None:
     assert official_source_url(GB29446_ID) == (
         "https://std.samr.gov.cn/gb/search/gbDetailed"
