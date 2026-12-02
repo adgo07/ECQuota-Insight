@@ -65,15 +65,18 @@ class CoalWidgets:
         #: 兼容性降级时需要按“行”隐藏煤种/选煤工艺/折算系数输入项。
         self.gb29446_form_layout = gb_form
         self.gb29446_organization = QLineEdit()
-        self.gb29446_organization.setPlaceholderText("可选填写")
+        self.gb29446_organization.setAccessibleName("企业名称（可选）")
         self.gb29446_period = WheelSafeComboBox()
+        self.gb29446_period.setAccessibleName(PERIOD_LABEL)
         for period in GB29446_PERIOD_OPTIONS:
             self.gb29446_period.addItem(period, period)
         self.gb29446_custom_period = QLineEdit()
+        self.gb29446_custom_period.setAccessibleName("自定义统计期")
         self.gb29446_custom_period.setPlaceholderText(f"填写{PERIOD_LABEL}，例如：2026年第一季度")
         self.gb29446_custom_period.setVisible(False)
         self.gb29446_coal_type = QComboBox()
         self.gb29446_coal_buttons = QWidget()
+        self.gb29446_coal_buttons.setAccessibleName("选煤企业类型")
         coal_layout = QHBoxLayout(self.gb29446_coal_buttons)
         coal_layout.setContentsMargins(0, 0, 0, 0)
         self.coal_button_group = QButtonGroup(self.gb29446_form_container)
@@ -85,11 +88,12 @@ class CoalWidgets:
         coal_layout.setSpacing(28)
         coal_layout.addStretch()
         self.gb29446_process = WheelSafeComboBox()
+        self.gb29446_process.setAccessibleName("选煤工艺类型")
         self.gb29446_electricity = DecimalField("统计期内选煤电力消耗量", domain="positive", required=True)
-        self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
         self.gb29446_raw_coal = DecimalField("统计期内入选原煤量", domain="positive", required=True)
-        self.gb29446_raw_coal.setPlaceholderText("输入统计期内入选原煤量")
         self.gb29446_factor = QLineEdit()
+        self.gb29446_factor.setAccessibleName("选煤工艺类型折算系数")
+        self.gb29446_factor.setAccessibleDescription("根据所选工艺匹配附录 A 表 A.1。")
         self.gb29446_factor.setReadOnly(True)
         self.gb29446_factor.setPlaceholderText("待选择工艺")
         self.gb29446_factor.setFixedWidth(150)
@@ -111,6 +115,7 @@ class CoalWidgets:
             ("企业名称（可选）", self.gb29446_organization, False),
             (PERIOD_LABEL, period_row, False),
         ])
+        basic_fields.labels[period_row].setBuddy(self.gb29446_period)
         gb_form.addRow(basic_fields)
         business_heading = QLabel("业务数据")
         business_heading.setProperty("class", "sectionTitle")
@@ -122,6 +127,8 @@ class CoalWidgets:
             ("统计期内选煤电力消耗量 E<sub>d</sub>（kW·h）", self.gb29446_electricity.feedback_widget, False),
             ("统计期内入选原煤量 m（t）", self.gb29446_raw_coal.feedback_widget, False),
         ])
+        self.gb29446_business_fields.labels[self.gb29446_electricity.feedback_widget].setBuddy(self.gb29446_electricity)
+        self.gb29446_business_fields.labels[self.gb29446_raw_coal.feedback_widget].setBuddy(self.gb29446_raw_coal)
         gb_form.addRow(self.gb29446_business_fields)
         self.gb29446_field_error = QLabel("")
         self.gb29446_field_error.setWordWrap(True)
@@ -419,12 +426,8 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
                     if isinstance(label_widget, QLabel):
                         label_widget.setText(_rich_text(labels[key] + suffix + (" · 来源：附录A 表A.1" if key == "process_factor" else "")))
                         if isinstance(widget, DecimalField):
-                            label_widget.setBuddy(widget)
                             widget.setAccessibleName(labels[key])
                             widget.refresh_feedback()
-                self.gb29446_electricity.setPlaceholderText("输入统计期内选煤电力消耗量")
-                self.gb29446_raw_coal.setPlaceholderText("输入" + labels["raw_coal_input"])
-                self.gb29446_factor.setPlaceholderText("待选择工艺")
             self.gb29446_coal_buttons.setEnabled(not incompatible)
             for widget in (self.gb29446_coal_buttons, self.gb29446_process, self.gb29446_factor):
                 self.gb29446_business_fields.labels[widget].parentWidget().setVisible(not incompatible)
@@ -667,7 +670,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_metrics.show()
         self.gb29446_result_grade.setText(view.grade.value)
         self.gb29446_result_grade.setStyleSheet("color: #956420;" if item.grade is Grade.NOT_QUALIFIED else "color: #168268;")
-        self.gb29446_result_message.setText("已生成对标记录。重新计算将生成新记录。" if self.saved_id else "预览结果")
+        self.gb29446_result_message.setText("已生成对标记录。" if self.saved_id else "尚未实施标准预览，未生成对标记录。")
         check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, COAL_CHECK)
         self.gb29446_explanation.setText(_rich_text("\n".join(filter(None, (check, *view.explanation, *view.warnings)))))
         self.gb29446_explanation.show()
@@ -749,9 +752,6 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             QMessageBox.warning(parent, "无法计算", "输入数据未通过校验，未生成电耗等级。请查看评价结果中的提示并修正。")
             return None
         QTimer.singleShot(0, self._scroll_to_gb29446_result)
-        message = ("预览完成：尚未实施标准仅供参考，未保存正式评价记录。"
-                   if is_preview else "评价完成，已生成评价记录。")
-        QMessageBox.information(parent, "预览完成" if is_preview else "计算完成", message)
         return None
 
 

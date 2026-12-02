@@ -1,4 +1,4 @@
-"""键盘可操作的任务卡；标题与说明独立排版，业务动作仍由调用方接线。"""
+"""键盘可操作的首页任务卡。"""
 from PySide6.QtCore import Qt, QRect
 from PySide6.QtGui import QPainter, QIcon
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget, QGridLayout
@@ -17,10 +17,9 @@ class IconLabel(QLabel):
 
 
 class TaskCard(QPushButton):
-    def __init__(self, title, description, icon, *, emphasized=False):
+    def __init__(self, title, icon, *, emphasized=False):
         super().__init__()
         self.setAccessibleName(title)
-        self.setAccessibleDescription(description)
         self.setProperty("role", "task")
         if emphasized:
             self.setObjectName("standardTask")
@@ -30,10 +29,7 @@ class TaskCard(QPushButton):
         image = IconLabel(icon)
         heading = QLabel(title)
         heading.setProperty("class", "taskTitle")
-        detail = QLabel(description)
-        detail.setProperty("class", "taskDescription")
-        detail.setVisible(bool(description))
-        for label in (image, heading, detail):
+        for label in (image, heading):
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             label.setWordWrap(True)
             body.addWidget(label)
@@ -56,7 +52,7 @@ class TaskCardGrid(QWidget):
         self._reflow()
 
     def _reflow(self):
-        columns = 5 if self.width() >= 1100 else 3 if self.width() >= 750 else 2
+        columns = 4 if self.width() >= 940 else 2 if self.width() >= 480 else 1
         if columns == self.columns:
             return
         self.columns = columns
@@ -64,11 +60,8 @@ class TaskCardGrid(QWidget):
             self.grid.removeWidget(card)
         for index, card in enumerate(self.cards):
             self.grid.addWidget(card, index // columns, index % columns)
-        for column in range(5):
-            self.grid.setColumnStretch(column, (147 if column == 0 else 100) if columns == 5 else 1 if column < columns else 0)
-        rows = (len(self.cards) + columns - 1) // columns
-        self.setMinimumHeight(rows * 174 + max(0, rows - 1) * 16)
-        self.updateGeometry()
+        for column in range(self.grid.columnCount()):
+            self.grid.setColumnStretch(column, int(column < columns))
 
     def resizeEvent(self, event):
         self._reflow()

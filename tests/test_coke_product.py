@@ -100,6 +100,19 @@ def test_preview_partial_stale_and_literal_text(page):
     assert page.calculate.isEnabled()
 
 
+def test_coke_mode_specific_guidance_and_calculation_details(page):
+    assert not page.totals_hint.isHidden()
+    page.energy_mode.setCurrentIndex(page.energy_mode.findData("flows"))
+    assert page.totals_hint.isHidden()
+    assert page.flows_form.table.accessibleName() == "焦炭原始能流明细"
+    page.details_toggle.click()
+    assert not page.details.isHidden()
+    assert page.details_toggle.text().startswith("收起")
+    page.details_toggle.click()
+    assert page.details.isHidden()
+    assert page.details_toggle.text().startswith("展开")
+
+
 def test_heating_time_ratio_and_not_applicable(page):
     populate(page)
     page.choices["heating_fuel"].setCurrentIndex(page.choices["heating_fuel"].findData("mixed_gas"))

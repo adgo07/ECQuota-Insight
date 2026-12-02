@@ -23,8 +23,7 @@ class CokeForm(CokePreviewPage):
         super().__init__(embedded=True)
         self.title.setText("焦炭能耗对标")
         self.calculate.hide()  # 主应用固定动作区统一发起计算。
-        self.scope_notice.setText("最高等级完整时自动生成一条对标记录；待确定或不适用时仅保留预览。")
-        self.notice.setText("填写数据后计算；最高等级可确定时自动生成记录。")
+        self.scope_notice.setText("最高等级待确定或不适用时，仅显示预览。")
         self.view_record = QPushButton("查看对标记录")
         self.export_word = QPushButton("导出报告（Word）")
         actions = QHBoxLayout()

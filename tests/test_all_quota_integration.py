@@ -210,6 +210,7 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
 
     _interact_with_modal(desktop.industry_button, CementTrialDialog, check_trial)
     paragraphs = [p.text for p in Document(report_path).paragraphs]
+    assert paragraphs[0] == "能耗限额指标试算（测试）"
     assert any("甲粉磨站" in p for p in paragraphs)
     assert any("29" in p and "2级" in p for p in paragraphs)
     assert any("≤" in p and "限额" in p for p in paragraphs)
@@ -255,7 +256,7 @@ def test_published_catalogue_draft_shows_legal_and_software_status_separately(de
     assert standard.publication_status.value == "draft"
     assert desktop.standard_table.item(0, 2).text() == "当前有效"
     assert desktop.standard_table.item(0, 3).text() == "2022-11-01"
-    assert desktop.standard_table.item(0, 4).text() == "可按指标试算"
+    assert desktop.standard_table.item(0, 4).text() == "测试试算"
     assert "标准状态：当前有效" in desktop.standard_metadata.text()
     assert "实施日期：2022-11-01" in desktop.standard_metadata.text()
     assert "业务映射待确认" in desktop.standard_confirmation_label.text()
@@ -284,7 +285,7 @@ def test_library_details_and_filter_follow_the_legal_edition_boundary(desktop, m
             number = table.item(row, 0)
             state = expected[number.text()]
             assert table.item(row, 2).text() == state
-            assert table.item(row, 4).text() == "可按指标试算"
+            assert table.item(row, 4).text() == "测试试算"
             QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, pos=table.visualItemRect(number).center())
             assert number.text() in desktop.standard_detail_title.text()
             assert "标准状态：" + state in desktop.standard_metadata.text()

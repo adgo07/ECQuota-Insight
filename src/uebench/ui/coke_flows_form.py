@@ -77,8 +77,7 @@ class CokeFlowsForm(QWidget):
     def __init__(self):
         super().__init__()
         body = QVBoxLayout(self)
-        hint = QLabel("每股能流填一行，只计一次。按能源和折标方式填相应数据。"
-                      "驰/弛放气请选择“其他能源或工质”，填写有效系数。")
+        hint = QLabel("每股能流只填一行。驰/弛放气请选择“其他能源或工质”，填写有效系数。")
         hint.setWordWrap(True)
         body.addWidget(hint)
         labels = (
@@ -86,6 +85,7 @@ class CokeFlowsForm(QWidget):
             "绝对压力（MPa）", "温度（℃）", "折标方式", "蒸汽表列节点", "收到基低位热值", "热值单位", "实测热焓（kJ/kg）",
         )
         self.table = QTableWidget(0, len(labels))
+        self.table.setAccessibleName("焦炭原始能流明细")
         self.table.setStyleSheet("""
             QTableWidget::item { padding: 2px; }
             QComboBox { padding: 5px 4px; padding-right: 22px; }
@@ -101,6 +101,9 @@ class CokeFlowsForm(QWidget):
         self.table.verticalHeader().setDefaultSectionSize(44)
         self.table.itemChanged.connect(self._changed)
         body.addWidget(self.table)
+        changes = QLabel("更改能源会清空该行数量和折标数据。更改折标方式会清空该行折标数据。")
+        changes.setWordWrap(True)
+        body.addWidget(changes)
         body.addWidget(bind_decimal_columns(
             self.table, {QUANTITY: "nonnegative", COEFFICIENT: "nonnegative", PRESSURE: None,
                          TEMPERATURE: None, HEAT: "nonnegative", ENTHALPY: "nonnegative"},
@@ -114,6 +117,9 @@ class CokeFlowsForm(QWidget):
         body.addWidget(self.error)
         actions = QHBoxLayout()
         add, remove = QPushButton("添加能流"), QPushButton("移除所选能流")
+        remove.setToolTip("删除所选行的全部数据。")
+        remove.setEnabled(False)
+        self.table.currentCellChanged.connect(lambda row, *_: remove.setEnabled(row >= 0))
         add.clicked.connect(self.add)
         remove.clicked.connect(self.remove)
         actions.addWidget(add)
@@ -144,6 +150,13 @@ class CokeFlowsForm(QWidget):
     def _combo(self, row, col, options, callback):
         combo = WheelSafeComboBox()
         combo.setAccessibleName(self.table.horizontalHeaderItem(col).text())
+        if col == ENERGY:
+            combo.setAccessibleDescription("更改能源会清空该行数量和折标数据。")
+        elif col == METHOD:
+            combo.setAccessibleDescription("更改折标方式会清空该行折标数据。")
+        elif col == UNIT:
+            combo.setAccessibleDescription("更改单位可能清空不再适用的实测系数或低位热值及其来源。")
+        combo.setToolTip(combo.accessibleDescription())
         for label, value in options:
             combo.addItem(label, value)
         self.table.setCellWidget(row, col, combo)

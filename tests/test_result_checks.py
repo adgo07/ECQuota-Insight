@@ -2,6 +2,8 @@
 
 from decimal import Decimal, localcontext
 
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QMessageBox
 import pytest
 
@@ -79,6 +81,7 @@ def test_cement_line_notice_is_only_in_new_result(cement_window, monkeypatch):
     content = cement_editor.results.toPlainText()
     assert "数据核对" in content and "本线合格产量是否按吨" in content
     trial = CementTrialDialog(cement_window.current_standard, cement_window.context.word_report_writer, cement_window)
+    assert trial.windowTitle().endswith("水泥分线试算（测试）")
     trial.form.load(cement_editor.form.collect(StandardSelectionMode.CURRENT))
     opened = []
     monkeypatch.setattr(ResultDialog, "exec", lambda self: opened.append(self))
@@ -108,3 +111,30 @@ def test_industry_direct_notice_uses_unit_and_does_not_follow_saved_trial(deskto
     assert any("数据核对" in label and "kgce/万m²" in label for label in labels)
     historical = ResultDialog(current.record, current.writer)
     assert all("数据核对" not in label.text() for label in historical.findChildren(QLabel))
+
+
+def test_trial_tab_order_after_product_changes_and_enter_to_calculate(qt_application, monkeypatch):
+    from .test_industry_benchmark import standard_for
+
+    dialog = IndustryDialog(standard_for("gb-30185-2025"), None)
+    opened = []
+    monkeypatch.setattr(ResultDialog, "exec", lambda self: opened.append(self))
+    dialog.show()
+    dialog.activateWindow()
+    qt_application.processEvents()
+    try:
+        assert dialog.windowTitle().endswith("指标试算（测试）")
+        assert dialog.product.accessibleName() == "产品 / 工艺"
+        for index in (0, 1, 0):
+            dialog.product.setCurrentIndex(index)
+            actual, _, detail_switch, _ = next(iter(dialog.editors.values()))
+            dialog.period.setFocus()
+            for editor in (dialog.scroll, actual, detail_switch, *dialog.trial_actions):
+                QTest.keyClick(qt_application.focusWidget(), Qt.Key.Key_Tab)
+                assert qt_application.focusWidget() is editor
+        actual.setText("1400")
+        actual.setFocus()
+        QTest.keyClick(actual, Qt.Key.Key_Return)
+        assert opened and opened[0].windowTitle() == "试算结果（测试）"
+    finally:
+        dialog.close()

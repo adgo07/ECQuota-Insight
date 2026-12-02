@@ -53,6 +53,8 @@ class RecordDetailPage(ResponsivePage):
         self.result_content.setObjectName("record_detail_content")
         self.input_content = QTextEdit()
         self.input_content.setObjectName("record_detail_inputs")
+        self.result_content.setAccessibleName("保存的基本信息与结果")
+        self.input_content.setAccessibleName("保存的输入数据与计算依据")
         for text in (self.result_content, self.input_content):
             text.setReadOnly(True)
             text.document().setDocumentMargin(20)

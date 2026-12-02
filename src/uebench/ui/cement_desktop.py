@@ -28,9 +28,10 @@ class CementEditor(EvaluationEditor):
         layout = QVBoxLayout(self.result_section)
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(12)
-        self.notice = QLabel("填写原始明细后计算等级")
+        self.notice = QLabel("尚未计算")
         self.notice.setWordWrap(True)
         self.results = QTextEdit()
+        self.results.setAccessibleName("水泥分线能耗等级结果")
         self.results.setReadOnly(True)
         self.results.setMinimumHeight(300)
         layout.addWidget(self.notice)
@@ -78,7 +79,7 @@ class CementEditor(EvaluationEditor):
 
 
 def cement_requirements(_standard):
-    return StandardRequirements("按指标试算可按冻结映射 V1.2 分线计算熟料、水泥和制备工段指标。")
+    return StandardRequirements("可按生产线试算熟料、水泥和制备工段的适用指标。")
 
 
 def cement_recent_result(request):

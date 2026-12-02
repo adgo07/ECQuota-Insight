@@ -3,6 +3,7 @@ from dataclasses import asdict
 from decimal import localcontext
 from html import escape
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QFormLayout, QGroupBox, QLabel, QLineEdit,
     QPushButton, QScrollArea, QTextBrowser,
@@ -117,7 +118,8 @@ class CokePreviewPage(QWidget):
         self.title = title = QLabel("焦炭能耗计算预览")
         title.setProperty("class", "pageTitle")
         body.addWidget(title)
-        self.scope_notice = QLabel("GB 21342—2025 · 隔离预览，不生成记录")
+        self.scope_notice = QLabel("GB 21342—2025 · 预览不生成对标记录")
+        self.scope_notice.setWordWrap(True)
         body.addWidget(self.scope_notice)
 
         def section(title):
@@ -158,6 +160,9 @@ class CokePreviewPage(QWidget):
         form = section("能量与产量")
         self.energy_mode = choice(form, "energy_mode", "录入方式", [("已折标五分量总量", "totals"), ("原始能流明细", "flows")])
         self.energy_mode.currentIndexChanged.connect(self.update_energy_mode)
+        self.totals_hint = QLabel("无发生量的能量分量填 0。")
+        self.totals_hint.setWordWrap(True)
+        form.addRow(self.totals_hint)
         self.energy_labels = {}
         for key, label in LABELS.items():
             self.energy_labels[key] = QLabel(label + ("（t）" if key == "dry_coke_output_t" else "（kgce）"))
@@ -190,23 +195,25 @@ class CokePreviewPage(QWidget):
         form = section("外属情况")
         for key, label in (("purification", "煤气净化"), ("wastewater", "废水处理")):
             choice(form, key, label, [("待确定", None), ("不外属，或能耗已计入", False), ("全部外属且能耗未计入", True)])
-        self.notice = QLabel("填写五项能量及干全焦产量；无发生量请明确填0。")
+        self.notice = QLabel()
+        self.notice.setTextFormat(Qt.TextFormat.PlainText)
         self.notice.setWordWrap(True)
-        self.notice.setTextInteractionFlags(self.notice.textInteractionFlags())
         body.addWidget(self.notice)
         self.calculate = QPushButton("计算预览")
         self.calculate.setProperty("role", "primary")
         self.calculate.clicked.connect(self.run_preview)
         body.addWidget(self.calculate)
         self.output = QTextBrowser()
+        self.output.setAccessibleName("焦炭能耗对标结果")
         self.output.setMinimumHeight(310)
         body.addWidget(self.output)
         self.details_toggle = QPushButton("展开计算依据与版本")
         self.details_toggle.setCheckable(True)
         self.details = QTextBrowser()
+        self.details.setAccessibleName("焦炭能耗计算依据与版本")
         self.details.setMinimumHeight(240)
         self.details.hide()
-        self.details_toggle.toggled.connect(self.details.setVisible)
+        self.details_toggle.toggled.connect(self.toggle_details)
         body.addWidget(self.details_toggle)
         body.addWidget(self.details)
         if embedded:
@@ -219,11 +226,16 @@ class CokePreviewPage(QWidget):
 
     def update_energy_mode(self):
         totals = self.energy_mode.currentData() == "totals"
+        self.totals_hint.setVisible(totals)
         for key in LABELS:
             if key != "dry_coke_output_t":
                 self.fields[key].feedback_widget.setVisible(totals)
                 self.energy_labels[key].setVisible(totals)
         self.flows_form.setVisible(not totals)
+
+    def toggle_details(self, expanded):
+        self.details.setVisible(expanded)
+        self.details_toggle.setText("收起计算依据与版本" if expanded else "展开计算依据与版本")
 
     def update_conditions(self):
         hours = self.collect_heating_hours()

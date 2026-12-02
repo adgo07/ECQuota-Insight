@@ -36,7 +36,7 @@ class WordReportWriter:
         document.styles["Normal"].paragraph_format.space_after = Pt(3)
         heading = document.styles["Heading 2"].paragraph_format
         heading.space_before, heading.space_after = Pt(6), Pt(2)
-        document.add_heading("能耗限额指标试算", 0)
+        document.add_heading("能耗限额指标试算（测试）", 0)
         document.add_paragraph(f"{snapshot.standard_number}　{snapshot.title}")
         for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):
             if value:

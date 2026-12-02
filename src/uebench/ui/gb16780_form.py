@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QLineEdit,
     QPushButton, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView,
-    QListWidget, QListWidgetItem, QAbstractItemView,
+    QListWidget, QListWidgetItem, QAbstractItemView, QMessageBox,
 )
 from uebench.application.scientific_symbols import symbols_html
 from .numeric_feedback import DecimalField, bind_decimal_columns
@@ -94,6 +94,7 @@ class FuelTable(QWidget):
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
         self.table = QTableWidget(0, 3)
+        self.table.setAccessibleName("燃料消耗与低位发热量明细")
         self.table.setHorizontalHeaderLabels(["燃料名称", "消耗量（kg）", "低位发热量（kJ/kg）"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setDefaultSectionSize(48)
@@ -105,6 +106,9 @@ class FuelTable(QWidget):
         body.addWidget(bind_decimal_columns(self.table, {1: "nonnegative", 2: "positive"}, context="燃料"))
         actions = QHBoxLayout()
         add, remove = QPushButton("添加燃料"), QPushButton("移除所选燃料")
+        remove.setToolTip("删除所选行的全部数据。")
+        remove.setEnabled(False)
+        self.table.currentCellChanged.connect(lambda row, *_: remove.setEnabled(row >= 0))
         add.clicked.connect(lambda: self.add())
         remove.clicked.connect(self.remove)
         actions.addWidget(add)
@@ -120,6 +124,8 @@ class FuelTable(QWidget):
             if col == 0:
                 item.setData(Qt.ItemDataRole.UserRole, fuel.line_id if fuel else uuid4().hex)
             self.table.setItem(row, col, item)
+        if fuel is None:
+            self.table.setCurrentCell(row, 0)
         self.changed.emit()
 
     def remove(self):
@@ -149,17 +155,27 @@ class CementLineForm(QWidget):
         self._loading = False
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
-        header = QHBoxLayout()
+        header = QGridLayout()
         self.name = QLineEdit(f"生产线{number}")
-        self.name.setPlaceholderText("生产线名称")
+        name_label = QLabel("生产线名称")
+        name_label.setBuddy(self.name)
+        self.name.setAccessibleName(name_label.text())
         self.mode = QComboBox()
+        mode_label = QLabel("生产方式")
+        mode_label.setBuddy(self.mode)
+        self.mode.setAccessibleName(mode_label.text())
         for key, label in MODE_LABELS.items():
             self.mode.addItem(label, key)
         remove = QPushButton("移除此线")
-        remove.clicked.connect(lambda: self.removed.emit(self))
-        header.addWidget(self.name, 1)
-        header.addWidget(self.mode, 2)
-        header.addWidget(remove)
+        remove.setToolTip("删除本线录入数据，并从共用系统的参与生产线中移除。")
+        remove.clicked.connect(self._confirm_removal)
+        header.addWidget(name_label, 0, 0)
+        header.addWidget(mode_label, 0, 1)
+        header.addWidget(self.name, 1, 0)
+        header.addWidget(self.mode, 1, 1)
+        header.addWidget(remove, 1, 2)
+        header.setColumnStretch(0, 1)
+        header.setColumnStretch(1, 2)
         body.addLayout(header)
         keygroups = (
             ("产量与修正", ("clinker.production_t", "cement.production_t", "cement.clinker_consumption_t", "cement.clinker_percent", "site.altitude_m", "site.pressure_pa")),
@@ -179,8 +195,13 @@ class CementLineForm(QWidget):
         ratio_layout.setContentsMargins(0, 0, 0, 0)
         self.ratio_notice = QLabel()
         self.ratio_notice.setWordWrap(True)
+        self.ratio_notice.hide()
         ratio_layout.addWidget(self.ratio_notice)
         body.insertWidget(2, self.ratio_controls)
+        ratio_help = "按生产水泥消耗的熟料总量 ÷ 水泥总产量 × 100 计算。"
+        ratio = self.fields["cement.clinker_percent"]
+        ratio.setToolTip(ratio_help)
+        ratio.setAccessibleDescription(ratio_help)
         for key in ("cement.production_t", "cement.clinker_consumption_t", "cement.clinker_percent"):
             self.fields[key].textChanged.connect(self._refresh_ratio)
         self.fuels = FuelTable()
@@ -189,6 +210,14 @@ class CementLineForm(QWidget):
         self.mode.currentIndexChanged.connect(self._mode_changed)
         self.name.textChanged.connect(lambda *_: self.changed.emit())
         self._mode_changed()
+
+    def _confirm_removal(self):
+        if QMessageBox.question(
+            self, "移除生产线",
+            "移除后将删除本线录入数据，并从共用系统的参与生产线中移除本线。",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No,
+        ) == QMessageBox.StandardButton.Yes:
+            self.removed.emit(self)
 
     def _mode_changed(self):
         keys = mode_keys(self.mode.currentData())
@@ -201,24 +230,25 @@ class CementLineForm(QWidget):
         if self._loading:
             return
         applicable = self.mode.currentData() in RATIO_MODES
-        self.ratio_controls.setVisible(applicable)
         field = self.fields["cement.clinker_percent"]
         field.setReadOnly(True)
-        if not applicable:
-            self.ratio_notice.clear()
-        else:
+        notice = ""
+        if applicable:
             inputs = {k: InputValue(value=self.fields[k].text().strip(), unit=INPUTS[k][1])
                       for k in ("cement.production_t", "cement.clinker_consumption_t")}
-            try:
-                text = str(clinker_ratio(inputs))
-                notice = "按生产水泥消耗的熟料总量÷水泥总产量×100计算。"
-            except NodeError as exc:
-                text, notice = "", str(exc)
+            text = ""
+            if all(value.value for value in inputs.values()):
+                try:
+                    text = str(clinker_ratio(inputs))
+                except NodeError as exc:
+                    notice = str(exc)
             field.blockSignals(True)
             field.setText(text)
             field.blockSignals(False)
-            self.ratio_notice.setText(symbols_html(notice))
-            self.ratio_notice.setTextFormat(Qt.TextFormat.RichText)
+        self.ratio_notice.setText(symbols_html(notice))
+        self.ratio_notice.setTextFormat(Qt.TextFormat.RichText)
+        self.ratio_notice.setVisible(bool(notice))
+        self.ratio_controls.setVisible(bool(notice))
         self.changed.emit()
 
     def collect(self):
@@ -257,17 +287,25 @@ class SharedEnergyForm(QGroupBox):
         body = QVBoxLayout(self)
         top = QHBoxLayout()
         self.target = QComboBox()
+        target_label = QLabel("分摊项目")
+        target_label.setBuddy(self.target)
+        self.target.setAccessibleName(target_label.text())
         for key, label in (("clinker_electricity", "熟料综合用电"), ("clinker_fuel", "熟料原始燃料"), ("cement_auxiliary", "水泥辅助用电"), ("cement_preparation", "水泥制备工段用电")):
             self.target.addItem(label, key)
         remove = QPushButton("移除此共用量")
-        remove.clicked.connect(lambda: self.removed.emit(self))
+        remove.setToolTip("删除本项用量及参与生产线的选择。")
+        remove.clicked.connect(self._confirm_removal)
+        top.addWidget(target_label)
         top.addWidget(self.target, 1)
         top.addWidget(remove)
         body.addLayout(top)
         self.participants = QListWidget()
+        self.participants.setAccessibleName("参与分摊的生产线")
         self.participants.setMaximumHeight(130)
         self.participants.setMinimumHeight(85)
-        body.addWidget(QLabel("参与生产线（按相应产品产量分摊）"))
+        participants_label = QLabel("参与生产线（按相应产品产量分摊）")
+        participants_label.setBuddy(self.participants)
+        body.addWidget(participants_label)
         body.addWidget(self.participants)
         self.amount_label = QLabel("共用电量（kW·h）")
         self.amount = DecimalField("共用电量", domain="nonnegative", required=True)
@@ -287,6 +325,13 @@ class SharedEnergyForm(QGroupBox):
             for fuel in shared.fuels:
                 self.fuels.add(fuel)
         self.refresh_lines(selected=set(shared.line_ids) if shared else set())
+
+    def _confirm_removal(self):
+        if QMessageBox.question(
+            self, "移除共用系统用量", "移除后将删除本项用量及参与生产线的选择。",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No,
+        ) == QMessageBox.StandardButton.Yes:
+            self.removed.emit(self)
 
     def refresh_lines(self, _index=0, selected=None):
         if selected is None:
@@ -313,6 +358,7 @@ class SharedEnergyForm(QGroupBox):
     def collect(self):
         ids = [self.participants.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.participants.count()) if self.participants.item(i).checkState() == Qt.CheckState.Checked]
         if not ids:
+            self.participants.setFocus()
             raise ValueError("请选择共用系统参与生产线。")
         fuel = self.target.currentData() == "clinker_fuel"
         return CementSharedEnergy(shared_id=self.shared_id, target=self.target.currentData(), line_ids=ids,
@@ -327,17 +373,28 @@ class CementForm(QWidget):
         super().__init__()
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
-        header = QHBoxLayout()
+        self.period_layout = header = QGridLayout()
         self.organization = QLineEdit()
-        self.organization.setPlaceholderText("企业名称（选填）")
+        organization_label = QLabel("企业名称（选填）")
+        organization_label.setBuddy(self.organization)
+        self.organization.setAccessibleName(organization_label.text())
         self.period = QComboBox()
+        period_label = QLabel("统计期")
+        period_label.setBuddy(self.period)
+        self.period.setAccessibleName(period_label.text())
         self.period.addItems(GB29446_PERIOD_OPTIONS)
         self.custom_period = QLineEdit()
-        self.custom_period.setPlaceholderText("填写统计期")
-        header.addWidget(self.organization, 2)
-        header.addWidget(QLabel("统计期"))
-        header.addWidget(self.period, 1)
-        header.addWidget(self.custom_period, 1)
+        self.custom_period_label = QLabel("自定义统计期")
+        self.custom_period_label.setBuddy(self.custom_period)
+        self.custom_period.setAccessibleName(self.custom_period_label.text())
+        header.addWidget(organization_label, 0, 0)
+        header.addWidget(period_label, 0, 1)
+        header.addWidget(self.custom_period_label, 0, 2)
+        header.addWidget(self.organization, 1, 0)
+        header.addWidget(self.period, 1, 1)
+        header.addWidget(self.custom_period, 1, 2)
+        header.setColumnStretch(0, 2)
+        header.setColumnStretch(1, 1)
         body.addLayout(header)
         self.line_container = QVBoxLayout()
         self.shared_container = QVBoxLayout()
@@ -360,7 +417,10 @@ class CementForm(QWidget):
         self.add_line()
 
     def _period_changed(self, *_):
-        self.custom_period.setVisible(self.period.currentText() == "自定义")
+        custom = self.period.currentText() == "自定义"
+        self.custom_period_label.setVisible(custom)
+        self.custom_period.setVisible(custom)
+        self.period_layout.setColumnStretch(2, int(custom))
         self.changed.emit()
 
     def add_line(self, line=None):

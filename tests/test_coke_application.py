@@ -388,7 +388,7 @@ def test_formal_badge_official_source_and_inferred_heat_unit(window):
     from uebench.ui.presentation import software_support_text
     assert window.eval_support_label.text() == "正式支持"
     assert software_support_text("gb-29446-2019") == "正式支持"
-    assert software_support_text("gb-21340-2019") == "可按指标试算"
+    assert software_support_text("gb-21340-2019") == "测试试算"
     assert window.eval_standard_open.isEnabled()
     assert window.eval_standard_open.toolTip() == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
     assert window.eval_official_status.text() == "国家标准全文公开系统"

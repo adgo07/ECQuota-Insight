@@ -1,4 +1,5 @@
 """只重排已有控件，保留输入、焦点和信号连接。"""
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QLabel, QSizePolicy
 
 
@@ -18,6 +19,8 @@ class ResponsiveFields(QWidget):
             body.setSpacing(6)
             label = QLabel(text)
             label.setWordWrap(True)
+            if field.focusPolicy() != Qt.FocusPolicy.NoFocus:
+                label.setBuddy(field)
             body.addWidget(label)
             body.addWidget(field)
             self.labels[field] = label

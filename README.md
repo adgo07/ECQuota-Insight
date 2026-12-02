@@ -4,7 +4,7 @@
 
 ## 当前产品目标
 
-> **下一正式版必须完整支持 GB 29446—2019《选煤电力消耗限额》。**
+> Windows 候选版覆盖 65 个单位产品能耗限额国标版本。选煤、焦炭和水泥提供正式评价，其他 62 个标准版本提供按指标试算（测试）。
 
 本产品专用于中国国家标准规定的单位产品能耗限额。设备能效和碳排放核算、评价均在产品范围之外。
 
@@ -20,7 +20,7 @@
 ## 当前开发源码 / Current Development Source
 
 - 以执行时实际 `main` SHA 为准；不要凭文档记忆 SHA。
-- 当前正在开发下一正式版，目标是完整支持 GB 29446。
+- 已接入行业的使用范围和基础数据要求见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
 - **源码权威是 Git exact commit / release tag**；正式 Candidate 只有 `scripts/build_candidate.ps1` 一个构建入口（含严格全量测试与 Artifact Gate），普通 PR 不再触发完整候选构建。见 [仓库使用说明](docs/仓库使用说明.md)。
 - 普通用户无需管理标准包；标准库随完整软件版本配套更新。Excel Adapter 技术能力保留，Excel 正式用户流程暂缓开放。
 - **RS05 当前阶段为 Product Simplification & Standard Library Pairing（IN PROGRESS）；不把旧 EXE / 安装包冒充为当前源码 Candidate，也不据此发布 0.2.0。**

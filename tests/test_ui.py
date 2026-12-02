@@ -321,8 +321,9 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     assert not hasattr(window, "package_history_table")
     assert not hasattr(window, "audit_table")
     all_text = "\n".join(widget.text() for widget in window.findChildren(QLabel))
-    assert "标准库随软件版本一起更新，无需单独安装。" in all_text
-    assert "恢复会替换当前数据，软件会先创建恢复前保护。" in all_text
+    assert page.create_backup_button.text() == "备份数据库"
+    assert page.restore_backup_button.text() == "从备份恢复数据库"
+    assert "恢复会替换当前数据库" in all_text and "试算文件需单独复制" in all_text
     assert "安装标准包" not in all_text
     assert "扫描标准包" not in all_text
     assert "package_id" not in all_text
@@ -476,7 +477,9 @@ def test_new_evaluation_is_disabled_when_no_formally_evaluable_standard(
     assert window.eval_standard.currentData() is None
     assert window.calculate_button.isEnabled() is False
     assert window.home_start_evaluation.isEnabled() is False
-    assert "请安装完整的新版本" in window.eval_standard_status.text()
+    assert not window.evaluation_readiness_notice.isHidden()
+    assert "请安装完整的新版本" in window.evaluation_readiness_notice.text()
+    assert window.eval_standard_status.isHidden()
 
     # 首页入口同样给出可执行动作，而不是留下一个空下拉框。
     information: list[str] = []

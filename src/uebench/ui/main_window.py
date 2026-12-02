@@ -65,6 +65,7 @@ from uebench.application.build_identity import (
 from uebench.application.evaluation_support import (
     FORMAL_EVALUATION_UNSUPPORTED_LABEL,
     filter_formally_evaluable,
+    mapping_confirmation,
     standard_confirmation_message,
     supports_formal_evaluation,
 )
@@ -104,6 +105,8 @@ from uebench.ui.record_detail import RecordDetailPage
 
 
 _NO_FORMAL_STANDARD = "本机标准库中没有已纳入正式评价范围的标准，请安装完整的新版本。"
+_TRIAL_LIBRARY_TITLE = "各行业试算（测试）"
+_TRIAL_NOTICE = "试算结果仅供核对，不生成正式对标记录。"
 
 
 def _item(value, *, align_right: bool = False) -> QTableWidgetItem:
@@ -203,6 +206,7 @@ class MainWindow(QMainWindow):
         self._placement = WindowPlacement(self, context.paths.root)
         self._message_buttons = ChineseMessageButtons(self)
         self._settings_from_home = False
+        self._trial_library = False
         self.setStyleSheet(APP_STYLE)
 
         central = QWidget()
@@ -296,7 +300,7 @@ class MainWindow(QMainWindow):
         self._placement.save()
         super().closeEvent(event)
 
-    def navigate(self, key: str) -> None:
+    def navigate(self, key: str, *, trials_only: bool = False) -> None:
         if key not in self.page_widgets:
             return
         if key == "settings":
@@ -315,6 +319,13 @@ class MainWindow(QMainWindow):
         self.navigation.blockSignals(False)
         if key == "home":
             self.refresh_home()
+        elif key == "standards" and self._trial_library != trials_only:
+            self._trial_library = trials_only
+            self.standard_library_title.setText(_TRIAL_LIBRARY_TITLE if trials_only else "标准库")
+            self.standard_trial_notice.setVisible(trials_only)
+            self.standard_all_button.setVisible(trials_only)
+            self._clear_standard_filters()
+            self.standard_search.setFocus()
         elif key == "records" and (self._records_dirty or not self._records_loaded):
             self.refresh_records()
         elif key == "settings":
@@ -369,23 +380,19 @@ class MainWindow(QMainWindow):
         layout.addLayout(header)
         tasks = TaskCardGrid()
         self.home_task_buttons = {}
-        for key, title, description, icon_name, enabled in (
-            ("standards", "标准库", "", "standards-white", True),
-            ("evaluation", "新建对标", "", "new", True),
-            ("import", "表格导入", "暂未开放", "excel", False),
-            ("records", "对标记录", "", "records", True),
-            ("factors", "折标系数库", "暂未开放", "factors", False),
+        for key, title, icon_name in (
+            ("standards", "标准库", "standards-white"),
+            ("evaluation", "新建正式对标", "new"),
+            ("trials", _TRIAL_LIBRARY_TITLE, "standards"),
+            ("records", "正式对标记录", "records"),
         ):
-            button = TaskCard(title, description, self._icon(icon_name), emphasized=key == "standards")
-            button.setEnabled(enabled)
-            if not enabled:
-                button.setToolTip("当前暂未开放")
-            if key == "standards":
-                button.setObjectName("standardTask")
+            button = TaskCard(title, self._icon(icon_name), emphasized=key == "standards")
             if key == "evaluation":
                 self.home_start_evaluation = button
                 button.clicked.connect(self.start_formal_evaluation)
-            elif enabled:
+            elif key == "trials":
+                button.clicked.connect(lambda: self.navigate("standards", trials_only=True))
+            else:
                 button.clicked.connect(lambda _=False, target=key: self.navigate(target))
             self.home_task_buttons[key] = button
             tasks.add_card(button)
@@ -397,7 +404,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.home_compatibility_notice)
         card, card_layout = self._card()
         row = QHBoxLayout()
-        heading = QLabel("最近对标")
+        heading = QLabel("最近正式对标")
         heading.setProperty("class", "sectionTitle")
         row.addWidget(heading, 1)
         all_records = QPushButton("查看全部")
@@ -422,7 +429,7 @@ class MainWindow(QMainWindow):
         self.home_recent_notice.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.home_recent_notice.setMinimumHeight(64)
         card_layout.addWidget(self.home_recent_notice)
-        self.home_empty_start = QPushButton("新建对标")
+        self.home_empty_start = QPushButton("新建正式对标")
         self.home_empty_start.setProperty("role", "primary")
         self.home_empty_start.clicked.connect(self.start_formal_evaluation)
         card_layout.addWidget(self.home_empty_start, 0, Qt.AlignmentFlag.AlignCenter)
@@ -439,10 +446,16 @@ class MainWindow(QMainWindow):
         self.view_record(record_id)
 
     def _build_standards(self) -> QWidget:
-        page, layout = self._page("标准库")
+        self.standard_library_title = QLabel("标准库")
+        page, layout = self._page("标准库", self.standard_library_title)
+        self.standard_trial_notice = QLabel(_TRIAL_NOTICE)
+        self.standard_trial_notice.setWordWrap(True)
+        self.standard_trial_notice.hide()
+        layout.addWidget(self.standard_trial_notice)
         controls = QHBoxLayout()
         self.standard_search = QLineEdit()
         self.standard_search.setPlaceholderText("搜索标准编号、名称或适用对象")
+        self.standard_search.setAccessibleName("搜索标准编号、名称或适用对象")
         self.standard_search.setClearButtonEnabled(True)
         self.standard_search.textChanged.connect(self.refresh_standards)
         self.standard_status_filter = QComboBox()
@@ -450,6 +463,10 @@ class MainWindow(QMainWindow):
         self.standard_status_filter.currentIndexChanged.connect(self.refresh_standards)
         controls.addWidget(self.standard_search, 1)
         controls.addWidget(self.standard_status_filter)
+        self.standard_all_button = QPushButton("查看全部标准")
+        self.standard_all_button.clicked.connect(lambda: self.navigate("standards"))
+        self.standard_all_button.hide()
+        controls.addWidget(self.standard_all_button)
         self.standard_retry = QPushButton("重试")
         self.standard_retry.clicked.connect(self.refresh_standards)
         self.standard_retry.hide()
@@ -467,6 +484,19 @@ class MainWindow(QMainWindow):
         self.standard_table.horizontalHeader().setStretchLastSection(False)
         self.standard_table.verticalHeader().setDefaultSectionSize(48)
         layout.addWidget(self.standard_table, 1)
+        actions = QHBoxLayout()
+        self.standard_library_detail_button = QPushButton("查看详情")
+        self.standard_library_detail_button.clicked.connect(self.show_standard_detail)
+        self.standard_library_trial_button = QPushButton("开始试算")
+        self.standard_library_trial_button.clicked.connect(self.open_industry_benchmark)
+        self.standard_library_evaluate_button = QPushButton("正式对标")
+        self.standard_library_evaluate_button.setProperty("role", "primary")
+        self.standard_library_evaluate_button.clicked.connect(self.start_evaluation_for_selected_standard)
+        actions.addWidget(self.standard_library_detail_button)
+        actions.addWidget(self.standard_library_trial_button)
+        actions.addWidget(self.standard_library_evaluate_button)
+        actions.addStretch()
+        layout.addLayout(actions)
         self.standard_count_label = QLabel("")
         layout.addWidget(self.standard_count_label)
         self.standard_clear_filters = QPushButton("清除筛选")
@@ -481,19 +511,19 @@ class MainWindow(QMainWindow):
         back = QPushButton("返回标准库")
         back.setIcon(self._icon("back"))
         back.setIconSize(QSize(18, 18))
-        back.clicked.connect(lambda: self.navigate("standards"))
+        back.clicked.connect(lambda: self.navigate("standards", trials_only=self._trial_library))
         layout.insertWidget(0, back, 0, Qt.AlignmentFlag.AlignLeft)
         actions = QHBoxLayout()
         actions.addStretch()
         self.standard_official_status = QLabel(NO_OFFICIAL_SOURCE_LABEL)
         self.standard_official_button = QPushButton(VIEW_OFFICIAL_SOURCE_BUTTON_TEXT)
         self.standard_official_button.clicked.connect(self.open_selected_standard)
-        self.standard_evaluate_button = QPushButton("按此标准对标")
+        self.standard_evaluate_button = QPushButton("正式对标")
         self.standard_evaluate_button.setProperty("role", "primary")
         self.standard_evaluate_button.clicked.connect(self.start_evaluation_for_selected_standard)
         actions.addWidget(self.standard_official_status)
         actions.addWidget(self.standard_official_button)
-        self.industry_button = QPushButton("按指标试算")
+        self.industry_button = QPushButton("开始试算")
         self.industry_button.hide()
         self.industry_button.clicked.connect(self.open_industry_benchmark)
         actions.addWidget(self.industry_button)
@@ -545,7 +575,7 @@ class MainWindow(QMainWindow):
         self.navigate("standard_detail")
 
     def _build_evaluation(self) -> QWidget:
-        page, page_layout = self._page("新建对标")
+        page, page_layout = self._page("新建正式对标")
         self.eval_standard_summary = QLabel("")
         self.eval_standard_summary.setWordWrap(True)
         self.eval_standard_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -743,11 +773,12 @@ class MainWindow(QMainWindow):
         return page
 
     def _build_records(self) -> QWidget:
-        page, layout = self._page("对标记录")
+        page, layout = self._page("正式对标记录")
         self._record_page = 1
         controls = QHBoxLayout()
         self.record_search = QLineEdit()
         self.record_search.setPlaceholderText("搜索全部记录的企业、标准或历史业务文本")
+        self.record_search.setAccessibleName("搜索正式对标记录")
         self.record_search.setClearButtonEnabled(True)
         self.record_status_filter = QComboBox()
         self.record_status_filter.addItems(["全部结果状态", "1级", "2级", "3级", "未达3级", "不完整", "不适用", "无法判定", "分项结果", "记录损坏"])
@@ -873,7 +904,9 @@ class MainWindow(QMainWindow):
     def _navigation_clicked(self, item: QListWidgetItem) -> None:
         key = item.data(Qt.ItemDataRole.UserRole)
         # 行变化已通过 currentRowChanged 导航；仅补当前父入口的重复点击。
-        if item.flags() & Qt.ItemFlag.ItemIsEnabled and self.pages.currentWidget() is not self.page_widgets.get(key):
+        if item.flags() & Qt.ItemFlag.ItemIsEnabled and (
+            self.pages.currentWidget() is not self.page_widgets.get(key) or (key == "standards" and self._trial_library)
+        ):
             self.navigate(key)
 
 
@@ -926,10 +959,10 @@ class MainWindow(QMainWindow):
         if hasattr(self, "evaluation_readiness_notice"):
             self.evaluation_readiness_notice.setText(message or "")
             self.evaluation_readiness_notice.setVisible(message is not None)
-        if hasattr(self, "standard_evaluate_button"):
-            self.standard_evaluate_button.setEnabled(
-                can_start and bool(self.standard_evaluate_button.property("formalSupport"))
-            )
+        for button in (self.standard_evaluate_button, self.standard_library_evaluate_button):
+            supported = bool(button.property("formalSupport"))
+            button.setEnabled(can_start and supported)
+            button.setToolTip(message if supported and message else "")
         if hasattr(self, "calculate_button"):
             editor = self.evaluation_editor()
             editor_ready = editor is None or (
@@ -1026,6 +1059,7 @@ class MainWindow(QMainWindow):
             self.standard_count_label.setText("标准目录读取失败")
             self.standard_clear_filters.hide()
             self.standard_retry.show()
+            self.refresh_standard_detail()
 
     def _refresh_standards_data(self) -> None:
         query = self.standard_search.text().strip().lower() if hasattr(self, "standard_search") else ""
@@ -1034,6 +1068,10 @@ class MainWindow(QMainWindow):
         selected_status = self.standard_status_filter.currentText()
         self.standard_table.setRowCount(0)
         for standard in standards:
+            if self._trial_library:
+                adapter = standard_adapter(standard.id)
+                if adapter is None or adapter.trial_dialog is None or supports_formal_evaluation(standard.id):
+                    continue
             haystack = f"{standard.number} {standard.title} {standard_scope_line(standard.id)} {' '.join(p.name for p in standard.products)}".lower()
             if query and query not in haystack:
                 continue
@@ -1058,9 +1096,18 @@ class MainWindow(QMainWindow):
                 self.standard_table.setItem(row, column, item)
         self.standard_table.fit_columns()
         filtered = bool(self.standard_search.text() or self.standard_status_filter.currentIndex())
-        self.standard_count_label.setText(f"共 {self.standard_table.rowCount()} 项标准" if self.standard_table.rowCount() else "没有匹配的标准" if filtered else "暂无配套标准")
+        if self.standard_table.rowCount():
+            count = f"共 {self.standard_table.rowCount()} 项标准"
+        elif filtered:
+            count = "没有匹配的标准"
+        else:
+            count = "暂无可试算的标准" if self._trial_library else "暂无配套标准"
+        self.standard_count_label.setText(count)
         self.standard_clear_filters.setVisible(not self.standard_table.rowCount() and filtered)
-        self.refresh_standard_detail()
+        if filtered and self.standard_table.rowCount() == 1:
+            self.standard_table.selectRow(0)
+        else:
+            self.refresh_standard_detail()
 
     def _selected_library_standard_id(self) -> str | None:
         """当前标准库选中的标准 id；未选择时返回 ``None``。"""
@@ -1098,22 +1145,33 @@ class MainWindow(QMainWindow):
         standard_id = self._selected_library_standard_id()
         standard = self._library_standard(standard_id)
         adapter = standard_adapter(standard.id) if standard else None
-        self.industry_button.setVisible(adapter is not None and adapter.trial_dialog is not None)
+        has_trial = adapter is not None and adapter.trial_dialog is not None
+        supported = standard is not None and supports_formal_evaluation(standard)
+        in_formal_scope = standard_id is not None and supports_formal_evaluation(standard_id)
+        self.standard_library_detail_button.setEnabled(standard is not None)
+        for button in (self.industry_button, self.standard_library_trial_button):
+            button.setVisible(has_trial)
+            button.setEnabled(has_trial)
+            role = "secondary" if supported else "primary"
+            if button.property("role") != role:
+                button.setProperty("role", role)
+                button.style().unpolish(button)
+                button.style().polish(button)
+            button.setAccessibleDescription(_TRIAL_NOTICE)
+        for button in (self.standard_evaluate_button, self.standard_library_evaluate_button):
+            button.setVisible(supported)
+            button.setProperty("formalSupport", supported)
         if standard is None:
             self.standard_detail_label.setText("选择标准后查看适用范围")
             self.standard_confirmation_label.setText("选择标准后查看业务映射与软件核算状态")
             self.standard_indicator_table.setVisible(False)
-            self.standard_evaluate_button.setProperty("formalSupport", False)
-            self.standard_evaluate_button.setEnabled(False)
             self.standard_official_button.setEnabled(False)
             self.standard_official_status.setText("请先选择标准")
             self.refresh_formal_evaluation_readiness()
             return
         self.standard_detail_title.setText(f"{standard.number} {standard.title}")
         state = standard_status_text(standard, date.today())
-        self.standard_metadata.setText(f"标准编号：{standard.number}\n标准名称：{standard.title}\n标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
-        supported = supports_formal_evaluation(standard)
-        self.standard_evaluate_button.setProperty("formalSupport", supported)
+        self.standard_metadata.setText(f"标准状态：{state}\n实施日期：{format_local_date(standard.effective_date)}")
         details = adapter.requirements(standard) if adapter and adapter.requirements else None
         product_header = "产品类型"
         if details is not None:
@@ -1125,7 +1183,12 @@ class MainWindow(QMainWindow):
         self.standard_requirements_notice.setText(requirements)
         # 选中标准后只有一行：所有标准共用同一个「适用范围」字段与位置。
         self.standard_detail_label.setText(standard_scope_line(standard.id))
-        self.standard_confirmation_label.setText(standard_confirmation_message(standard.id))
+        confirmation = standard_confirmation_message(standard.id)
+        if has_trial and not in_formal_scope:
+            confirmation = _TRIAL_NOTICE
+            if not mapping_confirmation(standard.id).confirmed:
+                confirmation = "业务映射待确认。" + confirmation
+        self.standard_confirmation_label.setText(confirmation)
         official_url = official_source_url(standard.id)
         self.standard_official_button.setEnabled(official_url is not None)
         self.standard_official_button.setToolTip(official_url or NO_OFFICIAL_SOURCE_LABEL)
@@ -1136,12 +1199,6 @@ class MainWindow(QMainWindow):
         declared_rows = details.rows if details else None
         show_limits = supported and (declared_rows is None or bool(declared_rows))
         self.standard_indicator_table.setVisible(show_limits)
-        self.standard_evaluate_button.setEnabled(supported)
-        self.standard_evaluate_button.setToolTip(
-            "用该标准发起正式评价。"
-            if supported
-            else f"该标准{FORMAL_EVALUATION_UNSUPPORTED_LABEL}，不能发起正式评价。"
-        )
 
         def limit_value(expression):
             if expression is None:
@@ -1427,8 +1484,7 @@ class MainWindow(QMainWindow):
             if standard_id else None
         )
         self.eval_standard_summary.setText(
-            f"{self.current_standard.number}　{self.current_standard.title}" if self.current_standard
-            else "暂无可用的正式对标标准"
+            f"{self.current_standard.number}　{self.current_standard.title}" if self.current_standard else ""
         )
         self.eval_product.blockSignals(True)
         self.eval_product.clear()
@@ -1443,7 +1499,7 @@ class MainWindow(QMainWindow):
             # 说明；只有规则数据本身带出的警告（例如尚未实施）才显示。
             self.eval_standard_status.setText(warning or "")
         else:
-            self.eval_standard_status.setText(_NO_FORMAL_STANDARD)
+            self.eval_standard_status.clear()
         self.eval_standard_status.setVisible(bool(self.eval_standard_status.text()))
         self.eval_product.blockSignals(False)
         self._refresh_official_source_controls()
