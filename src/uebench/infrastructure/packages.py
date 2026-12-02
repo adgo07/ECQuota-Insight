@@ -723,6 +723,7 @@ class StandardPackageService:
 
         if manifest is not None:
             with self.database.session() as session:
+                existing = session.get(PackageRow, manifest.package_id)
                 for definition in definitions:
                     existing_version = session.scalar(
                         select(StandardRow).where(
@@ -731,7 +732,9 @@ class StandardPackageService:
                             StandardRow.rule_revision == definition.rule_revision,
                         )
                     )
-                    if existing_version is not None and not _definition_matches(
+                    if existing_version is None and existing is not None and existing.package_sha256.lower() == package_sha256:
+                        errors.append(f"已安装标准包缺少规则：{definition.number} {definition.version} r{definition.rule_revision}")
+                    elif existing_version is not None and not _definition_matches(
                         existing_version.definition_json, definition
                     ):
                         errors.append(
@@ -743,7 +746,6 @@ class StandardPackageService:
                             f"标准版本已存在且内容一致：{definition.number} {definition.version}，"
                             "安装时将保留同一规则内容"
                         )
-                existing = session.get(PackageRow, manifest.package_id)
                 if existing is not None:
                     errors.append("该标准包已安装")
                 latest = session.scalar(

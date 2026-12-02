@@ -26,3 +26,12 @@ def test_source_service_rejects_path_like_source_name(tmp_path: Path) -> None:
 
     assert service.find("../same.pdf", "0" * 64) is None
     assert service.find("", "0" * 64) is None
+
+
+def test_source_service_treats_filename_as_literal(tmp_path: Path) -> None:
+    expected = tmp_path / "standard[2024].pdf"
+    expected.write_bytes(b"selected source")
+    (tmp_path / "standard2.pdf").write_bytes(b"selected source")
+
+    service = StandardSourceService(tmp_path)
+    assert service.find(expected.name, hashlib.sha256(b"selected source").hexdigest()) == expected

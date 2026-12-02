@@ -515,6 +515,28 @@ def test_real_extra_column_rejected(ctx, tmp_path):
     assert any("自定义列" in issue.message for issue in report.issues)
 
 
+def test_styled_empty_cells_do_not_expand_import_iteration(ctx, tmp_path, monkeypatch):
+    from openpyxl.worksheet.worksheet import Worksheet
+
+    path = fill(make_template(ctx, tmp_path, "formatted.xlsx"))
+    workbook = load_workbook(path)
+    workbook[GB29446_DATA_SHEET]["K1000"].number_format = "@"
+    workbook[GB29446_META_SHEET]["K1000"].number_format = "@"
+    workbook.save(path)
+
+    original_cell = Worksheet.cell
+    visited_positions = []
+
+    def record_position(sheet, row, column, value=None):
+        visited_positions.append((row, column))
+        return original_cell(sheet, row, column, value)
+
+    monkeypatch.setattr(Worksheet, "cell", record_position)
+    report = validate(ctx, path)
+    assert report.valid, report.issues
+    assert visited_positions and all(row < 100 and column < 10 for row, column in visited_positions)
+
+
 # ---------------------------------------------------------------------------
 # 16-17: validation must not evaluate
 # ---------------------------------------------------------------------------
@@ -1131,6 +1153,27 @@ def test_import_to_export_consistency(ctx, tmp_path):
         ctx.application.export_evaluation(result.evaluation_id, tmp_path / "export2.xlsx")
     finally:
         engine_mod.EvaluationEngine.evaluate = original
+
+
+def test_export_preserves_full_boundary_value_and_literal_text(ctx, tmp_path):
+    standard = ctx.application.get_published_standard(STANDARD_ID)
+    actual = "5.00000000000000000000000001"
+    organization = "=1+1"
+    result = ctx.application.evaluate(gui_request(
+        standard, electricity=actual, raw_coal="1", process="跳汰、浮选联合", organization=organization,
+    ))
+    assert result.results[0].actual_value == Decimal(actual)
+    assert result.results[0].grade is Grade.LEVEL_2
+
+    output = ctx.application.export_evaluation(result.evaluation_id, tmp_path / "boundary-export.xlsx")
+    workbook = load_workbook(output, data_only=False)
+    summary = workbook["对标结论"]
+    assert summary["B6"].value == str(result.results[0].actual_value)
+    assert summary["B6"].data_type == "s"
+    assert summary["I6"].value == 5
+    assert summary["G6"].value == "2级"
+    assert workbook["评价信息"]["B5"].value == organization
+    assert workbook["评价信息"]["B5"].data_type == "s"
 
 
 @pytest.mark.parametrize(

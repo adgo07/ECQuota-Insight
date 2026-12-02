@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$Launch
 )
 
@@ -49,10 +49,9 @@ else {
 
 function Find-Artifact {
     param([string]$Pattern)
-    $match = Get-ChildItem -LiteralPath $root -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -like $Pattern } |
-        Select-Object -First 1
-    if ($match) { return $match.Name }
+    $matches = @(Get-ChildItem -LiteralPath $root -File |
+        Where-Object { $_.Name -like $Pattern })
+    if ($matches.Count -eq 1) { return $matches[0].Name }
     return $null
 }
 
@@ -92,6 +91,14 @@ else {
 
 $missing = 0
 $failed = 0
+if (-not $portable) {
+    $lines.Add("无法定位唯一便携包：UEBench-*-win-x64.zip")
+    $missing++
+}
+if (-not $installer) {
+    $lines.Add("无法定位唯一安装程序：UEBench-Setup-*-x64.exe")
+    $missing++
+}
 foreach ($name in $immutable) {
     $path = Join-Path $root $name
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
@@ -110,7 +117,8 @@ foreach ($name in $immutable) {
         }
     }
     else {
-        $lines.Add("存在但未列入哈希表：$name")
+        $lines.Add("失败：$name 未列入 SHA256SUMS.txt")
+        $failed++
     }
 }
 
@@ -171,7 +179,8 @@ if (Test-Path -LiteralPath $portableRoot -PathType Container) {
 }
 
 $lines.Add("")
-if ($missing -eq 0 -and $failed -eq 0 -and $expectedHashes.Count -gt 0) {
+$accepted = $missing -eq 0 -and $failed -eq 0 -and $expectedHashes.Count -gt 0
+if ($accepted) {
     $lines.Add("文件验收结论：通过")
     if ($portable) {
         $lines.Add(("下一步：解压 {0}，双击 UEBench\UEBench.exe 启动。" -f $portable))
@@ -186,7 +195,7 @@ $lines | ForEach-Object { Write-Host $_ }
 Write-Host ""
 Write-Host "验收结果已保存：$reportPath"
 
-if ($Launch -and $missing -eq 0 -and $failed -eq 0) {
+if ($Launch -and $accepted) {
     $portable = Join-Path $root "UEBench\UEBench.exe"
     if (Test-Path -LiteralPath $portable -PathType Leaf) {
         Start-Process -FilePath $portable -WorkingDirectory (Split-Path -Parent $portable)
@@ -199,3 +208,4 @@ if ($Launch -and $missing -eq 0 -and $failed -eq 0) {
 if ($Host.Name -eq "ConsoleHost") {
     Read-Host "按回车键关闭"
 }
+if (-not $accepted) { exit 1 }

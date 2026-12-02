@@ -551,6 +551,23 @@ def test_missing_bundled_directory_is_missing_and_installs_nothing(context, tmp_
 # ---------------------------------------------------------------------------
 
 
+def test_missing_installed_rule_blocks_formal_evaluation(context, tmp_path: Path) -> None:
+    directory = bundled_directory(tmp_path, (CURRENT_PACKAGE, CURRENT_PACKAGE.name))
+    service = reconciler(context)
+    assert service.reconcile(directory).action is ReconciliationAction.INSTALL
+    with context.database.session() as session:
+        removed = session.execute(text("DELETE FROM standards WHERE standard_id = 'gb-29446-2019'"))
+        assert removed.rowcount == 1
+        session.commit()
+
+    outcome = service.reconcile(directory)
+    assert outcome.action is ReconciliationAction.CONFLICT
+    assert not outcome.executed
+    assert any("GB 29446" in error and "缺少" in error for error in outcome.errors)
+    assert "备份恢复" in service.formal_evaluation_block_message()
+    assert context.standards.get_published("gb-29446-2019") is None
+
+
 def test_second_reconciliation_is_noop_without_backup_or_audit_noise(context, tmp_path: Path) -> None:
     require_pinned_packages()
     directory = bundled_directory(tmp_path, (CURRENT_PACKAGE, CURRENT_PACKAGE.name))

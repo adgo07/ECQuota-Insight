@@ -70,8 +70,10 @@ def alembic_config(database_path: Path) -> Config:
     """
 
     config = Config()
-    config.set_main_option("script_location", str(resolve_migrations_directory()))
-    config.set_main_option("sqlalchemy.url", f"sqlite:///{Path(database_path).as_posix()}")
+    # ConfigParser interprets percent signs even when the value is a literal path.
+    config.set_main_option("script_location", str(resolve_migrations_directory()).replace("%", "%%"))
+    url = f"sqlite:///{Path(database_path).as_posix()}"
+    config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     return config
 
 

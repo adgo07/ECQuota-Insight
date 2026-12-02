@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from glob import escape
 from pathlib import Path
 
 
@@ -17,7 +18,7 @@ class StandardSourceService:
             return None
         expected_hash = source_sha256.lower()
         candidates = sorted(
-            self.source_root.rglob(source_file),
+            self.source_root.rglob(escape(source_file)),
             key=lambda item: str(item).casefold(),
         )
         for candidate in candidates:

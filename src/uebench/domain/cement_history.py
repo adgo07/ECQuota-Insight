@@ -64,8 +64,14 @@ def parse_saved(model, payload):
     data = json.loads(payload)
     if not isinstance(data, dict):
         raise ValueError("保存快照必须是JSON对象")
-    if model is EvaluationRequest and data.get("standard_id") == "gb-16780-2021" and data.get("product_id") == "cement" and ("cement_details" in data or "production_mode" in data.get("inputs", {})):
-        if data.get("product_id") != "cement" or data.get("cement_lines") or data.get("cement_shared_energy"):
+    inputs = data.get("inputs")
+    if (
+        model is EvaluationRequest
+        and data.get("standard_id") == "gb-16780-2021"
+        and data.get("product_id") == "cement"
+        and ("cement_details" in data or isinstance(inputs, dict) and "production_mode" in inputs)
+    ):
+        if data.get("cement_lines") or data.get("cement_shared_energy"):
             raise ValueError("历史水泥请求结构身份不一致")
         return HistoricalCementRequest.model_validate(data)
     if model is StandardDefinition and data.get("id") == "gb-16780-2021" and "cement_calculation_nodes" in data:

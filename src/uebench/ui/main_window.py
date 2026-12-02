@@ -11,7 +11,7 @@ from zipfile import BadZipFile
 
 _LOGGER = logging.getLogger(__name__)
 
-from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer
+from PySide6.QtCore import QDate, Qt, QUrl, QSignalBlocker, QSize, QTimer
 from PySide6.QtGui import QDesktopServices, QIcon, QColor
 from .brand import BrandLabel
 from .window_placement import WindowPlacement
@@ -138,6 +138,14 @@ def _backup_failure_message(exc: Exception) -> str:
     return "创建备份失败：无法写入所选位置，请检查磁盘空间与文件权限，或更换保存位置后重试。"
 
 
+def _official_source_status(url: str | None) -> str:
+    if url is None:
+        return NO_OFFICIAL_SOURCE_LABEL
+    if QUrl(url).host() == "openstd.samr.gov.cn":
+        return "国家标准全文公开系统"
+    return OFFICIAL_SOURCE_PLATFORM_NAME
+
+
 def _restore_failure_message(exc: Exception) -> str:
     """恢复专用提示；不把未知后置错误说成原数据未变，技术详情只记日志。"""
     if isinstance(exc, RestoreSafetyError):
@@ -207,6 +215,7 @@ class MainWindow(QMainWindow):
         self._message_buttons = ChineseMessageButtons(self)
         self._settings_from_home = False
         self._trial_library = False
+        self._library_standards: dict[str, StandardDefinition] | None = None
         self.setStyleSheet(APP_STYLE)
 
         central = QWidget()
@@ -457,10 +466,10 @@ class MainWindow(QMainWindow):
         self.standard_search.setPlaceholderText("搜索标准编号、名称或适用对象")
         self.standard_search.setAccessibleName("搜索标准编号、名称或适用对象")
         self.standard_search.setClearButtonEnabled(True)
-        self.standard_search.textChanged.connect(self.refresh_standards)
+        self.standard_search.textChanged.connect(self._filter_standards)
         self.standard_status_filter = QComboBox()
         self.standard_status_filter.addItems(["全部标准状态", "当前有效", "尚未实施", "历史/已替代", "待确认"])
-        self.standard_status_filter.currentIndexChanged.connect(self.refresh_standards)
+        self.standard_status_filter.currentIndexChanged.connect(self._filter_standards)
         controls.addWidget(self.standard_search, 1)
         controls.addWidget(self.standard_status_filter)
         self.standard_all_button = QPushButton("查看全部标准")
@@ -842,7 +851,7 @@ class MainWindow(QMainWindow):
         self.standard_status_filter.setCurrentIndex(0)
         self.standard_search.blockSignals(False)
         self.standard_status_filter.blockSignals(False)
-        self.refresh_standards()
+        self._filter_standards()
 
     def _record_empty_action_clicked(self) -> None:
         if self.record_search.text() or self.record_status_filter.currentIndex():
@@ -1051,23 +1060,31 @@ class MainWindow(QMainWindow):
 
     def refresh_standards(self) -> None:
         try:
-            self._refresh_standards_data()
-            self.standard_retry.setVisible(not self.standard_table.rowCount() and not (self.standard_search.text() or self.standard_status_filter.currentIndex()))
+            self._library_standards = {
+                standard.id: standard for standard in self.context.application.list_library_standards()
+            }
         except Exception:
             _LOGGER.exception("标准目录读取失败")
-            self.standard_table.setRowCount(0)
+            self._library_standards = None
+        self._filter_standards()
+
+    def _filter_standards(self) -> None:
+        with QSignalBlocker(self.standard_table):
+            self._render_standard_rows()
+        self.refresh_standard_detail()
+
+    def _render_standard_rows(self) -> None:
+        self.standard_table.setRowCount(0)
+        if self._library_standards is None:
             self.standard_count_label.setText("标准目录读取失败")
             self.standard_clear_filters.hide()
             self.standard_retry.show()
-            self.refresh_standard_detail()
+            return
 
-    def _refresh_standards_data(self) -> None:
-        query = self.standard_search.text().strip().lower() if hasattr(self, "standard_search") else ""
-        standards = self.context.application.list_library_standards()
+        query = self.standard_search.text().strip().lower()
         today = date.today()
         selected_status = self.standard_status_filter.currentText()
-        self.standard_table.setRowCount(0)
-        for standard in standards:
+        for standard in self._library_standards.values():
             if self._trial_library:
                 adapter = standard_adapter(standard.id)
                 if adapter is None or adapter.trial_dialog is None or supports_formal_evaluation(standard.id):
@@ -1104,26 +1121,24 @@ class MainWindow(QMainWindow):
             count = "暂无可试算的标准" if self._trial_library else "暂无配套标准"
         self.standard_count_label.setText(count)
         self.standard_clear_filters.setVisible(not self.standard_table.rowCount() and filtered)
+        self.standard_retry.setVisible(not self.standard_table.rowCount() and not filtered)
         if filtered and self.standard_table.rowCount() == 1:
             self.standard_table.selectRow(0)
-        else:
-            self.refresh_standard_detail()
 
     def _selected_library_standard_id(self) -> str | None:
         """当前标准库选中的标准 id；未选择时返回 ``None``。"""
 
-        row = self.standard_table.currentRow()
-        cell = self.standard_table.item(row, 0) if row >= 0 else None
-        return cell.data(Qt.ItemDataRole.UserRole) if cell is not None else None
+        rows = self.standard_table.selectionModel().selectedRows()
+        return rows[0].data(Qt.ItemDataRole.UserRole) if rows else None
 
-    def _library_standard(self, standard_id: str | None) -> StandardDefinition | None:
-        if not standard_id:
-            return None
-        # 只读取被选中的那一个标准：原本为了取一条而重建整个标准库。
-        return self.context.application.get_standard(standard_id)
+    def _selected_library_standard(self) -> StandardDefinition | None:
+        standard_id = self._selected_library_standard_id()
+        if standard_id and self._library_standards is not None:
+            return self._library_standards.get(standard_id)
+        return None
 
     def open_industry_benchmark(self):
-        standard = self._library_standard(self._selected_library_standard_id())
+        standard = self._selected_library_standard()
         if standard is None:
             return
         adapter = standard_adapter(standard.id)
@@ -1143,7 +1158,7 @@ class MainWindow(QMainWindow):
         self.standard_indicator_table.setRowCount(0)
         self.standard_requirements_basis.clear()
         standard_id = self._selected_library_standard_id()
-        standard = self._library_standard(standard_id)
+        standard = self._selected_library_standard()
         adapter = standard_adapter(standard.id) if standard else None
         has_trial = adapter is not None and adapter.trial_dialog is not None
         supported = standard is not None and supports_formal_evaluation(standard)
@@ -1192,9 +1207,7 @@ class MainWindow(QMainWindow):
         official_url = official_source_url(standard.id)
         self.standard_official_button.setEnabled(official_url is not None)
         self.standard_official_button.setToolTip(official_url or NO_OFFICIAL_SOURCE_LABEL)
-        self.standard_official_status.setText(
-            OFFICIAL_SOURCE_PLATFORM_NAME if official_url else NO_OFFICIAL_SOURCE_LABEL
-        )
+        self.standard_official_status.setText(_official_source_status(official_url))
         # 未纳入正式评价范围的标准不提供可执行的评价入口。
         declared_rows = details.rows if details else None
         show_limits = supported and (declared_rows is None or bool(declared_rows))
@@ -1469,8 +1482,7 @@ class MainWindow(QMainWindow):
             button.setToolTip(url or NO_OFFICIAL_SOURCE_LABEL)
         status = getattr(self, "eval_official_status", None)
         if status is not None:
-            platform = "国家标准全文公开系统" if (url or "").startswith("https://openstd.samr.gov.cn/") else OFFICIAL_SOURCE_PLATFORM_NAME
-            status.setText(platform if url else NO_OFFICIAL_SOURCE_LABEL)
+            status.setText(_official_source_status(url))
         support = getattr(self, "eval_support_label", None)
         if support is not None:
             support.setText(software_support_text(standard_id) if standard_id else "—")
@@ -1876,14 +1888,13 @@ class MainWindow(QMainWindow):
             self.refresh_records()
 
     def _sync_record_actions(self):
-        selected = bool(self.record_table.selectedItems()) and self._selected_record_id() is not None
+        selected = self._selected_record_id() is not None
         self.record_view_button.setEnabled(selected)
         self.record_delete_button.setEnabled(selected)
 
     def _selected_record_id(self) -> str | None:
-        row = self.record_table.currentRow()
-        cell = self.record_table.item(row, 0) if row >= 0 else None
-        return cell.data(Qt.ItemDataRole.UserRole) if cell is not None else None
+        rows = self.record_table.selectionModel().selectedRows()
+        return rows[0].data(Qt.ItemDataRole.UserRole) if rows else None
 
     def view_selected_record(self) -> None:
         evaluation_id = self._selected_record_id()
@@ -1918,7 +1929,11 @@ class MainWindow(QMainWindow):
                     except Exception:
                         _LOGGER.exception("历史报告视图不可用：%s", evaluation_id)
                         reason = "保存的报告数据暂时无法读取，请重试。"
-                self.record_detail_page.show_record(loaded, view, reason)
+                try:
+                    self.record_detail_page.show_record(loaded, view, reason)
+                except Exception:
+                    _LOGGER.exception("保存记录展示失败：%s", evaluation_id)
+                    self.record_detail_page.show_error(evaluation_id, "记录展示失败，请返回列表后重试。")
         self.navigate("record_detail")
 
     def open_evaluation_standard_source(self, evaluation_id: str) -> None:
@@ -1944,7 +1959,7 @@ class MainWindow(QMainWindow):
             # “库里没有”“软件不正式支持”“当前选择方式取不到”是三件事，提示必须区分。
             # 后两种情况的调用方（基于此记录重新评价）在调用本方法之前已经给出模态提示，
             # 因此这里只更新页面上的状态文字：同一件事不说两遍，也不从加载函数里弹框。
-            if self._library_standard(request.standard_id) is None:
+            if self.context.application.get_standard(request.standard_id) is None:
                 QMessageBox.warning(self, "标准不可用", "该评价使用的标准未安装，无法基于此记录重新评价。")
             elif not supports_formal_evaluation(request.standard_id):
                 self.eval_standard_status.setText(
@@ -2073,8 +2088,16 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "导出失败", _friendly_error(exc, "导出Excel"))
 
     def export_word_record(self, evaluation_id: str) -> None:
-        loaded = self.context.application.get_evaluation(evaluation_id)
-        adapter = standard_adapter(loaded[1].standard_id) if loaded else None
+        try:
+            loaded = self.context.application.get_evaluation(evaluation_id)
+        except Exception:
+            _LOGGER.exception("导出前读取保存记录失败：%s", evaluation_id)
+            QMessageBox.critical(self, "导出失败", "保存的记录无法读取，请返回记录列表后重试。")
+            return
+        if loaded is None:
+            QMessageBox.warning(self, "记录不存在", "该对标记录已被删除或不存在。")
+            return
+        adapter = standard_adapter(loaded[1].standard_id)
         filename = (
             adapter.report_filename if adapter and adapter.report_filename else "单位产品能耗对标报告.docx"
         )
@@ -2094,11 +2117,28 @@ class MainWindow(QMainWindow):
         evaluation_id = self._selected_record_id()
         if not evaluation_id:
             return
-        organization = self.record_table.item(self.record_table.currentRow(), 0).text()
+        organization = self.record_table.selectionModel().selectedRows()[0].data()
         if QMessageBox.question(self, "确认删除", f"删除“{organization}”的这条对标记录？原始追溯数据会保留。", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
-        self.context.application.delete_evaluation(evaluation_id)
-        self.refresh_all()
+        try:
+            deleted = self.context.application.delete_evaluation(evaluation_id)
+        except Exception:
+            _LOGGER.exception("删除对标记录失败：%s", evaluation_id)
+            QMessageBox.critical(self, "删除失败", "请刷新记录列表并核对记录状态后重试。")
+            return
+        for editor in self._evaluation_editors.values():
+            if editor.saved_id == evaluation_id:
+                editor.clear_result()
+        if self.last_result_id == evaluation_id:
+            self.last_result_id = None
+            self.eval_results.setRowCount(0)
+            self.eval_summary.clear()
+        if self.record_detail_page.record_id == evaluation_id:
+            self.record_detail_page.show_error(evaluation_id, "该对标记录已被删除或不存在。")
+        self.mark_records_dirty()
+        self.refresh_home()
+        if not deleted:
+            QMessageBox.warning(self, "记录不存在", "该对标记录已被删除或不存在。")
 
     def create_backup(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "创建备份", f"uebench-{date.today():%Y%m%d}.uebackup", "UEBench备份 (*.uebackup)")

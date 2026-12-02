@@ -180,7 +180,7 @@ def _run_desktop_application() -> int:
     from .ui.main_window import create_main_window
 
     application = QApplication.instance() or QApplication(sys.argv)
-    application.setApplicationName("单位产品能耗对标软件")
+    application.setApplicationName("单位产品能耗限额评价软件")
     application.setOrganizationName("UEBench")
     bundled_icon = Path(__file__).resolve().parent / "resources" / "uebench.ico"
     if bundled_icon.exists():
@@ -210,7 +210,7 @@ def _run_desktop_application() -> int:
 def build_argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="UEBench",
-        description="单位产品能耗对标软件（UEBench）",
+        description="单位产品能耗限额评价软件（UEBench）",
     )
     parser.add_argument(
         "--self-check",

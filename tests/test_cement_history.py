@@ -35,6 +35,18 @@ def test_non_object_saved_payload_is_validation_error(payload):
         parse_saved(EvaluationRequest, payload)
 
 
+@pytest.mark.parametrize("inputs", [None, 0, "invalid", []])
+def test_malformed_old_request_inputs_use_repository_corruption_error(inputs):
+    from uebench.domain.models import StorageCorruptionError
+    from uebench.infrastructure.repositories import SqlEvaluationRepository
+
+    payload = json.loads((PR36_RECORDS / "integrated-request.json").read_text(encoding="utf-8"))
+    payload.pop("cement_details", None)
+    payload["inputs"] = inputs
+    with pytest.raises(StorageCorruptionError, match="评价输入数据"):
+        SqlEvaluationRepository._parse_payload("historical", "request_json", json.dumps(payload), EvaluationRequest)
+
+
 def test_unknown_legacy_field_stays_rejected():
     payload = json.loads((ROOT / "tests/fixtures/gb16780/pr36-r2-source.json").read_text(encoding="utf-8"))
     payload["invented"] = True

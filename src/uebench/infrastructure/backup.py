@@ -59,11 +59,12 @@ logger = logging.getLogger(__name__)
 SQLITE_MAGIC = b"SQLite format 3\x00"
 
 
-def _sha256(path: Path) -> str:
+def _stream_sha256(stream: BinaryIO, destination: BinaryIO | None = None) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+        if destination is not None:
+            destination.write(chunk)
     return digest.hexdigest()
 
 
@@ -447,25 +448,27 @@ class BackupService:
             path = claim_reserved_backup_path(path)
         else:
             path = path.resolve()
+            database_path = self.database.path.resolve()
+            if path == database_path or path in _sidecar_paths(database_path):
+                raise BackupValidationError("备份文件不能覆盖正在使用的数据库或其辅助文件。")
             path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="uebench-backup-") as temporary:
             temporary_path = Path(temporary)
             database_copy = temporary_path / "uebench.sqlite3"
             create_sqlite_snapshot(self.database.path, database_copy)
 
-            files: dict[str, str] = {"uebench.sqlite3": _sha256(database_copy)}
-            source_files: list[tuple[str, Path]] = []
+            files: dict[str, str] = {}
+            source_files = [("uebench.sqlite3", database_copy)]
             if scope is BackupScope.FULL_ENVIRONMENT and self.paths is not None:
                 for root_name in self.APPLICATION_DATA_ROOTS:
                     root = getattr(self.paths, root_name)
                     if not root.exists():
                         continue
                     for item in root.rglob("*"):
-                        if not item.is_file():
+                        if not item.is_file() or item.resolve() == path:
                             continue
                         archive_name = (PurePosixPath(root_name) / item.relative_to(root).as_posix()).as_posix()
                         source_files.append((archive_name, item))
-                        files[archive_name] = _sha256(item)
             manifest = {
                 "schema_version": "1.0",
                 "backup_id": str(uuid4()),
@@ -477,32 +480,23 @@ class BackupService:
                 "scope": scope.value,
                 "files": files,
             }
-            destination = path
-            if reserve:
-                # Build the archive beside the reservation, then let ``os.replace``
-                # take the reserved name over in one step.  A crash between the
-                # two leaves the reservation placeholder behind (which
-                # ``validate`` rejects), never a truncated archive.
-                handle, staged = tempfile.mkstemp(
-                    prefix=f".{path.name}.", suffix=".partial", dir=path.parent
-                )
-                os.close(handle)
-                destination = Path(staged)
+            # Build beside the target and publish only a complete archive. If an
+            # application data file disappears, the previous backup stays usable.
+            handle, staged = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".partial", dir=path.parent)
+            os.close(handle)
+            destination = Path(staged)
             try:
                 with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                    archive.write(database_copy, "uebench.sqlite3")
                     for archive_name, item in source_files:
-                        archive.write(item, archive_name)
+                        with item.open("rb") as stream, archive.open(archive_name, "w", force_zip64=True) as member:
+                            files[archive_name] = _stream_sha256(stream, member)
                     archive.writestr(
                         "manifest.json",
                         json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
                     )
-                if reserve:
-                    os.replace(destination, path)
-            except BaseException:
-                if reserve:
-                    destination.unlink(missing_ok=True)
-                raise
+                os.replace(destination, path)
+            finally:
+                destination.unlink(missing_ok=True)
         self.audit.append(
             "BACKUP_CREATE",
             "backup",
@@ -534,6 +528,8 @@ class BackupService:
                 manifest = json.loads(archive.read("manifest.json"))
             except (KeyError, json.JSONDecodeError) as exc:
                 raise BackupValidationError("备份清单缺失或损坏") from exc
+            if not isinstance(manifest, dict):
+                raise BackupValidationError("备份清单缺失或损坏")
             if manifest.get("schema_version") != "1.0":
                 raise BackupValidationError("不支持的备份版本")
             # Archives written before the scope split always contained the whole
@@ -572,7 +568,8 @@ class BackupService:
                 raise BackupValidationError("备份缺少文件：" + ", ".join(missing))
             for name, expected in files.items():
                 try:
-                    actual = hashlib.sha256(archive.read(name)).hexdigest()
+                    with archive.open(name) as member:
+                        actual = _stream_sha256(member)
                 except KeyError as exc:
                     raise BackupValidationError(f"备份缺少文件：{name}") from exc
                 if actual != expected:

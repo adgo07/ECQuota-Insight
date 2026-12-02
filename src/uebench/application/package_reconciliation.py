@@ -88,7 +88,9 @@ DataVersionKey = Callable[[str], "tuple[int, int, int, int] | None"]
 #: ``(standard_id, version, rule_revision)`` 行与包内定义内容不同，属于 ECQ-RS05
 #: 决策表 E 的“内容冲突”，必须显式上报为 CONFLICT，绝不能吞掉后去调用
 #: ``install``（那会以 ``StandardPackageError`` 抛出 44 条冲突）。
+_MISSING_RULE_PREFIX = "已安装标准包缺少规则："
 _INSTALL_BLOCKER_PREFIXES: tuple[str, ...] = (
+    _MISSING_RULE_PREFIX,
     "该标准包已安装",
     "标准包发布时间早于当前已安装版本，禁止降级",
     "标准包数据版本早于当前已安装版本，禁止降级",
@@ -163,6 +165,7 @@ class ReconciliationReason(str, Enum):
     INSTALLED_NEWER = "installed-data-version-newer"
     #: 内置包内容与已安装规则的 (standard_id, version, rule_revision) 行冲突（决策表 E）。
     INSTALLED_CONTENT_CONFLICT = "installed-content-conflict"
+    INSTALLED_RULE_MISSING = "installed-rule-missing"
     #: 其它安装闸门（降级时间戳、同 package_id 但内容不同、增量包父包缺失等）。
     INSTALL_BLOCKED = "install-blocked-by-state"
     DATA_VERSION_NOT_ORDERABLE = "data-version-not-orderable"
@@ -389,6 +392,16 @@ def _decide_action(
         and bundled.package_sha256 is not None
         and installed.package_sha256.lower() == bundled.package_sha256.lower()
     ):
+        missing = [error for error in bundled.install_blockers if error.startswith(_MISSING_RULE_PREFIX)]
+        if missing:
+            return _outcome(
+                ReconciliationAction.CONFLICT,
+                ReconciliationReason.INSTALLED_RULE_MISSING,
+                "已安装标准库不完整，请从完整备份恢复。" + _describe_blockers(missing),
+                installed_before=installed,
+                bundled=bundled,
+                errors=missing,
+            )
         return _outcome(
             ReconciliationAction.NOOP,
             ReconciliationReason.IDENTICAL_PACKAGE,
@@ -505,6 +518,8 @@ class PackageReconciliationService:
         outcome = self._last_outcome
         if outcome is not None and outcome.succeeded:
             return None
+        if outcome is not None and outcome.reason is ReconciliationReason.INSTALLED_RULE_MISSING:
+            return outcome.message
         if outcome is None or outcome.action in {
             ReconciliationAction.MISSING,
             ReconciliationAction.UNAVAILABLE,

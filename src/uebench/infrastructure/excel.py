@@ -376,17 +376,16 @@ def _has_error(issues: list[ImportIssue]) -> bool:
     return any(issue.severity == "error" for issue in issues)
 
 
-def _first_non_empty_row(sheet, column: int) -> int | None:
-    """Lowest row index in ``column`` that holds a non-empty value.
+def _populated_cells(sheet):
+    # openpyxl 的公开 iter_rows 会补齐矩形范围。只访问文件中实际保存的单元格，
+    # 避免远处的纯格式单元格导致生成大量空白行列。
+    return (cell for cell in sheet._cells.values() if cell.value is not None and cell.value != "")
 
-    ``None`` means the column carries no content at all (pure formatting
-    widening).  Row 1 is included so a non-blank header is reported too.
-    """
-    for row in range(1, sheet.max_row + 1):
-        value = sheet.cell(row=row, column=column).value
-        if value is not None and value != "":
-            return row
-    return None
+
+def _keyed_rows(sheet, width: int):
+    row_numbers = sorted(cell.row for cell in _populated_cells(sheet) if cell.column == 1 and cell.row > 1)
+    for row in row_numbers:
+        yield row, tuple(sheet.cell(row=row, column=column) for column in range(1, width + 1))
 
 
 class WorkbookTemplateService:
@@ -754,17 +753,19 @@ class WorkbookImportService:
             # carries data below is still a real extra column, so scanning only
             # row 1 would silently accept it.  Merely widening columns by
             # formatting (no content at all) stays compatible.
-            for column in range(len(expected) + 1, sheet.max_column + 1):
-                offending_row = _first_non_empty_row(sheet, column)
-                if offending_row is not None:
-                    issues.append(
-                        ImportIssue(
-                            severity="error",
-                            sheet=sheet_name,
-                            cell=f"{get_column_letter(column)}{offending_row}",
-                            message="模板不允许增加自定义列",
-                        )
+            first_extra_row = {}
+            for cell in _populated_cells(sheet):
+                if cell.column > len(expected):
+                    first_extra_row[cell.column] = min(first_extra_row.get(cell.column, cell.row), cell.row)
+            for column, row in sorted(first_extra_row.items()):
+                issues.append(
+                    ImportIssue(
+                        severity="error",
+                        sheet=sheet_name,
+                        cell=f"{get_column_letter(column)}{row}",
+                        message="模板不允许增加自定义列",
                     )
+                )
 
     @staticmethod
     def _validate_gb29446_structure(workbook, issues: list[ImportIssue]) -> None:
@@ -1130,7 +1131,7 @@ class WorkbookImportService:
     @staticmethod
     def _read_meta(meta, issues: list[ImportIssue]) -> dict[str, object]:
         values: dict[str, object] = {}
-        for row_number, row in enumerate(meta.iter_rows(min_row=2), start=2):
+        for row_number, row in _keyed_rows(meta, len(GB29446_PROFILE.headers[GB29446_META_SHEET])):
             key = row[0].value
             if not key:
                 continue
@@ -1276,7 +1277,7 @@ class WorkbookImportService:
     def _parse_generic(self, workbook, issues: list[ImportIssue]) -> EvaluationRequest | None:
         info_sheet = workbook["评价信息"]
         info = {}
-        for row_number, row in enumerate(info_sheet.iter_rows(min_row=2), start=2):
+        for row_number, row in _keyed_rows(info_sheet, len(GENERIC_PROFILE.headers["评价信息"])):
             key = row[0].value
             if not key:
                 continue
@@ -1316,7 +1317,7 @@ class WorkbookImportService:
         inputs: dict[str, InputValue] = {}
         for sheet_name in ("适用条件", "实际值"):
             sheet = workbook[sheet_name]
-            for row_number, row in enumerate(sheet.iter_rows(min_row=2), start=2):
+            for row_number, row in _keyed_rows(sheet, len(GENERIC_PROFILE.headers[sheet_name])):
                 key = row[0].value
                 if not key:
                     continue
@@ -1354,7 +1355,7 @@ class WorkbookImportService:
 
         energy_lines: list[EnergyLine] = []
         energy_line_ids: set[str] = set()
-        for row_number, row in enumerate(workbook["能源明细"].iter_rows(min_row=2), start=2):
+        for row_number, row in _keyed_rows(workbook["能源明细"], len(GENERIC_PROFILE.headers["能源明细"])):
             if not row[0].value:
                 continue
             line_id = str(row[0].value)
@@ -1389,7 +1390,7 @@ class WorkbookImportService:
 
         production_lines: list[ProductionLine] = []
         production_line_ids: set[str] = set()
-        for row_number, row in enumerate(workbook["产量与分摊"].iter_rows(min_row=2), start=2):
+        for row_number, row in _keyed_rows(workbook["产量与分摊"], len(GENERIC_PROFILE.headers["产量与分摊"])):
             if not row[0].value:
                 continue
             line_id = str(row[0].value)
@@ -1689,8 +1690,25 @@ class WorkbookExportService:
                 cell.alignment = Alignment(vertical="top", wrap_text=True)
                 if cell.row > 1:
                     cell.border = Border(bottom=thin)
-                if isinstance(cell.value, Decimal):
-                    cell.number_format = "0.########"
+                value = cell.value
+                if isinstance(value, Decimal):
+                    # Excel 只保留 15 位有效数字，超出数值单元格能力的原值须以文本保存。
+                    if not (
+                        value.is_zero()
+                        or (
+                            value.is_finite()
+                            and Decimal("2.2250738585072014e-308") <= value.copy_abs() <= Decimal("9.99999999999999e307")
+                            and Decimal(format(value, ".15g")) == value
+                        )
+                    ):
+                        cell.value = str(value)
+                        cell.number_format = "@"
+                elif type(value) is int and abs(value) >= 10**15:
+                    cell.value = str(value)
+                    cell.number_format = "@"
+                elif isinstance(value, str) and cell.data_type in {"f", "e"}:
+                    # 保存的字段和计算说明均是原文，不能被 Excel 解释为公式或错误值。
+                    cell.data_type = "s"
         for column_index, column_cells in enumerate(sheet.columns, start=1):
             letter = get_column_letter(column_index)
             maximum = max((len(str(cell.value)) for cell in column_cells if cell.value is not None), default=8)
