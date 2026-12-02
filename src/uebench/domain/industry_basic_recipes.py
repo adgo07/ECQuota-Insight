@@ -300,7 +300,19 @@ def _allocation_recipe(system, basis, fields, *, basis_unit=""):
     return lookup
 
 
+def ferrosilicon(row, key):
+    if row.startswith("ferrosilicon-") and key == "composition":
+        return BasicRecipe(
+            "weighted_mean",
+            (BasicInput("该批实际硅含量", "%", maximum="100", allow_zero=False),
+             BasicInput("该批合格实物产量", "t", allow_zero=False)),
+            "%", "每批填写经确认的实际硅含量和产量。牌号不能代替实测含量。各批产量合计应与报告期合格实物产量一致。",
+        )
+    return None
+
+
 _SPECIAL_RECIPES = {
+    ("gb-21341-2022", "detail"): ferrosilicon,
     ("gb-25324-2022", "detail"): _allocation_recipe(
         "辅助附属部门分摊范围内的用能折标量", "能源折标量", ("auxiliary",), basis_unit="kgce",
     ),

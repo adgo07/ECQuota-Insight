@@ -1,5 +1,6 @@
 """各版试算已有能量小计的基础量入口。字段、计量边界及目标单位来自标准适配器。"""
-from .basic_parameters import BasicRecipe, EnergyFactor, describe_basic_rows, evaluate_basic_recipe, is_blank
+from .models import parse_decimal
+from .basic_parameters import BasicInput, BasicRecipe, EnergyFactor, describe_basic_rows, evaluate_basic_recipe, is_blank
 from .industry_basic_recipes import special_recipe
 from .industry_energy_units import energy_subtotal_unit
 from .nx15.power_metals import COAL_POWER, GAS_POWER, is_condensing_power
@@ -144,4 +145,12 @@ def derive_entry(sid, row_key, entry, fields):
 
     for target in pending:
         resolve(target)
+    if sid == "gb-21341-2022" and row_key.startswith("ferrosilicon-") and ("detail", "composition") in pending:
+        rows = pending["detail", "composition"][3]
+        total = evaluate_basic_recipe(BasicRecipe("sum", (BasicInput("该批合格实物产量", "t"),), "t"),
+                                      [[mass] for _, mass in rows])
+        output = derived["detail"].get("output")
+        if not is_blank(output) and parse_decimal(output, field_name="报告期合格实物产量") != total:
+            raise ValueError(f"各批产量合计为 {total} t，请核对报告期合格实物产量")
+        derived["detail"]["output"] = str(total)
     return derived, trace

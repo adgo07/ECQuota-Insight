@@ -150,3 +150,38 @@ def test_power_form_follows_cooling_and_validates_extractions_individually(trial
     assert "第 2 个抽汽点绝压" in extractions.error_label.text()
     _, _, _, detail = dialog.editors[row]
     assert "output" not in detail
+
+def test_ferrosilicon_batches_flow_to_saved_report(trial, tmp_path):
+    from docx import Document
+    from uebench.application.industry_benchmark import IndustrySnapshot
+    from uebench.infrastructure.word_report import WordReportWriter
+    from uebench.ui.industry_benchmark import record_filename
+
+    open_dialog, records = trial
+    dialog = open_dialog("gb-21341-2022", "ferrosilicon")
+    dialog.organization.setText("示例合金厂")
+    dialog.period.setText("2026/11")
+    _, _, switch, detail = dialog.editors["ferrosilicon-electricity"]
+    switch.setChecked(True)
+    batch = dialog.basic_controls[detail["composition"]]
+    batch.apply_rows([["76", "10000"], ["72", "30000"]])
+    detail["actual"].setText("文字")
+    assert detail["actual"].error_label.text()
+    detail["actual"].setText("292000000")
+    detail["ore"].setText("98")
+    detail["output"].setText("41000")
+    dialog.run()
+    assert not records and "40000" in dialog.error.text()
+    detail["output"].clear()
+    dialog.run()
+    record = IndustrySnapshot.model_validate_json(records[-1].saved_json())
+    electricity, energy = record.results
+    assert electricity.grade == "1级" and Decimal(electricity.actual) == Decimal("7500.000000000000000000000001")
+    assert energy.grade == "暂不能判定"
+    assert "40000 × 73 ÷ 75 = 38933.333" in electricity.inputs["合格基准产量"]
+    path = tmp_path / record_filename(record, "docx")
+    assert path.name == "示例合金厂 2026_11 GB 21341-2022 试算.docx"
+    document = Document(WordReportWriter().write_industry(record, path, include_trace=False))
+    assert not any("试算追溯" in p.text for p in document.paragraphs)
+    cells = "\n".join(c.text for t in document.tables for row in t.rows for c in row.cells)
+    assert all(text in cells for text in ("10000", "30000", "38933.333", "指标计算式", "292000000"))

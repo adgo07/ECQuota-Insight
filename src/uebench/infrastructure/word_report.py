@@ -24,7 +24,7 @@ def _row(table, field: ReportField) -> None:
 class WordReportWriter:
     """创建文件时先写同目录临时文件，成功后原子替换目标。"""
 
-    def write_industry(self, snapshot, path: Path) -> Path:
+    def write_industry(self, snapshot, path: Path, *, include_trace: bool = True) -> Path:
         from docx import Document
 
         from docx.shared import Cm, Pt
@@ -36,7 +36,7 @@ class WordReportWriter:
         document.styles["Normal"].paragraph_format.space_after = Pt(3)
         heading = document.styles["Heading 2"].paragraph_format
         heading.space_before, heading.space_after = Pt(6), Pt(2)
-        document.add_heading("能耗限额指标试算（测试）", 0)
+        document.add_heading("能耗限额对标报告（指标试算）" if not include_trace else "能耗限额指标试算（测试）", 1)
         document.add_paragraph(f"{snapshot.standard_number}　{snapshot.title}")
         for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):
             if value:
@@ -46,16 +46,36 @@ class WordReportWriter:
         if snapshot.period_note:
             document.add_paragraph(snapshot.period_note)
         for item in snapshot.results:
-            document.add_heading(f"{item.label} · {item.metric}", level=2)
-            document.add_paragraph(f"{item.actual_text} {item.unit}　{item.grade}")
+            title = item.label if item.label.endswith(item.metric) else f"{item.label} · {item.metric}"
+            document.add_heading(title, level=2)
+            if item.grade == "暂不能判定":
+                document.add_paragraph(item.grade)
+            else:
+                document.add_paragraph(f"{item.actual_text} {item.unit}　{item.grade}")
             limits = item.limits_text()
-            document.add_paragraph(f"限额（{item.unit}）：{limits}")
+            if limits:
+                document.add_paragraph(f"限额（{item.unit}）：{limits}")
             if snapshot.format_version != "uebench.industry.1":
                 if reason := item.inputs.get("待补或待核"):
                     document.add_paragraph(f"待补或待核：{reason}")
+                fields = [(label, value) for label, value in item.inputs.items()
+                          if label != "待补或待核" and value]
+                if item.input_mode == "direct" and item.actual is not None and item.grade != "暂不能判定":
+                    document.add_paragraph("直接录入单位指标，按上述适用限额对标。")
+                if fields:
+                    table = document.add_table(rows=1, cols=2)
+                    table.style = "Table Grid"
+                    table.rows[0].cells[0].text = "基础数据与计算过程"
+                    table.rows[0].cells[1].text = "数值或算式"
+                    for label, value in fields:
+                        cells = table.add_row().cells
+                        cells[0].text = label
+                        cells[1].text = value.replace("；第 ", "\n第 ")
             elif item.inputs:
                 document.add_paragraph("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
             document.add_paragraph(f"{item.reference}　{item.basis}")
+        if not include_trace:
+            return self._save(document, path)
         trace_fields = []
         if identity := snapshot.build_identity:
             identity_kind = {

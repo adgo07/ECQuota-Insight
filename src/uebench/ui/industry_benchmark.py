@@ -1,12 +1,13 @@
 """产业标准按指标试算；快照可独立保存、查看及导出。"""
 from decimal import Decimal, DecimalException, localcontext
 from functools import partial
+import re
 from pathlib import Path
 
-from PySide6.QtCore import QIODevice, QSaveFile, QStringListModel, Qt
+from PySide6.QtCore import QEvent, QIODevice, QSaveFile, QStringListModel, Qt
 from PySide6.QtWidgets import (
     QCheckBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QButtonGroup, QRadioButton, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from uebench.application.industry_benchmark import STANDARDS, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
@@ -75,8 +76,54 @@ def input_field(form, label, choices, **rules):
     for value, title in choices:
         editor.addItem(title, value)
     editor.setCurrentIndex(-1)
-    form.addRow(caption, editor)
+    form.addRow(caption, choice_widget(editor))
     return editor
+
+
+class _ChoicePanel(QWidget):
+    def eventFilter(self, selector, event):
+        if event.type() == QEvent.Type.EnabledChange:
+            for button in self.group.buttons():
+                button.setEnabled(selector.isEnabled())
+        return super().eventFilter(selector, event)
+
+
+def choice_widget(selector):
+    """少量选项直接展示。保留选择模型，供保存、回填和字段联动共用。"""
+    if not 2 <= selector.count() <= 3:
+        return selector
+    panel = _ChoicePanel()
+    choices = QVBoxLayout(panel)
+    choices.setContentsMargins(0, 0, 0, 0)
+    group = QButtonGroup(panel)
+    panel.group = group
+    selector.setParent(panel)
+    selector.feedback_widget = panel
+    selector.installEventFilter(panel)
+    selector.hide()
+    for index in range(selector.count()):
+        button = QRadioButton(selector.itemText(index))
+        group.addButton(button, index)
+        choices.addWidget(button)
+        button.setChecked(index == selector.currentIndex())
+    group.idClicked.connect(selector.setCurrentIndex)
+    def sync(index):
+        group.setExclusive(index >= 0)
+        for i, button in enumerate(group.buttons()):
+            button.setChecked(i == index)
+        group.setExclusive(True)
+
+    selector.currentIndexChanged.connect(sync)
+    selector.setFocusProxy(group.button(0))
+    panel.setFocusProxy(group.button(0))
+    return panel
+
+
+def record_filename(record, extension):
+    parts = [record.organization, record.period, record.standard_number, "试算"]
+    stem = " ".join(re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", part).strip()[:48]
+                    for part in parts if part.strip())
+    return f"{stem}.{extension}"
 
 
 def input_value(editor):
@@ -119,7 +166,7 @@ class IndustryDialog(QDialog):
         form = _input_form()
         self.search_status = note("")
         self.search_status.hide()
-        if len(self.groups) > 12:
+        if len(self.groups) > 6:
             search = field(form, "筛选工艺")
             search.setPlaceholderText("输入产品、工序或规格关键词")
             self.search_model = QStringListModel(self)
@@ -136,7 +183,7 @@ class IndustryDialog(QDialog):
         if len(self.groups) > 1:
             self.product.setPlaceholderText("请选择产品及工艺档位")
             self.product.setCurrentIndex(-1)
-        form.addRow("产品 / 工艺", self.product)
+        form.addRow("产品 / 工艺", choice_widget(self.product))
         self.organization = field(form, "评价对象（选填）")
         self.period = field(form, "统计期（选填）")
         layout.addLayout(form)
@@ -250,7 +297,7 @@ class IndustryDialog(QDialog):
                     for title, keys in variants:
                         selector.addItem(title, tuple(keys))
                     selector.setCurrentIndex(-1)
-                    detail_form.insertRow(0, "产量填报方式", selector)
+                    detail_form.insertRow(0, "产量填报方式", choice_widget(selector))
                     variant_keys = {k for _, keys in variants for k in keys}
                     self.detail_variants[row["key"]] = selector, variant_keys
 
@@ -270,6 +317,9 @@ class IndustryDialog(QDialog):
                             bindings = []
                             control = BasicParameterControl(editor, editor.accessibleName(), recipe,
                                                            source_value=partial(self._basic_source_value, bindings))
+                            if self.standard.id == "gb-21341-2022" and row_key.startswith("ferrosilicon-") and key == "composition":
+                                control.button.setText("按各批硅含量和产量折算")
+                                details["output"].setPlaceholderText("按批折算时可留空，系统汇总各批产量")
                             self.basic_controls[editor] = control
                             if any(column.reference is not None for column in recipe.inputs):
                                 linked_controls[editor] = bindings
@@ -382,6 +432,10 @@ class IndustryDialog(QDialog):
                 active_editors.append(actual)
             if count is not None:
                 active_editors.append(count)
+            if switch.isChecked() and key.startswith("ferrosilicon-"):
+                batch = self.basic_controls.get(detail.get("composition"))
+                if batch and batch.rows() and not input_value(detail["output"]):
+                    active_editors.remove(detail["output"])
             for editor in active_editors:
                 if isinstance(editor, DecimalField) and (message := editor.check_on_submit()):
                     problems[editor] = message
@@ -501,6 +555,8 @@ class ResultDialog(QDialog):
         layout.addWidget(note("试算记录单独保存为 JSON，换机时随项目资料复制。"))
         actions = QHBoxLayout()
         actions.addStretch()
+        self.include_trace = QCheckBox("附软件追溯信息")
+        actions.addWidget(self.include_trace)
         export = QPushButton("导出 Word")
         export.clicked.connect(self.export)
         actions.addWidget(export)
@@ -512,7 +568,7 @@ class ResultDialog(QDialog):
         layout.addLayout(actions)
 
     def save(self):
-        path, _ = QFileDialog.getSaveFileName(self, "保存试算记录", self.record.standard_number + " 试算.json", "试算记录 (*.json)")
+        path, _ = QFileDialog.getSaveFileName(self, "保存试算记录", record_filename(self.record, "json"), "试算记录 (*.json)")
         if path:
             try:
                 data = self.record.saved_json().encode("utf-8")
@@ -524,9 +580,9 @@ class ResultDialog(QDialog):
                 QMessageBox.warning(self, "保存失败", output.errorString())
 
     def export(self):
-        path, _ = QFileDialog.getSaveFileName(self, "导出试算结果", self.record.standard_number + " 试算.docx", "Word (*.docx)")
+        path, _ = QFileDialog.getSaveFileName(self, "导出试算结果", record_filename(self.record, "docx"), "Word (*.docx)")
         if path:
             try:
-                self.writer.write_industry(self.record, Path(path))
+                self.writer.write_industry(self.record, Path(path), include_trace=self.include_trace.isChecked())
             except (ValueError, OSError) as exc:
                 QMessageBox.warning(self, "导出失败", str(exc))

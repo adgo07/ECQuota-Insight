@@ -328,11 +328,29 @@ def _alloy_composition(product: str, value: Decimal) -> Decimal:
     return composition
 
 
+def _alloy_output(product, composition, mass):
+    return _alloy_composition(product, composition) * mass / Decimal(_ALLOYS[product][1])
+
+
+def detail_trace(standard_id, key, values):
+    route = _alloy_route(key)
+    if standard_id != "gb-21341-2022" or route is None:
+        return {}
+    product, metric = route
+    _, base, ore_base, step, _ = _ALLOYS[product]
+    mass = parse_decimal(values["output"], field_name="合格实物产量")
+    assay = parse_decimal(values["composition"], field_name="实际成分")
+    output = _alloy_output(product, assay, mass)
+    calculation = (f"({values['smelt']} + {values['carbon']} + {values['power']} − {values['recovery']}) ÷ {output}"
+                   if metric == "comprehensive" else
+                   f"{values['actual']} ÷ {output} + ({values['ore']} − {ore_base}) × {step}")
+    return {"合格基准产量": f"{mass} × {assay} ÷ {base} = {output} t", "指标计算式": calculation}
+
+
 def _alloy(route: tuple[str, str], numbers: Mapping[str, Decimal]) -> Decimal:
     product, metric = route
-    _, base, ore_base, step, ratio = _ALLOYS[product]
-    composition = _alloy_composition(product, numbers["composition"])
-    base_output = composition * numbers["output"] / Decimal(base)
+    _, _, ore_base, step, ratio = _ALLOYS[product]
+    base_output = _alloy_output(product, numbers["composition"], numbers["output"])
     if metric == "comprehensive":
         net = numbers["smelt"] + numbers["carbon"] + numbers["power"] - numbers["recovery"]
         return _unit_balance(net, base_output)
