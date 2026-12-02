@@ -4,7 +4,7 @@ APP_STYLE = """
 QMainWindow, QWidget { background: #F5F8FC; color: #213A4F; font-family: 'Microsoft YaHei UI', 'Microsoft YaHei'; font-size: 14px; }
 QLabel { background: transparent; }
 QFrame[class="card"] { background: white; border: 1px solid #DAE7F1; border-radius: 10px; }
-QWidget#sidebar { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #E6F2FC,stop:0.5 #EDF6FD,stop:1 #E6F2FB); }
+QWidget#sidebar { background: #EDF3F7; border-right: 1px solid #CCD8E1; }
 QListWidget#navigation { background: transparent; border: none; padding: 8px; }
 QListWidget#navigation::item { height: 36px; padding-left: 12px; margin: 3px 0; border: 2px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 600; }
 QListWidget#navigation::item:hover { background: #EDF6FD; }
@@ -67,6 +67,12 @@ QLabel[class="pageTitle"] { font-size: 24px; font-weight: 600; color: #18364F; }
 QLabel[class="sectionTitle"] { font-size: 16px; font-weight: 600; color: #18364F; }
 QLabel[class="metric"] { font-size: 26px; font-weight: 600; color: #18364F; }
 QLabel[class="muted"] { color: #526A7D; font-size: 13px; }
+QLabel[resultTone] { background: #EAF0F5; color: #334C62; border-left: 4px solid #738799; padding: 10px 14px; font-size: 18px; font-weight: 600; }
+QLabel[resultTone="achieved"] { background: #E7F3EF; color: #175743; border-left-color: #337864; }
+QLabel[resultTone="graded"] { background: #E8F1F8; color: #204D70; border-left-color: #447497; }
+QLabel[resultTone="exceeded"] { background: #FCF0EA; color: #82391E; border-left-color: #A34823; }
+QLabel[class="dataCheck"] { background: #FFF5DB; color: #6F4C11; padding: 7px 10px; border-radius: 4px; }
+QTableWidget:focus { border: 1px solid #236A97; }
 QScrollArea { border: none; }
 """
 

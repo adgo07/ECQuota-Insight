@@ -2,6 +2,7 @@
 
 from html import escape
 
+from uebench.application.benchmark_display import RESULT_FILL, result_tone
 from uebench.application.reporting import CementReportView
 from uebench.application.scientific_symbols import symbols_html
 
@@ -11,9 +12,19 @@ def section(title, lines):
 
 
 def metric_table(metrics):
-    rows = ["<table width='100%' cellpadding='6' border='1' cellspacing='0'><tr><th>指标</th><th>实际值</th><th>等级</th><th>基准上限 1/2/3</th><th>有效上限 1/2/3</th></tr>"]
-    for name, actual, unit, grade, base, limits in metrics:
-        rows.append("<tr>" + "".join(f"<td>{symbols_html(v)}</td>" for v in (name, f"{actual} {unit}", grade, base, limits)) + "</tr>")
+    headers = ("指标", "实际值", "等级", "基准上限 1/2/3", "有效上限 1/2/3")
+    rows = ["<table width='100%' cellpadding='6' cellspacing='1' bgcolor='#D6E1E8'><tr>"]
+    rows.extend(f"<th bgcolor='#EAF0F5' align='left'>{h}</th>" for h in headers)
+    rows.append("</tr>")
+    for index, (name, actual, unit, grade, base, limits) in enumerate(metrics):
+        fill = "#FFFFFF" if index % 2 == 0 else "#F5F8FA"
+        rows.append(f"<tr bgcolor='{fill}'>")
+        for col, value in enumerate((name, f"{actual} {unit}", grade, base, limits)):
+            if col == 2:
+                rows.append(f"<td bgcolor='{RESULT_FILL[result_tone(grade)]}'><b>{symbols_html(value)}</b></td>")
+            else:
+                rows.append(f"<td>{symbols_html(value)}</td>")
+        rows.append("</tr>")
     return "".join(rows) + "</table>"
 
 
