@@ -150,7 +150,9 @@ def test_home_failure_is_retryable_and_recent_values_are_saved(window, monkeypat
     fill_and_calculate(window)
     assert not window.home_recent.isHidden()
     assert window.home_empty_start.isHidden()
-    assert window.home_recent.item(0, 0).text() == "未填写企业名称"
+    assert window.home_recent.item(0, 0).text() == "合成选煤企业"
+    year = window.evaluation_editor("gb-29446-2019").gb29446_year.text()
+    assert window.home_recent.item(0, 1).text() == f"{year}年 全年"
     assert "6.64" in window.home_recent.item(0, 3).text()
     original = window.context.application.list_recent_evaluations
     monkeypatch.setattr(window.context.application, "list_recent_evaluations", lambda *a: (_ for _ in ()).throw(OSError("test")))

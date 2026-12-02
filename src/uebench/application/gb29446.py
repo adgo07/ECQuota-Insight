@@ -100,7 +100,8 @@ def encode_period_notes(period: str, custom_period: str, note: str, *, year: str
         if not valid_period_year(year):
             raise ValueError("请填写四位统计年度。")
         if period == PERIOD_CUSTOM:
-            stated_years = set(_EXPLICIT_YEAR.findall(custom_period))
+            custom = custom_period.strip()
+            stated_years = {custom} if valid_period_year(custom) else set(_EXPLICIT_YEAR.findall(custom))
             if len(stated_years) == 1 and year not in stated_years:
                 raise ValueError("自定义统计期中的年份与统计年度不一致。")
         lines.append(f"{_YEAR_PREFIX}{year}")
@@ -161,7 +162,7 @@ def recorded_period(notes: str | None, *, allow_free_text: bool = False) -> str:
     if not value:
         return "未记录"
     first_year = _EXPLICIT_YEAR.search(value)
-    if not year or (first_year and first_year.start() == 0 and first_year[1] == year):
+    if not year or value == year or (first_year and first_year.start() == 0 and first_year[1] == year):
         return value
     separator = " · " if first_year else " "
     return f"{year}年{separator}{value}"

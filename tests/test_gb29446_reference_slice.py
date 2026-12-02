@@ -284,7 +284,7 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
     context.database.dispose()
 
 
-@pytest.mark.parametrize("custom", ["2025年第一季度", "2025 年第一季度", "2025-09"])
+@pytest.mark.parametrize("custom", ["2025", "2025年第一季度", "2025 年第一季度", "2025-09"])
 def test_custom_period_requires_consistent_explicit_single_year(custom):
     old = encode_period_notes("自定义", custom, "")
     assert recorded_period(old) == custom
