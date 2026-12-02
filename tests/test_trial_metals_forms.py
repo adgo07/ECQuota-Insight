@@ -151,6 +151,7 @@ def test_power_form_follows_cooling_and_validates_extractions_individually(trial
     _, _, _, detail = dialog.editors[row]
     assert "output" not in detail
 
+
 def test_ferrosilicon_batches_flow_to_saved_report(trial, tmp_path):
     from docx import Document
     from uebench.application.industry_benchmark import IndustrySnapshot
@@ -159,6 +160,9 @@ def test_ferrosilicon_batches_flow_to_saved_report(trial, tmp_path):
 
     open_dialog, records = trial
     dialog = open_dialog("gb-21341-2022", "ferrosilicon")
+    dialog.copy_materials.click()
+    materials = QApplication.clipboard().text()
+    assert "实际硅含量（%）" in materials and "冶炼电耗（kWh）" in materials
     dialog.organization.setText("示例合金厂")
     dialog.period.setText("2026/11")
     _, _, switch, detail = dialog.editors["ferrosilicon-electricity"]

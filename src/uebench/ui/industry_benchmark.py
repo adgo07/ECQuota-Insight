@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QIODevice, QSaveFile, QStringListModel, Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QCheckBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QButtonGroup, QRadioButton, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
@@ -107,6 +107,7 @@ def choice_widget(selector):
         choices.addWidget(button)
         button.setChecked(index == selector.currentIndex())
     group.idClicked.connect(selector.setCurrentIndex)
+
     def sync(index):
         group.setExclusive(index >= 0)
         for i, button in enumerate(group.buttons()):
@@ -184,6 +185,9 @@ class IndustryDialog(QDialog):
             self.product.setPlaceholderText("请选择产品及工艺档位")
             self.product.setCurrentIndex(-1)
         form.addRow("产品 / 工艺", choice_widget(self.product))
+        self.copy_materials = QPushButton("复制企业资料清单")
+        self.copy_materials.clicked.connect(self.copy_material_list)
+        form.addRow("", self.copy_materials)
         self.organization = field(form, "评价对象（选填）")
         self.period = field(form, "统计期（选填）")
         layout.addLayout(form)
@@ -196,6 +200,30 @@ class IndustryDialog(QDialog):
         self.trial_actions = add_calculation_actions(layout, self.run, self.open_saved)
         self.product.currentIndexChanged.connect(self.build_fields)
         self.build_fields()
+
+    def copy_material_list(self):
+        group = self.product.currentData()
+        if group is None:
+            return
+        adapter = adapter_for(self.standard.id)
+        lines = [self.standard.number + " " + self.standard.title, self.product.currentText(),
+                 "请注明企业名称、统计期，并按同期、同一产品和工艺边界填报。"]
+        for row in self.groups[group]:
+            key = row["key"]
+            lines.extend(["", row["metric"] + "（" + row["unit"] + "）", row["basis"]])
+            conditions = context_fields(adapter, self.standard.id, key)
+            if conditions:
+                lines.append("适用工况：" + "、".join(label for _, label in conditions))
+            if "extra_per_count" in row:
+                lines.append(row["count_label"])
+            details = adapter.fields(self.standard.id, key)
+            if details:
+                lines.append("已有核定单位指标可直接填报；按明细计算时，请提供适用项目：")
+                lines.extend("· " + label for _, label in details)
+            if self.standard.id == "gb-21341-2022" and key.startswith("ferrosilicon-"):
+                lines.append("多批硅铁可逐批提供实际硅含量（%）和合格实物产量（t）。")
+        QApplication.clipboard().setText("\n".join(lines))
+        self.copy_materials.setText("已复制企业资料清单")
 
     def filter_groups(self, text):
         names = [self.product.itemText(i) for i in range(self.product.count())]
@@ -219,6 +247,8 @@ class IndustryDialog(QDialog):
         self.error.clear()
         adapter = adapter_for(self.standard.id)
         group = self.product.currentData()
+        self.copy_materials.setEnabled(group is not None)
+        self.copy_materials.setText("复制企业资料清单")
         shared_fields = getattr(adapter, "shared_fields", None)
         shared_keys = set(shared_fields(self.standard.id, group)) if shared_fields and group is not None else set()
         shared_form = _input_form()
