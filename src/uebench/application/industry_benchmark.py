@@ -23,7 +23,7 @@ from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
-INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v1"
+INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v2"
 INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
 
 COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}
@@ -291,6 +291,8 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                 inputs.update(share_trace)
                 if detail is None:
                     value = entry.get("value")
+                    if value is None or isinstance(value, str) and not value.strip():
+                        raise ValueError(f"请填写{row['metric']}（{row['unit']}），或按明细计算")
                 else:
                     if share_quantities is not None and detail.get("output") in (None, ""):
                         detail = {**detail, "output": construction_products.output_from_shares(conditions)}
@@ -302,6 +304,8 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                         raise ValueError("明细计量项不完整")
                     inputs.update({label: detail[key] for key, label in fields.items()})
                     value = adapter.calculate(standard.id, row["key"], detail)
+                    if detail_trace := getattr(adapter, "detail_trace", None):
+                        inputs.update(detail_trace(standard.id, row["key"], detail))
                 if "extra_per_count" in row:
                     inputs[row["count_label"]] = entry.get("count", "")
                 if row.get("rounding_source"):

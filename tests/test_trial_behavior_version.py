@@ -51,7 +51,10 @@ def _industry_modules() -> dict[str, tuple[str, ...]]:
 @pytest.mark.parametrize(("version", "modules", "reviewed_implementations"), [
     (
         INDUSTRY_NUMERIC_BEHAVIOR_VERSION, _industry_modules(),
-        {"industry-benchmark-full-value-v1": "87039ec3de368601799e83258e16ebf49176410240164c2ff8b7dac506770bba"},
+        {
+            "industry-benchmark-full-value-v1": "87039ec3de368601799e83258e16ebf49176410240164c2ff8b7dac506770bba",
+            "industry-benchmark-full-value-v2": "33a9dbb37fb9aff1e425a051d566d05603321c2d586f023e8297208e213b069d",
+        },
     ),
     (
         CEMENT_NUMERIC_BEHAVIOR_VERSION,
