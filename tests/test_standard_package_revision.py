@@ -206,7 +206,6 @@ def test_pinned_package_gb29446_is_revision_3_with_coal_type() -> None:
 
 def test_pinned_package_signature_verifies_against_the_shipped_public_key() -> None:
     """A real Ed25519 verification, not a structural check."""
-    cryptography = pytest.importorskip("cryptography")
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives import serialization
 
@@ -219,7 +218,6 @@ def test_pinned_package_signature_verifies_against_the_shipped_public_key() -> N
         public_key.verify(signature, manifest_bytes)
     except InvalidSignature:  # pragma: no cover - would be a real failure
         pytest.fail("固定标准包的 Ed25519 签名无法用随产品发布的公钥验证")
-    assert cryptography is not None
 
 
 # --------------------------------------------------------------------------
