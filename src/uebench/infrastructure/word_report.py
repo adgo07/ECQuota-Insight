@@ -219,6 +219,10 @@ class WordReportWriter:
         result.style = "Table Grid"
         for field in (view.actual, view.grade, *view.thresholds):
             _row(result, field)
+            if field is view.grade:
+                for run in result.rows[-1].cells[1].paragraphs[0].runs:
+                    run.bold = True
+                    run.font.color.rgb = RGBColor.from_string(RESULT_INK[result_tone(field.value)][1:])
 
         document.add_heading(view.headings[2], level=1)
         for line in view.explanation:
