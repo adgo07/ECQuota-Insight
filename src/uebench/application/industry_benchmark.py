@@ -23,7 +23,7 @@ from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
-INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v1"
+INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v2"
 INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
 
 COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}

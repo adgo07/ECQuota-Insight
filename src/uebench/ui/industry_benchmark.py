@@ -586,6 +586,7 @@ class ResultDialog(QDialog):
         actions = QHBoxLayout()
         actions.addStretch()
         self.include_trace = QCheckBox("附软件追溯信息")
+        self.include_trace.setChecked(record.standard_id == CEMENT_STANDARD_ID)
         actions.addWidget(self.include_trace)
         export = QPushButton("导出 Word")
         export.clicked.connect(self.export)

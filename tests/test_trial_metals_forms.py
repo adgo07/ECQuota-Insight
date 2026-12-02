@@ -179,6 +179,7 @@ def test_ferrosilicon_batches_flow_to_saved_report(trial, tmp_path):
     detail["output"].clear()
     dialog.run()
     record = IndustrySnapshot.model_validate_json(records[-1].saved_json())
+    assert record.numeric_behavior_version == "industry-benchmark-full-value-v2"
     electricity, energy = record.results
     assert electricity.grade == "1级" and Decimal(electricity.actual) == Decimal("7500.000000000000000000000001")
     assert energy.grade == "暂不能判定"
