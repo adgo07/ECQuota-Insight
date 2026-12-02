@@ -59,7 +59,7 @@ def test_public_routes_and_status_are_consistent(number):
         assert "试算" in standard_confirmation_message(std)
         assert load_rules(std)[0]["source_sha256"] == std.source_sha256
     elif number in CEMENT_TRIAL:
-        assert software_support_text(std) == "正式支持"
+        assert software_support_text(std) == "正式评价"
         message = standard_confirmation_message(std)
         assert "V1.2" in message and "分线试算" in message
         candidate = trial_definition(std)
@@ -67,7 +67,7 @@ def test_public_routes_and_status_are_consistent(number):
         with pytest.raises(ValueError, match="尚未提供"):
             load_rules(std)
     else:
-        assert software_support_text(std) == "正式支持"
+        assert software_support_text(std) == "正式评价"
 
 
 def test_snapshot_retains_input_mode_rule_key_and_limit_direction(tmp_path):

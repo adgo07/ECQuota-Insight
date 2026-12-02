@@ -339,6 +339,8 @@ class _BasicParameterDialog(QDialog):
 class BasicParameterControl(QWidget):
     """对话框提交明细后沿用原数值入口，并保留可重放的原始明细。"""
 
+    rowsChanged = Signal()
+
     def __init__(self, editor, label, recipe, parent=None, *, source_value=None):
         super().__init__(parent)
         self.editor = editor
@@ -382,6 +384,7 @@ class BasicParameterControl(QWidget):
                 self.button.setAccessibleName(f"按基础量计算{self.label}")
                 _show_error(self.error, "")
                 self.editor.setFocus()
+                self.rowsChanged.emit()
             return
         if self._rows is None:
             if isinstance(self.editor, QComboBox):
@@ -395,6 +398,7 @@ class BasicParameterControl(QWidget):
         self.button.setText("查看或编辑基础量")
         self.button.setAccessibleName(f"查看或编辑{self.label}的基础量")
         self.refresh()
+        self.rowsChanged.emit()
 
     def refresh(self, *_):
         if self._rows is None or self._refreshing:

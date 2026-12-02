@@ -129,15 +129,15 @@ def test_main_window_lists_published_standard(tmp_path: Path) -> None:
     # 但「新建评价」下拉框一个都不提供，可评价性由独立的支持状态列承载。
     assert window.eval_standard.count() == 0
     assert window.eval_standard.currentData() is None
-    # 普通标准库列顺序：编号 / 名称 / 标准状态 / 实施日期 / 软件评价支持状态 / 官方来源。
-    assert window.standard_table.item(0, 4).text() == "未开放"
+    # 软件用途列的第二行标识标准定义来源。
+    assert window.standard_table.item(0, 4).text() == "未开放\n定义：本机安装"
     window.navigation.setCurrentRow(1)
     assert window.pages.currentIndex() == 1
     window.standard_table.selectRow(0)
     window.refresh_standard_detail()
     assert window.standard_indicator_table.rowCount() == 0
     assert window.standard_indicator_table.isHidden()
-    assert "业务映射待整理确认" in window.standard_confirmation_label.text()
+    assert "仅供查阅" in window.standard_confirmation_label.text()
     window.close()
     context.database.dispose()
 
@@ -344,7 +344,7 @@ def test_standard_library_shows_pending_standard_in_chinese(tmp_path: Path) -> N
     assert window.standard_table.rowCount() == 1
     # 「标准状态」只描述标准文档本身的效力；软件能否正式评价由独立列承载。
     assert window.standard_table.item(0, 2).text() == "待确认"
-    assert window.standard_table.item(0, 4).text() == "未开放"
+    assert window.standard_table.item(0, 4).text().splitlines()[0] == "未开放"
     window.standard_table.selectRow(0)
     # 未重新梳理的标准只能如实显示 Owner 确认的「适用范围尚待整理」，不得由界面代写范围文字；
     # 该文字本身已点名「适用范围」，不再重复字段名前缀。
@@ -382,7 +382,7 @@ def test_evaluation_hides_date_and_project_and_uses_mode_buttons(tmp_path: Path,
     assert window.eval_standard.minimumWidth() >= 360
     # 版本下拉框已经说明选择方式（“当前有效标准（自动）”）；右侧不再重复一句「当前有效」。
     assert window.eval_standard_status.text() == ""
-    assert window.eval_support_label.text() == "正式支持"
+    assert window.eval_support_label.text() == "正式评价"
     # 「四、标准依据」里不再有重复的「查看标准原文」；页面顶部统一入口保留。
     assert VIEW_OFFICIAL_SOURCE_BUTTON_TEXT not in [
         button.text() for button in window.evaluation_editor("gb-29446-2019").result_section.findChildren(QPushButton)

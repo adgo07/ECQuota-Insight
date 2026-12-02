@@ -243,6 +243,7 @@ def test_normal_r2_path_still_evaluates_coking_coal_by_jig(tmp_path: Path, monke
         assert coal_editor.gb29446_coal_type.currentData() == COKING_COAL_PRODUCT_ID
         coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("跳汰"))
         assert coal_editor.gb29446_factor.text() == "1.26"
+        coal_editor.gb29446_organization.setText("合成选煤企业")
         coal_editor.gb29446_electricity.setText("350")
         coal_editor.gb29446_raw_coal.setText("63")
 

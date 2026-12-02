@@ -1,9 +1,10 @@
 """水泥UI/Word同源视图；只读三件保存快照，绝不调用Engine。"""
+from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
+
 from .gb16780 import MODE_LABELS, completeness_problems
-from .gb29446 import decode_period_notes
 from .reporting import (
     CementLineReport, CementMetricView, CementReportView, ReportField,
-    _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash,
+    _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash, saved_period,
 )
 from uebench.domain.gb16780 import DEDUCTIONS, NODE_LABELS, adopted
 from uebench.domain.models import GRADE_LABELS, Grade
@@ -15,6 +16,21 @@ SCOPE = (
     "水泥：原燃料进入厂区至水泥出厂的主要及辅助生产过程；制备工段自调配库底至水泥成品入库。",
     "四项扣除按同一期、同一窑系统边界分别统计，仅在原始总量仍包含时填写；余热及四项仅在源端扣一次。",
 )
+
+
+def _boundary_comparison(item, shown: str) -> str:
+    actual = item.actual_value
+    rounded = Decimal(shown)
+    comparisons = []
+    for key, limit in item.corrected_thresholds.items():
+        same_display = rounded == Decimal(_display_two_places(limit))
+        changed_comparison = (actual <= limit) != (rounded <= limit)
+        if same_display or changed_comparison:
+            direction = "高于" if actual > limit else "低于" if actual < limit else "等于"
+            comparisons.append(f"{direction}{GRADE_LABELS[Grade(key)]}限额 {_plain(limit)} {item.unit}")
+    if not comparisons:
+        return ""
+    return f"{item.indicator_name}完整比较值：{_plain(actual)} {item.unit}；{'、'.join(comparisons)}。"
 
 
 def build_cement_report_view(request, result, snapshot):
@@ -51,7 +67,6 @@ def build_cement_report_view(request, result, snapshot):
             fields.append(ReportField(key, definition.label, _plain(supplied.value), supplied.unit or definition.unit or ""))
         supplied_g = line.inputs.get("cement.clinker_percent")
         if supplied_g is not None and supplied_g.value not in (None, ""):
-            from decimal import Decimal, localcontext, ROUND_HALF_EVEN
             with localcontext() as context:
                 context.prec = 28
                 context.rounding = ROUND_HALF_EVEN
@@ -61,7 +76,7 @@ def build_cement_report_view(request, result, snapshot):
         for fuel in line.fuels:
             fields += [ReportField("fuel_mass", f"{fuel.energy_name}实物量", _plain(fuel.mass_kg), "kg"),
                        ReportField("fuel_heat", f"{fuel.energy_name}低位发热量", _plain(fuel.low_calorific_value_kj_per_kg), "kJ/kg")]
-        metrics, calculations, basis = [], [], []
+        metrics, calculations, basis, document_calculations = [], [], [], []
         for item in result.results:
             if item.line_id != line.line_id:
                 continue
@@ -69,8 +84,9 @@ def build_cement_report_view(request, result, snapshot):
                            for key, value in item.corrected_thresholds.items())
             base = tuple(ReportField(key, f"{GRADE_LABELS[Grade(key)]}基准上限", _plain(value), item.unit)
                          for key, value in item.base_thresholds.items())
-            metrics.append(CementMetricView(item.indicator_name,
-                "—" if item.actual_value is None else _display_two_places(item.actual_value),
+            shown = "—" if item.actual_value is None else _display_two_places(item.actual_value)
+            comparison = "" if item.actual_value is None else _boundary_comparison(item, shown)
+            metrics.append(CementMetricView(item.indicator_name, _plain(item.actual_value) if comparison else shown,
                 _plain(item.actual_value), item.unit, GRADE_LABELS[item.grade], limits, base))
             for step in item.calculation_trace:
                 if step.operation in {"cement_formula", "allocation"} or step.label == NODE_LABELS["K"]:
@@ -84,13 +100,29 @@ def build_cement_report_view(request, result, snapshot):
                     expression = expression.replace("H/(Q_BM", "Σ(m_i×Q_idw)/(Q_BM").replace("H/Q_BM", "Σ(m_i×Q_idw)/Q_BM")
                     formula = "" if step.label == NODE_LABELS["K"] else f"（{expression}）"
                     calculations.append(f"{label}{formula}：{_plain(step.value)} {step.unit or ''}".strip())
+                    document_expression = expression.replace("；Issue001内部解释", "").replace("V1.2软件解释（2019技术参考）", "2019版技术参考")
+                    document_formula = "" if not formula else f"（{document_expression}）"
+                    document_value = _plain(step.value)
+                    if step.value is not None:
+                        try:
+                            numeric_value = Decimal(document_value)
+                        except InvalidOperation:
+                            pass
+                        else:
+                            if numeric_value.is_finite():
+                                document_value = (format(numeric_value, ".6g") if step.label == NODE_LABELS["K"]
+                                                  else _display_two_places(numeric_value))
+                    document_calculations.append(f"{label}{document_formula}：{document_value} {step.unit or ''}".strip())
             if item.actual_value is not None:
                 calculations.append(f"{item.indicator_name}完整比较值：{_plain(item.actual_value)} {item.unit}；保存等级：{GRADE_LABELS[item.grade]}")
+            if comparison:
+                document_calculations.append(comparison)
             for ref in item.source_references:
                 basis.append(f"{ref.standard_number} 第{ref.page}页 {ref.clause or ''} {ref.table or ''}".strip())
             basis.extend(item.warnings)
         lines.append(CementLineReport(line.line_name, MODE_LABELS[line.production_mode], tuple(metrics), tuple(fields),
-                                      tuple(dict.fromkeys(calculations)), tuple(dict.fromkeys(basis))))
+                                      tuple(dict.fromkeys(calculations)), tuple(dict.fromkeys(basis)),
+                                      tuple(dict.fromkeys(document_calculations))))
     names = {line.line_id: line.line_name for line in request.cement_lines}
     shared = []
     for item in request.cement_shared_energy:
@@ -100,7 +132,6 @@ def build_cement_report_view(request, result, snapshot):
         else:
             amount = f"{_plain(item.amount.value)} {item.amount.unit or 'kWh'}"
         shared.append(f"{SHARED_LABELS[item.target]}：{amount}；参与生产线：{participants}；按适用产品产量比例分摊。")
-    code, custom, _ = decode_period_notes(request.notes)
     explanations = [*SCOPE,
         "各指标分别判级，不合成熟料总等级，不判企业建设属性的限定值/准入值符合性。",
         "等级采用保存时的完整计算值与有效阈值比较；两位小数仅供展示，未重新运行计算器。",
@@ -109,13 +140,21 @@ def build_cement_report_view(request, result, snapshot):
         "2019(C.1)/(C.3)只作用户采纳的源端扣除技术参考，不是2021正式附录；2019(C.7)不用于式（8）。"]
     if any(line.inputs.get("site.altitude_m") for line in request.cement_lines):
         explanations.append("海拔严格大于1500m时修正适用四项3级，软件扩展口径不限企业建设属性；表3不作海拔修正。")
+    document_explanations = tuple(
+        text.removeprefix("Issue001：").removeprefix("Issue003：")
+        .replace("项目内部解释", "本报告采用的软件解释")
+        .replace("项目内部约定", "本报告采用的修正顺序")
+        .replace("，未重新运行计算器", "")
+        for text in explanations
+    )
     return CementReportView(result.evaluation_id, "GB 16780—2021 水泥分线能耗等级评价报告", (
         ReportField("standard", "标准", f"{result.standard_number} {result.standard_title}"),
         ReportField("organization", "企业名称", request.organization_name or "未填写"),
-        ReportField("period", "统计期", custom if code == "自定义" else code),
+        ReportField("period", "统计期", saved_period(request)),
         ReportField("evaluation_date", "评价日期", request.evaluation_date.isoformat()),
         ReportField("evaluated_at", "评价时间", _local_datetime_text(result.evaluated_at)),
-    ), tuple(lines), tuple(shared), tuple(explanations), snapshot.rule_revision, result.rule_snapshot_sha256)
+    ), tuple(lines), tuple(shared), tuple(explanations), snapshot.rule_revision, result.rule_snapshot_sha256,
+        document_explanations)
 
 
 def _historical_report(request, result, snapshot):
@@ -173,7 +212,7 @@ def _historical_report(request, result, snapshot):
                 ReportField("organization", "企业名称", request.organization_name or "未填写"),
                 ReportField("date", "评价日期", request.evaluation_date.isoformat()),
                 ReportField("evaluated", "评价时间", _local_datetime_text(result.evaluated_at)),
-                ReportField("period", "统计期", _plain(request.inputs.get("evaluation_period").value) if request.inputs.get("evaluation_period") else "未记录")),
+                ReportField("period", "统计期", saved_period(request))),
                (CementLineReport("保存时评价", {"integrated": "一体化生产", "partial_purchased": "部分外购熟料", "clinker_only": "仅熟料生产", "grinding_station": "水泥粉磨站"}.get(mode, "历史生产模式"), metrics, tuple(fields), calculations,
                    tuple(dict.fromkeys(f"{ref.standard_number} 第{ref.page}页 {ref.clause or ''} {ref.table or ''} {ref.note or ''}" for item in result.results for ref in item.source_references))),), shared,
                tuple(dict.fromkeys(["历史r2只读投影；保留保存值、等级及原始规则哈希，不重新计算或转换为r3。", *snapshot.corrections, *(warning for item in result.results for warning in item.warnings)])),

@@ -10,7 +10,7 @@ class CementTrialDialog(QDialog):
     def __init__(self, standard, writer, parent=None):
         super().__init__(parent)
         self.standard, self.writer = standard, writer
-        self.setWindowTitle(f"{standard.number} · 水泥分线试算（测试）")
+        self.setWindowTitle(f"{standard.number} · 水泥分线试算")
         self.resize(820, 690)
         layout = QVBoxLayout(self)
         self.form = CementForm()

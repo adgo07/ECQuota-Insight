@@ -65,8 +65,8 @@ class RecordTable(ResponsiveTable):
 
 
 class StandardTable(ResponsiveTable):
-    minimum_widths = (125, 320, 120, 92, 165)
-    width_weights = (1, 7, 1, 1, 3)
+    minimum_widths = (120, 240, 145, 92, 147)
+    width_weights = (1, 7, 2, 1, 2)
 
 
 class HomeRecentTable(ResponsiveTable):

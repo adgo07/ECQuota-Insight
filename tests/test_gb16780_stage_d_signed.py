@@ -35,7 +35,7 @@ CEMENT_ENERGY = "cement.comprehensive_energy"
 def stage_d_request():
     request = golden_request()
     request.organization_name = "隔离验收多线水泥厂（合成数据）"
-    request.notes = encode_period_notes("自定义", "2026年11月（合成）", "")
+    request.notes = encode_period_notes("自定义", "2026年11月（合成）", "", year="2026")
     request.cement_lines[0].line_name = "外购原始明细线"
     for line_id, name, fuel in (
         ("boundary", "双修正恰好三等级限额线", "201917.6"),
@@ -77,6 +77,7 @@ def test_signed_cement_uses_same_r3_for_multiline_trial_formal_and_history(qt_ap
         request = stage_d_request()
 
         trial = assess_cement(definition, request)
+        assert trial.rule_source == "approved_cement"
         assert trial.rule_revision == APPROVED_RULE_SHA256
         assert context.application.count_evaluations() == 0
 
@@ -124,7 +125,9 @@ def test_signed_cement_uses_same_r3_for_multiline_trial_formal_and_history(qt_ap
             _click(cement_editor.export_word)
             assert notices == [("导出完成", str(first_report))]
             report = _report_text(first_report)
-            assert all(fragment in report for fragment in ("93.32515", "100.9588", "100.9588001", "未达3级"))
+            assert all(fragment in report for fragment in ("93.33", "100.9588", "100.9588001", "未达3级"))
+            assert "完整比较值：100.9588 kgce/t；等于3级限额" in report
+            assert "完整比较值：100.9588001 kgce/t；高于3级限额" in report
             document = Document(first_report)
             result_tables = [table for table in document.tables if table.cell(0, 0).text == "指标"]
             assert len(result_tables) == 3

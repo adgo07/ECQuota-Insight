@@ -14,6 +14,9 @@ from uebench.application.industry_benchmark import (
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.infrastructure.word_report import WordReportWriter
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
+from uebench.application.industry_display import compact_actual
+
+from .test_industry_benchmark import fill_trial_identity
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +59,7 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
                        if any(row["key"] == cases[0]["row"] for row in rows))
     writer = WordReportWriter()
     dialog = IndustryDialog(standard, writer)
+    fill_trial_identity(dialog)
     observed = []
     monkeypatch.setattr(ResultDialog, "exec", lambda result: observed.append(result.record))
     try:
@@ -85,7 +89,8 @@ def test_desktop_snapshot_word(sid, tmp_path, monkeypatch):
         paragraphs = [p.text for p in Document(writer.write_industry(saved, tmp_path / "试算.docx")).paragraphs]
         for item in saved.results:
             assert item.grade != "暂不能判定" and item.limits_text()
-            assert any(item.grade in line and item.actual_text in line for line in paragraphs)
+            assert any(item.grade in line and compact_actual(item) in line for line in paragraphs)
+            assert any(item.actual in line and "判定用值" in line for line in paragraphs)
             assert any(item.limits_text() in line for line in paragraphs)
             if item.numeric_subprofile:
                 assert any(item.numeric_subprofile in line for line in paragraphs)
@@ -102,6 +107,7 @@ def test_heating_detail_reuses_net_electricity(sid, monkeypatch):
     group, rows = next((g, r) for g, r in product_groups(spec).items()
                        if g.startswith("existing.") and g.endswith(".heating"))
     dialog = IndustryDialog(standard, WordReportWriter())
+    fill_trial_identity(dialog)
     observed = []
     monkeypatch.setattr(ResultDialog, "exec", lambda result: observed.append(result.record))
     try:

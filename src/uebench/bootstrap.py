@@ -11,6 +11,7 @@ from uebench.bundled_resources import locate_standard_package
 from uebench.infrastructure.backup import BackupService
 from uebench.infrastructure.database import DatabaseManager
 from uebench.infrastructure.logging import configure_logging
+from uebench.infrastructure.management_records import export_ledger
 from uebench.infrastructure.excel import WorkbookExportService, WorkbookImportService, WorkbookTemplateService
 from uebench.infrastructure.packages import StandardPackageService, _data_version_key
 from uebench.infrastructure.paths import AppPaths
@@ -31,6 +32,9 @@ def _bundled_package_directory() -> Path:
 
 @dataclass
 class AppContext:
+    def export_management_records(self, rows, target):
+        return export_ledger(rows, target, self.application, self.word_report_writer)
+
     paths: AppPaths
     database: DatabaseManager
     audit: AuditRepository

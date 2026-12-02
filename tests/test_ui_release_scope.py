@@ -169,6 +169,7 @@ def _evaluate_gb29446(window: MainWindow, *, electricity: str = "560", raw_coal:
     """Fill the real GB 29446 form and press the real 计算并判级 button."""
 
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     coal = coal_editor.gb29446_coal_type
     index = coal.findText("炼焦煤")
     assert index >= 0, "煤种下拉框缺少炼焦煤"
@@ -196,7 +197,7 @@ def test_new_evaluation_combo_offers_exactly_the_formally_supported_standards(wi
     offered = {window.eval_standard.itemData(index) for index in range(window.eval_standard.count())}
     assert offered == set(SUPPORTED_EVALUATION_STANDARD_IDS) == {GB29446_ID, "gb-21342-2025", "gb-16780-2021"}
     assert window.eval_standard.currentData() == GB29446_ID
-    assert window.eval_support_label.text() == "正式支持"
+    assert window.eval_support_label.text() == "正式评价"
 
 
 def test_unsupported_standard_cannot_reach_formal_evaluation(window) -> None:
@@ -287,8 +288,8 @@ def test_settings_replaces_ordinary_package_management(window) -> None:
 
 def test_library_shows_support_status_scope_and_unsurveyed_state(window) -> None:
     gb_row = _library_row(window, GB29446_ID)
-    assert window.standard_table.item(gb_row, COLUMN_SUPPORT_STATUS).text() == (
-        "正式支持"
+    assert window.standard_table.item(gb_row, COLUMN_SUPPORT_STATUS).text().splitlines()[0] == (
+        "正式评价"
     )
     window.standard_table.selectRow(gb_row)
     assert window.standard_official_button.isEnabled()
@@ -301,7 +302,7 @@ def test_library_shows_support_status_scope_and_unsurveyed_state(window) -> None
 
     unsupported_id = _first_unsupported_id(window)
     other_row = _library_row(window, unsupported_id)
-    assert window.standard_table.item(other_row, COLUMN_SUPPORT_STATUS).text() == (
+    assert window.standard_table.item(other_row, COLUMN_SUPPORT_STATUS).text().splitlines()[0] == (
         "未开放"
     )
     # 未重新梳理的标准只能如实显示 Owner 确认的「适用范围尚待整理」（该文字已点名字段，
@@ -342,8 +343,7 @@ def test_library_confirmation_and_limits_follow_selected_standard(window) -> Non
     assert not window.industry_button.isHidden()
 
     window.standard_table.selectRow(_library_row(window, "gb-00001-2026"))
-    assert "业务映射待整理确认" in window.standard_confirmation_label.text()
-    assert "旧规则未作为已验收依据" in window.standard_confirmation_label.text()
+    assert "仅供查阅" in window.standard_confirmation_label.text()
     assert window.standard_indicator_table.rowCount() == 0
     assert window.standard_indicator_table.isHidden()
     assert not window.standard_evaluate_button.isEnabled()
@@ -364,7 +364,7 @@ def test_library_no_longer_shows_internal_traceability_noise(window) -> None:
         "标准名称",
         "标准状态",
         "实施日期",
-        "软件支持",
+        "软件用途",
     ]
     indicator_headers = [
         window.standard_indicator_table.horizontalHeaderItem(column).text()
@@ -444,7 +444,8 @@ def test_view_official_source_opens_the_registry_url_from_both_pages(window, mon
 
     window.navigation.setCurrentRow(1)
     window.standard_table.selectRow(_library_row(window, GB29446_ID))
-    assert window.standard_official_button.text() == VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
+    assert window.standard_official_button.text() == "在全国标准信息公共服务平台查看原文"
+    assert window.standard_official_status.isHidden()
     window.standard_official_button.click()
 
     window.navigation.setCurrentRow(2)
@@ -570,7 +571,7 @@ def test_new_evaluation_page_reads_the_full_standard_and_is_not_duplicated(windo
     # 页面右上角有官方来源入口与支持状态。
     assert window.eval_standard_open.text() == VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
     assert window.eval_official_status.text() == OFFICIAL_SOURCE_PLATFORM_NAME
-    assert window.eval_support_label.text() == "正式支持"
+    assert window.eval_support_label.text() == "正式评价"
 
 
 def test_calculation_explanation_keeps_the_basis_in_plain_language(window) -> None:
@@ -640,7 +641,7 @@ def test_records_page_hides_the_export_and_technical_detail_buttons(window, monk
     window.navigate("records")
     record_buttons = [button.text() for button in window.pages.widget(3).findChildren(QPushButton)]
     assert "导出Excel" not in record_buttons
-    assert "查看" in record_buttons, "查看原记录本身必须保留"
+    assert "查看" not in record_buttons
 
     _evaluate_gb29446(window)
     window.refresh_records()
@@ -654,7 +655,9 @@ def test_records_page_hides_the_export_and_technical_detail_buttons(window, monk
     assert snapshot.rule_revision >= 1 and snapshot.source_sha256
     assert window.context.application.list_audit(500), "审计日志不得因移除按钮而消失"
 
-    window.view_selected_record()
+    view_button = window.record_table.cellWidget(0, 6)
+    assert isinstance(view_button, QPushButton) and view_button.text() == "查看"
+    view_button.click()
     dialog = window.record_detail_page
     assert "技术详情" not in [button.text() for button in dialog.findChildren(QPushButton)]
     assert dialog.findChild(QTextEdit, "record_detail_technical") is None

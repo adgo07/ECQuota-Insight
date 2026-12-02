@@ -40,6 +40,19 @@ def _trial():
     return assess(standard, group, {row["key"]: {"value": "3000"} for row in rows})
 
 
+def test_trial_rule_source_cannot_claim_the_approved_cement_rule():
+    trial = _trial()
+    assert trial.rule_source == "bundled_trial"
+    payload = trial.model_dump(mode="json", exclude_unset=True)
+    payload["rule_source"] = "approved_cement"
+    with pytest.raises(ValidationError, match="试算规则来源与保存的标准版本不一致"):
+        IndustrySnapshot.model_validate(payload)
+    payload.pop("rule_source")
+    historical = IndustrySnapshot.model_validate(payload)
+    assert historical.rule_source is None
+    assert "未注明规则来源" in historical.rule_source_note
+
+
 def test_source_identity_tracks_actual_python_content_without_using_stale_sidecar(tmp_path, monkeypatch):
     package = tmp_path / "uebench"
     (package / "domain").mkdir(parents=True)

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from uebench.application.benchmark_display import RESULT_INK, result_tone
 from uebench.application.gb29446 import (
     GB29446_PERIOD_OPTIONS, GB29446_STANDARD_ID, decode_period_notes, encode_period_notes,
+    period_year, valid_period_year,
 )
 from uebench.application.reporting import (
     PERIOD_LABEL, STATISTICS_SCOPE, build_report_view, gb29446_business_labels, render_gb29446_warning,
@@ -66,14 +67,16 @@ class CoalWidgets:
         #: 兼容性降级时需要按“行”隐藏煤种/选煤工艺/折算系数输入项。
         self.gb29446_form_layout = gb_form
         self.gb29446_organization = QLineEdit()
-        self.gb29446_organization.setAccessibleName("企业名称（可选）")
+        self.gb29446_organization.setAccessibleName("企业名称")
+        self.gb29446_year = QLineEdit(str(date.today().year))
+        self.gb29446_year.setAccessibleName("统计年度")
         self.gb29446_period = WheelSafeComboBox()
         self.gb29446_period.setAccessibleName(PERIOD_LABEL)
         for period in GB29446_PERIOD_OPTIONS:
             self.gb29446_period.addItem(period, period)
         self.gb29446_custom_period = QLineEdit()
         self.gb29446_custom_period.setAccessibleName("自定义统计期")
-        self.gb29446_custom_period.setPlaceholderText(f"填写{PERIOD_LABEL}，例如：2026年第一季度")
+        self.gb29446_custom_period.setPlaceholderText(f"填写{PERIOD_LABEL}，例如：第一季度")
         self.gb29446_custom_period.setVisible(False)
         self.gb29446_coal_type = QComboBox()
         self.gb29446_coal_buttons = QWidget()
@@ -113,7 +116,8 @@ class CoalWidgets:
         basic_heading.setProperty("class", "sectionTitle")
         gb_form.addRow(basic_heading)
         basic_fields = ResponsiveFields([
-            ("企业名称（可选）", self.gb29446_organization, False),
+            ("企业名称", self.gb29446_organization, False),
+            ("统计年度", self.gb29446_year, False),
             (PERIOD_LABEL, period_row, False),
         ])
         basic_fields.labels[period_row].setBuddy(self.gb29446_period)
@@ -324,7 +328,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.export_word = self.gb29446_export_word
         self.current_standard = None
         self._result_invalidated = False
-        for field in (self.gb29446_organization, self.gb29446_custom_period, self.gb29446_electricity,
+        for field in (self.gb29446_organization, self.gb29446_year, self.gb29446_custom_period, self.gb29446_electricity,
                       self.gb29446_raw_coal, self.gb29446_notes):
             field.textChanged.connect(self._emit_changed)
         self.gb29446_period.currentIndexChanged.connect(self._gb29446_period_changed)
@@ -377,6 +381,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         if coal_index >= 0:
             self.gb29446_coal_type.setCurrentIndex(coal_index)
         self.gb29446_organization.setText(request.organization_name or "")
+        self.gb29446_year.setText(period_year(request.notes))
         period, custom_period, note = decode_period_notes(request.notes)
         period_index = self.gb29446_period.findData(period)
         if period_index >= 0:
@@ -557,8 +562,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         * 小于或等于 0——``m`` 为 0 即除零；``E_d`` 的领域守卫同样要求大于 0
           （``EvaluationEngine._validate_inputs``），界面只做前置拦截，不重算任何东西。
 
-        其余一律放行：例如 ``1e999`` 这类极大但有限的值标准并未禁止，界面不发明任何上限，
-        只由结果与等级如实呈现。
+        仍可录入标准允许的有限值，超长数量在保存前另行核对。
         """
 
         definition = next((item for item in product.input_definitions if item.key == key), None)
@@ -589,6 +593,12 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
 
     def collect_request(self, selection_mode) -> EvaluationRequest:
         assert self.current_standard is not None
+        organization = self.gb29446_organization.text().strip()
+        if not organization:
+            raise ValueError("请填写企业名称。")
+        year = self.gb29446_year.text().strip()
+        if not valid_period_year(year):
+            raise ValueError("请填写四位统计年度。")
         period = str(self.gb29446_period.currentData() or "全年")
         custom_period = self.gb29446_custom_period.text().strip()
         if period == "自定义" and not custom_period:
@@ -613,7 +623,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             ("raw_coal_input", self.gb29446_raw_coal),
         ):
             inputs[key] = self._gb29446_quantity_input(product, key, field)
-        notes = encode_period_notes(period, custom_period, self.gb29446_notes.text())
+        notes = encode_period_notes(period, custom_period, self.gb29446_notes.text(), year=year)
         return EvaluationRequest(
             evaluation_date=date.today(),
             standard_id=self.current_standard.id,
@@ -621,7 +631,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             selection_mode=selection_mode,
             input_mode=InputMode.DETAIL,
             inputs=inputs,
-            organization_name=self.gb29446_organization.text().strip() or None,
+            organization_name=organization,
             notes=notes,
         )
 
@@ -697,8 +707,14 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         return None
 
     def calculate(self, application, standard, selection_mode, request):
-        self.clear_result()
         parent = self.form.window()
+        if self.saved_id and QMessageBox.question(
+            parent, "再次计算", "重新计算将另存为一条对标记录。是否继续？",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        ) != QMessageBox.StandardButton.Yes:
+            return None
+        self.clear_result()
         reason = self._incompatibility_reason(application, standard)
         if reason is not None:
             self.gb29446_result_message.setText(reason)
@@ -711,7 +727,9 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             message = str(exc) if type(exc) is ValueError else "评价信息未通过校验，请检查统计期、选煤企业类型、选煤工艺类型及输入数据。"
             self.gb29446_result_message.setText(_rich_text(message))
             self.gb29446_field_error.setText(message)
-            target = (self.gb29446_electricity if "电力" in message else
+            target = (self.gb29446_organization if "企业名称" in message else
+                      self.gb29446_year if "统计年度" in message else
+                      self.gb29446_electricity if "电力" in message else
                       self.gb29446_raw_coal if "原煤" in message else
                       self.gb29446_custom_period if "统计期" in message else self.gb29446_process)
             target.setFocus()
@@ -721,6 +739,9 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             return None
         is_preview = request.selection_mode is StandardSelectionMode.FUTURE
         try:
+            if not is_preview and not self._confirm_long_quantities(request):
+                self.gb29446_result_message.setText("已取消生成对标记录，请核对数量和单位。")
+                return None
             result = application.preview_evaluation(request) if is_preview else application.evaluate(request)
         except Exception as exc:
             if type(exc) is ValueError:
@@ -754,6 +775,26 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             return None
         QTimer.singleShot(0, self._scroll_to_gb29446_result)
         return None
+
+    def _confirm_long_quantities(self, request: EvaluationRequest) -> bool:
+        # 科学计数法本身仍是合法数值。这里只检查无法按普通表单宽度读清的数量。
+        suspicious = []
+        for key, label in (("electricity_consumption", "选煤电力消耗量"),
+                           ("raw_coal_input", "入选原煤量")):
+            supplied = request.inputs.get(key)
+            if supplied is None:
+                continue
+            value = parse_decimal(supplied.value, field_name=label)
+            if not value.is_zero() and abs(value.adjusted()) >= 15:
+                suspicious.append(f"{label} {value:.6E} {supplied.unit or ''}".strip())
+        if not suspicious:
+            return True
+        return QMessageBox.question(
+            self.form.window(), "核对录入数量",
+            "\n".join(suspicious) + "\n请核对数量和单位。按当前录入值计算并生成记录？",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        ) == QMessageBox.StandardButton.Yes
 
 
 def coal_requirements(standard):

@@ -4,18 +4,21 @@ from functools import partial
 import re
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QIODevice, QSaveFile, QStringListModel, Qt
+from PySide6.QtCore import QEvent, QIODevice, QSaveFile, QSignalBlocker, Qt
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QButtonGroup, QRadioButton, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QAbstractItemView, QApplication, QCheckBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QHeaderView,
+    QLabel, QLineEdit, QButtonGroup, QRadioButton, QMessageBox, QPushButton, QScrollArea, QTableWidget,
+    QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from uebench.application.industry_benchmark import STANDARDS, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
+from uebench.application.industry_benchmark import STANDARDS, TRIAL_USE_NOTE, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from uebench.application.benchmark_display import result_tone, threshold_gap
+from uebench.application.industry_display import compact_actual, group_label, result_summary, silicon_batches, trial_limits
 from uebench.domain.basic_parameters import is_blank
-from uebench.domain.trial_basic_inputs import basic_recipe, reference_kinds
+from uebench.domain.nx15.reporting_period import date_range
+from uebench.domain.trial_basic_inputs import basic_recipe, derive_entry, reference_kinds
 from .basic_parameters import BasicParameterControl
 from .industry_share_inputs import build_share_inputs, read_share_inputs, share_condition_keys, share_uses_percent
 from .result_checks import CEMENT_CHECK, quantity_check
@@ -55,8 +58,40 @@ def _input_form():
 def field(form, label):
     editor = QLineEdit()
     editor.setAccessibleName(label)
-    form.addRow(label, editor)
+    caption = QLabel(label)
+    caption.setBuddy(editor)
+    form.addRow(caption, editor)
     return editor
+
+
+def direct_input_hint(unit):
+    numerator, separator, denominator = unit.partition("/")
+    alternates = {
+        "kWh": "1 MWh = 1000 kWh",
+        "kW·h": "1 MW·h = 1000 kW·h",
+        "kgce": "1 tce = 1000 kgce",
+    }
+    if separator and numerator in alternates:
+        hint = f"按 {unit} 填写。{alternates[numerator]}。"
+        if denominator == "t":
+            hint += "产量按吨统计。"
+        return hint
+    return f"按 {unit} 填写已核定的单位指标。"
+
+
+def silicon_batch_table(batches):
+    table = QTableWidget(len(batches), 3)
+    table.setAccessibleName("硅铁分批数据")
+    table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    table.verticalHeader().hide()
+    table.setHorizontalHeaderLabels(("批次", "实际硅含量（%）", "合格实物产量（t）"))
+    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+    for row, (assay, quantity) in enumerate(batches):
+        for column, text in enumerate((str(row + 1), assay, quantity)):
+            table.setItem(row, column, QTableWidgetItem(text))
+    table.setFixedHeight(table.horizontalHeader().sizeHint().height()
+                         + min(len(batches), 5) * table.verticalHeader().defaultSectionSize() + 2)
+    return table
 
 
 def decimal_field(form, label, **rules):
@@ -157,7 +192,7 @@ class IndustryDialog(QDialog):
         self.standard = standard
         self.writer = writer
         self.groups = product_groups(load_rules(standard)[0])
-        self.setWindowTitle(f"{standard.number} · 指标试算（测试）")
+        self.setWindowTitle(f"{standard.number} · 指标试算")
         self.resize(740, 650)
         layout = QVBoxLayout(self)
         title = note(standard.title)
@@ -166,22 +201,19 @@ class IndustryDialog(QDialog):
         if notice := edition_notice(standard):
             layout.addWidget(note(notice))
         form = _input_form()
+        self.group_names = {key: group_label(rows) for key, rows in self.groups.items()}
+        self.search = None
         self.search_status = note("")
         self.search_status.hide()
         if len(self.groups) > 6:
-            search = field(form, "筛选工艺")
-            search.setPlaceholderText("输入产品、工序或规格关键词")
-            self.search_model = QStringListModel(self)
-            self.completer = QCompleter(self.search_model, self)
-            self.completer.setCompletionMode(QCompleter.CompletionMode.UnfilteredPopupCompletion)
-            self.completer.setWidget(search)
-            self.completer.activated[str].connect(self.select_match)
-            search.textEdited.connect(self.filter_groups)
+            self.search = field(form, "搜索产品 / 工艺")
+            self.search.setPlaceholderText("按标准中的产品、工序或规格搜索")
+            self.search.textChanged.connect(self.filter_groups)
             form.addRow(self.search_status)
         self.product = WheelSafeComboBox()
         self.product.setAccessibleName("产品 / 工艺")
-        for key, rows in self.groups.items():
-            self.product.addItem(" / ".join(dict.fromkeys(r["label"] for r in rows)), key)
+        for key, name in self.group_names.items():
+            self.product.addItem(name, key)
         if len(self.groups) > 1:
             self.product.setPlaceholderText("请选择产品及工艺档位")
             self.product.setCurrentIndex(-1)
@@ -189,8 +221,9 @@ class IndustryDialog(QDialog):
         self.copy_materials = QPushButton("复制企业资料清单")
         self.copy_materials.clicked.connect(self.copy_material_list)
         form.addRow("", self.copy_materials)
-        self.organization = field(form, "评价对象（选填）")
-        self.period = field(form, "统计期（选填）")
+        self.organization = field(form, "企业名称（必填）")
+        self.period = field(form, "统计期（必填）")
+        self.period.setPlaceholderText("例如 2025年、2025-09 或 2025年第三季度")
         layout.addLayout(form)
         self.scroll = QScrollArea()
         self.scroll.setAccessibleName("试算输入")
@@ -199,7 +232,8 @@ class IndustryDialog(QDialog):
         self.error = note("")
         layout.addWidget(self.error)
         self.trial_actions = add_calculation_actions(layout, self.run, self.open_saved)
-        self.product.currentIndexChanged.connect(self.build_fields)
+        self.saved_form = None
+        self.product.currentIndexChanged.connect(self.change_group)
         self.build_fields()
 
     def copy_material_list(self):
@@ -227,19 +261,64 @@ class IndustryDialog(QDialog):
         self.copy_materials.setText("已复制企业资料清单")
 
     def filter_groups(self, text):
-        names = [self.product.itemText(i) for i in range(self.product.count())]
-        matches = [name for name in names if all(t.casefold() in name.casefold() for t in text.split())]
-        self.search_model.setStringList(matches)
-        self.completer.complete()
-        message = f"匹配 {len(matches)} 项，请选择工艺" if matches else "未找到匹配的工艺"
-        self.search_status.setText(message if text else "")
-        self.search_status.setVisible(bool(text))
+        tokens = text.casefold().split()
+        matches = [(key, name) for key, name in self.group_names.items()
+                   if all(token in name.casefold() for token in tokens)]
+        with QSignalBlocker(self.product):
+            self.product.clear()
+            for key, name in matches:
+                self.product.addItem(name, key)
+            self.product.setCurrentIndex(self.product.findData(self.active_group))
+        self.search_status.setText(
+            f"找到 {len(matches)} 项" if matches else "未找到匹配项，请换用标准中的产品或工序名称。"
+        )
+        self.search_status.setVisible(bool(tokens))
+        self.copy_materials.setEnabled(self.product.currentData() is not None)
+        if self.product.currentData() != self.active_group:
+            self.error.setText("当前筛选未显示原工艺。清空筛选可继续录入。")
+        else:
+            self.error.clear()
 
-    def select_match(self, name):
-        index = self.product.findText(name)
-        if index >= 0:
-            self.product.setCurrentIndex(index)
-            self.search_status.hide()
+    def change_group(self, _index):
+        if self.product.currentData() == self.active_group:
+            return
+        if self.isVisible() and self.has_unsaved_inputs(include_identity=False):
+            if not self.confirm_discard("切换工艺会丢弃当前工艺的录入数据。"):
+                with QSignalBlocker(self.product):
+                    self.product.setCurrentIndex(self.product.findData(self.active_group))
+                return
+        self.build_fields()
+
+    def form_data(self):
+        editors = [editor for actual, count, _, detail in self.editors.values()
+                   for editor in (actual, count, *detail.values()) if editor is not None]
+        editors.extend(editor for inputs in self.conditions.values() for editor in inputs.values())
+        editors.extend(self.extra_draft_editors)
+        return (
+            self.active_group,
+            (self.organization.text().strip(), self.period.text().strip()),
+            tuple(input_value(editor) for editor in dict.fromkeys(editors)),
+            tuple(switch.isChecked() for switch in self.draft_modes),
+            tuple(control.rows() for control in self.basic_controls.values()),
+        )
+
+    def has_unsaved_inputs(self, *, include_identity=True):
+        current = self.form_data()
+        if current == self.saved_form:
+            return False
+        _, identity, values, _, basic = current
+        return any(values) or any(basic) or (include_identity and any(identity))
+
+    def confirm_discard(self, message):
+        return QMessageBox.question(
+            self, "放弃未保存的录入？", message,
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        ) == QMessageBox.StandardButton.Discard
+
+    def reject(self):
+        if not self.isVisible() or not self.has_unsaved_inputs() or self.confirm_discard("关闭后会丢弃本次未保存的录入。"):
+            super().reject()
 
     def build_fields(self):
         pane = QWidget()
@@ -248,6 +327,9 @@ class IndustryDialog(QDialog):
         self.error.clear()
         adapter = adapter_for(self.standard.id)
         group = self.product.currentData()
+        self.active_group = group
+        self.extra_draft_editors = []
+        self.draft_modes = []
         self.copy_materials.setEnabled(group is not None)
         self.copy_materials.setText("复制企业资料清单")
         shared_fields = getattr(adapter, "shared_fields", None)
@@ -271,11 +353,29 @@ class IndustryDialog(QDialog):
         if group is None:
             layout.addWidget(note("选择产品 / 工艺后填写试算数据。"))
         for row in self.groups.get(group, []):
-            layout.addWidget(note(row["basis"] + "（" + row["reference"] + "）"))
+            heading = note(row["metric"])
+            heading.setProperty("class", "sectionTitle")
+            layout.addWidget(heading)
+            adjustable = "extra_per_count" in row or bool(context_fields(adapter, self.standard.id, row["key"]))
+            limits = trial_limits(row["limits"], row.get("comparison", "lte"), row.get("criterion"))
+            layout.addWidget(note(f"{'基准限额' if adjustable else '限额'}（{row['unit']}）　{limits}"))
+            basis = note(f"{row['reference']}　{row['basis']}")
+            basis.hide()
+            disclosure = QCheckBox("查看统计口径与依据")
+            disclosure.setAccessibleName(f"查看统计口径与依据：{row['metric']}")
+            disclosure.toggled.connect(basis.setVisible)
+            layout.addWidget(disclosure)
+            layout.addWidget(basis)
             form = _input_form()
             layout.addLayout(form)
             minimum = None if row.get("allow_negative") else Decimal(row.get("minimum_actual", "0"))
             actual = decimal_field(form, f"{row['metric']}（{row['unit']}）", minimum=minimum, required=True)
+            hint = direct_input_hint(row["unit"])
+            actual.setToolTip(hint)
+            actual.setPlaceholderText(f"按 {row['unit']} 填写")
+            if self.standard.id == "gb-29141-2012" and row["key"].startswith("sulfur-") and row.get("allow_negative"):
+                actual.setPlaceholderText("例如 -120")
+                form.addRow("", note("净能耗按输入能源减实际输出能源计算，负值表示实际输出大于输入。"))
             count = None
             if "extra_per_count" in row:
                 count = decimal_field(form, row["count_label"], minimum=Decimal(row["count_base"]),
@@ -299,6 +399,7 @@ class IndustryDialog(QDialog):
             detail_inputs = {}
             if details:
                 form.addRow(switch)
+                self.draft_modes.append(switch)
                 detail_form = _input_form()
                 detail_panel = QWidget()
                 detail_panel.setLayout(detail_form)
@@ -350,7 +451,9 @@ class IndustryDialog(QDialog):
                                                            source_value=partial(self._basic_source_value, bindings))
                             if self.standard.id == "gb-21341-2022" and row_key.startswith("ferrosilicon-") and key == "composition":
                                 control.button.setText("按各批硅含量和产量折算")
-                                details["output"].setPlaceholderText("按批折算时可留空，系统汇总各批产量")
+                                output = details["output"]
+                                output.setPlaceholderText("按批折算时自动汇总各批产量")
+                                control.rowsChanged.connect(partial(self.refresh_batch_output, row_key, control, output))
                             self.basic_controls[editor] = control
                             if any(column.reference is not None for column in recipe.inputs):
                                 linked_controls[editor] = bindings
@@ -397,8 +500,11 @@ class IndustryDialog(QDialog):
         for _, _, switch, _ in self.editors.values():
             switch.toggled.connect(refresh_visibility)
         for selector, _ in self.detail_variants.values():
+            self.extra_draft_editors.append(selector)
             selector.currentIndexChanged.connect(refresh_visibility)
         for component in shared_panels.values():
+            self.extra_draft_editors.extend(editor for group in component.quantities.values() for editor in group.values())
+            self.draft_modes.append(component.use_percent)
             component.use_percent.toggled.connect(refresh_visibility)
         refresh_visibility()
         layout.addStretch()
@@ -413,6 +519,25 @@ class IndustryDialog(QDialog):
         for action in self.trial_actions:
             self.setTabOrder(last, action)
             last = action
+
+    def refresh_batch_output(self, row_key, control, output):
+        if rows := control.rows():
+            if not output.isReadOnly():
+                output.manual_output = output.text()
+            output.setReadOnly(True)
+            try:
+                entry, _ = derive_entry(
+                    self.standard.id, row_key, {"detail": {}, "basic_inputs": {"detail": {"composition": rows}}},
+                    {"detail": {"composition": control.label}},
+                )
+                value = entry["detail"]["output"]
+            except (ValueError, TypeError, DecimalException):
+                value = ""
+            output.setText(value)
+            output.refresh_feedback()
+        elif output.isReadOnly():
+            output.setReadOnly(False)
+            output.setText(output.manual_output)
 
     def _basic_field_active(self, row_key, kind, name):
         return (kind == "context" or self.editors[row_key][2].isChecked()) and self._uses_field(row_key, kind, name)
@@ -445,7 +570,19 @@ class IndustryDialog(QDialog):
     def run(self):
         if self.product.currentData() is None:
             self.error.setText("请先选择适用的产品和工艺")
-            self.product.setFocus()
+            (self.search if self.product.count() == 0 and self.search is not None else self.product).setFocus()
+            return
+        organization = self.organization.text().strip()
+        period = self.period.text().strip()
+        if re.fullmatch(r"[0-9]{4}/[0-9]{2}", period):
+            period = period.replace("/", "-")
+        if not organization:
+            self.error.setText("请填写企业名称。")
+            self.organization.setFocus()
+            return
+        if date_range(period) is None:
+            self.error.setText("请填写有效统计期，例如 2025年、2025-09 或 2025年第三季度。")
+            self.period.setFocus()
             return
         entries = {}
         problems = {}
@@ -502,17 +639,24 @@ class IndustryDialog(QDialog):
             entries[key] = entry
         try:
             result = assess(self.standard, self.product.currentData(), entries,
-                            organization=self.organization.text().strip(), period=self.period.text().strip())
+                            organization=organization, period=period)
         except (ValueError, TypeError, DecimalException) as exc:
-            messages = list(dict.fromkeys([*problems.values(), str(exc)]))
-            self.error.setText("；".join(messages))
-            if problems:
-                first = next(iter(problems))
-                self.scroll.ensureWidgetVisible(first)
-                first.setFocus()
+            if not problems:
+                self.error.setText(str(exc))
+                return
+            first = next(iter(problems))
+            remaining = len(problems) - 1
+            followup = f"另有 {remaining} 处待完善。" if remaining else ""
+            self.error.setText(f"请检查{first.accessibleName()}。{followup}" if isinstance(first, DecimalField)
+                               else f"{problems[first]}。{followup}")
+            self.scroll.ensureWidgetVisible(first)
+            first.setFocus()
             return
         self.error.clear()
-        ResultDialog(result, self.writer, self, new_result=True).exec()
+        dialog = ResultDialog(result, self.writer, self, new_result=True)
+        dialog.exec()
+        if dialog.saved:
+            self.saved_form = self.form_data()
 
     def open_saved(self):
         path, _ = QFileDialog.getOpenFileName(self, "打开试算记录", "", "试算记录 (*.json)")
@@ -529,7 +673,8 @@ class ResultDialog(QDialog):
     def __init__(self, record, writer, parent=None, *, new_result=False):
         super().__init__(parent)
         self.record, self.writer = record, writer
-        self.setWindowTitle("试算结果（测试）")
+        self.saved = False
+        self.setWindowTitle("指标试算结果")
         self.resize(780, 620)
         layout = QVBoxLayout(self)
         scroll = QScrollArea()
@@ -542,15 +687,19 @@ class ResultDialog(QDialog):
         title = note(record.standard_number + " " + record.title)
         title.setProperty("class", "sectionTitle")
         content.addWidget(title)
+        content.addWidget(note(TRIAL_USE_NOTE))
+        content.addWidget(note(record.rule_source_note))
         if record.organization or record.period:
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
         if record.edition_note:
             content.addWidget(note(record.edition_note))
         if record.period_note:
             content.addWidget(note(record.period_note))
+        content.addWidget(note(result_summary(record.results)))
+        shown_batches = set()
         for item in record.results:
             heading = item.label if item.label.endswith(item.metric) else f"{item.label} · {item.metric}"
-            reading = item.grade if item.grade == "暂不能判定" else f"{item.actual_text} {item.unit}　{item.grade}"
+            reading = item.grade if item.grade == "暂不能判定" else f"{compact_actual(item)} {item.unit}　{item.grade}"
             result = note(f"{heading}\n{reading}")
             result.setProperty("resultTone", result_tone(item.grade))
             content.addWidget(result)
@@ -560,7 +709,7 @@ class ResultDialog(QDialog):
                 elif item.input_mode == "detail":
                     guidance = "核对明细计量单位和统计范围；按产量折算时确认分母是同一统计期的规定产量。"
                 else:
-                    guidance = f"核对所录单位指标是否已换算为 {item.unit}，并确认适用的产品、工艺和统计边界。"
+                    guidance = direct_input_hint(item.unit) + "请核对产品、工艺和统计边界。"
                 check = quantity_check(item.actual, item.limits, item.unit, guidance)
                 if not check and item.actual is not None and "修约前数值" in item.inputs:
                     before = item.inputs["修约前数值"]
@@ -580,6 +729,11 @@ class ResultDialog(QDialog):
                 content.addWidget(note(f"{limits}（{item.unit}）"))
             if gap := threshold_gap(item):
                 content.addWidget(note(gap))
+            batches = silicon_batches(record, item)
+            if batches and batches not in shown_batches:
+                shown_batches.add(batches)
+                content.addWidget(note("硅铁分批数据"))
+                content.addWidget(silicon_batch_table(batches))
             basis = note(f"{item.reference}　{item.basis}")
             disclosure = QCheckBox("查看统计口径与依据")
             disclosure.setAccessibleName(f"查看统计口径与依据：{item.metric}")
@@ -587,10 +741,14 @@ class ResultDialog(QDialog):
             disclosure.toggled.connect(basis.setVisible)
             content.addWidget(disclosure)
             content.addWidget(basis)
-            if item.inputs:
-                details = note("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
+            if item.inputs or item.grade != "暂不能判定":
+                fields = {key: value for key, value in item.inputs.items()
+                          if not (batches and key.startswith("合格产品Si实际成分") and key.endswith(" · 基础量"))}
+                if item.grade != "暂不能判定":
+                    fields = {"判定用值": f"{item.actual_text} {item.unit}", **fields}
+                details = note("\n".join(f"{k}：{v}".replace("；第 ", "\n第 ") for k, v in fields.items()))
                 if record.format_version != "uebench.industry.1" and item.grade != "暂不能判定":
-                    toggle = QCheckBox("查看本项计算输入")
+                    toggle = QCheckBox("查看完整数值与计算输入")
                     toggle.setAccessibleName(f"查看计算输入：{item.label} · {item.metric}")
                     content.addWidget(toggle)
                     details.hide()
@@ -599,11 +757,11 @@ class ResultDialog(QDialog):
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)
-        layout.addWidget(note("试算记录单独保存为 JSON，换机时随项目资料复制。"))
+        layout.addWidget(note("保存后可在「对标记录 → 企业对标台账」查看。换机时请复制试算 JSON 或台账归集目录。"))
         actions = QHBoxLayout()
         actions.addStretch()
-        self.include_trace = QCheckBox("附软件追溯信息")
-        self.include_trace.setChecked(record.standard_id == CEMENT_STANDARD_ID)
+        self.include_trace = QCheckBox("附计算明细与技术追溯（供复核）")
+        self.include_trace.setToolTip("附上规则版本、软件版本与计算追溯信息，便于复核所用数据和口径。")
         actions.addWidget(self.include_trace)
         export = QPushButton("导出 Word")
         export.clicked.connect(self.export)
@@ -626,6 +784,17 @@ class ResultDialog(QDialog):
             output = QSaveFile(path)
             if not output.open(QIODevice.OpenModeFlag.WriteOnly) or output.write(data) != len(data) or not output.commit():
                 QMessageBox.warning(self, "保存失败", output.errorString())
+                return
+            self.saved = True
+            owner = self.parentWidget()
+            while owner is not None and not hasattr(owner, "context"):
+                owner = owner.parentWidget()
+            if owner is not None:
+                from uebench.application.management_records import archive_trial
+                try:
+                    archive_trial(owner.context.paths.root / "trial-records", data)
+                except (OSError, ValueError) as exc:
+                    QMessageBox.warning(self, "试算文件已保存", f"台账归集失败，可在企业对标台账中重新归集。\n{exc}")
 
     def export(self):
         path, _ = QFileDialog.getSaveFileName(self, "导出试算结果", record_filename(self.record, "docx"), "Word (*.docx)")

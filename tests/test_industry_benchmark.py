@@ -5,14 +5,14 @@ from pathlib import Path
 
 import pytest
 from docx import Document
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from uebench.application.industry_benchmark import (
     BATCH_ONE, IndustrySnapshot, adapter_for, assess, evaluate_metric, load_rules, product_groups,
 )
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.infrastructure.word_report import WordReportWriter
-from uebench.ui.industry_benchmark import IndustryDialog
+from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITIONS = ROOT / "data" / "definitions"
@@ -21,6 +21,11 @@ EXPECTED = {"1": Grade.LEVEL_1, "2": Grade.LEVEL_2, "3": Grade.LEVEL_3, "超过�
 
 def standard_for(sid):
     return StandardDefinition.model_validate_json((DEFINITIONS / (sid + ".json")).read_bytes())
+
+
+def fill_trial_identity(dialog):
+    dialog.organization.setText("试算企业")
+    dialog.period.setText("2025年")
 
 
 @pytest.mark.parametrize("sid", sorted(BATCH_ONE))
@@ -83,6 +88,73 @@ def test_multi_metric_completeness_and_fire_count():
         evaluate_metric(forge, "700", "1.5")
     with pytest.raises(TypeError, match="浮点数"):
         evaluate_metric(forge, 700.0, "2")
+
+
+def test_product_search_filters_choices_without_losing_current_fields():
+    app = QApplication.instance() or QApplication(["industry-test", "-platform", "offscreen"])
+    dialog = IndustryDialog(standard_for("gb-21351-2023"), None)
+    try:
+        original = dialog.product.count()
+        assert original == 284
+        dialog.search.setText("热轧")
+        assert 0 < dialog.product.count() < original
+        assert all("热轧" in dialog.product.itemText(i) for i in range(dialog.product.count()))
+        dialog.product.setCurrentIndex(0)
+        group = dialog.product.currentData()
+        editor = next(iter(dialog.editors.values()))[0]
+        editor.setText("96")
+        dialog.search.setText("不存在的档位")
+        assert dialog.product.count() == 0
+        dialog.search.clear()
+        assert dialog.product.currentData() == group
+        assert next(iter(dialog.editors.values()))[0] is editor and editor.text() == "96"
+    finally:
+        dialog.close()
+
+
+def test_new_trial_requires_identity_and_protects_unstored_inputs(monkeypatch):
+    app = QApplication.instance() or QApplication(["industry-test", "-platform", "offscreen"])
+    dialog = IndustryDialog(standard_for("gb-21341-2022"), None)
+    dialog.product.setCurrentIndex(dialog.product.findData("ferrosilicon"))
+    actual = dialog.editors["ferrosilicon-electricity"][0]
+    actual.setText("八千五百")
+    dialog.show()
+    app.processEvents()
+    try:
+        dialog.run()
+        assert "企业名称" in dialog.error.text()
+        dialog.organization.setText("示例铁合金厂")
+        dialog.period.setText("2025-13")
+        dialog.run()
+        assert "有效统计期" in dialog.error.text()
+        fill_trial_identity(dialog)
+        dialog.run()
+        assert "另有 1 处待完善" in dialog.error.text()
+        assert "8500" in actual.error_label.text()
+        assert actual.hasFocus()
+        assert any("1级 ≤8050" in label.text() for label in dialog.findChildren(QLabel))
+
+        monkeypatch.setattr(dialog, "confirm_discard", lambda *_: False)
+        dialog.close()
+        assert dialog.isVisible()
+        monkeypatch.setattr(dialog, "confirm_discard", lambda *_: True)
+    finally:
+        dialog.hide()
+        dialog.close()
+
+
+def test_legacy_sulfur_net_value_guidance_and_grade(monkeypatch):
+    app = QApplication.instance() or QApplication(["industry-test", "-platform", "offscreen"])
+    dialog = IndustryDialog(standard_for("gb-29141-2012"), None)
+    fill_trial_identity(dialog)
+    dialog.product.setCurrentIndex(dialog.product.findData("sulfur-1"))
+    assert any("负值表示实际输出大于输入" in label.text() for label in dialog.findChildren(QLabel))
+    dialog.editors["sulfur-1-energy"][0].setText("-120")
+    dialog.editors["sulfur-1-electricity"][0].setText("84")
+    observed = []
+    monkeypatch.setattr(ResultDialog, "exec", lambda result: observed.append(result.record))
+    dialog.run()
+    assert observed and observed[0].results[0].grade == "符合限定值"
 
 
 @pytest.mark.parametrize(("sid", "field", "kind", "expected"), [

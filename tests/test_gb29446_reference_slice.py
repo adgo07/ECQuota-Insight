@@ -22,7 +22,7 @@ from uebench.application.official_sources import (
 )
 from uebench.bootstrap import create_context
 from uebench.domain.engine import EvaluationEngine
-from uebench.application.gb29446 import decode_period_notes
+from uebench.application.gb29446 import decode_period_notes, encode_period_notes, recorded_period
 from uebench.domain.models import GRADE_LABELS, Grade, InputMode, InputValue, StandardDefinition, parse_decimal
 from uebench.application.scientific_symbols import symbols_html
 from uebench.ui.main_window import MainWindow
@@ -44,6 +44,7 @@ def _silence_dialogs(monkeypatch):
 
     for name in ("warning", "information", "critical"):
         monkeypatch.setattr(QMessageBox, name, staticmethod(lambda *args, **kwargs: QMessageBox.Ok))
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.Yes)
     yield
 
 
@@ -64,6 +65,8 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
 
     assert window.eval_standard.currentData() == standard.id
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
+    coal_editor.gb29446_year.setText("2025")
     assert [coal_editor.gb29446_period.itemText(i) for i in range(coal_editor.gb29446_period.count())] == [
         "全年", *(f"{month}月" for month in range(1, 13)), "自定义"
     ]
@@ -105,8 +108,8 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     assert set(request.inputs) == {
         "washing_process", "electricity_consumption", "raw_coal_input"
     }
-    assert request.organization_name is None
-    assert request.notes == "核算周期：全年\n备注：页面回归备注"
+    assert request.organization_name == "合成选煤企业"
+    assert request.notes == "核算周期：全年\n统计年度：2025\n备注：页面回归备注"
 
     window.calculate_evaluation()
     assert window.last_result_id is not None
@@ -152,10 +155,10 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
     assert coal_editor.gb29446_result_ed.text() == f"{shared.actual.value} {shared.actual.unit}"
     assert coal_editor.gb29446_result_grade.text() == shared.grade.value
     assert coal_editor.gb29446_explanation.text() == symbols_html("\n".join((*shared.explanation, *shared.warnings)))
-    assert saved_request.organization_name is None
+    assert saved_request.organization_name == "合成选煤企业"
     assert "enterprise_status" not in saved_request.inputs
     assert "single_coal_single_process" not in saved_request.inputs
-    assert saved_request.notes == "核算周期：全年\n备注：页面回归备注"
+    assert saved_request.notes == "核算周期：全年\n统计年度：2025\n备注：页面回归备注"
     assert saved_result.results[0].compliance_result is None
 
     coal_editor.gb29446_electricity.setText("1000")
@@ -221,6 +224,7 @@ def test_gb29446_clears_result_when_coal_or_process_changes(tmp_path: Path, monk
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     coal_editor.gb29446_electricity.setText("560")
     coal_editor.gb29446_raw_coal.setText("100")
@@ -260,6 +264,8 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
     coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("自定义"))
+    coal_editor.gb29446_organization.setText("合成选煤企业")
+    coal_editor.gb29446_year.setText("2026")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     assert not coal_editor.gb29446_custom_period.isHidden()
     window.calculate_evaluation()
@@ -278,6 +284,21 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
     context.database.dispose()
 
 
+@pytest.mark.parametrize("custom", ["2025", "2025年第一季度", "2025 年第一季度", "2025-09"])
+def test_custom_period_requires_consistent_explicit_single_year(custom):
+    old = encode_period_notes("自定义", custom, "")
+    assert recorded_period(old) == custom
+    with pytest.raises(ValueError, match="年份与统计年度不一致"):
+        encode_period_notes("自定义", custom, "", year="2026")
+    assert recorded_period(encode_period_notes("自定义", custom, "", year="2025")) == custom
+
+
+@pytest.mark.parametrize("custom", ["2025年12月—2026年2月", "2025-12-01至2026-02-28", "2025—2026年"])
+def test_custom_period_preserves_explicit_cross_year_range(custom):
+    notes = encode_period_notes("自定义", custom, "", year="2026")
+    assert recorded_period(notes) == f"2026年 · {custom}"
+
+
 def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
@@ -288,6 +309,8 @@ def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
     coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("6月"))
+    coal_editor.gb29446_organization.setText("合成选煤企业")
+    coal_editor.gb29446_year.setText("2025")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     coal_editor.gb29446_electricity.setText("560")
     coal_editor.gb29446_raw_coal.setText("100")
@@ -296,9 +319,10 @@ def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch)
     assert window.last_result_id is not None
     saved = context.application.get_evaluation(window.last_result_id)
     assert saved is not None
-    assert saved[0].notes == "核算周期：6月"
+    assert saved[0].notes == "核算周期：6月\n统计年度：2025"
     assert window._load_request_into_form(saved[0])
     assert coal_editor.gb29446_period.currentData() == "6月"
+    assert coal_editor.gb29446_year.text() == "2025"
     assert coal_editor.gb29446_custom_period.isHidden()
 
     # Existing records that stored the former all-year label remain readable.
@@ -344,6 +368,7 @@ def test_gb29446_error_card_uses_chinese_labels_and_no_grade(
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     coal_editor.gb29446_electricity.setText(electricity)
     coal_editor.gb29446_raw_coal.setText(raw_coal)
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     window.calculate_evaluation()
 
     assert coal_editor.gb29446_result_grade.text() == "—"
@@ -373,6 +398,7 @@ def test_gb29446_full_value_boundary_explanation_matches_formal_grade(tmp_path: 
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("跳汰、浮选联合"))
     coal_editor.gb29446_electricity.setText("5.0000004")
     coal_editor.gb29446_raw_coal.setText("1")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     window.calculate_evaluation()
 
     assert coal_editor.gb29446_result_grade.text() == "2级"
@@ -400,6 +426,7 @@ def reference_window(tmp_path: Path, monkeypatch):
     standard = _gb29446_standard()
     context.standards.install(standard)
     window = MainWindow(context)
+    window.evaluation_editor("gb-29446-2019").gb29446_organization.setText("合成选煤企业")
     window.navigation.setCurrentRow(2)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     def unexpected_dialog(_parent, _title, message):
@@ -415,6 +442,7 @@ def reference_window(tmp_path: Path, monkeypatch):
 
 def _fill_reference_form(window, *, coal="炼焦煤", process="重介", electricity="560", raw_coal="100"):
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText(coal))
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData(process))
     coal_editor.gb29446_electricity.setText(electricity)
@@ -460,15 +488,15 @@ def test_gb29446_discovery_to_new_evaluation(reference_window):
         "标准名称",
         "标准状态",
         "实施日期",
-        "软件支持",
+        "软件用途",
     ]
     assert "版本" not in headers and "评价范围" not in headers
-    assert [window.standard_table.item(0, column).text() for column in range(5)] == [
+    assert [window.standard_table.item(0, column).text().splitlines()[0] for column in range(5)] == [
         standard.number,
         "选煤电力消耗限额",
         "当前有效",
         "2020-07-01",
-        "正式支持",
+        "正式评价",
     ]
     window.standard_table.selectRow(0)
     # C2：选中标准后只有一行「适用范围：<scope>」，GB 29446 用 Owner 逐字确认的原文。

@@ -5,7 +5,7 @@ import logging
 from contextlib import nullcontext
 from datetime import date, datetime, timezone
 
-from sqlalchemy import desc, func, select, or_
+from sqlalchemy import case, desc, func, select, or_
 from sqlalchemy.orm import Session
 from uebench.application.record_query import RecordListItem, RecordPage, saved_record_projection
 
@@ -21,7 +21,7 @@ from uebench.domain.models import (
     StorageCorruptionError,
 )
 
-from .database import AuditRow, DatabaseManager, EvaluationRow, StandardRow
+from .database import AuditRow, DatabaseManager, EvaluationRow, PackageRow, StandardRow
 
 
 def _canonical_json(payload: dict) -> str:
@@ -224,6 +224,29 @@ class SqlStandardRepository:
         with self.database.session() as session:
             rows = session.scalars(select(StandardRow).order_by(StandardRow.number, StandardRow.effective_date, desc(StandardRow.rule_revision), desc(StandardRow.installed_at)))
             return [self._definition(row.definition_json) for row in rows]
+
+    def list_installed_origins(self) -> dict[tuple[str, str, int], tuple[str, bool] | None]:
+        """Return package identity only when the installed revision has a package record."""
+        with self.database.session() as session:
+            latest_package_id = session.scalar(
+                select(PackageRow.package_id)
+                .order_by(desc(PackageRow.issued_at), desc(PackageRow.installed_at))
+                .limit(1)
+            )
+            data_version = case((
+                func.json_valid(PackageRow.manifest_json),
+                func.json_extract(PackageRow.manifest_json, "$.data_version"),
+            ))
+            rows = session.execute(
+                select(StandardRow.standard_id, StandardRow.version, StandardRow.rule_revision,
+                       PackageRow.package_id, data_version)
+                .outerjoin(PackageRow, StandardRow.package_id == PackageRow.package_id)
+            )
+            return {
+                (standard_id, version, revision): (package_version, package_id == latest_package_id)
+                if isinstance(package_version, str) and package_version else None
+                for standard_id, version, revision, package_id, package_version in rows
+            }
 
     def install(self, definition: StandardDefinition, package_id: str | None = None, *, session=None) -> None:
         def upsert(target_session) -> None:
@@ -463,7 +486,7 @@ class SqlEvaluationRepository:
             for row in session.execute(statement):
                 summary = json.loads(row.summary)
                 items.append(RecordListItem(row.evaluation_id, row.created_at,
-                    row.organization_name or "未填写企业名称", f"{row.standard_number} {summary['title']}".strip(),
+                    row.organization_name or "", f"{row.standard_number} {summary['title']}".strip(),
                     summary["period"], summary["core"], summary["status"]))
             return RecordPage(tuple(items), total, page, page_size)
 

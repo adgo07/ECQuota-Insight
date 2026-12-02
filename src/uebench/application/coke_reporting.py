@@ -1,7 +1,9 @@
 """焦炭保存快照投影；复用现有多指标报告载体和两页签，不运行计算器。"""
 from dataclasses import dataclass
+from decimal import Decimal
 from .coke_records import require_complete
 from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text
+from .gb29446 import recorded_period
 from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import LABELS, MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL
 
@@ -99,8 +101,8 @@ def build_coke_report_view(request, result, snapshot):
         return ReportField("", label, "待确定" if value is None else str(value), unit)
     information = (
         field("标准", f"{snapshot.number} {snapshot.title}"),
-        field("对象名称", request.organization_name or "未填写"),
-        field("统计期", request.notes or "未填写"),
+        field("企业名称", request.organization_name or "未填写"),
+        field("统计期", recorded_period(request.notes, allow_free_text=True)),
         field("评价时间", _local_datetime_text(result.evaluated_at)),
     )
     inputs = [field(label, values["energy"][key], "t" if key == "dry_coke_output_t" else "kgce") for key,label in LABELS.items()]
@@ -130,6 +132,11 @@ def build_coke_report_view(request, result, snapshot):
         match = level["matched"]
         calculations.append(GRADE_LABELS[Grade(level["grade"])]+"："+("待确定" if match is None else "满足" if match else "不满足")
                             + ("；"+"；".join(level["undetermined_reasons"]) if level["undetermined_reasons"] else ""))
+    threshold_by_grade = {level["grade"]: level["threshold"] for level in saved["levels"]}
+    first, second = threshold_by_grade.get(Grade.LEVEL_1.value), threshold_by_grade.get(Grade.LEVEL_2.value)
+    if first is not None and second is not None:
+        if Decimal(first) == Decimal(second):
+            calculations.append("依第5.3条表2修正后，1级与2级限额相同。各级适用条件及满足情况见上。")
     flow_reference = (snapshot.coke_rule_parameters or {}).get("flow_reference", {})
     inputs.extend(coke_flow_report_fields(request.coke_payload.get("flows"), flow_reference))
     oven = "顶装焦炉" if values["oven_type"] == "top_charging" else "捣固焦炉"

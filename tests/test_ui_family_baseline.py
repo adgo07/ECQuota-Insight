@@ -93,7 +93,7 @@ def test_empty_list_actions_clear_only_filters_and_preserve_unsaved_inputs(windo
     window.refresh_records()
     assert window.record_count_label.text() == "记录读取失败"
     assert window.record_empty_action.isHidden()
-    assert not window.record_view_button.isEnabled()
+    assert window.record_table.rowCount() == 0
     assert not window.record_delete_button.isEnabled()
     monkeypatch.setattr(window.context.application, "query_evaluations", query)
     window.refresh_records()
@@ -252,18 +252,20 @@ def test_controls_keep_40_dip_and_focus_does_not_change_size(window):
 
 def test_record_actions_follow_selection_and_refresh_failure(window, monkeypatch):
     window.navigate("records")
-    assert not window.record_view_button.isEnabled()
+    assert window.record_table.rowCount() == 0
     assert not window.record_delete_button.isEnabled()
     fill_and_calculate(window)
     window.navigate("records")
     window.record_table.selectRow(0)
-    assert window.record_view_button.isEnabled() and window.record_delete_button.isEnabled()
+    assert window.record_table.cellWidget(0, 6).text() == "查看"
+    assert window.record_delete_button.isEnabled()
     window.record_table.clearSelection()
-    assert not window.record_view_button.isEnabled() and not window.record_delete_button.isEnabled()
+    assert not window.record_delete_button.isEnabled()
     window.record_table.selectRow(0)
     monkeypatch.setattr(window.context.application, "query_evaluations", lambda **kw: (_ for _ in ()).throw(RuntimeError("read failed")))
     window.refresh_records()
-    assert not window.record_view_button.isEnabled() and not window.record_delete_button.isEnabled()
+    assert window.record_table.rowCount() == 0
+    assert not window.record_delete_button.isEnabled()
 
 
 def test_parameter_value_remains_editable_with_decimal_text(window, monkeypatch):

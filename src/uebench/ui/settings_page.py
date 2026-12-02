@@ -28,6 +28,8 @@ class SettingsPage(ResponsivePage):
     open_data_directory_requested = Signal()
     view_diagnostics_requested = Signal()
     copy_diagnostics_requested = Signal()
+    help_requested = Signal()
+    package_history_requested = Signal()
 
     def __init__(
         self,
@@ -36,6 +38,7 @@ class SettingsPage(ResponsivePage):
         standard_library_version: str,
         data_directory: str,
         candidate_id: str | None = None,
+        distribution: str = "",
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -74,6 +77,8 @@ class SettingsPage(ResponsivePage):
         self.data_directory_value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.data_directory_value.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         app_form.addRow("软件版本", self.software_version_value)
+        if distribution:
+            app_form.addRow("运行版本", QLabel(distribution))
         if candidate_id:
             candidate = QLabel(candidate_id)
             candidate.setObjectName("settingsCandidateId")
@@ -94,6 +99,12 @@ class SettingsPage(ResponsivePage):
         version_row.addWidget(library_help)
         version_row.addStretch()
         app_form.addRow("标准库版本", version_row)
+        help_button = QPushButton("使用帮助（F1）")
+        help_button.clicked.connect(self.help_requested)
+        history = QPushButton("查看标准包安装记录")
+        history.clicked.connect(self.package_history_requested)
+        app_layout.addWidget(help_button)
+        app_layout.addWidget(history)
         app_form.addRow("数据存储位置", self.data_directory_value)
         root.addWidget(app_group)
 
@@ -109,7 +120,7 @@ class SettingsPage(ResponsivePage):
         backup_buttons.addWidget(self.restore_backup_button)
         backup_buttons.addStretch()
         backup_layout.addLayout(backup_buttons)
-        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。试算文件需单独复制。")
+        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。试算文件需单独复制；迁移台账时请同时复制数据目录中的 trial-records 文件夹。")
         backup_hint.setWordWrap(True)
         backup_layout.addWidget(backup_hint)
         root.addWidget(backup_group)

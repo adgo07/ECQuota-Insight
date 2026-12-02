@@ -1,18 +1,7 @@
-"""ECQ-RS05 §五 — GB 29446「新建评价」输入校验的 MUST BLOCK / WARN ONLY 分类门。
+"""通过离屏桌面控件验证选煤正式录入与保存。
 
-Owner 本轮口径：普通用户界面**不新增任何输入项、也不新增确认勾选**，只把现有校验按
-“标准结果还能不能算出来”重新分类：
-
-* MUST BLOCK —— ``e_d = E_d × k ÷ m`` 无法完成：标准公式必需的两个数量为空、非数字或
-  非有限值、``m`` 为 0（除零）、``E_d``/``m`` 不大于 0（领域守卫同样要求大于 0）；
-* WARN ONLY —— 看起来异常但标准并未禁止的取值（例如 ``1e999`` 这类极大但有限的合法值、
-  可选的企业名称留空）一律放行，界面不发明上限，也不要求用户“确认无误”。
-
-被阻止的输入必须**在生成评价请求之前**就被拦下：既不能到达引擎，也不能留下任何评价记录
-（旧行为会先保存一条“不完整”记录，再让用户去结果页里找原因）。
-
-本门驱动真实控件（offscreen + 真实应用上下文）。所有模态框都被 autouse 夹具截获并记录，
-需要断言提示文字的用例直接读记录；函数体内若再 patch，补丁在后、优先级更高。
+企业名称、统计年度和公式所需的两个正有限数量在提交前校验。极端有限数量在写入前
+单独确认，确认后的保存值保留原精度。通过测试夹具接管模态提示和确认选项。
 """
 
 from __future__ import annotations
@@ -58,7 +47,7 @@ def qt_app() -> QApplication:
 def _never_block_on_a_modal_dialog(monkeypatch):
     """兜底：任何用例都不得因真实模态框永久阻塞事件循环（offscreen 下没人点按钮）。"""
 
-    for name in ("warning", "information", "critical"):
+    for name in ("warning", "information", "critical", "question"):
         monkeypatch.setattr(QMessageBox, name, staticmethod(lambda *a, **k: QMessageBox.Ok))
     yield
 
@@ -97,6 +86,7 @@ def _fill(
     raw_coal: str = "100",
 ) -> None:
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findText(coal))
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData(process))
     coal_editor.gb29446_electricity.setText(electricity)
@@ -210,35 +200,66 @@ def test_non_positive_required_quantity_blocks_including_zero_denominator(
     assert win.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "—"
 
 
-def test_extreme_but_finite_values_are_warn_only_and_still_computed(window) -> None:
-    """看起来异常但标准未禁止的取值只能照算，界面不得发明上限。"""
+def test_extreme_but_finite_values_need_confirmation_before_saving(window, monkeypatch) -> None:
 
     win, context, warnings = window
     _fill(win, process="跳汰、浮选联合", electricity="1e999", raw_coal="1")
+    before = context.application.count_evaluations()
+    questions = []
+    def confirm(_parent, _title, message, *_buttons):
+        questions.append(message)
+        return QMessageBox.StandardButton.Cancel if len(questions) == 1 else QMessageBox.StandardButton.Yes
+    monkeypatch.setattr(QMessageBox, "question", confirm)
+    win.calculate_button.click()
+    assert context.application.count_evaluations() == before
     win.calculate_button.click()
 
     assert warnings == []
+    assert len(questions) == 2 and "E+999" in questions[0]
     assert win.last_result_id is not None
-    assert win.evaluation_editor("gb-29446-2019").gb29446_result_grade.text() == "未达3级"
+    editor = win.evaluation_editor("gb-29446-2019")
+    assert editor.gb29446_result_grade.text() == "未达3级"
+    assert len(editor.gb29446_result_ed.text()) < 28
     saved = context.application.get_evaluation(win.last_result_id)[1].results[0]
     assert saved.actual_value == Decimal("1e999") and saved.actual_value.is_finite()
     assert saved.grade is Grade.NOT_QUALIFIED
 
 
-def test_optional_metadata_never_blocks(window) -> None:
-    """可选企业名称留空、没有备注：既不需要填写也不需要确认。"""
-
+def test_year_and_organization_are_required_and_saved(window) -> None:
     win, context, warnings = window
     _fill(win)
-    assert win.evaluation_editor("gb-29446-2019").gb29446_organization.text() == ""
-
+    editor = win.evaluation_editor("gb-29446-2019")
+    editor.gb29446_organization.clear()
+    win.calculate_button.click()
+    assert win.last_result_id is None and "企业名称" in warnings[-1]
+    editor.gb29446_organization.setText("合成选煤企业")
+    editor.gb29446_year.clear()
+    win.calculate_button.click()
+    assert win.last_result_id is None and "统计年度" in warnings[-1]
+    editor.gb29446_year.setText("2025")
     win.calculate_button.click()
 
-    assert warnings == []
     assert win.last_result_id is not None
     request = context.application.get_evaluation(win.last_result_id)[0]
-    assert request.organization_name is None
-    assert request.notes == "核算周期：全年"
+    assert request.organization_name == "合成选煤企业"
+    assert request.notes == "核算周期：全年\n统计年度：2025"
+    assert context.application.get_report_view(win.last_result_id).period.value == "2025年 全年"
+
+
+def test_repeat_calculation_can_cancel_or_save_as_new(window, monkeypatch):
+    win, context, _warnings = window
+    _fill(win)
+    win.calculate_button.click()
+    previous = win.last_result_id
+    assert previous is not None
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.Cancel)
+    win.calculate_button.click()
+    assert win.last_result_id == previous
+    assert context.application.count_evaluations() == 1
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.Yes)
+    win.calculate_button.click()
+    assert win.last_result_id is not None and win.last_result_id != previous
+    assert context.application.count_evaluations() == 2
 
 
 def test_quantity_captions_and_feedback_follow_adopted_rule_labels(qt_app) -> None:
@@ -268,8 +289,8 @@ def test_quantity_captions_and_feedback_follow_adopted_rule_labels(qt_app) -> No
         editor.form.close()
 
 
-def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> None:
-    """§五：不新增普通用户输入项，也不新增“我已确认/是否准确/是否异常”式勾选。"""
+def test_ordinary_business_fields_and_no_confirmation_checkbox(window) -> None:
+    """核算字段保持一致，异常核对仅在需要时通过对话框触发。"""
 
     win, context, _warnings = window
     coke_definition = ROOT / "data" / "definitions" / "gb-21342-2025.json"
@@ -284,7 +305,7 @@ def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> 
         "统计期内入选原煤量 m（t）",
     ]
     assert coal_editor.gb29446_factor.isReadOnly()
-    assert len(coal_editor.form.findChildren(QLineEdit)) == 6
+    assert len(coal_editor.form.findChildren(QLineEdit)) == 7
     assert not any("备注" in text for text in labels)
 
     win.show()
@@ -292,7 +313,7 @@ def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> 
     page = win.page_widgets["evaluation"]
     assert win.pages.currentWidget() is page and coal_editor.form.isVisible()
     assert win.current_standard.id == "gb-29446-2019"
-    assert win.eval_standard.isVisible() and win.eval_standard.isEnabled()
+    assert win.eval_standard_choices.isVisible() and not win.eval_standard.isVisible()
     assert win.eval_standard.findData("gb-21342-2025") >= 0
     coke_editor = win.evaluation_editor("gb-21342-2025")
     assert not coke_editor.form.isVisible()
@@ -313,7 +334,9 @@ def test_ordinary_form_has_no_new_field_and_no_confirmation_checkbox(window) -> 
     for forbidden in ("我已确认", "是否准确", "是否异常", "确认无误", "数据准确"):
         assert not any(forbidden in text for text in texts), forbidden
 
-    assert win.open_evaluation_for_standard("gb-21342-2025")
+    coke_option = win.eval_standard_choice_group.button(win.eval_standard.findData("gb-21342-2025"))
+    assert coke_option is not None
+    coke_option.click()
     assert win.current_standard.id == "gb-21342-2025"
     assert coke_editor.form.isVisible()
     assert not coal_editor.form.isVisible()

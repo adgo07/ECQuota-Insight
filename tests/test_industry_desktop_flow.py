@@ -112,9 +112,9 @@ def _interact_with_modal(button, expected_type, interact):
 
 def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(desktop):
     _click(desktop.home_task_buttons["trials"])
-    assert desktop.standard_library_title.text() == "各行业试算（测试）"
+    assert desktop.standard_library_title.text() == "行业指标试算"
     assert desktop.standard_trial_notice.isVisible()
-    assert "不生成正式对标记录" in desktop.standard_trial_notice.text()
+    assert "不生成正式评价记录" in desktop.standard_trial_notice.text()
     assert desktop.standard_table.rowCount() == 62
     assert {desktop.standard_table.item(row, 0).data(Qt.ItemDataRole.UserRole)
             for row in range(desktop.standard_table.rowCount())} == set(STANDARDS)
@@ -122,7 +122,7 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     # 搜索唯一标准即可直接试算，无需先打开详情。
     _fill(desktop.standard_search, "GB 31823-2021")
     assert desktop.standard_table.rowCount() == 1
-    assert desktop.standard_table.item(0, 4).text() == "测试试算"
+    assert desktop.standard_table.item(0, 4).text().splitlines()[0] == "指标试算"
     assert desktop.standard_library_evaluate_button.isHidden()
     def verify_trial(dialog):
         assert dialog.standard.id == "gb-31823-2021"
@@ -142,6 +142,34 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     assert desktop.standard_library_title.text() == "标准库"
     assert desktop.standard_trial_notice.isHidden()
     assert desktop.standard_table.rowCount() == 65
+    assert sum(desktop.standard_table.item(row, 4).text().endswith("定义：已安装签包")
+               for row in range(65)) == 47
+    _fill(desktop.standard_search, "GB 21341-2022")
+    assert desktop.standard_table.item(0, 4).text() == "指标试算\n定义：已安装签包"
+    _click(desktop.standard_library_detail_button)
+    assert "已安装签包 · 2026.11-published.3" in desktop.standard_metadata.text()
+    assert "九种产品" in desktop.standard_detail_label.text()
+    assert "独立试算规则" in desktop.standard_confirmation_label.text()
+    assert desktop.standard_indicator_table.rowCount() > 10
+    assert "8050" in desktop.standard_indicator_table.item(0, 3).text()
+    assert "98%" in desktop.standard_requirements_basis.text()
+    assert desktop.standard_official_status.isHidden()
+    assert desktop.standard_official_button.text().endswith("查看原文")
+    _click(_button(desktop, "返回标准库"))
+    desktop.standard_search.clear()
+    _fill(desktop.standard_search, "GB 21345-2024")
+    assert desktop.standard_table.item(0, 4).text().endswith("定义：随软件预览")
+    desktop.standard_search.clear()
+    _fill(desktop.standard_search, "GB 29447-2022")
+    assert desktop.standard_table.item(0, 4).text().endswith("定义：旧版目录")
+    assert "2027-01-01" in desktop.standard_table.item(0, 2).text()
+    assert "GB 29447-2026" in desktop.standard_table.item(0, 2).text()
+    desktop.standard_search.clear()
+    _fill(desktop.standard_search, "GB 47834")
+    assert desktop.standard_table.rowCount() == 0
+    assert any("设备能效（如 GB 47834—2026）" in label.text()
+               for label in desktop.page_widgets["standards"].findChildren(QLabel))
+    desktop.standard_search.clear()
     _fill(desktop.standard_search, "GB 16780-2021")
     assert desktop.standard_library_trial_button.text() == "开始试算"
     assert desktop.standard_library_trial_button.property("role") == "secondary"
@@ -191,7 +219,10 @@ def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
     _interact_with_modal(desktop.industry_button, TrialDialog, verify_registered_dialog)
 
 
-def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
+def test_registered_industry_windows_calculate_source_boundary_cases(desktop, monkeypatch):
+    from .test_industry_benchmark import fill_trial_identity
+
+    monkeypatch.setattr(IndustryDialog, "confirm_discard", lambda *_: True)
     table_base_conditions = {
         "gb-36890-2018": {"decoration": "无", "body": "无", "glaze": "无"},
         "gb-40877-2021": {"blowing": "甩丝"},
@@ -207,6 +238,7 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop):
 
         dialog = standard_adapter(standard.id).trial_dialog(standard, desktop.context.word_report_writer, desktop)
         try:
+            fill_trial_identity(dialog)
             first_row = cases[0]["row"]
             group = next(key for key, rows in dialog.groups.items() if any(row["key"] == first_row for row in rows))
             dialog.product.setCurrentIndex(dialog.product.findData(group))
@@ -365,8 +397,9 @@ def test_trial_from_library_to_json_history_and_word(
     def verify_and_save(result):
         nonlocal rendered_result
         labels = [label.text() for label in result.findChildren(QLabel)]
+        assert any("试算规则未纳入签署标准包" in text for text in labels)
         for metric, value, unit, grade in expected:
-            text = f"{product} · {metric}\n{value} {unit}　{grade}"
+            text = f"{product} · {metric}\n{value:.2f} {unit}　{grade}"
             assert text in labels
         rendered_result = labels
         _click(_button(result, "保存试算记录"))
@@ -378,8 +411,9 @@ def test_trial_from_library_to_json_history_and_word(
         assert report_path.is_file()
 
     def exercise_trial(trial):
-        _fill_named(trial, "评价对象（选填）", "Desktop QA")
-        _fill_named(trial, "统计期（选填）", "2025")
+        monkeypatch.setattr(trial, "confirm_discard", lambda *_: True)
+        _fill_named(trial, "企业名称（必填）", "Desktop QA")
+        _fill_named(trial, "统计期（必填）", "2025")
         if trial.product.count() > 1:
             assert trial.product.currentIndex() == -1
             _click(_button(trial, "计算并查看结果"))
@@ -403,6 +437,7 @@ def test_trial_from_library_to_json_history_and_word(
 
     record = json.loads(record_path.read_text(encoding="utf-8"))
     assert record["standard_number"] == standard_number
+    assert record["rule_source"] == "bundled_trial"
     assert (record["organization"], record["period"]) == ("Desktop QA", "2025")
     assert len(record["results"]) == len(expected)
     assert [
@@ -412,8 +447,9 @@ def test_trial_from_library_to_json_history_and_word(
 
     paragraphs = [paragraph.text for paragraph in Document(report_path).paragraphs]
     assert any(standard_number in paragraph for paragraph in paragraphs)
-    assert "评价对象：Desktop QA" in paragraphs
+    assert any("试算规则未纳入签署标准包" in paragraph for paragraph in paragraphs)
+    assert "企业名称：Desktop QA" in paragraphs
     assert "统计期：2025" in paragraphs
     for metric, value, unit, grade in expected:
         assert f"{product} · {metric}" in paragraphs
-        assert f"{value} {unit}　{grade}" in paragraphs
+        assert f"{value:.2f} {unit}　{grade}" in paragraphs

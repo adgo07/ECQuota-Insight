@@ -72,6 +72,8 @@ class StandardRequirements:
     # None 使用通用限值表；空元组表示当前规则不提供可展示的限值。
     rows: tuple[tuple[object, ...], ...] | None = None
     basis: tuple[str, ...] = ()
+    headers: tuple[str, ...] | None = None
+    row_basis: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

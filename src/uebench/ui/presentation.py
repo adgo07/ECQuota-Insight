@@ -78,9 +78,23 @@ def software_support_text(standard) -> str:
         standard_id = getattr(standard, "id", standard)
         adapter = standard_adapter(standard_id)
         if adapter and adapter.trial_dialog is not None:
-            return "可试算" if supports_formal_evaluation(standard_id) else "测试试算"
-    return {FORMAL_EVALUATION_SUPPORTED_LABEL:"正式支持",
+            return "可试算" if supports_formal_evaluation(standard_id) else "指标试算"
+    return {FORMAL_EVALUATION_SUPPORTED_LABEL:"正式评价",
             FORMAL_EVALUATION_UNSUPPORTED_LABEL:"未开放"}.get(label, label)
+
+
+def standard_definition_source_text(standard, origins, *, short: bool = False) -> str:
+    key = (standard.id, standard.version, standard.rule_revision)
+    if key in origins:
+        origin = origins[key]
+        if origin is None:
+            return "本机安装" if short else "本机已安装，来源未登记"
+        version, is_latest = origin
+        label = "已安装签包" if is_latest else "既往签包"
+        return label if short else f"{label} · {version}"
+    if standard.replaced_by:
+        return "旧版目录" if short else "随软件提供的旧版目录"
+    return "随软件预览" if short else "随软件提供的预览定义"
 
 
 def to_local(dt: datetime) -> datetime:
