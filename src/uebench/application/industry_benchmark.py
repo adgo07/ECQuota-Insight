@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, DecimalException, localcontext
+from functools import cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Literal
@@ -25,6 +26,7 @@ from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
 INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v2"
 INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
+TRIAL_USE_NOTE = "指标试算用于核对数据和了解限额，不生成正式评价记录。"
 
 COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}
 METALS = {"gb-21346-2022", "gb-21347-2023", "gb-21351-2023", "gb-25324-2022", "gb-21370-2017"}
@@ -153,10 +155,25 @@ class IndustrySnapshot(BaseModel):
     edition_note: str = ""
     group_key: str | None = None
     period_note: str = ""
+    rule_source: Literal["bundled_trial", "approved_cement"] | None = None
     results: list[MetricSnapshot] = Field(min_length=1)
+
+    @property
+    def rule_source_note(self) -> str:
+        if self.rule_source == "bundled_trial":
+            return "使用随软件提供的独立试算规则。试算规则未纳入签署标准包。"
+        if self.rule_source == "approved_cement":
+            return "水泥分线试算采用已确认的核算规则。"
+        return "该试算记录未注明规则来源类别。"
 
     @model_validator(mode="after")
     def require_provenance(self) -> IndustrySnapshot:
+        from .standard_modules import GB16780_STANDARD_ID
+
+        if self.rule_source is not None:
+            expected = "approved_cement" if self.standard_id == GB16780_STANDARD_ID else "bundled_trial"
+            if self.rule_source != expected:
+                raise ValueError("试算规则来源与保存的标准版本不一致")
         if self.legacy_format_version is not None:
             if self.format_version != INDUSTRY_SNAPSHOT_FORMAT or not self._has_raw_quantities():
                 raise ValueError("历史格式标识仅用于保留第 3 版记录中的原始基础量")
@@ -352,7 +369,8 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
         period_note = " ".join(filter(None, (edition_note, period_note)))
     if dates and standard.obsolete_date and dates[1] >= standard.obsolete_date:
         timing = "跨越" if dates[0] < standard.obsolete_date else "已到达或晚于"
-        notice = f"统计期{timing}本版替代或废止日（{standard.obsolete_date}），请核对接替版本。"
+        notice = f"统计期{timing}本版替代或废止日（{standard.obsolete_date}）。"
+        notice = " ".join(filter(None, (notice, edition_replacement_notice(standard))))
         period_note = " ".join(filter(None, (notice, period_note)))
     return IndustrySnapshot(format_version=INDUSTRY_SNAPSHOT_FORMAT, standard_id=standard.id,
                             group_key=group, period_note=period_note,
@@ -364,13 +382,59 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                             build_identity=current_trial_build(),
                             evaluated_at=datetime.now(timezone.utc).isoformat(),
                             organization=organization, period=period,
-                            edition_note=edition_notice(standard), results=results)
+                            edition_note=edition_notice(standard), rule_source="bundled_trial",
+                            results=results)
+
+
+def _standard_number(value: str) -> str:
+    return "GB " + value[3:] if value.startswith("gb-") else value
+
+
+@cache
+def _catalogue_predecessors() -> dict[str, tuple[str, ...]]:
+    previous = {}
+    directory = files("uebench").joinpath("resources", "edition_catalogue")
+    if not directory.is_dir():
+        return previous
+    for item in directory.iterdir():
+        if not item.name.endswith(".json"):
+            continue
+        try:
+            payload = json.loads(item.read_text(encoding="utf-8"))
+            number = payload["number"]
+        except (OSError, ValueError, KeyError):
+            continue
+        for successor in payload.get("replaced_by", ()):
+            key = _standard_number(successor)
+            previous[key] = (*previous.get(key, ()), number)
+    return previous
+
+
+def edition_replacement_notice(standard: StandardDefinition, on_date: date | None = None) -> str:
+    today = on_date or date.today()
+    replacements = "、".join(_standard_number(value) for value in standard.replaced_by)
+    if replacements and standard.obsolete_date:
+        if today < standard.obsolete_date:
+            last_day = standard.obsolete_date - timedelta(days=1)
+            return f"本版适用至 {last_day}，自 {standard.obsolete_date} 起由 {replacements} 替代。"
+        return f"本版自 {standard.obsolete_date} 起由 {replacements} 替代。"
+    if replacements:
+        return f"接替版本为 {replacements}。"
+    predecessors = dict.fromkeys((
+        *map(_standard_number, standard.supersedes),
+        *_catalogue_predecessors().get(standard.number, ()),
+    ))
+    if predecessors:
+        return f"本版自 {standard.effective_date} 起替代 {'、'.join(predecessors)}。"
+    return ""
 
 
 def edition_notice(standard):
-    from datetime import date
-    today = date.today()
-    if today < standard.effective_date:
+    if relationship := edition_replacement_notice(standard):
+        if date.today() < standard.effective_date:
+            return f"实施前试算。{relationship}"
+        return relationship
+    if date.today() < standard.effective_date:
         return f"实施前试算。本版自{standard.effective_date.isoformat()}实施。"
     if standard.obsolete_date:
         return f"本版适用至{standard.obsolete_date.isoformat()}之前，请按统计期核对版本。"

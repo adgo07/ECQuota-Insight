@@ -7,6 +7,7 @@ import tempfile
 from uebench.application.benchmark_display import RESULT_FILL, result_tone
 from uebench.application.coke_reporting import CokeReportView
 from uebench.application.scientific_symbols import append_symbol_runs as _text
+from .word_report import add_report_signoff, report_archive_fields
 
 
 def write_cement_report(view, path):
@@ -90,17 +91,26 @@ def write_cement_report(view, path):
         return output
 
     document.add_heading("评价信息", level=1)
-    table(("项目", "保存时信息"), ((f.label, f"{f.value} {f.unit}".strip()) for f in view.information), (4.5, 12.7))
+    information = (*report_archive_fields(view.record_id), *view.information)
+    table(("项目", "内容"), ((f.label, f"{f.value} {f.unit}".strip()) for f in information), (4.5, 12.7))
     for line in view.lines:
         document.add_heading(line.name, level=1)
         mode = document.add_paragraph("生产模式：" + line.mode)
         if not is_coke_report:
             mode.paragraph_format.keep_with_next = True
-        table(("指标", "实际值", "等级", "基准上限\n1 / 2 / 3级", "有效上限\n1 / 2 / 3级"),
-              ((m.name, f"{m.actual} {m.unit}", m.grade,
-                " / ".join(f.value for f in m.base_thresholds) or "—",
-                " / ".join(f.value for f in m.thresholds) or "—") for m in line.metrics),
-              (4.1, 2.6, 1.8, 3.7, 5.0))
+        if is_coke_report:
+            table(("指标", "实际值", "等级"),
+                  ((m.name, f"{m.actual} {m.unit}", m.grade) for m in line.metrics), (6.2, 6, 5))
+            table(("等级限额", "修正前", "修正后（判级用）"),
+                  ((base.label.removesuffix("基准限额"), f"{base.value} {base.unit}", f"{limit.value} {limit.unit}")
+                   for m in line.metrics for base, limit in zip(m.base_thresholds, m.thresholds, strict=True)),
+                  (6.2, 6, 5))
+        else:
+            table(("指标", "实际值", "等级", "基准上限\n1 / 2 / 3级", "有效上限\n1 / 2 / 3级"),
+                  ((m.name, f"{m.actual} {m.unit}", m.grade,
+                    " / ".join(f.value for f in m.base_thresholds) or "—",
+                    " / ".join(f.value for f in m.thresholds) or "—") for m in line.metrics),
+                  (4.1, 2.6, 1.8, 3.7, 5.0))
         document.add_heading("输入数据", level=2)
         pairs = []
         fields = list(line.inputs)
@@ -110,8 +120,8 @@ def write_cement_report(view, path):
                 row.extend((field.label, f"{field.value} {field.unit}".strip()))
             pairs.append(row + [""] * (4 - len(row)))
         table(("输入项", "保存值", "输入项", "保存值"), pairs, (4.3, 4.3, 4.3, 4.3))
-        document.add_heading("计算与判级依据", level=2)
-        calculation_basis = (*line.calculations, *line.basis)
+        document.add_heading("判级依据" if line.document_calculations else "计算与判级依据", level=2)
+        calculation_basis = line.basis if line.document_calculations else (*line.calculations, *line.basis)
         for index, text in enumerate(calculation_basis):
             paragraph = document.add_paragraph()
             if is_coke_report and index < len(calculation_basis) - 1:
@@ -122,8 +132,17 @@ def write_cement_report(view, path):
         for text in view.shared:
             _text(document.add_paragraph(), text)
     document.add_heading("统计范围与软件解释", level=1)
-    for text in view.explanations:
+    for text in view.document_explanations or view.explanations:
         _text(document.add_paragraph(), text)
+    add_report_signoff(document)
+    if any(line.document_calculations for line in view.lines):
+        document.add_heading("附录　计算明细", level=1)
+        document.add_paragraph("计算量通常保留两位小数，临界结果列出完整比较值。等级依据保存的完整计算值。")
+        for line in view.lines:
+            if line.document_calculations:
+                document.add_heading(line.name, level=2)
+                for text in line.document_calculations:
+                    _text(document.add_paragraph(), text)
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
     footer.add_run("第 ")

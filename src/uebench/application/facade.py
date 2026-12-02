@@ -123,6 +123,9 @@ class ApplicationFacade:
     def list_all_standards(self) -> list[StandardDefinition]:
         return self._catalog.list_all()
 
+    def list_library_installed_origins(self) -> dict[tuple[str, str, int], tuple[str, bool] | None]:
+        return self._catalog.standards.list_installed_origins()
+
     def list_library_standards(self) -> list[StandardDefinition]:
         """List installed standards plus read-only catalogue entries.
 

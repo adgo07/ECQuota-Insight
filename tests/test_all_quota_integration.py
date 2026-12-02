@@ -132,6 +132,10 @@ def test_signed_desktop_opens_port_and_retains_corrected_snapshot(desktop, tmp_p
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *args: (str(path), "")))
 
     def check_trial(dialog):
+        from .test_industry_benchmark import fill_trial_identity
+
+        fill_trial_identity(dialog)
+        monkeypatch.setattr(dialog, "confirm_discard", lambda *_: True)
         _set_choice(dialog.product, "container")
         _, _, use_detail, detail = dialog.editors["container"]
         use_detail.setChecked(True)
@@ -210,7 +214,7 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
 
     _interact_with_modal(desktop.industry_button, CementTrialDialog, check_trial)
     paragraphs = [p.text for p in Document(report_path).paragraphs]
-    assert paragraphs[0] == "能耗限额指标试算（测试）"
+    assert paragraphs[0] == "能耗限额指标试算"
     assert any("甲粉磨站" in p for p in paragraphs)
     assert any("29" in p and "2级" in p for p in paragraphs)
     assert any("≤" in p and "限额" in p for p in paragraphs)
@@ -256,10 +260,10 @@ def test_published_catalogue_draft_shows_legal_and_software_status_separately(de
     assert standard.publication_status.value == "draft"
     assert desktop.standard_table.item(0, 2).text() == "当前有效"
     assert desktop.standard_table.item(0, 3).text() == "2022-11-01"
-    assert desktop.standard_table.item(0, 4).text() == "测试试算"
+    assert desktop.standard_table.item(0, 4).text().splitlines()[0] == "指标试算"
     assert "标准状态：当前有效" in desktop.standard_metadata.text()
     assert "实施日期：2022-11-01" in desktop.standard_metadata.text()
-    assert "业务映射待确认" in desktop.standard_confirmation_label.text()
+    assert "独立试算规则" in desktop.standard_confirmation_label.text()
     assert not desktop.standard_evaluate_button.isEnabled()
 
 
@@ -284,11 +288,13 @@ def test_library_details_and_filter_follow_the_legal_edition_boundary(desktop, m
         for row in range(table.rowCount()):
             number = table.item(row, 0)
             state = expected[number.text()]
-            assert table.item(row, 2).text() == state
-            assert table.item(row, 4).text() == "测试试算"
+            assert table.item(row, 2).text().splitlines()[0] == state
+            assert "2027-01-01" in table.item(row, 2).text()
+            assert table.item(row, 4).text().splitlines()[0] == "指标试算"
             QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, pos=table.visualItemRect(number).center())
             assert number.text() in desktop.standard_detail_title.text()
             assert "标准状态：" + state in desktop.standard_metadata.text()
+            assert "替代" in desktop.standard_metadata.text()
             assert not desktop.standard_evaluate_button.isEnabled()
             _click(_button(desktop, "返回标准库"))
         desktop.standard_status_filter.setCurrentText("历史/已替代")
@@ -322,6 +328,10 @@ def test_signed_desktop_excludes_equipment_energy_efficiency(desktop):
                      pos=desktop.standard_table.visualItemRect(first).center())
 
     def check_silicon_trial(dialog):
+        from .test_industry_benchmark import fill_trial_identity
+
+        fill_trial_identity(dialog)
+        monkeypatch.setattr(dialog, "confirm_discard", lambda *_: True)
         key = "single-crystal-wafer"
         _set_choice(dialog.product, key)
         _, _, use_detail, detail = dialog.editors[key]

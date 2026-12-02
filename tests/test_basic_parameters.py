@@ -211,8 +211,11 @@ def test_mineral_wool_limits_external_rounding_to_comprehensive_energy():
 
 
 def test_industry_link_refreshes_across_mode_switch_and_round_trips_raw_rows(monkeypatch):
+    from .test_industry_benchmark import fill_trial_identity
+
     app = QApplication.instance() or QApplication(["basic-parameters", "-platform", "offscreen"])
     dialog = _industry_dialog("gb-31823-2021", "bulk-share")
+    fill_trial_identity(dialog)
     observed = []
     monkeypatch.setattr(ResultDialog, "exec", lambda result: observed.append(result.record))
     try:

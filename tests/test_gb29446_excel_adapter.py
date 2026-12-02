@@ -917,6 +917,7 @@ def test_real_gui_form_request_equals_excel_request(ctx, tmp_path, monkeypatch):
         coal_editor.gb29446_coal_type.setCurrentIndex(coal_editor.gb29446_coal_type.findData("gb_29446-2019-coking-coal"))
         coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
         coal_editor.gb29446_organization.setText("宁夏测试企业")
+        coal_editor.gb29446_year.setText("2026")
         coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData(gb.PERIOD_CUSTOM))
         coal_editor.gb29446_custom_period.setText("2026年6月")
         coal_editor.gb29446_electricity.setText("560")
@@ -934,12 +935,13 @@ def test_real_gui_form_request_equals_excel_request(ctx, tmp_path, monkeypatch):
     excel_request = report.request
     assert {k: v.value for k, v in gui.inputs.items()} == {k: v.value for k, v in excel_request.inputs.items()}
     assert gui.organization_name == excel_request.organization_name
-    assert gui.notes == excel_request.notes
+    assert gb.decode_period_notes(gui.notes) == gb.decode_period_notes(excel_request.notes)
+    assert gb.period_year(gui.notes) == "2026"
     assert gui.product_id == excel_request.product_id
     assert gui.input_mode == excel_request.input_mode
     assert gui.selection_mode == excel_request.selection_mode
     # ``evaluation_date`` is the day the GUI is used, so pin it for comparison.
-    assert excel_request.model_copy(update={"evaluation_date": gui.evaluation_date}).model_dump() == (
+    assert excel_request.model_copy(update={"evaluation_date": gui.evaluation_date, "notes": gui.notes}).model_dump() == (
         gui.model_dump()
     ), "真实 GUI 表单产生的请求必须与 Excel 适配器的规范请求一致"
 

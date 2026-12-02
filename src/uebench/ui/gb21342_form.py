@@ -5,6 +5,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QScrollArea
 from uebench.domain.models import EvaluationRequest, InputMode
 from uebench.application.coke_records import input_payload, PRODUCTS, STANDARD_ID
+from uebench.application.gb29446 import GB29446_PERIOD_OPTIONS, encode_period_notes, valid_period_year
 from .coke_preview import CokePreviewPage
 
 
@@ -39,10 +40,14 @@ class CokeForm(CokePreviewPage):
 
     def collect_request(self, selection_mode):
         name = self.fields["object_name"].text().strip()
+        year = self.fields["year"].text().strip()
         period = self.fields["period"].text().strip()
         if not name:
             self.fields["object_name"].setFocus()
-            raise ValueError("请填写对象名称")
+            raise ValueError("请填写企业名称")
+        if not valid_period_year(year):
+            self.fields["year"].setFocus()
+            raise ValueError("请填写四位统计年度")
         if not period:
             self.fields["period"].setFocus()
             raise ValueError("请填写统计期")
@@ -53,7 +58,9 @@ class CokeForm(CokePreviewPage):
             raise ValueError("请选择焦炉类型")
         return EvaluationRequest(evaluation_date=date.today(), standard_id=STANDARD_ID,
             product_id=product, selection_mode=selection_mode, input_mode=InputMode.DETAIL,
-            inputs={}, organization_name=name, notes=period,
+            inputs={}, organization_name=name,
+            notes=encode_period_notes(period if period in GB29446_PERIOD_OPTIONS[:-1] else "自定义",
+                                      period, "", year=year),
             coke_payload=input_payload(assessment, flow_result=self.flow_result,
                                        heating_hours=self.collect_heating_hours()))
 
@@ -76,7 +83,7 @@ class CokeForm(CokePreviewPage):
         labels = {**LABELS, "dry_volatile_pct":"干基挥发分", "total_moisture_pct":"全水分",
                   "oven_age_years":"炉龄", "mixed_gas_hours":MIXED_GAS_HOURS_LABEL,
                   "total_heating_hours":TOTAL_HEATING_HOURS_LABEL,
-                  "object_name":"对象名称", "period":"统计期"}
+                  "object_name":"企业名称", "year":"统计年度", "period":"统计期"}
         target = next((self.fields[key] for key,label in labels.items() if label in message), None)
         if target is not None:
             target.setFocus()

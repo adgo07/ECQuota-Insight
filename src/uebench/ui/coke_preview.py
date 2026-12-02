@@ -1,5 +1,6 @@
 """焦炭隔离预览页。普通正式流程不注册此页，不写记录。"""
 from dataclasses import asdict
+from datetime import date
 from decimal import localcontext
 from html import escape
 
@@ -153,8 +154,12 @@ class CokePreviewPage(QWidget):
             return combo
 
         form = section("评价对象")
-        field(form, "object_name", "对象名称")
-        field(form, "period", "统计期")
+        field(form, "object_name", "企业名称" if embedded else "对象名称")
+        if embedded:
+            field(form, "year", "统计年度").setText(str(date.today().year))
+        period = field(form, "period", "统计期")
+        if embedded:
+            period.setPlaceholderText("例如 全年、1—11月")
         choice(form, "oven_type", "焦炉类型", [("请选择", None), ("顶装焦炉", "top_charging"), ("捣固焦炉", "stamp_charging")])
         choice(form, "conventional_oven", "是否常规焦炉", [("待确定", None), ("是", True), ("否", False)])
         form = section("能量与产量")

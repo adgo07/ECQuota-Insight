@@ -24,6 +24,8 @@ def decimal_error(text, label, *, domain=None, minimum=None, maximum=None, integ
         try:
             number = parse_decimal(raw, field_name=label)
         except ValueError as exc:
+            if exc.__cause__ is not None:
+                return f"请为{label}填写数字，例如 8500。"
             return f"{exc}。"
         if domain == "positive" and number <= 0:
             return f"{label}必须大于 0。"

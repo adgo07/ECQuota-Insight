@@ -39,13 +39,14 @@ def window(monkeypatch):
         with application_context(Path(directory)) as context:
             widget = MainWindow(context)
             assert widget.eval_standard.currentData() == "gb-29446-2019"
-            assert not widget.eval_standard.isHidden() and widget.eval_standard.isEnabled()
+            assert not widget.eval_standard_choices.isHidden() and widget.eval_standard.isHidden()
             widget.eval_standard.setCurrentIndex(widget.eval_standard.findData(STANDARD_ID))
             assert widget.current_standard.id == STANDARD_ID
             form = widget.evaluation_editor(STANDARD_ID).form
             populate(form)
             form.fields["object_name"].setText("合成焦炭对象")
-            form.fields["period"].setText("2026年10月")
+            form.fields["year"].setText("2026")
+            form.fields["period"].setText("10月")
             yield widget
             widget.close()
             app.processEvents()
@@ -72,7 +73,7 @@ def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypa
     window.calculate_evaluation()
     assert len(calls) == 1 and window.context.evaluations.count() == before+1
     loaded = window.context.application.get_evaluation(rid)
-    assert loaded[0].notes == "2026年10月"
+    assert loaded[0].notes == "核算周期：10月\n统计年度：2026"
     assert loaded[0].organization_name == "合成焦炭对象"
     assert loaded[1].results[0].grade.value == "LEVEL_1"
     assert "待确定" in form.output.toPlainText()  # 低等级未知不阻断最高等级已确定。
@@ -152,7 +153,7 @@ def test_partial_and_not_applicable_keep_preview_without_record(window, conditio
     assert window.calculate_button.isEnabled() and not form.export_word.isEnabled()
 
 
-@pytest.mark.parametrize("key,label", [("period","统计期"), ("object_name","对象名称")])
+@pytest.mark.parametrize("key,label", [("period","统计期"), ("year","统计年度"), ("object_name","企业名称")])
 def test_required_product_metadata_errors_are_inline(window, key, label):
     form = window.evaluation_editor(STANDARD_ID).form
     form.fields[key].setText("   ")
@@ -386,9 +387,9 @@ def test_formal_service_requires_coke_payload(window):
 def test_formal_badge_official_source_and_inferred_heat_unit(window):
     from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
     from uebench.ui.presentation import software_support_text
-    assert window.eval_support_label.text() == "正式支持"
-    assert software_support_text("gb-29446-2019") == "正式支持"
-    assert software_support_text("gb-21340-2019") == "测试试算"
+    assert window.eval_support_label.text() == "正式评价"
+    assert software_support_text("gb-29446-2019") == "正式评价"
+    assert software_support_text("gb-21340-2019") == "指标试算"
     assert window.eval_standard_open.isEnabled()
     assert window.eval_standard_open.toolTip() == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
     assert window.eval_official_status.text() == "国家标准全文公开系统"

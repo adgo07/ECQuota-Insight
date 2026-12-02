@@ -490,6 +490,8 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
         assert all(part in notices[0][1] for part in ["规则修订 2", "规则修订 3", "原记录不会被修改"])
     else:
         assert notices == []
+    assert coal_editor.gb29446_year.text() == ""
+    coal_editor.gb29446_year.setText("2026")
     coal_editor.gb29446_electricity.setText("600")
     window.calculate_evaluation()
     assert window.last_result_id != result.evaluation_id
@@ -628,6 +630,7 @@ assert context.application.count_evaluations()==1
 assert any("规则修订 2" in m and "规则修订 3" in m for m in notices)
 assert normalized(context.application.get_evaluation(a["id"]))==a["models"]
 EvaluationEngine.evaluate=original_engine
+window.evaluation_editor("gb-29446-2019").gb29446_year.setText("2026")
 window.evaluation_editor("gb-29446-2019").gb29446_electricity.setText("600")
 window.calculate_evaluation()
 assert window.last_result_id!=a["id"]

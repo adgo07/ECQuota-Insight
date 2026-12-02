@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from uebench.application.benchmark_display import RESULT_INK, result_tone, threshold_gap
+from uebench.application.industry_benchmark import TRIAL_USE_NOTE
+from uebench.application.industry_display import compact_actual, result_summary, silicon_batches
 from uebench.application.reporting import ReportField, ReportView, CementReportView
 
 
@@ -22,12 +27,109 @@ def _row(table, field: ReportField) -> None:
         cell.paragraphs[0].paragraph_format.space_after = 0
 
 
+def report_archive_fields(record_id: str) -> tuple[ReportField, ...]:
+    return (
+        ReportField("report_number", "报告编号", record_id),
+        ReportField("issued_date", "出具日期", date.today().isoformat()),
+    )
+
+
+def add_report_signoff(document) -> None:
+    document.add_heading("签核信息", level=1)
+    document.add_paragraph("编制人：________　审核人：________　批准人：________")
+    document.add_paragraph("数据截止日期（如适用，由编制人填写）：________")
+
+
+def _trial_table(document, headers, rows, widths):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm
+
+    table = document.add_table(rows=1, cols=len(headers))
+    table.style = "Table Grid"
+    table.autofit = False
+    for column, width in zip(table.columns, widths, strict=True):
+        column.width = Cm(width)
+    table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+    for cell, label, width in zip(table.rows[0].cells, headers, widths, strict=True):
+        cell.text = label
+        cell.width = Cm(width)
+        shade = OxmlElement("w:shd")
+        shade.set(qn("w:fill"), "E6EFF4")
+        cell._tc.get_or_add_tcPr().append(shade)
+        cell.paragraphs[0].runs[0].bold = True
+    for values in rows:
+        for cell, value, width in zip(table.add_row().cells, values, widths, strict=True):
+            cell.width = Cm(width)
+            cell.text = value
+
+
+_TRIAL_VALUE = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_TRIAL_INPUT_LABEL = re.compile(r"(.+?)（([A-Za-z%％℃°·()³²0-9/]+)）")
+_TRIAL_FORMULAS = ("合格基准产量", "指标计算式")
+
+
+def _trial_input_columns(label, value):
+    if _TRIAL_VALUE.fullmatch(value) and (match := _TRIAL_INPUT_LABEL.fullmatch(label)):
+        return match[1], value, match[2]
+    return label, value.replace("；第 ", "\n第 "), ""
+
+
+def _trial_report_inputs(document, snapshot):
+    inputs = {}
+    all_batches = {}
+    for item in snapshot.results:
+        batch = silicon_batches(snapshot, item)
+        if batch:
+            all_batches.setdefault(batch, []).append(item.metric)
+        for label, value in item.inputs.items():
+            if not value or label in {"待补或待核", *_TRIAL_FORMULAS}:
+                continue
+            if batch and label.startswith("合格产品Si实际成分") and label.endswith(" · 基础量"):
+                continue
+            inputs.setdefault((label, value), []).append(item.metric)
+    document.add_heading("基础数据", level=2)
+    if inputs:
+        label_counts = Counter(label for label, _ in inputs)
+        rows = []
+        for (label, value), metrics in inputs.items():
+            name, reading, unit = _trial_input_columns(label, value)
+            if label_counts[label] > 1:
+                name += " · " + " / ".join(metrics)
+            rows.append((name, reading, unit))
+        _trial_table(document, ("项目", "数值", "单位"), rows, (6.1, 8.7, 2.4))
+    if not (inputs or all_batches):
+        document.add_paragraph("本记录未提供原始能源或产量明细。")
+    for batch, metrics in all_batches.items():
+        document.add_paragraph("硅铁分批数据 · " + " / ".join(metrics))
+        _trial_table(document, ("批次", "实际硅含量（%）", "合格实物产量（t）"),
+                     ((f"第 {i} 批", assay, quantity) for i, (assay, quantity) in enumerate(batch, 1)),
+                     (3.2, 7.0, 7.0))
+
+    document.add_heading("计算说明", level=2)
+    base_production = Counter(item.inputs.get("合格基准产量") for item in snapshot.results)
+    for value, count in base_production.items():
+        if value and count > 1:
+            document.add_paragraph(f"共用合格基准产量：{value}")
+    for item in snapshot.results:
+        document.add_heading(item.metric, level=3)
+        if reason := item.inputs.get("待补或待核"):
+            document.add_paragraph(f"待补或待核：{reason}")
+        elif item.input_mode == "direct":
+            document.add_paragraph("采用填报方已核定的单位指标。复核原始能耗和产量时，请查阅填报方的计量资料。")
+        for label in _TRIAL_FORMULAS:
+            if value := item.inputs.get(label):
+                if label == "合格基准产量" and base_production[value] > 1:
+                    continue
+                document.add_paragraph(f"{label}：{value}")
+        document.add_paragraph(f"{item.reference}　{item.basis}")
+
+
 class WordReportWriter:
     """创建文件时先写同目录临时文件，成功后原子替换目标。"""
 
     def write_industry(self, snapshot, path: Path, *, include_trace: bool = True) -> Path:
         from docx import Document
-        from docx.oxml import OxmlElement
         from docx.oxml.ns import qn
         from docx.shared import Cm, Pt, RGBColor
 
@@ -37,8 +139,10 @@ class WordReportWriter:
         section.page_width, section.page_height = Cm(21), Cm(29.7)
         section.left_margin = section.right_margin = Cm(1.9)
         section.top_margin = section.bottom_margin = Cm(1.7)
-        document.styles["Normal"].paragraph_format.space_after = Pt(3)
-        for name, size in (("Normal", 10), ("Heading 1", 18), ("Heading 2", 12)):
+        normal = document.styles["Normal"].paragraph_format
+        normal.space_after = Pt(2)
+        normal.line_spacing = Pt(14)
+        for name, size in (("Normal", 10), ("Heading 1", 18), ("Heading 2", 12), ("Heading 3", 11)):
             style = document.styles[name]
             style.font.name = "Microsoft YaHei"
             style._element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
@@ -46,23 +150,29 @@ class WordReportWriter:
             style.font.color.rgb = RGBColor.from_string("203A4F")
         heading = document.styles["Heading 2"].paragraph_format
         heading.space_before, heading.space_after = Pt(6), Pt(2)
-        document.add_heading("能耗限额对标报告（指标试算）" if not include_trace else "能耗限额指标试算（测试）", 1)
+        subheading = document.styles["Heading 3"].paragraph_format
+        subheading.space_before, subheading.space_after = Pt(4), Pt(2)
+        document.add_heading("能耗限额指标试算", 1)
         document.add_paragraph(f"{snapshot.standard_number}　{snapshot.title}")
-        for label, value in (("评价对象", snapshot.organization), ("统计期", snapshot.period)):
-            if value:
-                document.add_paragraph(f"{label}：{value}")
+        document.add_paragraph(result_summary(snapshot.results))
+        document.add_paragraph(TRIAL_USE_NOTE)
+        document.add_paragraph(snapshot.rule_source_note)
+        for label, value in (("企业名称", snapshot.organization), ("统计期", snapshot.period)):
+            document.add_paragraph(f"{label}：{value or '原记录未采集'}")
+        document.add_paragraph(f"出具日期：{date.today().isoformat()}")
         if snapshot.edition_note:
             document.add_paragraph(snapshot.edition_note)
         if snapshot.period_note:
             document.add_paragraph(snapshot.period_note)
+        document.add_heading("指标结果与适用限额", level=2)
         for item in snapshot.results:
             title = item.label if item.label.endswith(item.metric) else f"{item.label} · {item.metric}"
-            document.add_heading(title, level=2)
+            document.add_heading(title, level=3)
             if item.grade == "暂不能判定":
                 document.add_paragraph(item.grade)
             else:
                 reading = document.add_paragraph()
-                reading.add_run(f"{item.actual_text} {item.unit}　")
+                reading.add_run(f"{compact_actual(item)} {item.unit}　")
                 grade = reading.add_run(item.grade)
                 grade.font.color.rgb = RGBColor.from_string(RESULT_INK[result_tone(item.grade)][1:])
                 grade.bold = True
@@ -72,39 +182,7 @@ class WordReportWriter:
                 document.add_paragraph(f"限额（{item.unit}）：{limits}")
             if gap := threshold_gap(item):
                 document.add_paragraph(gap)
-            if snapshot.format_version != "uebench.industry.1":
-                if reason := item.inputs.get("待补或待核"):
-                    document.add_paragraph(f"待补或待核：{reason}")
-                fields = [(label, value) for label, value in item.inputs.items()
-                          if label != "待补或待核" and value]
-                if item.input_mode == "direct" and item.actual is not None and item.grade != "暂不能判定":
-                    document.add_paragraph("直接录入单位指标，按上述适用限额对标。")
-                if fields:
-                    table = document.add_table(rows=1, cols=2)
-                    table.style = "Table Grid"
-                    borders = OxmlElement("w:tblBorders")
-                    for side in ("top", "bottom", "left", "right", "insideH", "insideV"):
-                        edge = OxmlElement("w:" + side)
-                        edge.set(qn("w:val"), "single")
-                        edge.set(qn("w:sz"), "4")
-                        edge.set(qn("w:color"), "CBD8E1")
-                        borders.append(edge)
-                    table._tbl.tblPr.append(borders)
-                    table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
-                    table.rows[0].cells[0].text = "基础数据与计算过程"
-                    table.rows[0].cells[1].text = "数值或算式"
-                    for cell in table.rows[0].cells:
-                        shade = OxmlElement("w:shd")
-                        shade.set(qn("w:fill"), "E6EFF4")
-                        cell._tc.get_or_add_tcPr().append(shade)
-                        cell.paragraphs[0].runs[0].bold = True
-                    for label, value in fields:
-                        cells = table.add_row().cells
-                        cells[0].text = label
-                        cells[1].text = value.replace("；第 ", "\n第 ")
-            elif item.inputs:
-                document.add_paragraph("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
-            document.add_paragraph(f"{item.reference}　{item.basis}")
+        _trial_report_inputs(document, snapshot)
         if not include_trace:
             return self._save(document, path)
         trace_fields = []
@@ -126,25 +204,26 @@ class WordReportWriter:
                 ("构建时间", identity.build_time_utc),
                 ("构建内容 SHA256", identity.content_sha256),
             ))
-        if trace_fields or snapshot.legacy_format_version:
-            document.add_heading("试算追溯", level=2)
-            if identity is None:
-                document.add_paragraph("原记录为第 3 版，计算时的软件构建身份未记录。")
-            trace_fields.extend((
-                ("试算时间", snapshot.evaluated_at),
-                ("标准原文 SHA256", snapshot.source_sha256),
-                ("试算规则版本", snapshot.rule_revision),
-                ("计算器版本", snapshot.calculator_version),
-                ("数值契约版本", snapshot.numeric_contract_version),
-                ("数值配置", snapshot.numeric_profile_id),
-                ("数值行为版本", snapshot.numeric_behavior_version),
-            ))
-            for label, value in trace_fields:
-                if value:
-                    document.add_paragraph(f"{label}：{value}")
-            for item in snapshot.results:
-                if item.numeric_subprofile:
-                    document.add_paragraph(f"{item.label} · {item.metric}数值子配置：{item.numeric_subprofile}")
+        document.add_heading("试算追溯", level=2)
+        if identity is None and snapshot.legacy_format_version:
+            document.add_paragraph("原记录为第 3 版，计算时的软件构建身份未记录。")
+        trace_fields.extend((
+            ("试算时间", snapshot.evaluated_at),
+            ("标准原文 SHA256", snapshot.source_sha256),
+            ("试算规则版本", snapshot.rule_revision),
+            ("计算器版本", snapshot.calculator_version),
+            ("数值契约版本", snapshot.numeric_contract_version),
+            ("数值配置", snapshot.numeric_profile_id),
+            ("数值行为版本", snapshot.numeric_behavior_version),
+        ))
+        for label, value in trace_fields:
+            if value:
+                document.add_paragraph(f"{label}：{value}")
+        for item in snapshot.results:
+            if item.grade != "暂不能判定":
+                document.add_paragraph(f"{item.metric}判定用值：{item.actual} {item.unit}")
+            if item.numeric_subprofile:
+                document.add_paragraph(f"{item.label} · {item.metric}数值子配置：{item.numeric_subprofile}")
         return self._save(document, path)
 
     def write(self, view: ReportView | CementReportView, path: Path) -> Path:
@@ -207,6 +286,7 @@ class WordReportWriter:
         first.style = "Table Grid"
         first.alignment = WD_TABLE_ALIGNMENT.CENTER
         for field in (
+            *report_archive_fields(view.record_id),
             view.standard, view.evaluation_date, view.evaluated_at,
             view.organization, view.period, view.enterprise_type, view.process_type,
             view.electricity, view.raw_coal, view.factor,
@@ -237,6 +317,7 @@ class WordReportWriter:
             document.add_paragraph(basis)
         # 历史记录不得宣称原评价已采用后来批准的映射。
         document.add_paragraph(view.mapping_adoption)
+        add_report_signoff(document)
 
         return self._save(document, path)
 

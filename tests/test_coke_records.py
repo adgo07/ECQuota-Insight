@@ -64,6 +64,23 @@ def test_word_mixed_gas_ratio_uses_saved_fuel(fuel, ratio, expected, tmp_path):
     assert values == [expected]
 
 
+def test_word_explains_equal_corrected_limits_and_lists_each_grade(tmp_path):
+    from docx import Document
+    from uebench.application.reporting import build_report_view
+    from uebench.infrastructure.word_report import WordReportWriter
+
+    request, snapshot = sample()
+    request.coke_payload["assessment"].update(oven_age_years="15", quenching_method="dry")
+    result = calculate_record(request, snapshot)
+    view = build_report_view(request, result, snapshot)
+    path = WordReportWriter().write(view, tmp_path / "焦炭限额.docx")
+    document = Document(path)
+    limit_table = next(table for table in document.tables if table.cell(0, 0).text == "等级限额")
+    assert [row.cells[0].text for row in limit_table.rows[1:]] == ["1级", "2级", "3级"]
+    assert limit_table.cell(1, 2).text == limit_table.cell(2, 2).text
+    assert any("1级与2级限额相同" in paragraph.text for paragraph in document.paragraphs)
+
+
 def test_stale_identity_and_incomplete_rejected():
     request,snapshot = sample()
     result = calculate_record(request,snapshot)

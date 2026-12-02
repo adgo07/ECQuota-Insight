@@ -8,9 +8,8 @@ manually filled form produce the same canonical ``EvaluationRequest``:
 * the user-facing field vocabulary for the reference standard.
 
 It must not import PySide6, openpyxl, SQLAlchemy, the infrastructure layer or the
-UI layer.  The accounting-period codec is a behaviour-preserving extraction from
-``uebench.ui.main_window``; the historical decoding compatibility documented
-below is part of the contract and must not be changed.
+UI layer. The accounting-period codec preserves legacy notes and accepts an
+explicit statistics year from the desktop form.
 """
 
 from __future__ import annotations
@@ -47,6 +46,7 @@ _LEGACY_FULL_YEAR_LABEL = "1月～12月"
 _PERIOD_PREFIX = "核算周期："
 _CUSTOM_PREFIX = "自定义周期："
 _NOTE_PREFIX = "备注："
+_YEAR_PREFIX = "统计年度："
 
 # ---------------------------------------------------------------------------
 # User-facing field vocabulary
@@ -78,22 +78,29 @@ UNIT_RAW_COAL = "t"
 EXCEL_SELECTION_MODE_VALUE = "CURRENT"
 
 
-def encode_period_notes(period: str, custom_period: str, note: str) -> str:
+def valid_period_year(value: str) -> bool:
+    return len(value) == 4 and value.isascii() and value.isdecimal() and int(value) > 0
+
+
+def encode_period_notes(period: str, custom_period: str, note: str, *, year: str = "") -> str:
     """Encode accounting-period fields into the persisted ``notes`` text.
 
-    Behaviour-preserving extraction from the desktop UI: the GUI and the Excel
-    adapter must both call this so a workbook and a form produce identical
-    ``notes`` for identical input.
+    The workbook adapter uses the existing encoding. Desktop forms can supply
+    the statistics year as an additional line in the saved metadata.
     """
     lines = [f"{_PERIOD_PREFIX}{period}"]
     if period == PERIOD_CUSTOM:
         lines.append(f"{_CUSTOM_PREFIX}{custom_period.strip()}")
+    if year:
+        if not valid_period_year(year):
+            raise ValueError("请填写四位统计年度。")
+        lines.append(f"{_YEAR_PREFIX}{year}")
     if note.strip():
         lines.append(f"{_NOTE_PREFIX}{note.strip()}")
     return "\n".join(lines)
 
 
-def decode_period_notes(notes: str | None) -> tuple[str, str, str]:
+def _decode_period_notes(notes: str | None) -> tuple[str, str, str, str, bool]:
     """Decode persisted ``notes`` back into ``(period, custom_period, note)``.
 
     Historical compatibility (must be preserved exactly):
@@ -106,17 +113,43 @@ def decode_period_notes(notes: str | None) -> tuple[str, str, str]:
     """
     lines = (notes or "").splitlines()
     if not lines or not lines[0].startswith(_PERIOD_PREFIX):
-        return PERIOD_FULL_YEAR, "", notes or ""
+        return PERIOD_FULL_YEAR, "", notes or "", "", False
     period = lines[0].split("：", 1)[1].strip()
     if period == _LEGACY_FULL_YEAR_LABEL:
         period = PERIOD_FULL_YEAR
     if period not in GB29446_PERIOD_OPTIONS:
-        return PERIOD_FULL_YEAR, "", notes or ""
+        return PERIOD_FULL_YEAR, "", notes or "", "", False
     custom_period = ""
     remaining = lines[1:]
     if period == PERIOD_CUSTOM and remaining and remaining[0].startswith(_CUSTOM_PREFIX):
         custom_period = remaining.pop(0).split("：", 1)[1].strip()
+    year = ""
+    if remaining and remaining[0].startswith(_YEAR_PREFIX):
+        candidate = remaining[0].removeprefix(_YEAR_PREFIX)
+        if valid_period_year(candidate):
+            year = candidate
+            remaining.pop(0)
     note = "\n".join(remaining)
     if note.startswith(_NOTE_PREFIX):
         note = note.split("：", 1)[1]
-    return period, custom_period, note
+    return period, custom_period, note, year, True
+
+
+def decode_period_notes(notes: str | None) -> tuple[str, str, str]:
+    period, custom, note, _year, _recognized = _decode_period_notes(notes)
+    return period, custom, note
+
+
+def period_year(notes: str | None) -> str:
+    return _decode_period_notes(notes)[3]
+
+
+def recorded_period(notes: str | None, *, allow_free_text: bool = False) -> str:
+    period, custom, _note, year, recognized = _decode_period_notes(notes)
+    if not recognized:
+        return ((notes or "").strip() if allow_free_text else "") or "未记录"
+    value = custom if period == PERIOD_CUSTOM else period
+    if not value:
+        return "未记录"
+    year_label = f"{year}年"
+    return f"{year_label} {value}" if year and not value.startswith(year_label) else value

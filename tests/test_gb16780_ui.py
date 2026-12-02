@@ -17,7 +17,10 @@ def window(cement_context, monkeypatch):
     for name in ("information", "warning", "critical"):
         monkeypatch.setattr(QMessageBox, name, lambda *args: None)
     widget = MainWindow(cement_context)
-    widget.evaluation_editor("gb-16780-2021").form.load(request())
+    form = widget.evaluation_editor("gb-16780-2021").form
+    form.load(request())
+    form.organization.setText("合成水泥企业")
+    form.year.setText("2025")
     yield widget
     widget.close()
     app.processEvents()

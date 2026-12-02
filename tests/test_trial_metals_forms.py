@@ -70,12 +70,16 @@ def qt_application():
 
 @pytest.fixture
 def trial(qt_application, monkeypatch):
+    from .test_industry_benchmark import fill_trial_identity
+
     records = []
     dialogs = []
     monkeypatch.setattr(ResultDialog, "exec", lambda dialog: records.append(dialog.record))
+    monkeypatch.setattr(IndustryDialog, "confirm_discard", lambda *_: True)
 
     def open_dialog(sid, group):
         dialog = IndustryDialog(_standard(sid), None)
+        fill_trial_identity(dialog)
         dialogs.append(dialog)
         dialog.product.setCurrentIndex(dialog.product.findData(group))
         dialog.show()
@@ -169,24 +173,31 @@ def test_ferrosilicon_batches_flow_to_saved_report(trial, tmp_path):
     switch.setChecked(True)
     batch = dialog.basic_controls[detail["composition"]]
     batch.apply_rows([["76", "10000"], ["72", "30000"]])
+    assert detail["output"].isReadOnly() and detail["output"].text() == "40000"
     detail["actual"].setText("文字")
     assert detail["actual"].error_label.text()
     detail["actual"].setText("292000000")
     detail["ore"].setText("98")
-    detail["output"].setText("41000")
     dialog.run()
-    assert not records and "40000" in dialog.error.text()
-    detail["output"].clear()
+    assert records[-1].results[1].grade == "暂不能判定"
+    _, _, energy_switch, energy_detail = dialog.editors["ferrosilicon-comprehensive"]
+    energy_switch.setChecked(True)
+    for name, value in {"smelt": "35000000", "carbon": "25000000", "power": "1000000", "recovery": "1000000"}.items():
+        energy_detail[name].setText(value)
     dialog.run()
     record = IndustrySnapshot.model_validate_json(records[-1].saved_json())
     assert record.numeric_behavior_version == "industry-benchmark-full-value-v2"
     electricity, energy = record.results
     assert electricity.grade == "1级" and Decimal(electricity.actual) == Decimal("7500.000000000000000000000001")
-    assert energy.grade == "暂不能判定"
+    assert energy.grade == "1级"
+    assert energy.basic_inputs["detail"]["composition"] == electricity.basic_inputs["detail"]["composition"]
     assert "40000 × 73 ÷ 75 = 38933.333" in electricity.inputs["合格基准产量"]
     path = tmp_path / record_filename(record, "docx")
-    assert path.name == "示例合金厂 2026_11 GB 21341-2022 试算.docx"
+    assert path.name == "示例合金厂 2026-11 GB 21341-2022 试算.docx"
     document = Document(WordReportWriter().write_industry(record, path, include_trace=False))
     assert not any("试算追溯" in p.text for p in document.paragraphs)
     cells = "\n".join(c.text for t in document.tables for row in t.rows for c in row.cells)
-    assert all(text in cells for text in ("10000", "30000", "38933.333", "指标计算式", "292000000"))
+    assert all(text in cells for text in ("10000", "30000", "292000000"))
+    assert len(document.tables) == 2 and cells.splitlines().count("30000") == 1
+    paragraphs = "\n".join(p.text for p in document.paragraphs)
+    assert "2 项指标均为1级" in paragraphs and "38933.333" in paragraphs and "指标计算式" in paragraphs

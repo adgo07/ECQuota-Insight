@@ -30,6 +30,7 @@ def window(tmp_path, monkeypatch):
         standard = StandardDefinition.model_validate_json((ROOT / "data/definitions" / (name+".json")).read_text(encoding="utf-8"))
         context.standards.install(standard)
     win = MainWindow(context)
+    win.evaluation_editor("gb-29446-2019").gb29446_organization.setText("合成选煤企业")
     win.show()
     app.processEvents()
     yield win
@@ -83,13 +84,13 @@ def test_standard_number_and_title_open_same_detail_and_preserve_context(window,
 
 def test_three_standard_states_and_status_filter(window):
     assert window.standard_table.columnCount() == 5
-    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式对标记录")):
+    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式评价记录")):
         window.standard_table.selectRow(row_for(window, sid))
         window.show_standard_detail()
         assert phrase in window.standard_confirmation_label.text()
         assert (not window.industry_button.isHidden()) == (sid in {"gb-16780-2021", "gb-21343-2023"})
         assert window.standard_evaluate_button.isEnabled() == supported
-        assert bool(window.standard_indicator_table.rowCount()) == supported
+        assert window.standard_indicator_table.rowCount() > 0
         if sid == "gb-29446-2019":
             assert "第3.1条" in window.standard_requirements_basis.text()
             assert "表1" in window.standard_requirements_basis.text()
@@ -101,7 +102,7 @@ def test_three_standard_states_and_status_filter(window):
             assert "水泥单位产品综合能耗" in shown_metrics
             assert "水泥制备工段电耗" in shown_metrics
         else:
-            assert window.standard_requirements_basis.text() == ""
+            assert window.standard_requirements_basis.text()
     window.standard_status_filter.setCurrentText("尚未实施")
     assert window.standard_table.rowCount() == 0
     window.standard_status_filter.setCurrentIndex(0)
@@ -128,7 +129,7 @@ def test_result_saved_once_navigation_preserves_input_and_edits_invalidate(windo
 
 def test_radio_linkage_and_responsive_fields(window):
     window.start_formal_evaluation()
-    assert not window.eval_standard.isHidden()
+    assert not window.eval_standard_choices.isHidden() and window.eval_standard.isHidden()
     assert "GB 29446-2019" in window.eval_standard.currentText()
     assert "选煤电力消耗限额" in window.eval_standard.currentText()
     coal_editor = window.evaluation_editor("gb-29446-2019")

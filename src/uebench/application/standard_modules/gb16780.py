@@ -58,6 +58,7 @@ def assess(catalogue: StandardDefinition, request: EvaluationRequest) -> Industr
         evaluated_at=result.evaluated_at.isoformat(), organization=request.organization_name or "",
         period=custom if period == "自定义" else period, group_key="cement-lines",
         edition_note=edition_notice(catalogue),
+        rule_source="approved_cement",
         calculation_record={"request": request.model_dump(mode="json"), "result": result.model_dump(mode="json")},
         results=metrics)
 

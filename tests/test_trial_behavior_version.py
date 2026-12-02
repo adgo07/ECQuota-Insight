@@ -53,7 +53,8 @@ def _industry_modules() -> dict[str, tuple[str, ...]]:
         INDUSTRY_NUMERIC_BEHAVIOR_VERSION, _industry_modules(),
         {
             "industry-benchmark-full-value-v1": "87039ec3de368601799e83258e16ebf49176410240164c2ff8b7dac506770bba",
-            "industry-benchmark-full-value-v2": "33a9dbb37fb9aff1e425a051d566d05603321c2d586f023e8297208e213b069d",
+            # 规则来源和接替版本只写入快照说明，与计算和判级无关。
+            "industry-benchmark-full-value-v2": "8e2072fcb0c5779d8e75097c7afcac2e622ac31a2e9e7bf0c6ab3a6fc054a153",
         },
     ),
     (

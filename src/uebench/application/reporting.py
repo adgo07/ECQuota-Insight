@@ -11,7 +11,7 @@ from datetime import timezone
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 import re
 
-from uebench.application.gb29446 import decode_period_notes
+from uebench.application.gb29446 import recorded_period
 from uebench.domain.models import (
     GRADE_LABELS, EvaluationRequest, EvaluationResult, Grade, IndicatorResult,
     InputMode, StandardDefinition,
@@ -91,6 +91,7 @@ class CementLineReport:
     inputs: tuple[ReportField, ...]
     calculations: tuple[str, ...]
     basis: tuple[str, ...]
+    document_calculations: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -103,12 +104,17 @@ class CementReportView:
     explanations: tuple[str, ...]
     saved_rule_revision: int
     saved_rule_snapshot_sha256: str
+    document_explanations: tuple[str, ...] = ()
 
 
 def _plain(value: Decimal | str | None) -> str:
     if value is None:
         return "—"
     if isinstance(value, Decimal):
+        if value.is_zero():
+            return "-0" if value.is_signed() else "0"
+        if abs(value.adjusted()) >= 15:
+            return format(value, "E")
         lexical = format(value, "f")
         return lexical.rstrip("0").rstrip(".") if "." in lexical else lexical
     return str(value)
@@ -203,9 +209,13 @@ def _saved_input(request: EvaluationRequest, product, key: str, *, label: str, s
 
 def _display_two_places(value: Decimal) -> str:
     """显式展示修约；只用于文字，绝不回流到等级比较。"""
+    if value.is_zero():
+        return "-0.00" if value.is_signed() else "0.00"
     with localcontext() as context:
-        context.prec = max(28, len(value.as_tuple().digits) + 2, value.adjusted() + 3)
         context.rounding = ROUND_HALF_EVEN
+        if abs(value.adjusted()) >= 15:
+            return format(value, ".6E")
+        context.prec = max(28, len(value.as_tuple().digits) + 2, value.adjusted() + 3)
         return format(value.quantize(Decimal("0.01")), ".2f")
 
 
@@ -332,9 +342,7 @@ def build_report_view(
     else:
         explanation.append("历史记录的数值规则以原保存结果为准；本报告不重新判级。")
 
-    period_code, custom_period, _note = decode_period_notes(request.notes)
-    period_value = (custom_period if period_code == "自定义" else period_code) if (request.notes or "").startswith("核算周期：") else "未记录"
-    period = ReportField("period", PERIOD_LABEL, period_value or "未记录", "", "§3.2、§8.2")
+    period = ReportField("period", PERIOD_LABEL, recorded_period(request.notes), "", "§3.2、§8.2")
     return ReportView(
         record_id=result.evaluation_id,
         title="GB 29446—2019 选煤电力单耗等级评价报告",

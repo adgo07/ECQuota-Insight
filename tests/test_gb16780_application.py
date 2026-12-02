@@ -155,8 +155,10 @@ def test_report_view_and_word_are_snapshot_only_after_current_rule_change(cement
     from docx import Document
     doc = Document(path)
     content = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for row in t.rows for c in row.cells])
-    assert "93.32515" in content and "不可用于历史报告" not in content
-    assert "内部解释" in content and "2019(C.7)不用于" in content
+    assert "93.33" in content and "93.32515" not in content and "不可用于历史报告" not in content
+    assert "Issue001" not in content and "Issue003" not in content and "2019(C.7)不用于" in content
+    assert "附录　计算明细" in content and "报告编号" in content
+    assert result.evaluation_id in content and "数据截止日期" in content
     assert "P_shx" not in content or "生产水泥" in content
     assert "未填（无需软件额外扣除）" not in content  # 本例四项明确有值。
 

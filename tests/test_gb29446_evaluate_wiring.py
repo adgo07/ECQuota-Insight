@@ -98,6 +98,7 @@ def window(qt_app: QApplication, tmp_path: Path):
 
 def _fill_power_coal(win: MainWindow, process: str = "干法选煤") -> None:
     coal_editor = win.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_organization.setText("合成选煤企业")
     coal = coal_editor.gb29446_coal_type
     for index in range(coal.count()):
         if coal.itemData(index) == POWER_COAL_PRODUCT_ID:
@@ -173,11 +174,11 @@ def test_power_coal_with_dry_cleaning_is_accepted(window) -> None:
     assert "5.2" in explanation, explanation
 
 
-def test_bool_first_argument_is_treated_as_no_request(window) -> None:
+@pytest.mark.parametrize("checked", [False, True])
+def test_bool_first_argument_is_treated_as_no_request(window, checked) -> None:
     """A bare bool must never be mistaken for an EvaluationRequest."""
     _fill_power_coal(window)
-    window.calculate_evaluation(False)  # what clicked(bool) can hand over
-    window.calculate_evaluation(True)
+    window.calculate_evaluation(checked)  # what clicked(bool) can hand over
     assert "未预期错误" not in window.evaluation_editor("gb-29446-2019").gb29446_result_message.text()
 
 
