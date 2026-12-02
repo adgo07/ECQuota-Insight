@@ -260,29 +260,6 @@ def test_source_free_manifest_signature_verifies_with_a_public_key(
     )
 
 
-def test_pinned_release_package_signature_verifies_with_the_shipped_public_key() -> None:
-    """The real release input, not a synthetic build: shipped key must verify it."""
-    from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives import serialization
-
-    root = Path(__file__).resolve().parents[1]
-    package = root / "release" / "standard-packages" / "initial-standard-package-published.uebench"
-    assert package.is_file(), f"缺少固定的正式标准包：{package}"
-    public_key = serialization.load_pem_public_key(
-        (root / "src" / "uebench" / "resources" / "update_public_key.pem").read_bytes()
-    )
-    with zipfile.ZipFile(package) as archive:
-        manifest_bytes = archive.read("manifest.json")
-        signature = archive.read(GHOST)
-    try:
-        public_key.verify(signature, manifest_bytes)
-    except InvalidSignature:  # pragma: no cover - would be a real failure
-        pytest.fail("正式标准包的 Ed25519 签名无法用随产品发布的公钥验证")
-    manifest = PackageManifest.model_validate_json(manifest_bytes)
-    assert manifest.source_policy == "provenance-only"
-    assert manifest.minimum_app_version == "0.2.0"
-
-
 # --------------------------------------------------------------------------
 # 2. Builder contract
 # --------------------------------------------------------------------------

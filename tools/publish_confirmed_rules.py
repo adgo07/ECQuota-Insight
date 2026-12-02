@@ -89,9 +89,12 @@ def main() -> None:
         scope_path = next((candidate for candidate in scope_candidates if candidate.exists()), None)
     if scope_path is None or not scope_path.exists():
         raise ValueError(f"数据目录缺少范围清单：{data_dir}")
-    scope_numbers = set(json.loads(scope_path.read_text(encoding="utf-8")).get("standards", []))
+    listed_numbers = json.loads(scope_path.read_text(encoding="utf-8")).get("standards", [])
+    scope_numbers = set(listed_numbers)
     if not scope_numbers:
         raise ValueError(f"范围清单没有标准编号：{scope_path}")
+    if len(listed_numbers) != len(scope_numbers):
+        raise ValueError(f"范围清单存在重复标准编号：{scope_path}")
     definitions = []
     for path in sorted((data_dir / "definitions").glob("*.json")):
         definition = StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
@@ -103,8 +106,8 @@ def main() -> None:
     missing_numbers = sorted(scope_numbers - definition_numbers)
     if missing_numbers:
         raise ValueError(f"范围内缺少规则定义：{missing_numbers}")
-    if len(definition_numbers) != len(scope_numbers):
-        raise ValueError(f"范围清单存在重复或定义编号不一致：{scope_path}")
+    if len(definition_numbers) != len(definitions):
+        raise ValueError(f"范围内的规则定义存在重复标准编号：{data_dir}")
     scope_count = len(scope_numbers)
     reviewed_ids = {
         indicator.id

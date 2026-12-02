@@ -25,7 +25,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from uebench.application.facade import ApplicationFacade
 from uebench.bootstrap import create_context
-from uebench.domain.models import RECORD_CORRUPTED_LABEL, StandardDefinition
+from uebench.domain.models import RECORD_CORRUPTED_LABEL, PublicationStatus, StandardDefinition
 from uebench.ui.main_window import MainWindow
 from .test_gb29446 import _request
 
@@ -209,6 +209,11 @@ def test_get_standard_falls_back_to_the_catalogue_without_installing_it(tmp_path
     (catalogue_dir / "pending.json").write_text(
         json.dumps(data, ensure_ascii=False), encoding="utf-8"
     )
+    gb29446 = gb29446_definition()
+    gb29446_catalogue = gb29446.model_copy(update={"publication_status": PublicationStatus.DRAFT})
+    (catalogue_dir / f"{GB29446_ID}.json").write_text(
+        gb29446_catalogue.model_dump_json(), encoding="utf-8"
+    )
     context = create_context(tmp_path / "appdata")
     facade = ApplicationFacade(
         standards=context.standards,
@@ -224,10 +229,9 @@ def test_get_standard_falls_back_to_the_catalogue_without_installing_it(tmp_path
         assert facade.get_standard("never-exists") is None
 
         # 同一 id 同时存在于已安装库与目录时，已安装库优先（原语义）。
-        context.standards.install(gb29446_definition())
-        installed = facade.get_standard(GB29446_ID)
-        assert installed is not None and installed.id == GB29446_ID
-        assert installed.publication_status.value == "published"
+        assert facade.get_standard(GB29446_ID) == gb29446_catalogue
+        context.standards.install(gb29446)
+        assert facade.get_standard(GB29446_ID) == gb29446
     finally:
         context.database.dispose()
 

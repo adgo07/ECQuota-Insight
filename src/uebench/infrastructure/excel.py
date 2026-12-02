@@ -413,8 +413,8 @@ class WorkbookTemplateService:
             workbook.create_sheet(name)
         self._instructions(workbook["填写说明"])
         self._evaluation_info(workbook["评价信息"])
-        self._generic_inputs(workbook["适用条件"], "适用条件")
-        self._generic_inputs(workbook["实际值"], "实际值")
+        self._generic_inputs(workbook["适用条件"])
+        self._generic_inputs(workbook["实际值"])
         self._energy_lines(workbook["能源明细"])
         self._production_lines(workbook["产量与分摊"])
         for sheet in workbook.worksheets:
@@ -576,7 +576,7 @@ class WorkbookTemplateService:
         sheet.column_dimensions["B"].width = 34
         sheet.column_dimensions["C"].width = 48
 
-    def _generic_inputs(self, sheet, _title: str) -> None:
+    def _generic_inputs(self, sheet) -> None:
         self._header(sheet, ["键", "名称", "值", "单位", "数据来源/备注"])
         for _ in range(20):
             sheet.append(["", "", "", "", ""])
@@ -1531,10 +1531,6 @@ class WorkbookExportService:
         for item in result.results:
             base = item.base_thresholds
             thresholds = item.corrected_thresholds
-            references = "; ".join(
-                f"p.{ref.page}" + (f" {ref.clause}" if ref.clause else "") + (f" {ref.table}" if ref.table else "")
-                for ref in item.source_references
-            )
             sheet.append(
                 [
                     item.indicator_name,

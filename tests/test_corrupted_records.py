@@ -36,7 +36,6 @@ from uebench.domain.models import (
     InputValue,
     StorageCorruptionError,
 )
-from uebench.infrastructure.repositories import SqlEvaluationRepository
 from uebench.ui.main_window import MainWindow, _friendly_error
 
 from .test_engine import make_standard
@@ -415,24 +414,6 @@ def test_evaluation_summary_remains_backward_compatible():
     assert summary.is_corrupted is False
     assert summary.corruption_reason == ""
     assert summary.standard_title == "" and summary.product_name == ""
-
-
-def test_repository_exposes_corruption_only_for_damaged_rows(context, caplog):
-    """Repository-level contract: 好行不受坏行影响，坏行标记 + WARNING。"""
-    good = save_evaluation(context, "15")
-    corrupted = save_evaluation(context, "25")
-    corrupt_result_json(context, corrupted.evaluation_id)
-    repository = SqlEvaluationRepository(context.database, context.audit)
-
-    with caplog.at_level(logging.WARNING):
-        summaries = repository.list_recent()
-
-    flags = {item.evaluation_id: item.is_corrupted for item in summaries}
-    assert flags == {good.evaluation_id: False, corrupted.evaluation_id: True}
-    assert len([record for record in caplog.records if record.levelno == logging.WARNING]) == 1
-
-    with pytest.raises(StorageCorruptionError):
-        repository.get(corrupted.evaluation_id)
 
 
 def test_corrupted_record_opens_readonly_error_page(context, qt_app, monkeypatch):

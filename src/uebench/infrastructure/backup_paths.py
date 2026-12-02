@@ -76,11 +76,12 @@ def _write_reservation(descriptor: int) -> None:
         stream.write(_reservation_marker())
 
 
-def _reserve(directory: Path, prefix: str) -> Path:
-    """独占创建并返回一个此前不存在的备份路径（写入本进程专属预订令牌）。
+def reserve_unique_backup_path(directory: Path, prefix: str) -> Path:
+    """预订一个全新的安全备份路径并返回它（调用方只给目录和前缀）。
 
-    ``O_CREAT | O_EXCL`` 是全部关键：路径存在（普通文件、孤儿文件，甚至同名目录）时
-    内核直接拒绝，调用方换名重试，任何情况下都不会打开已有文件做写入。
+    恢复前、迁移前和装包前的自动安全备份均使用此入口。以 ``O_CREAT | O_EXCL``
+    独占创建占位文件并写入预订令牌，路径已存在时换名重试。
+    调用方随后用 ``BackupService.create(path, reserve=True)`` 原子接管预订名。
     """
 
     directory = Path(directory)
@@ -122,15 +123,3 @@ def claim_reserved_backup_path(path: Path) -> Path:
             f"该路径不是本进程预订的安全备份名（未独占占用），拒绝覆盖：{path}"
         )
     return path
-
-
-def reserve_unique_backup_path(directory: Path, prefix: str) -> Path:
-    """预订一个全新的安全备份路径并返回它（调用方只给目录和前缀）。
-
-    这是**唯一**的自动安全备份命名入口（pre-restore / pre-migration /
-    pre-package 全部走它）：名字生成与独占占用发生在同一步，因此同一秒、同一微秒、
-    甚至跨进程并发的调用都不可能拿到同一个路径，也不可能覆盖任何已存在的文件。
-    调用方随后用 ``BackupService.create(path, reserve=True)`` 原子接管这个预定名。
-    """
-
-    return _reserve(directory, prefix)

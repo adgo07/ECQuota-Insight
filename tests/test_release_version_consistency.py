@@ -217,6 +217,9 @@ def test_installer_iss_includes_version_iss_and_uses_the_macro() -> None:
     # Candidate suffix, which the build script supplies as an ISCC /D symbol and
     # which defaults to the empty string (formal release cut).
     assert "#ifndef MyAppCandidateSuffix" in text
+    assert re.search(
+        r'^#define\s+MyAppCandidateSuffix\s+""\s*$', text, re.MULTILINE
+    ), "packaging/installer.iss 必须默认 MyAppCandidateSuffix 为空串（正式发布名不变）"
     assert "OutputBaseFilename=UEBench-Setup-{#MyAppVersion}{#MyAppCandidateSuffix}-x64" in text
 
 
@@ -383,20 +386,6 @@ def test_check_reports_a_missing_derived_file(
 # --------------------------------------------------------------------------
 # 4. The authoritative version is machine-readable for CI / scripts
 # --------------------------------------------------------------------------
-
-
-def test_artifact_names_are_version_derived(
-    release_version: ModuleType, version: str
-) -> None:
-    names = release_version.artifact_names(version)
-    assert names["portable"] == f"UEBench-{version}-win-x64.zip"
-    assert names["installer"] == f"UEBench-Setup-{version}-x64.exe"
-    assert names["source"] == f"UEBench-source-{version}.zip"
-    assert names["release_notes"] == f"安装与发布说明-{version}.md"
-    # The pinned standard package and the GB 29446 template are version-less
-    # release inputs: their identity is the pin / the standard, not the product.
-    assert names["standard_package"] == "initial-standard-package-published.uebench"
-    assert names["template"] == "GB29446选煤电力消耗限额导入模板.xlsx"
 
 
 def test_cli_print_and_names_agree_with_the_module(

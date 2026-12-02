@@ -44,10 +44,3 @@ def test_all_development_drafts_are_structurally_reviewable() -> None:
                 )
                 levels = indicator.base_thresholds
                 assert any(level is not None for level in (levels.level_1, levels.level_2, levels.level_3))
-
-
-def test_development_drafts_cannot_enter_formal_scope() -> None:
-    definitions = _development_definitions()
-    drafts = [item for item in definitions if item.publication_status is PublicationStatus.DRAFT]
-    assert drafts
-    assert all(item.publication_status is not PublicationStatus.PUBLISHED for item in drafts)

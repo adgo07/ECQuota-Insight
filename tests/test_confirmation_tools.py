@@ -11,6 +11,8 @@ from tools.review_confirmed_rules import promote
 from tools.publish_confirmed_rules import validate_confirmation
 from tools.publish_confirmed_rules import main as legacy_publish_main
 
+from .test_engine import make_standard
+
 
 def _workbook(path: Path, indicator_id: str, conclusion: str = "同意发布") -> None:
     workbook = Workbook()
@@ -53,7 +55,28 @@ def test_legacy_publish_apply_is_fail_closed(monkeypatch: pytest.MonkeyPatch, tm
     with pytest.raises(SystemExit, match="写入通道已退役"):
         legacy_publish_main()
     assert list(tmp_path.iterdir()) == []
-from .test_engine import make_standard
+
+
+@pytest.mark.parametrize(
+    ("scope_count", "definition_count", "message"),
+    [(2, 1, "范围清单存在重复标准编号"), (1, 2, "规则定义存在重复标准编号")],
+)
+def test_confirmation_rejects_duplicate_standard_numbers(
+    tmp_path, monkeypatch, scope_count, definition_count, message
+):
+    standard = make_standard()
+    definitions = tmp_path / "definitions"
+    definitions.mkdir()
+    for index in range(definition_count):
+        (definitions / f"{index}.json").write_text(standard.model_dump_json(), encoding="utf-8")
+    (tmp_path / "scope-63.json").write_text(
+        json.dumps({"standards": [standard.number] * scope_count}), encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        "sys.argv", ["publish_confirmed_rules.py", str(tmp_path / "unused.xlsx"), "--data-dir", str(tmp_path)]
+    )
+    with pytest.raises(ValueError, match=message):
+        legacy_publish_main()
 
 
 def test_review_promote_ignores_out_of_scope_historical_definition(tmp_path: Path) -> None:
