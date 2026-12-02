@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 
 
+from uebench.application.benchmark_display import RESULT_FILL, result_tone
 from uebench.application.coke_reporting import CokeReportView
 from uebench.application.scientific_symbols import append_symbol_runs as _text
 
@@ -57,8 +58,14 @@ def write_cement_report(view, path):
         output.rows[0]._tr.get_or_add_trPr().append(repeat)
         for values in rows:
             row = output.add_row()
-            for cell, value in zip(row.cells, values, strict=True):
+            for label, cell, value in zip(headers, row.cells, values, strict=True):
                 _text(cell.paragraphs[0], value)
+                if label == "等级":
+                    shade = OxmlElement("w:shd")
+                    shade.set(qn("w:fill"), RESULT_FILL[result_tone(value)][1:])
+                    cell._tc.get_or_add_tcPr().append(shade)
+                    for run in cell.paragraphs[0].runs:
+                        run.bold = True
         has_data_rows = len(output.rows) > 1
         for index, row in enumerate(output.rows):
             row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from uebench.application.industry_benchmark import STANDARDS, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+from uebench.application.benchmark_display import result_tone, threshold_gap
 from uebench.domain.basic_parameters import is_blank
 from uebench.domain.trial_basic_inputs import basic_recipe, reference_kinds
 from .basic_parameters import BasicParameterControl
@@ -529,13 +530,15 @@ class ResultDialog(QDialog):
         super().__init__(parent)
         self.record, self.writer = record, writer
         self.setWindowTitle("试算结果（测试）")
-        self.resize(700, 480)
+        self.resize(780, 620)
         layout = QVBoxLayout(self)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setAccessibleName("试算结果与依据")
         body = QWidget()
         content = QVBoxLayout(body)
+        content.setContentsMargins(16, 12, 16, 16)
+        content.setSpacing(9)
         title = note(record.standard_number + " " + record.title)
         title.setProperty("class", "sectionTitle")
         content.addWidget(title)
@@ -546,8 +549,10 @@ class ResultDialog(QDialog):
         if record.period_note:
             content.addWidget(note(record.period_note))
         for item in record.results:
-            result = note(f"{item.label} · {item.metric}\n{item.actual_text} {item.unit}　{item.grade}")
-            result.setProperty("class", "sectionTitle")
+            heading = item.label if item.label.endswith(item.metric) else f"{item.label} · {item.metric}"
+            reading = item.grade if item.grade == "暂不能判定" else f"{item.actual_text} {item.unit}　{item.grade}"
+            result = note(f"{heading}\n{reading}")
+            result.setProperty("resultTone", result_tone(item.grade))
             content.addWidget(result)
             if new_result and item.grade != "暂不能判定":
                 if record.standard_id == CEMENT_STANDARD_ID:
@@ -567,9 +572,21 @@ class ResultDialog(QDialog):
                     if warning:
                         check = warning(record.standard_id, item.row_key)
                 if check:
-                    content.addWidget(note(check))
+                    warning = note(check)
+                    warning.setProperty("class", "dataCheck")
+                    content.addWidget(warning)
             limits = item.limits_text()
-            content.addWidget(note(f"{limits}（{item.unit}）\n{item.reference}　{item.basis}"))
+            if limits:
+                content.addWidget(note(f"{limits}（{item.unit}）"))
+            if gap := threshold_gap(item):
+                content.addWidget(note(gap))
+            basis = note(f"{item.reference}　{item.basis}")
+            disclosure = QCheckBox("查看统计口径与依据")
+            disclosure.setAccessibleName(f"查看统计口径与依据：{item.metric}")
+            basis.hide()
+            disclosure.toggled.connect(basis.setVisible)
+            content.addWidget(disclosure)
+            content.addWidget(basis)
             if item.inputs:
                 details = note("　".join(f"{k}：{v}" for k, v in item.inputs.items()))
                 if record.format_version != "uebench.industry.1" and item.grade != "暂不能判定":

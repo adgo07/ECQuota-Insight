@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QRadioButton, QVBoxLayout, QWidget,
 )
 
+from uebench.application.benchmark_display import RESULT_INK, result_tone
 from uebench.application.gb29446 import (
     GB29446_PERIOD_OPTIONS, GB29446_STANDARD_ID, decode_period_notes, encode_period_notes,
 )
@@ -669,7 +670,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_result_ed.setText(f"{view.actual.value} {view.actual.unit}")
         self.gb29446_metrics.show()
         self.gb29446_result_grade.setText(view.grade.value)
-        self.gb29446_result_grade.setStyleSheet("color: #956420;" if item.grade is Grade.NOT_QUALIFIED else "color: #168268;")
+        self.gb29446_result_grade.setStyleSheet(f"color: {RESULT_INK[result_tone(view.grade.value)]};")
         self.gb29446_result_message.setText("已生成对标记录。" if self.saved_id else "尚未实施标准预览，未生成对标记录。")
         check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, COAL_CHECK)
         self.gb29446_explanation.setText(_rich_text("\n".join(filter(None, (check, *view.explanation, *view.warnings)))))
@@ -790,7 +791,7 @@ def coal_history_html(loaded, view):
     lead = '<table width="100%" cellpadding="8"><tr><td>选煤电力单耗</td><td>评价结果</td></tr><tr>'
     lead += (
         f'<td style="font-size:26px; color:#18364F;">{escape(view.actual.value)} {escape(view.actual.unit)}</td>'
-        f'<td style="font-size:26px; color:#18364F;">{escape(view.grade.value)}</td></tr></table>'
+        f'<td style="font-size:26px; color:{RESULT_INK[result_tone(view.grade.value)]};">{escape(view.grade.value)}</td></tr></table>'
     )
     return (
         lead + section("基本信息", basic) + section("等级上限与判级依据", grade_basis),
