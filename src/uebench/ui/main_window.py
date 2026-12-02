@@ -312,6 +312,7 @@ class MainWindow(QMainWindow):
     def navigate(self, key: str, *, trials_only: bool = False) -> None:
         if key not in self.page_widgets:
             return
+        previous_page = self.pages.currentWidget()
         if key == "settings":
             if self.pages.currentWidget() is not self.page_widgets["settings"]:
                 self._settings_from_home = self.pages.currentWidget() is self.page_widgets["home"]
@@ -333,8 +334,12 @@ class MainWindow(QMainWindow):
             self.standard_library_title.setText(_TRIAL_LIBRARY_TITLE if trials_only else "标准库")
             self.standard_trial_notice.setVisible(trials_only)
             self.standard_all_button.setVisible(trials_only)
-            self._clear_standard_filters()
+            self._clear_standard_filters(reload_catalogue=True)
             self.standard_search.setFocus()
+        elif key == "standards" and previous_page not in (
+            self.page_widgets["standards"], self.page_widgets["standard_detail"],
+        ):
+            self.refresh_standards()
         elif key == "records" and (self._records_dirty or not self._records_loaded):
             self.refresh_records()
         elif key == "settings":
@@ -844,14 +849,17 @@ class MainWindow(QMainWindow):
         layout.addLayout(foot)
         return page
 
-    def _clear_standard_filters(self) -> None:
+    def _clear_standard_filters(self, *, reload_catalogue: bool = False) -> None:
         self.standard_search.blockSignals(True)
         self.standard_status_filter.blockSignals(True)
         self.standard_search.clear()
         self.standard_status_filter.setCurrentIndex(0)
         self.standard_search.blockSignals(False)
         self.standard_status_filter.blockSignals(False)
-        self._filter_standards()
+        if reload_catalogue:
+            self.refresh_standards()
+        else:
+            self._filter_standards()
 
     def _record_empty_action_clicked(self) -> None:
         if self.record_search.text() or self.record_status_filter.currentIndex():

@@ -235,7 +235,6 @@ def test_standard_filters_and_detail_reuse_one_catalogue_read(window, monkeypatc
         application, "get_standard",
         lambda *_: pytest.fail("详情应使用与列表相同的目录数据"),
     )
-    window.refresh_standards()
     window.navigate("standards")
     for text in ("2", "29", "294", "29446"):
         window.standard_search.setText(text)
