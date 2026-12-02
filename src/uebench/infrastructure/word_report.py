@@ -26,12 +26,14 @@ class WordReportWriter:
 
     def write_industry(self, snapshot, path: Path, *, include_trace: bool = True) -> Path:
         from docx import Document
-
+        from docx.oxml import OxmlElement
         from docx.shared import Cm, Pt
 
         snapshot.require_product_scope()
         document = Document()
         section = document.sections[0]
+        section.page_width, section.page_height = Cm(21), Cm(29.7)
+        section.left_margin = section.right_margin = Cm(1.9)
         section.top_margin = section.bottom_margin = Cm(1.7)
         document.styles["Normal"].paragraph_format.space_after = Pt(3)
         heading = document.styles["Heading 2"].paragraph_format
@@ -65,6 +67,7 @@ class WordReportWriter:
                 if fields:
                     table = document.add_table(rows=1, cols=2)
                     table.style = "Table Grid"
+                    table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
                     table.rows[0].cells[0].text = "基础数据与计算过程"
                     table.rows[0].cells[1].text = "数值或算式"
                     for label, value in fields:
