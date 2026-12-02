@@ -74,7 +74,8 @@ def test_decimal_table_names_invalid_row_and_clears_after_edit(capsys):
         QTest.keyClick(editor, Qt.Key.Key_Return)
         app.processEvents()
         assert item.text() == "."
-        assert "不是有效十进制数" in feedback.text()
+        assert "燃料第 2 行 · 低位发热量" in feedback.text()
+        assert "填写数字，例如 8500" in feedback.text()
         table.editItem(item)
         app.processEvents()
         editor = app.focusWidget()

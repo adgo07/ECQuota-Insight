@@ -641,7 +641,7 @@ def test_records_page_hides_the_export_and_technical_detail_buttons(window, monk
     window.navigate("records")
     record_buttons = [button.text() for button in window.pages.widget(3).findChildren(QPushButton)]
     assert "导出Excel" not in record_buttons
-    assert "查看" in record_buttons, "查看原记录本身必须保留"
+    assert "查看" not in record_buttons
 
     _evaluate_gb29446(window)
     window.refresh_records()
@@ -655,7 +655,9 @@ def test_records_page_hides_the_export_and_technical_detail_buttons(window, monk
     assert snapshot.rule_revision >= 1 and snapshot.source_sha256
     assert window.context.application.list_audit(500), "审计日志不得因移除按钮而消失"
 
-    window.view_selected_record()
+    view_button = window.record_table.cellWidget(0, 6)
+    assert isinstance(view_button, QPushButton) and view_button.text() == "查看"
+    view_button.click()
     dialog = window.record_detail_page
     assert "技术详情" not in [button.text() for button in dialog.findChildren(QPushButton)]
     assert dialog.findChild(QTextEdit, "record_detail_technical") is None
