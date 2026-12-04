@@ -71,7 +71,9 @@ def ledger_period_years(period: str) -> tuple[int, int] | None:
     if span := ledger_period_dates(period):
         return span[0].year, span[1].year
     # 选煤记录可在自定义统计期之外单独保存统计年度。
-    if explicit := re.fullmatch(r"([0-9]{4})年(?:\s+|\s*·\s*).+", period.strip(), re.DOTALL):
+    if explicit := re.fullmatch(r"([0-9]{4})年(?:\s*·\s*|\s+)(.+)", period.strip(), re.DOTALL):
+        if span := ledger_period_dates(explicit[2]):
+            return span[0].year, span[1].year
         year = int(explicit[1])
         if year:
             return year, year
@@ -109,8 +111,9 @@ def _trial_row(record: IndustrySnapshot, data: bytes, path: Path) -> LedgerRow:
                      grades, record.evaluated_at, digest, path)
 
 
-def _file_signature(stat: os.stat_result) -> tuple[int, ...]:
-    return stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+def _file_signature(path: Path) -> tuple[int, ...]:
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
 class TrialArchive:
@@ -122,23 +125,16 @@ class TrialArchive:
 
     def _scan(self) -> tuple[dict[str, LedgerRow], list[str]]:
         entries, errors, updated = {}, [], {}
-        try:
-            with os.scandir(self.directory) as directory:
-                files = sorted((entry for entry in directory if entry.name.lower().endswith(".json")),
-                               key=lambda entry: entry.name)
-        except FileNotFoundError:
-            files = []
-        for file in files:
-            path = Path(file.path)
+        for path in sorted(self.directory.glob("*.json")):
             try:
-                signature = _file_signature(file.stat())
+                signature = _file_signature(path)
                 cached = self._cache.get(path)
                 if cached is None or cached[0] != signature:
-                    with path.open("rb") as source:
-                        data = source.read()
-                        if _file_signature(os.fstat(source.fileno())) != signature:
-                            raise ValueError("读取时试算文件已变化，请重新打开台账后核对。")
-                    cached = signature, self._validated_entry(data, path)
+                    data = path.read_bytes()
+                    entry = self._validated_entry(data, path)
+                    if _file_signature(path) != signature:
+                        raise ValueError("读取时试算文件已变化，请重新打开台账后核对。")
+                    cached = signature, entry
                 updated[path] = cached
                 identity, row = cached[1]
                 entries.setdefault(identity, row)
