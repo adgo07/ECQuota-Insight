@@ -9,6 +9,7 @@ from functools import cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Literal
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
@@ -149,6 +150,7 @@ class IndustrySnapshot(BaseModel):
     build_identity: TrialBuildIdentity | None = None
     legacy_format_version: Literal["uebench.industry.3"] | None = None
     evaluated_at: str
+    calculation_id: UUID | None = None
     organization: str
     period: str
     calculation_record: dict | None = None
@@ -380,6 +382,7 @@ def _assess(standard, group, entries, *, confirmed, organization="", period="", 
                             numeric_profile_id=PROFILE.numeric_profile_id,
                             numeric_behavior_version=INDUSTRY_NUMERIC_BEHAVIOR_VERSION,
                             build_identity=current_trial_build(),
+                            calculation_id=uuid4(),
                             evaluated_at=datetime.now(timezone.utc).isoformat(),
                             organization=organization, period=period,
                             edition_note=edition_notice(standard), rule_source="bundled_trial",

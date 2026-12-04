@@ -3,6 +3,8 @@ from pathlib import Path
 
 
 project_root = Path(SPECPATH)
+resources_dir = project_root / "src" / "uebench" / "resources"
+migrations_dir = project_root / "migrations"
 # Qt 与 shiboken 正本由 PyInstaller hook 按包目录收集；现有运行时
 # hook 提供 DLL 搜索路径。不再手工生成根目录下的四个重复 DLL 副本。
 # 保留自动 hook 收集的全部插件、翻译与其他运行库。
@@ -19,10 +21,13 @@ STANDARD_PACKAGE_RELATIVE_PATH = (
 
 datas = [
     (str(project_root / "data/definitions/candidates"), "uebench/resources/industry_candidates"),
-    (str(project_root / "migrations"), "migrations"),
-    (str(project_root / "src" / "uebench" / "resources"), "uebench/resources"),
+    (str(migrations_dir / "env.py"), "migrations"),
+    (str(migrations_dir / "script.py.mako"), "migrations"),
+    (str(resources_dir), "uebench/resources"),
     (str(project_root / STANDARD_PACKAGE_RELATIVE_PATH), "uebench/resources"),
 ]
+datas.extend((str(path), "migrations/versions")
+             for path in sorted((migrations_dir / "versions").glob("*.py")))
 
 import json
 bundled = set(json.loads((project_root / "data/delivery-scope.json").read_bytes())["bundled_definition_ids"])
@@ -68,7 +73,7 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
-    icon=str(project_root / "packaging" / "uebench.ico"),
+    icon=str(resources_dir / "uebench.ico"),
     target_arch="x86_64",
     codesign_identity=None,
     entitlements_file=None,

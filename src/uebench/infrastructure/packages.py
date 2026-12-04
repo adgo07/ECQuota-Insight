@@ -20,7 +20,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from packaging.version import Version
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import desc, select
+from sqlalchemy import desc, select, tuple_
 
 from uebench import RULE_ENGINE_VERSION, __version__
 from uebench.domain.models import PackageHistoryEntry, PublicationStatus, StandardDefinition
@@ -723,22 +723,46 @@ class StandardPackageService:
 
         if manifest is not None:
             with self.database.session() as session:
-                for definition in definitions:
-                    existing_version = session.scalar(
-                        select(StandardRow).where(
-                            StandardRow.standard_id == definition.id,
-                            StandardRow.version == definition.version,
-                            StandardRow.rule_revision == definition.rule_revision,
+                definition_keys = list(dict.fromkeys(
+                    (definition.id, definition.version, definition.rule_revision)
+                    for definition in definitions
+                ))
+                installed_definitions: dict[tuple[str, str, int], str] = {}
+                # Three parameters per identity. Keep each query below SQLite's
+                # legacy 999-parameter limit, including for large update packs.
+                batch_size = 300
+                for offset in range(0, len(definition_keys), batch_size):
+                    rows = session.execute(
+                        select(
+                            StandardRow.standard_id,
+                            StandardRow.version,
+                            StandardRow.rule_revision,
+                            StandardRow.definition_json,
+                        ).where(
+                            tuple_(
+                                StandardRow.standard_id,
+                                StandardRow.version,
+                                StandardRow.rule_revision,
+                            ).in_(definition_keys[offset:offset + batch_size])
                         )
                     )
-                    if existing_version is not None and not _definition_matches(
-                        existing_version.definition_json, definition
-                    ):
+                    installed_definitions.update(
+                        ((standard_id, version, revision), definition_json)
+                        for standard_id, version, revision, definition_json in rows
+                    )
+
+                for definition in definitions:
+                    existing_json = installed_definitions.get(
+                        (definition.id, definition.version, definition.rule_revision)
+                    )
+                    if existing_json is None:
+                        continue
+                    if not _definition_matches(existing_json, definition):
                         errors.append(
                             f"标准版本已存在：{definition.number} {definition.version}，"
                             "如需变更必须递增标准包/规则版本"
                         )
-                    elif existing_version is not None:
+                    else:
                         warnings.append(
                             f"标准版本已存在且内容一致：{definition.number} {definition.version}，"
                             "安装时将保留同一规则内容"

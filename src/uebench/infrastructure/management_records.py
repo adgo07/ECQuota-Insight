@@ -6,15 +6,13 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 
-from uebench.application.management_records import COLUMNS, read_trial
+from uebench.application.management_records import COLUMNS, ledger_period_dates, read_trial
 from uebench.application.reporting import build_report_view
 from uebench.domain.models import GRADE_LABELS
-from uebench.domain.nx15.reporting_period import date_range
 
 
 def _summary_period(period):
-    normalized = period.replace(" ", "").removesuffix("全年")
-    span = date_range(normalized)
+    span = ledger_period_dates(period)
     if span is None:
         return period
     start, end = span

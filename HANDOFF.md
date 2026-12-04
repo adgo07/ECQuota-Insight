@@ -1,5 +1,28 @@
 # HANDOFF — ECQuota 当前交接
 
+## 当前状态
+
+| 阶段 | 状态 |
+|---|---|
+| ECQ-GOV01 | `DONE` |
+| RS01 | `DONE` |
+| RS02 | `DONE` |
+| RS03 | `DONE` |
+| RS04 | `DONE` |
+| RS05 | `IN PROGRESS` |
+| RS06 | `IN PROGRESS` |
+
+| Windows 0.2.0 候选范围 | 当前状态 |
+|---|---|
+| 正式评价 | 选煤 GB 29446—2019、焦炭 GB 21342—2025、水泥 GB 16780—2021 |
+| 按指标试算 | 62 个标准版本，水泥另有分线试算 |
+| 桌面目录 | 65 个标准版本 |
+| 配套签名包 | `2026.11-published.3`，47 项标准、744 条规则 |
+| Excel | 企业对标台账可导出汇总表。正式表格导入与评价流程暂缓 |
+| 交付 | Windows 候选，0.2.0 尚未正式发布 |
+
+RS05 继续收口 Windows 交付环境，参考标准产品闭环仍为 PARTIAL。RS06 的水泥已通过 Windows Stage D，整体阶段保持 IN PROGRESS。对应业务证据见[水泥验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md)和[焦炭验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。正式评价门禁见[交付范围](data/delivery-scope.json)，配套包身份见[签包 PIN](release/standard-packages/PIN.json)。
+
 ## 2026-11-29 水泥、标准库与离线核算
 
 当前 Windows 候选使用配套签包 `2026.11-published.3`（47 项标准、744 条规则）。65 个目录版本中，选煤、焦炭和水泥提供正式评价，62 个版本提供指标试算。水泥另保留分线试算入口。水泥正式保存核对批准的 r3 规则身份。旧包、旧数据库及保存时的规则快照供升级与追溯。设备能效和碳排放均在产品范围之外。
@@ -22,7 +45,9 @@
 
 GB 21342—2025 已完成 Stage D，状态为 **SUPPORTED**。正式评价范围为选煤和焦炭。配套包 `2026.11-published.1` 含选煤 r3 和焦炭 r2。正式 Windows 候选构建、严格全量及 Numeric 检查通过，PR #41 已合并。构建身份、工件哈希和验收范围见[验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。RS05 仍在进行，水泥 Stage D 暂缓，0.2.0 尚未正式发布。
 
-以下按日期保留前期记录。
+## 历史阶段记录
+
+以下按各段日期和候选身份保留前期证据。现行范围与阶段见本页开头。
 
 ## 2026-11-18 焦炭映射批准记录
 
@@ -40,7 +65,7 @@ GB 21342—2025 已完成 Stage D，状态为 **SUPPORTED**。正式评价范围
 
 当前接续[产品接入实施记录](docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md)。独立分支`codex/coke-product-implementation-20261117`保留设计提交，已完成隔离预览/原始能流明确部分/记录报告承载，构建精确`0441b16`的未发布预览EXE并通过无头自检。独立验收按报告中的源码、脚本、记录/DOCX及构建身份逐项核查，不继承旧CI或旧候选通过结论。生产规则、签包和PIN未提升；映射整体MAPPING、正式范围仅选煤、水泥Stage D暂缓，0.2.0未发布。尚待核验的自动热值/焓换算、参数采用、私钥及原生/报告视觉不得记为完成。
 
-## 2026-11-17 当前交接
+## 2026-11-17 当时的交接
 
 PR #40 已验收合并，main=`1bf58cc1c2d190f3ebc3b5f37148633102623224`。继续按[焦炭设计续篇](docs/governance/GB21342_STAGE_B_DESIGN_20261112.md)推进产品方案；水泥正式验收按 Owner 指示暂缓，IMPLEMENTED / Stage D OPEN 保留。正式支持仍仅选煤。旧段落中的当前任务安排按本段更新，不抹去历史证据。
 
@@ -48,16 +73,14 @@ PR #40 已验收合并，main=`1bf58cc1c2d190f3ebc3b5f37148633102623224`。继�
 
 2026-11-12焦炭首块补充：Owner授权PR23修复合并后开始开发；PR23已合并`ea28ca46fdff826e92f2a907f8faf4e9726f435b`。原文式3与明确完整外属未计入时26调整，经独立原文复核和父Agent审查，作为局部开发依据；[独立Domain首块](docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md)已实现并定向验证，不接产品入口或正式记录。整体MAPPING，无整映射批准冻结，001软件最高级别决定已确认（PROVISIONAL），002～005仍OPEN，正式范围不变。后续按已确认最高级别策略接入判级，不新增企业字段或限定/准入合规主结论，解释仅保留内部资料；literal full suite及独立审查以本PR实际证据为准。水泥和RS05原有状态继续有效。
 
-### 2026-11-11 水泥接入启动（当前，覆盖旧任务的禁止启动限制）
+### 2026-11-11 水泥接入启动（当时的授权和实施进度）
 
 Owner 已批准启动 GB 16780—2021 水泥接入，并跳过用户试用前置。RS06 进入 **IN PROGRESS（Stage C 应用与产品分块实施）**；依据仍为 V1.2 冻结映射，Issue001/003 内部决定无需重复确认。设计及差异清单见 [水泥 Stage B 设计](docs/governance/GB16780_STAGE_B_DESIGN_20261111.md)，Stage B设计提交55d09fa已由父Agent独立审查通过；现按分块实现及定向验证推进，再按独立 Golden / Stage D / 原生及候选包验收开放。第1块证据见[核心实施记录](docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md)。第2块见[应用与产品实施记录](docs/governance/GB16780_STAGE_C_PRODUCT_REPORT_20261111.md)，源码定向通过，原生及配套签名待验。当前水泥为IMPLEMENTED、唯一未发布r3候选隔离，生产data/PIN恢复r1一致；[有限隔离与工具记录](docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md)分别保留私钥缺失、原生桌面待恢复两项OPEN，不据此开放或发布。[最终源码回归记录](docs/governance/GB16780_SOURCE_REGRESSION_20261111.md)如实保留b508本机完整1433通过/67跳过/2失败/1警告、远端仅1文档失败及修复后定向16通过；草稿PR38不代表正式支持或发布。
 
 RS05 仍 IN PROGRESS、Reference Standard Product Closure 仍 PARTIAL、0.2.0 NOT RELEASED；原有未验环境事项保留在 RS05 执行报告。当前正式评价范围仍仅选煤，本次设计不修改支持门禁、Frozen lock、数据库或冻结映射。Excel 正式用户流程继续 DEFERRED。不操作真实库、已安装产品或旧测试包；下方旧日期“不启动水泥 / RS06 NOT STARTED”仅记载当时任务边界，不覆盖本次授权。
 
 
-更新时间：2026-11-11
-
-> 本文件是**当前**交接入口，只描述现行权威状态。
+> 本页开头记录现行状态，各期验收按当时日期和候选身份追溯。
 > 历史材料（QZC-A01 bootstrap、Numeric DRAFT/BLOCKED 时期、UEBench 时期发布流水账、旧交付哈希、旧开发机绝对路径）已移至
 > [`docs/history/legacy/HANDOFF_LEGACY_2026-09.md`](docs/history/legacy/HANDOFF_LEGACY_2026-09.md)（标注 `HISTORICAL`，非当前权威）。
 
@@ -73,9 +96,9 @@ RS05 仍 IN PROGRESS、Reference Standard Product Closure 仍 PARTIAL、0.2.0 NO
 
 本地绝对路径只是当前运行环境，**不是仓库身份**。开工前必须实际执行 `git rev-parse --show-toplevel`、`git remote get-url origin`、`git branch --show-current`、`git rev-parse HEAD`、`git status --short`、`git fetch origin`，并确认 `origin` 与上述 Canonical repository 一致；不一致必须 `BLOCKED`。
 
-## 2. 当前产品目标
+## 2. 当前产品范围
 
-> **下一正式版必须完整支持 GB 29446—2019《选煤电力消耗限额》。**
+Windows 目录的 65 个标准版本均有计算入口。正式评价、指标试算和配套签包见本页开头。各标准可用的明细和须先核定的输入见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
 
 ## 3. 当前 main / 当前治理基线
 
@@ -93,9 +116,11 @@ RS05 仍 IN PROGRESS、Reference Standard Product Closure 仍 PARTIAL、0.2.0 NO
 
 `GB 29446—2019 选煤电力消耗限额`
 
-当前状态：Reference Standard Product Closure = PARTIAL。GB29446 Business Capability = COMPLETE；GB29446 Product Lifecycle = COMPLETE；RS01–RS04 = DONE。RS03 已建立的 Excel Adapter 技术能力继续保留；Excel Adapter technical capability = RETAINED，Excel user-facing formal workflow = DEFERRED。RS05 = IN PROGRESS，当前目标为 Product Simplification & Standard Library Pairing；RS06 = IN PROGRESS（水泥 Stage C 应用与产品分块实施）。普通用户无需管理标准包，标准库随完整软件版本配套更新。不得宣布 RS05 完成或发布 v0.2.0。详见 参考标准开发路线.md。
+选煤业务与记录生命周期已完成，参考标准产品闭环仍为 PARTIAL。RS05 继续收口 Windows 交付环境；RS06 水泥 Windows Stage D 已通过。Excel Adapter 技术能力保留，正式表格导入与评价流程暂缓。标准库随软件配套更新。详见[参考标准开发路线](参考标准开发路线.md)。
 
-**2026-10-28 当前补录：** 实际候选 `rc-69562ee` 的干净构建源码为 `69562eed5d072b9a1a1a77ab6a71f63ea0196788`，完整回归 1214 passed / 66 skipped、Artifact Gate 63 passed；设计独立确认该 SHA 三项 CI 全部 success。[PR #34](https://github.com/adgo07/ECQuota-Insight/pull/34) 已获 Owner 授权在最终审查和精确提交 CI 通过后合并；合并不等于正式发布。C 的 Win11 原生 150% 短定向 12 项及设计独立复核通过，C-DEF-001／002 两项 P3 在本机定向范围关闭；保存快照、取消／恢复审计与保护备份已核。本次治理提交不改变实际打包输入、不重打包，不把其提交 SHA 当作被测构建。
+### 选煤候选历史证据（2026-10）
+
+**2026-10-28 候选复验：** 实际候选 `rc-69562ee` 的干净构建源码为 `69562eed5d072b9a1a1a77ab6a71f63ea0196788`，完整回归 1214 passed / 66 skipped、Artifact Gate 63 passed；设计独立确认该 SHA 三项 CI 全部 success。[PR #34](https://github.com/adgo07/ECQuota-Insight/pull/34) 已获 Owner 授权在最终审查和精确提交 CI 通过后合并；合并不等于正式发布。C 的 Win11 原生 150% 短定向 12 项及设计独立复核通过，C-DEF-001／002 两项 P3 在本机定向范围关闭；保存快照、取消／恢复审计与保护备份已核。本次治理提交不改变实际打包输入、不重打包，不把其提交 SHA 当作被测构建。
 
 证据和可行动的剩余环境条件见[RS05 报告最新节](docs/governance/RS05_EXECUTION_REPORT.md)。旧 `rc-3bfbbeb` 的完整原生验收不平移到新包；本候选未做 Word／WPS／Writer 实开。安装／升级／卸载、可信离线、Win10、其他 DPI／跨屏、真实 IME、MS Word／WPS 与官网实际呈现仍未验。保持 RS05 IN PROGRESS、产品 PARTIAL、0.2.0 未发布；本线按 Owner 授权推进审查与合并，不发布产品，水泥不开发、Excel 正式流程延后。以下 10-27 记录保留当时边界，其中“新包尚未构建／待原生复验”已由本次定向结果补充。
 
@@ -117,13 +142,13 @@ C-DEF-001／002 两处提示问题已由审核源码 `96aa3cb0b69e55c069dc692c8d
 
 其他标准规则按**遗留待映射重审的工程基线**管理，不作为批准业务真值源，也不概括判定所有旧规则均错误。后续用户逐项批准映射，再走差异清单、设计、实现、独立 Golden、正式验收；支持状态仍仅中央五态，历史记录及规则快照不重算。
 
-**标准包输入与上一轮 Candidate（尚非正式产品发布）：**[PIN](release/standard-packages/PIN.json) 指向签名包 `2026.10-published.5`，`package_id=gb29446-r3-from-2026.10-published.4`，132,966 B，SHA256 `9547e8214124cd76e999c2949dcdcf45738282a56cc0d725df08cea2a49fa2b5`；选煤规则修订 r3，48 项/765 条，包内无 `sources/*`。已对父 `.4` 核查仅替换选煤 r2→r3、其余 47 项定义与 corrections 逐字节不变，并用内置公钥验证 Ed25519；随包集合与交付清单一致。上一轮 Candidate 从干净源码 commit `025d8c5a1bdb63afd53c61df7c5435604259d314` 构建；PR #28 合并后新 Candidate 的独立构建与验收见下段，不能据旧实物称 0.2.0 已发布。下文 `.4` 和 r2 叙述是其时阶段证据。
+**2026-10 历史签包与 Candidate：**当时的签名包为 `2026.10-published.5`，`package_id=gb29446-r3-from-2026.10-published.4`，132,966 B，SHA256 `9547e8214124cd76e999c2949dcdcf45738282a56cc0d725df08cea2a49fa2b5`；选煤规则修订 r3，48 项/765 条，包内无 `sources/*`。已对父 `.4` 核查仅替换选煤 r2→r3、其余 47 项定义与 corrections 逐字节不变，并用内置公钥验证 Ed25519；随包集合与交付清单一致。上一轮 Candidate 从干净源码 commit `025d8c5a1bdb63afd53c61df7c5435604259d314` 构建；PR #28 合并后新 Candidate 的独立构建与验收见下段，不能据旧实物称 0.2.0 已发布。下文 `.4` 和 r2 叙述是其时阶段证据。
 
-已按 Owner 批准将 16 项原样 `draft` 候选迁入唯一可编辑机器定义源 `data/definitions/`，现共有 64 项。`data/delivery-scope.json` 显式选择随包 48 项（含历史项）、正式评价仅 `gb-29446-2019`；目录迁入不表示业务批准。`standards/development/scope-63/` 与 `scope-65/` 只读保留为历史快照，不是发布输入，也不能反向覆盖当前定义。旧规则确认表的只读校验和测试保留作历史证据；旧 `publish_confirmed_rules.py --apply` 与覆盖多目录的 promotion 写入口不作为现行发布方式。
+当时按 Owner 批准将 16 项原样 `draft` 候选迁入唯一可编辑机器定义源 `data/definitions/`，迁入后共 64 项。当时交付清单选取 48 项（含历史项）、正式评价仅 `gb-29446-2019`；目录迁入不表示业务批准。`standards/development/scope-63/` 与 `scope-65/` 只读保留为历史快照，不是发布输入，也不能反向覆盖当前定义。旧规则确认表的只读校验和测试保留作历史证据；旧 `publish_confirmed_rules.py --apply` 与覆盖多目录的 promotion 写入口不作为现行发布方式。
 
 **上一轮源码集成与 Candidate 交付续验：**[实施与验收记录](docs/governance/映射驱动单源规则与同源报告_V3_验收记录_20261018.md)记载本地 full suite 为 1110 passed、62 skipped、0 failed、1 warning；[交付补充验收记录](docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md)记录 `025d8c5` Candidate Artifact 63/63、安装版与便携版实测、真实 Microsoft Word/WPS 四场景、同版本覆盖及卸载保留数据、可信旧 0.2.0 Candidate `.4`→`.5` 升级保留 r2 历史结果、构建源码 exact-head 三项 GitHub CI 通过。该次验收未执行 0.1.0→0.2.0 真实安装器覆盖；本次 RS05 收口已找回哈希吻合的历史安装器，旧载荷库级升级保真已证，旧 GUI 保存与两代安装器真实覆盖仍待验证；原生 Windows DPI／跨屏和 Windows 11 仍待环境证据。中央 ACTIVE 四文件已合并，业务 [PR #28](https://github.com/adgo07/ECQuota-Insight/pull/28) 已合并到 `main`（`8914d31da35ffb3e8f42cbea9a55a9075fea4d0e`），新 Candidate 独立结论见下段。RS05 仍 IN PROGRESS，Reference Standard Product Closure 仍 PARTIAL。
 
-**合并后当前 Candidate 续验：**干净构建输入 `4e4349068bb56fa500d20cfab98ef6640e63605c` 生成 `rc-4e43490`；身份与 10 条文件哈希实算相符，冻结 EXE 自检 6/6、Artifact Gate 63/63、该构建源码三项 GitHub exact-head CI 均通过。新安装版 GUI 保存／重启读回及三份 DOCX 导出、临界与未达3级真实 Word/WPS 实开、便携 ZIP 中文路径 GUI 启停、可信旧 r2 数据克隆升至 `.5` 且历史 JSON 不变，详见[交付补充验收记录 §6](docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md)。本次又验证可信正式 0.1.0 安装载荷的**库级**旧记录升级保真，真实旧 GUI 和两代安装器覆盖仍缺证，见 [RS05 本机收口结果](docs/governance/RS05_EXECUTION_REPORT.md)末节。上一段 `025d8c5` 是历史 Candidate 证据，不能替代当前构建身份；当前仍是未正式发布的 Candidate，RS05 = IN PROGRESS、产品闭环 = PARTIAL。
+**2026-10 合并后候选续验：**干净构建输入 `4e4349068bb56fa500d20cfab98ef6640e63605c` 生成 `rc-4e43490`；身份与 10 条文件哈希实算相符，冻结 EXE 自检 6/6、Artifact Gate 63/63、该构建源码三项 GitHub exact-head CI 均通过。新安装版 GUI 保存／重启读回及三份 DOCX 导出、临界与未达3级真实 Word/WPS 实开、便携 ZIP 中文路径 GUI 启停、可信旧 r2 数据克隆升至 `.5` 且历史 JSON 不变，详见[交付补充验收记录 §6](docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md)。本次又验证可信正式 0.1.0 安装载荷的**库级**旧记录升级保真，真实旧 GUI 和两代安装器覆盖仍缺证，见 [RS05 本机收口结果](docs/governance/RS05_EXECUTION_REPORT.md)末节。上一段 `025d8c5` 是历史 Candidate 证据，不能替代当前构建身份；当前仍是未正式发布的 Candidate，RS05 = IN PROGRESS、产品闭环 = PARTIAL。
 
 > `PARTIAL` **不等于“可发布”**；Windows 交付已有本机实测证据，仍缺上述环境覆盖与正式收口结论。
 
@@ -146,24 +171,14 @@ C-DEF-001／002 两处提示问题已由审核源码 `96aa3cb0b69e55c069dc692c8d
 当前限制：
 
 - 参考标准产品闭环仍为 `PARTIAL`（见第 4 节）；
-- 当前 `data/definitions/` 为 64 项（其中 16 项 `draft`），随包范围仍为 48 项；**当前软件正式评价范围只有 GB 29446—2019**。这 16 项候选未因目录迁入获得业务批准或正式支持；
+- 当前正式评价、试算和随包范围见本页开头。目录登记、试算开放和正式评价分别管理；
 - GB 29435-2025 为 `published/future`，实施日期 2027-01-01 前只能预览；
 - 当前只有 Windows 桌面版；Web / Linux / 安卓 / 苹果 / 鸿蒙 与网络更新仅为架构方向；
 - 普通页面不含企业属性、单一煤种工艺确认及合规主结论；GB 29446 专用页面已按批准映射 D01 同步显示“未达3级”，适用边界见[统一判定规范 §10](docs/统一判定规范.md)。
 
-## 7. 当前路线与阶段状态
+## 7. 总体路线
 
-```text
-ECQ-GOV01 治理清理与路线收口                        DONE
-→ RS01 GB29446 业务 Vertical Slice 闭环              DONE
-→ RS02 GB29446 产品生命周期闭环                      DONE
-→ RS03 GB29446 Excel Adapter 闭环                    DONE
-→ RS04 GB29446 Product Golden Gate                   DONE
-→ RS05 Product Simplification & Standard Library Pairing                     IN PROGRESS  （环境收口保留）
-→ RS06 第二标准架构验证（水泥 Stage C）               IN PROGRESS
-```
-
-**唯一总体路线入口**：[`参考标准开发路线.md`](参考标准开发路线.md)。
+[参考标准开发路线](参考标准开发路线.md)是总体路线入口。现行各阶段见本页开头。
 
 ## 8. 当前 OPEN
 
@@ -200,16 +215,9 @@ ECQ-GOV01 治理清理与路线收口                        DONE
   `source_commit`（完整 40 位）、`source_dirty=false` 与标准包身份。
 - 当时未关闭（旧环境）：无 Windows 11 环境、单显示器，无法实测多 DPI 与跨屏拖动，原记录为 BLOCKED / PENDING-MANUAL。2026-10-27 已有 Win11 源码原生 150% 局部观察；最终候选、125%／跨屏仍待验，按第 4 节当前交接处理。
 
-## 9. 下一步
+## 9. 交付核对
 
-- 当前任务：RS06 水泥 Stage C 应用与产品分块实施，各块提交后独立审查；RS05 既有交付环境收口继续 IN PROGRESS；
-- 普通用户只使用随软件配套的标准库，不再手动安装、导入、扫描或管理标准包；
-- Excel Adapter / Canonical Input / 共用 Calculator / Decimal 安全链继续保留；Excel 正式用户流程暂缓开放；
-- 设置页收敛、标准包普通入口移除、版本配套、Application readiness gate 与恢复后即时 reconciliation 已有本轮源码及 Candidate 证据；当前工作不重复实现这些完成项；
-- 定向回归、RS04 Golden、Numeric/N01-A、literal full suite、Source Gate、Windows Candidate、Artifact Gate、自检及构建源码 exact-head CI 已按对应提交取得证据；后续仅在构建输入改变或实测发现缺陷时按影响复验；
-- PR #33 已合并；纳入经审核文档后由干净 source SHA 重建最终候选，按[RS05 最新交付矩阵](docs/governance/RS05_EXECUTION_REPORT.md)核对实物门禁与隔离环境证据。`rc-4e43490`、`rc-f689658` 与 PR #32 的 `rc-b102e36` 均保留各自历史身份，不能代替当前 UI 最终候选。源码 Win11 原生 150% 局部观察不等于最终安装包、真实离线、125%／跨屏或两代安装器覆盖通过。不正式发布 v0.2.0；RS06 水泥接入按2026-11-11授权推进。
-
-Reference Standard Product Closure 仍为 PARTIAL。
+按候选的实际提交、签包和工件身份核对构建与环境验收。早期选煤构建与两代安装器的证据分别见[RS05 执行报告](docs/governance/RS05_EXECUTION_REPORT.md)和[水泥 Stage D 的安装升级复验](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md#安装升级及-stage-d-结论)。
 
 **2026-10-21 历史验收准备包：**[当时的验收包记录](docs/governance/RS05_EXECUTION_REPORT.md#2026-10-21-验收准备包当时准备记录)和[库级升级小型证据摘要](docs/governance/evidence/RS05_20261020_legacy_upgrade_summary.json)保留原日期、资产身份与未测边界；后续实包状态以本报告较新日期补录和上方当前交接为准。准备包三份可审文本不代表二进制资产已跨机交付。
 
@@ -222,9 +230,9 @@ Reference Standard Product Closure 仍为 PARTIAL。
 | [`HANDOFF_LEGACY_2026-09.md`](docs/history/legacy/HANDOFF_LEGACY_2026-09.md) | QZC-A01 bootstrap、Numeric DRAFT/BLOCKED 时期、UEBench 时期发布流水账 | `HISTORICAL` |
 | [`QZC_N01_A_LOCAL_DESIGN.md`](docs/history/numeric/QZC_N01_A_LOCAL_DESIGN.md) | N01-A Pilot 静态设计证据 | `HISTORICAL-SUPERSEDED` |
 | [`QZC_N01_A_EXECUTION_REPORT.md`](docs/history/numeric/QZC_N01_A_EXECUTION_REPORT.md) | N01-A Pilot 执行报告 | `HISTORICAL` |
-| [`交接清单-2026-08-31.md`](docs/交接清单-2026-08-31.md) | 2026-08-31 交接清单（保留 `docs/` 原位，已加历史标识） | `HISTORICAL` |
-| [`宏观结构审计-20260905.md`](docs/宏观结构审计-20260905.md) | 2026-09-05 宏观结构审计（保留 `docs/` 原位；该文件无任何脚本 / 测试 / 构建引用，可随时移入 `docs/history/`） | `HISTORICAL` |
-| [`开发基线待复核清单-20260905.md`](docs/开发基线待复核清单-20260905.md) | 2026-09-05 开发基线待复核清单（保留 `docs/` 原位，已加历史标识） | `HISTORICAL` |
+| [`交接清单-2026-08-31.md`](docs/history/legacy/交接清单-2026-08-31.md) | 2026-08-31 交接清单（已归档） | `HISTORICAL` |
+| [`宏观结构审计-20260905.md`](docs/history/legacy/宏观结构审计-20260905.md) | 2026-09-05 宏观结构审计（原发布同步脚本已退出） | `HISTORICAL` |
+| [`开发基线待复核清单-20260905.md`](docs/history/legacy/开发基线待复核清单-20260905.md) | 2026-09-05 开发基线待复核清单（已归档） | `HISTORICAL` |
 | [`验收记录.md`](docs/验收记录.md) | 历史验收台账（Historical Acceptance Ledger） | `HISTORICAL LEDGER` |
 | [`UI_CURRENT_STATE_AUDIT.md`](docs/audits/UI_CURRENT_STATE_AUDIT.md) | UI 现状盘点，对 RS02 仍有参考价值 | `AUDIT ONLY` |
 | [`NUMERIC_V1_ADOPTION_REPORT.md`](docs/governance/NUMERIC_V1_ADOPTION_REPORT.md) | Numeric v1 Adoption 证据（**现仍为 Numeric 权威证据**） | `CURRENT EVIDENCE` |
@@ -232,11 +240,9 @@ Reference Standard Product Closure 仍为 PARTIAL。
 
 `docs/验收记录.md` 是**历史验收台账**，**不得**作为普通新任务的 Current State Authority。
 
-### 0.2.0 正式评价范围与标准原文（Phase 7 收口）
+### 0.2.0 标准原文与记录时间
 
-- 0.2.0 的**正式评价范围只有 GB 29446—2019《选煤电力消耗限额》**。其他标准可以继续出现在
-  标准库中作为目录/参考信息，但**不得**作为正式评价对象，界面显示「尚未纳入正式评价范围」。
-  “标准库里有该标准”不等于“软件已正式支持评价”。
+- 正式评价范围见本页开头的当前状态表。
 - 0.2.0 **不随软件分发、也不在软件数据目录保存标准原文 PDF**；普通界面提供
   「查看标准原文」，点击后请求浏览器打开**全国标准信息公共服务平台**上预先登记的官方页面
   （不进行运行时搜索或抓取）。未登记官方地址的标准，该入口禁用并提示

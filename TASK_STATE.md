@@ -1,6 +1,37 @@
 # TASK_STATE
 
-## 2026-12-03 管理人员试用复核
+## 当前状态
+
+| 阶段 | 状态 |
+|---|---|
+| ECQ-GOV01 | `DONE` |
+| RS01 | `DONE` |
+| RS02 | `DONE` |
+| RS03 | `DONE` |
+| RS04 | `DONE` |
+| RS05 | `IN PROGRESS` |
+| RS06 | `IN PROGRESS` |
+
+| Windows 0.2.0 候选范围 | 当前状态 |
+|---|---|
+| 正式评价 | 选煤 GB 29446—2019、焦炭 GB 21342—2025、水泥 GB 16780—2021 |
+| 按指标试算 | 62 个标准版本，水泥另有分线试算 |
+| 桌面目录 | 65 个标准版本 |
+| 配套签名包 | `2026.11-published.3`，47 项标准、744 条规则 |
+| Excel | 企业对标台账可导出汇总表。正式表格导入与评价流程暂缓 |
+| 交付 | Windows 候选，0.2.0 尚未正式发布 |
+
+RS05 继续收口 Windows 交付环境，参考标准产品闭环仍为 PARTIAL。RS06 的水泥已通过 Windows Stage D，整体阶段保持 IN PROGRESS。对应业务证据见[水泥验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md)和[焦炭验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。正式评价门禁见[交付范围](data/delivery-scope.json)，配套包身份见[签包 PIN](release/standard-packages/PIN.json)。
+
+<a id="当前任务"></a>
+
+## 本轮使用与交付
+
+Windows 目录的 65 个标准版本均有计算入口。三个正式评价标准按交付门禁保存正式记录，其他 62 个版本可录入核定指标值或使用支持的明细。标为核定量的折标、分摊或修正小计按适用条款在录入前核定。字段和用例见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
+
+台账的年度筛选按统计期覆盖的年份匹配。重复归集同一次试算只计一条，独立重算分别保留。操作和换机步骤见[用户手册](docs/用户手册.md#企业对标台账)。
+
+## 2026-12-03 管理人员试用复核（当时记录）
 
 桌面「对标记录 → 企业对标台账」归集正式记录和已保存的试算 JSON，可按企业、统计期、标准与结果检索，按筛选结果批量导出 Word 与 Excel。Excel 保留逐记录、逐指标和按统计期及标准统计的记录数。正式数据库备份沿用原有格式；迁移台账还需复制数据目录中的 `trial-records` 文件夹，或重新导入原试算 JSON。既有记录沿用保存时的统计期、数值和等级。
 
@@ -34,7 +65,9 @@
 
 GB 21342—2025 已完成 Stage D，状态为 **SUPPORTED**。正式评价范围为选煤和焦炭。配套包 `2026.11-published.1` 含选煤 r3 和焦炭 r2。正式 Windows 候选构建、严格全量及 Numeric 检查通过，PR #41 已合并。构建身份、工件哈希和验收范围见[验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。RS05 仍在进行，水泥 Stage D 暂缓，0.2.0 尚未正式发布。
 
-以下按日期保留前期记录。
+## 历史阶段记录
+
+以下按各段日期和候选身份保留前期证据。现行范围与阶段见本页开头。
 
 ## 2026-11-18 焦炭映射批准记录
 
@@ -52,15 +85,15 @@ Owner本轮目标为完成焦炭完整功能，父设计及独立验收、Sol me
 
 按Owner已授权方案推进四块，见[实施证据与验收入口](docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md)。已接隔离单页预览、原始能流有效系数归集、版本化记录/同源报告适配及隔离预览EXE。生产r1/PIN/公钥/正式范围不变；规则正式参数采用与签包、整映射批准、原生/报告视觉及Stage D未完成，不能将局部源码完成称为整标准SUPPORTED。自动实测热值/热焓转系数仍待引用核验，不从记忆补常数。水泥已有实现保留，正式验收继续暂缓。
 
-## 2026-11-17 当前任务调整
+## 2026-11-17 当时的任务调整
 
 PR #40 已验收合并（`1bf58cc1c2d190f3ebc3b5f37148633102623224`），当前继续焦炭产品方案设计，见[焦炭设计续篇](docs/governance/GB21342_STAGE_B_DESIGN_20261112.md)。Owner 明确水泥正式验收暂缓：保留 IMPLEMENTED / Stage D OPEN，不改变已有实现。RS05 仍 IN PROGRESS，正式评价仍仅选煤，0.2.0 未发布。下方旧日期工作安排不覆盖本段。
 
 2026-11-12完整判级预览续更：Owner授权继续开发后，已实现两炉型明细能耗/26、表1/2修正、最高级别及局部缺项状态，接入独立Application与Facade只读preview_coke；见[本轮实施记录](docs/governance/GB21342_STAGE_C_ASSESSMENT_REPORT_20261112.md)。不接GUI/原始能源折标/正式记录/生产包，整体MAPPING和正式范围不变；001软件决定已采用，003区间内相邻线性已作软件算法选择，其余OPEN边界保留。下方首块段落是此前局部进度，当前调用能力以本续更为准。
 
-更新时间：2026-11-18
+阶段记录日期：2026-11-18
 
-## 当前产品目标
+## 2026-11-18 产品目标
 
 > **下一正式版必须完整支持 GB 29446—2019《选煤电力消耗限额》。**
 
@@ -70,13 +103,13 @@ Canonical repository：`https://github.com/adgo07/ECQuota-Insight.git`
 
 总体路线唯一入口：`参考标准开发路线.md`。
 
-## 当前任务
+## 2026-11-12 实施安排
 
 ### 2026-11-12 焦炭授权首块（并行，不改变正式范围）
 
 Owner已授权PR23核实修复合并后开始焦炭开发。PR23已合并`ea28ca46fdff826e92f2a907f8faf4e9726f435b`；原文式3及完整外属未计入时26调整经独立原文复核与父Agent审查，作为局部开发依据。现完成独立Domain首块与定向验证，见[首块设计](docs/governance/GB21342_STAGE_B_DESIGN_20261112.md)、[实施记录](docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md)。不接GUI/正式记录/标准包；整体仍MAPPING，完整映射未获批准冻结，Issue001已按Owner明确的软件最高级别决定记PROVISIONAL、002～005仍OPEN，正式范围仍仅GB29446。本块不是整标准IMPLEMENTED/SUPPORTED或Stage D通过，水泥与RS05既有边界不变。
 
-**ECQ-RS06 — GB 16780—2021 水泥接入（Stage C 应用与产品分块实施）；RS05 既有交付环境收口继续 IN PROGRESS。**
+**当时的阶段安排为 RS06 水泥 Stage C 分块实施，以及 RS05 交付环境验收。**
 
 - ECQ-GOV01 = DONE（PR #8）；ECQ-RS01 = DONE（PR #9）；ECQ-RS02 = DONE（PR #10）；
   ECQ-RS03 = DONE（PR #11，Excel Adapter 技术能力）；ECQ-RS04 = DONE（PR #12）；
@@ -89,7 +122,7 @@ Owner已授权PR23核实修复合并后开始焦炭开发。PR23已合并`ea28ca
 - Reference Standard Product Closure = PARTIAL；
 - Numeric v1、数据库 Schema、Frozen Contract 与 platform-lock 保持现有基线；GB29446 业务解释以本次批准映射为准，机器规则身份及交付物按本轮实施验证。
 
-### 2026-11-11 水泥接入启动（当前，覆盖旧任务的禁止启动限制）
+### 2026-11-11 水泥接入启动（当时的授权和实施进度）
 
 Owner 已批准启动 GB 16780—2021 水泥接入，并跳过用户试用前置。RS06 进入 **IN PROGRESS（Stage C 应用与产品分块实施）**；依据仍为 V1.2 冻结映射，Issue001/003 内部决定无需重复确认。设计及差异清单见 [水泥 Stage B 设计](docs/governance/GB16780_STAGE_B_DESIGN_20261111.md)，Stage B设计提交55d09fa已由父Agent独立审查通过；现按分块实现及定向验证推进，再按独立 Golden / Stage D / 原生及候选包验收开放。第1块证据见[核心实施记录](docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md)。第2块见[应用与产品实施记录](docs/governance/GB16780_STAGE_C_PRODUCT_REPORT_20261111.md)，源码定向通过，原生及配套签名待验。当前水泥为IMPLEMENTED、唯一未发布r3候选隔离，生产data/PIN恢复r1一致；[有限隔离与工具记录](docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md)分别保留私钥缺失、原生桌面待恢复两项OPEN，不据此开放或发布。[最终源码回归记录](docs/governance/GB16780_SOURCE_REGRESSION_20261111.md)如实保留b508本机完整1433通过/67跳过/2失败/1警告、远端仅1文档失败及修复后定向16通过；草稿PR38不代表正式支持或发布。
 
@@ -170,20 +203,6 @@ RS05 既有 Candidate 已包含 GB29446 r2 配套、启动期标准库对账、�
 
 Numeric v1 已完成，**不再重新设计 ROUND6**。
 
-## 当前路线与阶段状态
-
-```text
-ECQ-GOV01 治理清理与路线收口                        DONE
-→ RS01 GB29446 业务 Vertical Slice 闭环              DONE
-→ RS02 GB29446 产品生命周期闭环                      DONE
-→ RS03 GB29446 Excel Adapter 闭环                    DONE
-→ RS04 GB29446 Product Golden Gate                   DONE
-→ RS05 Product Simplification & Standard Library Pairing                     IN PROGRESS  （环境收口保留）
-→ RS06 第二标准架构验证（水泥 Stage C）               IN PROGRESS
-```
-
-阶段定义与验收条件见 `参考标准开发路线.md`。
-
 ## 当前真实能力状态
 
 | 能力 | 状态 |
@@ -197,12 +216,12 @@ ECQ-GOV01 治理清理与路线收口                        DONE
 | Reference Standard 产品证据 | `PARTIAL` |
 | Reference Standard Product Closure | `PARTIAL`（尚欠 RS05） |
 | Product Simplification & Standard Library Pairing | `IN PROGRESS`（RS05 进行中，未 DONE） |
-| 第二标准架构验证 | `IN PROGRESS`（水泥 Stage C 应用与产品分块实施，尚未正式支持） |
+| 第二标准架构验证 | `IN PROGRESS`（水泥 Windows Stage D 已通过） |
 
 ## 发布物状态
 
 - **上一正式发布物 / Previous Release**：`UEBench 0.1.0`、standard package `2026.09-published.2`。历史已发布版本，**不代表当前 main 源码**。
-- **0.2.0 Candidate 规则**：只有从本轮 RS05 最终干净 Head 构建并通过 Candidate 门禁的产物可代表当前源码；更早的候选产物不作为当前基线。产物身份与哈希记录在交付目录；本阶段不授权正式发布。
+- **0.2.0 Candidate 规则**：只有从本轮 RS05 最终干净 Head 构建并通过 Candidate 门禁的产物可代表当前源码；产物身份与哈希记录在交付目录。正式发布状态见本页开头。
 - **当前开发源码 / Current Development Source**：以执行时实际 `main` SHA 为准。
 
 ## 当前 OPEN
@@ -256,22 +275,17 @@ ECQ-GOV01 治理清理与路线收口                        DONE
 - 状态仍为 **`RS05 = IN PROGRESS`**；`D-ECQ-006` 继续 OPEN；
   `Reference Standard Product Closure = PARTIAL`。
 
-## 下一步
+## Windows 交付
 
-- `ECQ-GOV01 = DONE`；`ECQ-RS01 = DONE`；`ECQ-RS02 = DONE`；`ECQ-RS03 = DONE`；`ECQ-RS04 = DONE`；
-- 当前任务 = **RS06 水泥接入 Stage C 应用与产品分块实施**；RS05 Product Simplification & Standard Library Pairing 继续 IN PROGRESS；
-- `PARTIAL` 不等于“可发布”；PR #33 已合并，下一步纳入经审核文档、从实际干净源码构建最终候选，再由构建／验收线提交真实 Gate 与环境证据。Win11 源码原生 150% 局部观察已取得；最终候选安装版、真实离线、125%／跨屏、输入法／原文网页及 0.1.0 两代真实安装器覆盖等仍按[RS05 最新交付矩阵](docs/governance/RS05_EXECUTION_REPORT.md)收口；
-- 旧阶段“便携 ZIP 缺失”及 `rc-4e43490`、`rc-f689658`、`rc-b102e36` 的已验与未验结果保留各自历史身份；旧候选的哈希、启动或 Word/WPS 证据不能直接移作最终候选验收。旧 UI 试用包及其数据也保持原状。
-
-当前任务为 RS06 水泥接入；RS05 候选及环境缺口保留，不据此宣布完成。
+按实际构建提交和工件身份记录验收。环境与门禁证据见[RS05 执行报告](docs/governance/RS05_EXECUTION_REPORT.md)和[水泥 Stage D 的两代安装器覆盖复验](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md#安装升级及-stage-d-结论)。
 
 ## Phase 7 历史收口记录（原阶段记录）
 
-> 本节记录 PR #13 所在阶段的历史事实；当前 RS05 目标、状态和交付约束以本文前部“当前任务”及最新 RS05 执行报告为准。
+> 本节记录 PR #13 所在阶段的历史事实；当前 RS05 目标、状态和交付约束以本文前部“当前状态”及最新 RS05 执行报告为准。
 
 
 > 本节为**追加**记录，不改写上文历史。上文关于 `2026.10-published.3` 的叙述是其时事实；
-> 以下记录的是 Phase 7 当时的标准包状态：其时 `.4` 替代 `.3` 且不含标准 PDF。**本次工作树现行 PIN 已指向 `.5` r3**（见上文当前任务）；`.4` 在当前 PIN 中为 `SUPERSEDED / REFERENCE ONLY`。本节不作为当前交付身份。
+> Phase 7 当时的 `.4` 替代同年 10 月的 `.3` 并移除标准 PDF。其后选煤 r3 使用 `.5`。现行交付身份见本页开头。
 
 ### 新正式标准包（去 PDF，provenance-only）
 

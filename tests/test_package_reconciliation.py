@@ -35,7 +35,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from uebench.application.package_reconciliation import (
     BUNDLED_PACKAGE_GLOB,
@@ -563,8 +563,20 @@ def test_second_reconciliation_is_noop_without_backup_or_audit_noise(context, tm
     standards_after_first = standards_snapshot(context)
     assert len(backups_after_first) == 1 and audits_after_first == 1
 
-    second = service.reconcile(directory)
+    definition_queries: list[str] = []
 
+    def count_definition_queries(_connection, _cursor, statement, *_args):
+        if "FROM standards" in statement and "standards.definition_json" in statement:
+            definition_queries.append(statement)
+
+    engine = context.database.engine
+    event.listen(engine, "before_cursor_execute", count_definition_queries)
+    try:
+        second = service.reconcile(directory)
+    finally:
+        event.remove(engine, "before_cursor_execute", count_definition_queries)
+
+    assert len(definition_queries) == 1
     assert second.action is ReconciliationAction.NOOP
     assert second.reason is ReconciliationReason.IDENTICAL_PACKAGE
     assert second.executed is False, "NOOP 不得再次安装"

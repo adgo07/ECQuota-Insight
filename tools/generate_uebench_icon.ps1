@@ -1,5 +1,5 @@
 param(
-    [string]$OutputPath = (Join-Path $PSScriptRoot "..\packaging\uebench.ico")
+    [string]$OutputPath = (Join-Path $PSScriptRoot "..\src\uebench\resources\uebench.ico")
 )
 
 $ErrorActionPreference = "Stop"

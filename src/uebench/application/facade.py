@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from datetime import date
 from pathlib import Path
 from typing import Callable
@@ -96,7 +96,7 @@ class ApplicationFacade:
         self._audit = audit
         self._source_service = source_service
         self._catalogue_dir = catalogue_dir.resolve() if catalogue_dir is not None else None
-        self._catalogue_cache: list[StandardDefinition] | None = None
+        self._catalogue_cache: dict[Path, StandardDefinition | None] = {}
         self._catalog = StandardCatalogService(standards)
         self._package_reconciliation: ReconciliationOutcome | None = None
         self._package_reconciliation_service = package_reconciliation_service
@@ -151,35 +151,57 @@ class ApplicationFacade:
             newest = _newest_revision(revisions)
             if newest is not None:
                 by_id[standard_id] = newest
-        for item in self._load_catalogue_standards():
+        for item in self._load_catalogue_standards(installed_ids=by_id.keys()):
             by_id.setdefault(item.id, item)
         return sorted(by_id.values(), key=lambda item: (item.number, item.effective_date, item.rule_revision))
 
-    def _load_catalogue_standards(self) -> list[StandardDefinition]:
-        if self._catalogue_cache is not None:
-            return list(self._catalogue_cache)
+    def _load_catalogue_standards(
+        self,
+        *,
+        installed_ids: Collection[str] = (),
+        standard_id: str | None = None,
+    ) -> list[StandardDefinition]:
+        if self._catalogue_dir is None or not self._catalogue_dir.is_dir():
+            return []
+
+        paths = sorted(self._catalogue_dir.glob("*.json"))
+        resources_dir = Path(__file__).resolve().parents[1] / "resources"
+        bundled = self._catalogue_dir == (resources_dir / "catalogue").resolve()
+        if bundled:
+            from .remaining_standards import CATALOGUE_ONLY_IDS
+
+            paths.extend(sorted((resources_dir / "edition_catalogue").glob("*.json")))
+            definitions = resources_dir / "quota_previews"
+            if not definitions.is_dir():
+                definitions = Path(__file__).resolve().parents[3] / "data" / "definitions"
+            paths.extend(definitions / (sid + ".json") for sid in CATALOGUE_ONLY_IDS)
+
         loaded: list[StandardDefinition] = []
-        if self._catalogue_dir is not None and self._catalogue_dir.is_dir():
-            paths = sorted(self._catalogue_dir.glob("*.json"))
-            resources_dir = Path(__file__).resolve().parents[1] / "resources"
-            if self._catalogue_dir == (resources_dir / "catalogue").resolve():
-                from .remaining_standards import CATALOGUE_ONLY_IDS
-                paths.extend(sorted((resources_dir / "edition_catalogue").glob("*.json")))
-                definitions = resources_dir / "quota_previews"
-                if not definitions.is_dir():
-                    definitions = Path(__file__).resolve().parents[3] / "data" / "definitions"
-                paths.extend(definitions / (sid + ".json") for sid in CATALOGUE_ONLY_IDS)
-            for path in paths:
+        for path in paths:
+            # Bundled definitions are named after their IDs. Custom catalogue
+            # filenames are arbitrary, so always inspect their definitions.
+            if bundled and (
+                path.stem in installed_ids or (standard_id is not None and path.stem != standard_id)
+            ):
+                continue
+            if path not in self._catalogue_cache:
                 try:
                     standard = StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
-                    if is_in_product_scope(standard):
-                        loaded.append(standard)
                 except (OSError, ValueError):
                     # A bad catalogue file must not prevent the executable
                     # published database from starting.
-                    continue
-        self._catalogue_cache = loaded
-        return list(loaded)
+                    standard = None
+                self._catalogue_cache[path] = standard
+
+            standard = self._catalogue_cache[path]
+            if (
+                standard is not None
+                and standard.id not in installed_ids
+                and (standard_id is None or standard.id == standard_id)
+                and is_in_product_scope(standard)
+            ):
+                loaded.append(standard)
+        return loaded
 
     def list_historical_standards(self) -> list[StandardDefinition]:
         return self._catalog.list_for_selection(date.today(), StandardSelectionMode.HISTORICAL)
@@ -223,16 +245,17 @@ class ApplicationFacade:
         installed = _newest_revision(self._catalog.list_by_id(standard_id))
         if installed is not None:
             return installed
-        return next(
-            (item for item in self._load_catalogue_standards() if item.id == standard_id),
-            None,
-        )
+        catalogue = self._load_catalogue_standards(standard_id=standard_id)
+        return catalogue[0] if catalogue else None
 
     def list_recent_evaluations(self, limit: int = 100) -> list[EvaluationSummary]:
         return self._evaluations.list_recent(limit)
 
     def query_evaluations(self, *, query: str = "", status: str = "", page: int = 1, page_size: int = 20):
         return self._evaluations.query_page(query=query, status=status, page=page, page_size=page_size)
+
+    def list_ledger_evaluations(self):
+        return self._evaluations.list_record_summaries()
 
     def get_evaluation(
         self,

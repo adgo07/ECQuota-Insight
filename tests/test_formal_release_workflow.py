@@ -50,6 +50,15 @@ def test_windows_validation_uses_the_same_dependency_lock() -> None:
     assert "pip check" in action
 
 
+
+def test_candidate_upload_contains_the_user_manual() -> None:
+    workflow = (ROOT / ".github/workflows/windows-release-candidate.yml").read_text(encoding="utf-8")
+    _, title, remaining = workflow.partition("- name: Upload Candidate artifacts")
+    assert title
+    upload_step = remaining.split("\n      - name: ", 1)[0]
+    assert "dist/candidate/用户手册.md" in {line.strip() for line in upload_step.splitlines()}
+
+
 def test_existing_builder_has_separate_formal_and_candidate_identity_paths() -> None:
     builder = (ROOT / "scripts/build_candidate.ps1").read_text(encoding="utf-8")
     installer = (ROOT / "packaging/installer.iss").read_text(encoding="utf-8")

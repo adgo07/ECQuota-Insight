@@ -66,6 +66,7 @@ def test_desktop_snapshot_and_word(sid, tmp_path):
         assert set(dialog.editors) == set(entries)
         restored = IndustrySnapshot.model_validate_json(record.model_dump_json())
         assert restored == record
+        assert restored.calculation_id is not None
         assert all(r.grade == "1级" for r in restored.results)
         report = writer.write_industry(restored, tmp_path / "试算.docx")
         text = "\n".join(p.text for p in Document(report).paragraphs)

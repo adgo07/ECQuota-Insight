@@ -236,6 +236,41 @@ def test_get_standard_falls_back_to_the_catalogue_without_installing_it(tmp_path
         context.database.dispose()
 
 
+def test_bundled_catalogue_skips_installed_definition_but_can_fall_back(context, monkeypatch):
+    catalogue_dir = ROOT / "src" / "uebench" / "resources" / "catalogue"
+    path = catalogue_dir / "gb-29435-2025.json"
+    installed = StandardDefinition.model_validate_json(path.read_bytes())
+    context.standards.install(installed)
+    facade = ApplicationFacade(
+        standards=context.standards,
+        evaluations=context.evaluations,
+        evaluation_service=context.evaluation_service,
+        catalogue_dir=catalogue_dir,
+    )
+    reads = []
+    original = Path.read_text
+
+    def count_fallback_reads(file, *args, **kwargs):
+        if file == path:
+            reads.append(file)
+        return original(file, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", count_fallback_reads)
+    library = {item.id: item for item in facade.list_library_standards()}
+    assert library[installed.id] == installed
+    assert not reads
+    assert "gb-29435-2012" in library
+    assert "gb-21345-2024" in library
+
+    with context.database.session() as session:
+        session.execute(text("DELETE FROM standards WHERE standard_id = :standard_id"),
+                        {"standard_id": installed.id})
+
+    assert facade.get_standard(installed.id) == installed
+    assert "gb-29435-2025" in {item.id for item in facade.list_library_standards()}
+    assert reads == [path]
+
+
 # ---------------------------------------------------------------------------
 # 2. 刷新结果与过滤语义保持不变
 # ---------------------------------------------------------------------------
