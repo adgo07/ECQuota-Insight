@@ -223,6 +223,7 @@ jobs:
             dist/candidate/验收助手.cmd
             dist/candidate/安装与发布说明-${{ steps.version.outputs.version }}.md
             dist/candidate/交付清单-${{ steps.version.outputs.version }}.md
+            dist/candidate/用户手册.md
           if-no-files-found: error
           retention-days: 30
 

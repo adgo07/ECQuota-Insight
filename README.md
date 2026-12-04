@@ -4,7 +4,7 @@
 
 ## 当前产品目标
 
-> Windows 候选版覆盖 65 个单位产品能耗限额国标版本。选煤、焦炭和水泥提供正式评价，其他 62 个标准版本提供按指标试算（测试）。
+> Windows 候选版的 65 个单位产品能耗限额国标版本均有计算入口。选煤、焦炭和水泥提供正式评价，其他 62 个版本提供按指标试算。
 
 本产品专用于中国国家标准规定的单位产品能耗限额。设备能效和碳排放核算、评价均在产品范围之外。
 
@@ -20,7 +20,7 @@
 ## 当前开发源码 / Current Development Source
 
 - 以执行时实际 `main` SHA 为准；不要凭文档记忆 SHA。
-- 已接入行业的使用范围和基础数据要求见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
+- 62 个版本均可录入已核定指标值。可直接使用的明细、单位、折标或分摊小计及工况条件按标准区分，见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
 - **源码权威是 Git exact commit / release tag**；正式 Candidate 只有 `scripts/build_candidate.ps1` 一个构建入口（含严格全量测试与 Artifact Gate），普通 PR 不再触发完整候选构建。见 [仓库使用说明](docs/仓库使用说明.md)。
 - 普通用户无需管理标准包；标准库随完整软件版本配套更新。Excel Adapter 技术能力保留，Excel 正式用户流程暂缓开放。
 - **RS05 当前阶段为 Product Simplification & Standard Library Pairing（IN PROGRESS）；不把旧 EXE / 安装包冒充为当前源码 Candidate，也不据此发布 0.2.0。**
@@ -35,6 +35,10 @@
 > 交付物清单与历史哈希见 [`docs/交付清单.md`](docs/交付清单.md)、[`docs/安装发布说明.md`](docs/安装发布说明.md) 与 [`docs/验收记录.md`](docs/验收记录.md)（历史验收台账）。
 
 ## 开发启动
+
+在 Windows 双击 `start-main.cmd` 启动主线源码。运行 `.\start-main.cmd --check` 可执行启动预检并核对提交。启动器使用 `main` 工作树，并核对其提交与最近一次 `git fetch origin` 得到的 `origin/main` 一致。启动时可离线使用。
+
+需要在其他开发分支调试时，在该分支的工作树运行：
 
 ```powershell
 python -m venv .venv

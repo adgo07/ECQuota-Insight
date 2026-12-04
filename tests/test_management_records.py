@@ -1,19 +1,22 @@
 from io import BytesIO
+from datetime import datetime
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from uuid import uuid4
 from zipfile import ZipFile
 
 from openpyxl import load_workbook
 import pytest
 
-from uebench.application.management_records import archive_trial, load_ledger
+from uebench.application.management_records import TrialArchive, archive_trial, ledger_period_years, load_ledger, read_trial
 from uebench.infrastructure.management_records import export_ledger
 from uebench.infrastructure.word_report import WordReportWriter
 
 
-def test_archived_trial_remains_available_after_original_removal_and_exports_as_trial(tmp_path):
-    snapshot = {
+@pytest.fixture
+def snapshot():
+    return {
         "format_version": "uebench.industry.2", "standard_id": "gb-21341-2022",
         "standard_number": "GB 21341-2022", "title": "铁合金单位产品能源消耗限额",
         "source_sha256": "a" * 64, "rule_revision": "r1", "calculator_version": "v1",
@@ -23,6 +26,9 @@ def test_archived_trial_remains_available_after_original_removal_and_exports_as_
                      "limits": ["8050", "8300", "8400"], "grade": "1级", "basis": "表1",
                      "reference": "表1", "inputs": {}}],
     }
+
+
+def test_archived_trial_remains_available_after_original_removal_and_exports_as_trial(tmp_path, snapshot):
     data = json.dumps(snapshot, ensure_ascii=False).encode("utf-8")
     archived = tmp_path / "归集"
     source = tmp_path / "企业.json"
@@ -31,10 +37,15 @@ def test_archived_trial_remains_available_after_original_removal_and_exports_as_
     source.unlink()
     assert archive_trial(archived, data) == first
     assert first.read_bytes() == data
-    (archived / "原文件名.json").write_bytes(data)
+    reformatted = json.dumps(snapshot, ensure_ascii=True, indent=4, sort_keys=True).encode("utf-8")
+    assert archive_trial(archived, reformatted) == first
+    assert list(archived.glob("*.json")) == [first]
+    assert first.read_bytes() == data
+    # Older software could have archived both representations already.
+    (archived / "原文件名.json").write_bytes(reformatted)
     with pytest.raises(ValueError):
         archive_trial(archived, b"{}")
-    application = SimpleNamespace(query_evaluations=lambda **kw: SimpleNamespace(items=[], total=0))
+    application = SimpleNamespace(list_ledger_evaluations=list)
     rows, errors = load_ledger(application, archived)
     assert not errors
     assert len(rows) == 1 and rows[0].kind == "试算记录"
@@ -55,6 +66,7 @@ def test_archived_trial_remains_available_after_original_removal_and_exports_as_
             )
         finally:
             book.close()
+
     def refuse_report(*args, **kwargs):
         raise ValueError("不能生成报告")
 
@@ -66,6 +78,122 @@ def test_archived_trial_remains_available_after_original_removal_and_exports_as_
             assert list(workbook["分项结果"].values)[1][-4:] == ("电耗", "8000", "kWh/t", "1级")
         finally:
             workbook.close()
+
+
+def test_trial_archive_reuses_verified_index_and_keeps_distinct_calculations(tmp_path, snapshot, monkeypatch):
+    archive = TrialArchive(tmp_path / "归集")
+    snapshot["calculation_id"] = str(uuid4())
+    first_payload = json.dumps(snapshot).encode()
+    first = archive.archive(first_payload)
+    second = archive.archive(json.dumps({**snapshot, "calculation_id": str(uuid4())}).encode())
+    assert first != second
+    assert archive.archive(json.dumps(snapshot, indent=2).encode()) == first
+    assert first.read_bytes() == first_payload
+
+    counts = []
+    validate = TrialArchive._validated_entry
+
+    def tracked(data, path):
+        counts.append(path)
+        return validate(data, path)
+
+    monkeypatch.setattr(TrialArchive, "_validated_entry", staticmethod(tracked))
+    rows, errors = archive.load()
+    assert len(rows) == 2 and not errors and len(counts) == 2
+    assert archive.load() == (rows, errors)
+    assert len(counts) == 2
+    original_scan = archive._scan
+    monkeypatch.setattr(archive, "_scan", lambda: pytest.fail("新试算自动归集不得扫描历史文件"))
+    third = archive.archive(json.dumps({**snapshot, "calculation_id": str(uuid4())}).encode())
+    monkeypatch.setattr(archive, "_scan", original_scan)
+    assert len(archive.load()[0]) == 3
+    assert counts[-1] == third and len(counts) == 3
+    selected = next(row for row in rows if row.trial_file == first)
+    first.write_bytes(json.dumps({**snapshot, "organization": "改写的归集文件"}).encode())
+    with pytest.raises(ValueError, match="文件已变化"):
+        read_trial(selected)
+    second.unlink()
+    rows, errors = archive.load()
+    assert [row.trial_file for row in rows] == [third]
+    assert len(errors) == 1 and first.name in errors[0]
+
+
+@pytest.mark.parametrize(("period", "years"), [
+    ("2025", (2025, 2025)),
+    ("2025年 全年", (2025, 2025)),
+    ("2025年度", (2025, 2025)),
+    ("2025年下半年", (2025, 2025)),
+    ("2025年 7月", (2025, 2025)),
+    ("2024年11月1日至2026年2月28日", (2024, 2026)),
+    ("2024-11-01 — 2026-02-28", (2024, 2026)),
+    ("2024年—2026年", (2024, 2026)),
+    ("2025年 自定义第八生产期", (2025, 2025)),
+    ("2026-02-28 至 2024-11-01", None),
+    ("历史第三季度", None),
+    ("未记录", None),
+])
+def test_ledger_statistical_periods(period, years):
+    assert ledger_period_years(period) == years
+
+
+def test_ledger_desktop_filters_by_covered_year_and_exports_that_selection(tmp_path, snapshot, monkeypatch):
+    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+    from uebench.ui.management_records import ManagementRecordsDialog
+
+    app = QApplication.instance() or QApplication([])
+    archive = TrialArchive(tmp_path / "trial-records")
+    for organization, period in (("跨年企业", "2024-12-01 至 2025-01-31"), ("半年企业", "2025年下半年"),
+                                  ("旧企业", "历史第三季度")):
+        archive.archive(json.dumps({**snapshot, "organization": organization, "period": period,
+                                    "evaluated_at": "2026-01-01"}).encode())
+    source = tmp_path / "跨年副本.json"
+    source.write_text(json.dumps({**snapshot, "organization": "跨年企业", "period": "2024-12-01 至 2025-01-31",
+                                  "evaluated_at": "2026-01-01"}, indent=2), encoding="utf-8")
+    calls = []
+
+    def list_formal():
+        calls.append("list")
+        return [SimpleNamespace(organization="正式企业", period="2025年 全年", standard="选煤", status="2级",
+                                core_result="8.0 kWh/t", created_at=datetime(2026, 1, 2), evaluation_id="formal-id")]
+
+    application = SimpleNamespace(list_ledger_evaluations=list_formal)
+    context = SimpleNamespace(trial_archive=archive, application=application,
+                              export_management_records=lambda rows, target: export_ledger(
+                                  rows, target, application, WordReportWriter()))
+    dialog = ManagementRecordsDialog(context, None)
+    try:
+        assert dialog.year.findData(2026) == -1
+        dialog.search.setText("2026")
+        assert not dialog.visible_rows and not dialog.export_button.isEnabled()
+        dialog.search.clear()
+        dialog.year.setCurrentIndex(dialog.year.findData(2025))
+        assert {row.organization for row in dialog.visible_rows} == {"正式企业", "跨年企业", "半年企业"}
+        dialog.year.setCurrentIndex(dialog.year.findData(0))
+        assert [row.organization for row in dialog.visible_rows] == ["旧企业"]
+        dialog.year.setCurrentIndex(dialog.year.findData(2024))
+        assert dialog.table.model().rowCount() == 1
+        dialog.table.selectRow(0)
+        assert dialog.view_button.isEnabled()
+        monkeypatch.setattr(QFileDialog, "getOpenFileNames", lambda *_: ([str(source)], ""))
+        dialog.import_trials()
+        assert len(list(archive.directory.glob("*.json"))) == 3
+        assert calls == ["list"]
+        assert [row.organization for row in dialog.visible_rows] == ["跨年企业"]
+
+        target = tmp_path / "年度台账.zip"
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(target), ""))
+        monkeypatch.setattr(QMessageBox, "information", lambda *_: None)
+        dialog.export_button.click()
+        with ZipFile(target) as bundle:
+            assert set(bundle.namelist()) == {"试算记录-0001.docx", "对标汇总.xlsx"}
+            workbook = load_workbook(BytesIO(bundle.read("对标汇总.xlsx")), read_only=True)
+            try:
+                assert list(workbook["按统计期和标准"].values)[1][1::2] == ("2024-12-01 至 2025-01-31", 1)
+            finally:
+                workbook.close()
+    finally:
+        dialog.close()
+        app.processEvents()
 
 
 def test_legacy_cement_register_reads_saved_period():

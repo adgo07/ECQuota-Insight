@@ -23,6 +23,7 @@
 #define MyAppName "单位产品能耗对标软件"
 #define MyAppPublisher "UEBench"
 #define MyAppExeName "UEBench.exe"
+#define MyAppIcon "..\src\uebench\resources\uebench.ico"
 
 [Setup]
 AppId={{6C4394C8-8A07-4AB3-A9D5-67B18623C3B0}
@@ -42,7 +43,7 @@ SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayName={#MyAppName}
 SetupLogging=yes
-SetupIconFile=uebench.ico
+SetupIconFile={#MyAppIcon}
 ; No code-signing certificate is available for this Candidate.  Declared
 ; explicitly so the Windows "Unknown publisher"/SmartScreen behaviour is a
 ; known, recorded property of the artifact rather than a surprise.
@@ -72,7 +73,7 @@ Type: filesandordirs; Name: "{app}\模板"
 
 [Files]
 Source: "..\dist\UEBench\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "uebench.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyAppIcon}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\用户手册.md"; DestDir: "{app}\文档"; Flags: ignoreversion
 ; The document file names carry the product version, so they are built from the
 ; same macro that names the installer instead of being written out by hand.

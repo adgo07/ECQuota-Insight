@@ -67,6 +67,12 @@ def test_all_records_search_count_ties_and_corruption(records, monkeypatch):
     page_selects = [s for s in statements if s.lstrip().upper().startswith("SELECT")]
     assert page_selects and not any("rule_snapshot_json" in s for s in page_selects)
     assert all("uebench_saved_summary" in s or "count(" in s for s in page_selects)
+    statements.clear()
+    summaries = context.application.list_ledger_evaluations()
+    assert len(summaries) == 225 and summaries[0] == first.items[0] and summaries[-1] == last.items[-1]
+    summary_selects = [s for s in statements if s.lstrip().upper().startswith("SELECT")]
+    assert len(summary_selects) == 1 and "uebench_saved_summary" in summary_selects[0]
+    assert "rule_snapshot_json" not in summary_selects[0]
 
 def test_page_return_context_direct_id_and_two_tabs(records, monkeypatch):
     context, win = records

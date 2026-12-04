@@ -29,6 +29,9 @@ def test_extracted_source_has_real_spec_inputs(tmp_path):
     root = tmp_path / "extracted"
     with zipfile.ZipFile(archive_path) as archive:
         archive.extractall(root)
+    cache = root / "migrations" / "versions" / "__pycache__"
+    cache.mkdir()
+    (cache / "0001_initial.cpython-313.pyc").touch()
     captured = {}
     class Stub:
         binaries = []
@@ -36,8 +39,11 @@ def test_extracted_source_has_real_spec_inputs(tmp_path):
     def analysis(entries, **kwargs):
         captured.update(entries=entries, **kwargs)
         return Stub()
+    def executable(*_args, **kwargs):
+        captured["icon"] = kwargs["icon"]
+        return Stub()
     namespace = {"SPECPATH": str(root), "Analysis": analysis,
-                 "PYZ": lambda *a, **k: Stub(), "EXE": lambda *a, **k: Stub(),
+                 "PYZ": lambda *a, **k: Stub(), "EXE": executable,
                  "COLLECT": lambda *a, **k: Stub()}
     spec = root / "uebench.spec"
     exec(compile(spec.read_text(encoding="utf-8"), spec.name, "exec"), namespace)
@@ -45,6 +51,20 @@ def test_extracted_source_has_real_spec_inputs(tmp_path):
         assert Path(path).is_file(), path
     for path, _ in captured["datas"]:
         assert Path(path).exists(), path
+    migration_inputs = {
+        Path(path).relative_to(root / "migrations").as_posix()
+        for path, destination in captured["datas"]
+        if destination.startswith("migrations")
+    }
+    assert migration_inputs == {
+        "env.py", "script.py.mako",
+        *(path.relative_to(root / "migrations").as_posix()
+          for path in (root / "migrations" / "versions").glob("*.py")),
+    }
+    icon = root / "src" / "uebench" / "resources" / "uebench.ico"
+    assert Path(captured["icon"]) == icon
+    assert icon.is_file()
+    assert not (root / "packaging" / "uebench.ico").exists()
     assert (root / "release/standard-packages/PIN.json").is_file()
     assert (root / ".gitattributes").is_file()
 

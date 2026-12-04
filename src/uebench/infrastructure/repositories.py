@@ -452,6 +452,32 @@ class SqlEvaluationRepository:
                 select(func.count()).select_from(EvaluationRow).where(EvaluationRow.deleted_at.is_(None))
             ) or 0
 
+    @staticmethod
+    def _summary_query(projection):
+        return select(
+            EvaluationRow.evaluation_id, EvaluationRow.created_at, EvaluationRow.organization_name,
+            EvaluationRow.standard_number, projection.label("summary"),
+        ).order_by(desc(EvaluationRow.created_at), desc(EvaluationRow.evaluation_id))
+
+    @staticmethod
+    def _summary_item(row):
+        summary = json.loads(row.summary)
+        return RecordListItem(row.evaluation_id, row.created_at,
+            row.organization_name or "", f"{row.standard_number} {summary['title']}".strip(),
+            summary["period"], summary["core"], summary["status"])
+
+    @staticmethod
+    def _summary_projection(session):
+        driver = session.connection().connection.driver_connection
+        driver.create_function("uebench_saved_summary", 2, saved_record_projection, deterministic=True)
+        return func.uebench_saved_summary(EvaluationRow.request_json, EvaluationRow.result_json)
+
+    def list_record_summaries(self) -> list[RecordListItem]:
+        """从同一查询读取台账摘要，无需每页重复统计总数。"""
+        with self.database.session() as session:
+            statement = self._summary_query(self._summary_projection(session)).where(EvaluationRow.deleted_at.is_(None))
+            return [self._summary_item(row) for row in session.execute(statement)]
+
     def query_page(self, *, query: str = "", status: str = "", page: int = 1, page_size: int = 20) -> RecordPage:
         """全库 SQL 检索/count；仅分页摘要到 UI，不取规则快照。
 
@@ -464,8 +490,7 @@ class SqlEvaluationRepository:
             driver = session.connection().connection.driver_connection
             if not driver.in_transaction:
                 driver.execute("BEGIN")
-            driver.create_function("uebench_saved_summary", 2, saved_record_projection, deterministic=True)
-            projection = func.uebench_saved_summary(EvaluationRow.request_json, EvaluationRow.result_json)
+            projection = self._summary_projection(session)
             conditions = [EvaluationRow.deleted_at.is_(None)]
             if query.strip():
                 escaped = query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -478,17 +503,9 @@ class SqlEvaluationRepository:
                 conditions.append(func.json_extract(projection, "$.status") == status)
             total = session.scalar(select(func.count()).select_from(EvaluationRow).where(*conditions)) or 0
             page = max(1, min(int(page), max(1, (total + page_size - 1) // page_size)))
-            statement = select(
-                EvaluationRow.evaluation_id, EvaluationRow.created_at, EvaluationRow.organization_name,
-                EvaluationRow.standard_number, projection.label("summary"),
-            ).where(*conditions).order_by(desc(EvaluationRow.created_at), desc(EvaluationRow.evaluation_id)).offset((page - 1) * page_size).limit(page_size)
-            items = []
-            for row in session.execute(statement):
-                summary = json.loads(row.summary)
-                items.append(RecordListItem(row.evaluation_id, row.created_at,
-                    row.organization_name or "", f"{row.standard_number} {summary['title']}".strip(),
-                    summary["period"], summary["core"], summary["status"]))
-            return RecordPage(tuple(items), total, page, page_size)
+            statement = self._summary_query(projection).where(*conditions).offset((page - 1) * page_size).limit(page_size)
+            items = tuple(self._summary_item(row) for row in session.execute(statement))
+            return RecordPage(items, total, page, page_size)
 
     def soft_delete(self, evaluation_id: str) -> bool:
         with self.database.session() as session:

@@ -790,9 +790,8 @@ class ResultDialog(QDialog):
             while owner is not None and not hasattr(owner, "context"):
                 owner = owner.parentWidget()
             if owner is not None:
-                from uebench.application.management_records import archive_trial
                 try:
-                    archive_trial(owner.context.paths.root / "trial-records", data)
+                    owner.context.trial_archive.archive(data)
                 except (OSError, ValueError) as exc:
                     QMessageBox.warning(self, "试算文件已保存", f"台账归集失败，可在企业对标台账中重新归集。\n{exc}")
 

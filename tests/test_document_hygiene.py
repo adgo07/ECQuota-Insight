@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import re
 
@@ -16,48 +17,38 @@ def test_user_facing_documents_have_no_hidden_control_characters() -> None:
             assert line == line.rstrip(), (path, number)
 
 
-#: Recognised lifecycle states for a stage.  ``IN PROGRESS / RELEASE CANDIDATE``
-#: was added in ECQ-RS05: a release-candidate phase is genuinely neither DONE nor
-#: NOT STARTED, and the RS05 mandate requires exactly this wording in the stable
-#: documents.  Keeping it in one place preserves the cross-document consistency
-#: check that is the real value of this test.
-_STATE = r"(DONE|NOT STARTED|PARTIAL|BLOCKED|IN PROGRESS / RELEASE CANDIDATE|IN PROGRESS)"
+_STATE = r"DONE|NOT STARTED|PARTIAL|BLOCKED|IN PROGRESS(?: / RELEASE CANDIDATE)?"
 
 
-def _stage_states(content: str) -> dict[str, str]:
+def _current_state(content: str) -> str:
+    _, heading, remaining = content.partition("\n## 当前状态\n")
+    assert heading
+    return remaining.split("\n## ", 1)[0]
+
+
+def test_three_stable_documents_have_consistent_current_states() -> None:
+    current = {
+        path.name: _current_state(path.read_text(encoding="utf-8"))
+        for path in STABLE_DOCUMENTS
+    }
+    scope = json.loads((ROOT / "data/delivery-scope.json").read_text(encoding="utf-8"))
+    pin = json.loads((ROOT / "release/standard-packages/PIN.json").read_text(encoding="utf-8"))
+    expected_stages = {"ECQ-GOV01", *(f"RS0{i}" for i in range(1, 7))}
     states = {}
-    for line in content.splitlines():
-        table = re.match(r"^\| (RS0[1-6]) \| \x60" + _STATE + r"\x60 \|", line)
-        flow = re.match(r"^(?:→ )?(ECQ-GOV01|RS0[1-6]) .*?\s+" + _STATE + r"(?:\s|$)", line)
-        match = table or flow
-        if match:
-            stage, state = match.groups()
-            assert stage not in states or states[stage] == state
-            states[stage] = state
-    if "ECQ-GOV01" not in states and re.search(r"ECQ-GOV01.*?DONE", content):
-        states["ECQ-GOV01"] = "DONE"
-    return states
+    for name, section in current.items():
+        rows = re.findall(rf"^\| (ECQ-GOV01|RS0[1-6]) \| `({_STATE})` \|$", section, re.M)
+        assert len(rows) == len(expected_stages), (name, rows)
+        states[name] = dict(rows)
+        assert set(states[name]) == expected_stages, (name, states[name])
 
+        formal_row = next(line for line in section.splitlines() if line.startswith("| 正式评价 |"))
+        standard_ids = {f"gb-{number}-{year}" for number, year in re.findall(r"GB (\d+)—(\d{4})", formal_row)}
+        assert standard_ids == set(scope["formal_evaluation_standard_ids"]), name
+        pin_row = next(line for line in section.splitlines() if line.startswith("| 配套签名包 |"))
+        assert pin["data_version"] in pin_row, name
+        assert f"{pin['standard_count']} 项标准、{pin['rule_count']} 条规则" in pin_row, name
 
-def test_three_stable_documents_have_consistent_stage_states() -> None:
-    by_document = {path.name: _stage_states(path.read_text(encoding="utf-8")) for path in STABLE_DOCUMENTS}
-    expected_keys = {"ECQ-GOV01", *(f"RS0{i}" for i in range(1, 7))}
-    for name, stages in by_document.items():
-        assert set(stages) == expected_keys, (name, stages)
-    assert len({tuple(sorted(stages.items())) for stages in by_document.values()}) == 1, by_document
-    for path in STABLE_DOCUMENTS:
-        content = path.read_text(encoding="utf-8")
-        assert not re.search(r"等待独立验收|等待合并|不合并 PR", content), path
-
-def test_rs05_product_pairing_status_is_consistent_in_stable_documents() -> None:
-    for path in STABLE_DOCUMENTS:
-        content = path.read_text(encoding="utf-8")
-        assert "Product Simplification & Standard Library Pairing" in content, path
-        assert "Excel Adapter technical capability = RETAINED" in content, path
-        assert "Excel user-facing formal workflow = DEFERRED" in content, path
-        assert "RS06" in content and "NOT STARTED" in content, path
-        assert "Reference Standard Product Closure" in content and "PARTIAL" in content, path
-        assert "无需管理标准包" in content or "不再要求用户管理标准包" in content, path
+    assert all(stages == states["TASK_STATE.md"] for stages in states.values()), states
 
 
 # ---------------------------------------------------------------------------

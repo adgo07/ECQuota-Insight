@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 import logging
 from pathlib import Path
 
 from uebench.application.facade import ApplicationFacade
+from uebench.application.management_records import TrialArchive
 from uebench.application.package_reconciliation import PackageReconciliationService
 from uebench.application.services import EvaluationService
 from uebench.bundled_resources import locate_standard_package
@@ -32,6 +34,10 @@ def _bundled_package_directory() -> Path:
 
 @dataclass
 class AppContext:
+    @cached_property
+    def trial_archive(self) -> TrialArchive:
+        return TrialArchive(self.paths.root / "trial-records")
+
     def export_management_records(self, rows, target):
         return export_ledger(rows, target, self.application, self.word_report_writer)
 
