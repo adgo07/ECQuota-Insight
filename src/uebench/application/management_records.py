@@ -35,12 +35,27 @@ COLUMNS = ("记录类型", "企业名称", "统计期", "标准", "保存的结�
 
 def ledger_period_dates(period: str) -> tuple[date, date] | None:
     """读出台账可识别的保存统计期，兼容旧记录的年度及日期写法。"""
-    normalized = "".join(period.split()).removesuffix("全年")
+    normalized = "".join(period.split())
     normalized = re.sub(
         r"([0-9]{4})[年/-]([0-9]{1,2})[月/-]([0-9]{1,2})(?:日)?",
         lambda value: f"{value[1]}-{int(value[2]):02d}-{int(value[3]):02d}", normalized,
     )
-    normalized = re.sub(r"(?<=[0-9])[-–—－到](?=[0-9]{4}-)", "至", normalized)
+    normalized = re.sub(r"(?<=[0-9年月日])[-–—－到](?=[0-9]{4}(?:年|-))", "至", normalized)
+    direct = _ledger_period_endpoint(normalized)
+    if direct is not None:
+        return direct
+    delimited = re.fullmatch(r"(.+?)[至到~～—–－](.+)", normalized)
+    annual_range = re.fullmatch(r"([0-9]{4}年?)-([0-9]{4}年?)", normalized)
+    if endpoints := delimited or annual_range:
+        start = _ledger_period_endpoint(endpoints[1])
+        end = _ledger_period_endpoint(endpoints[2])
+        if start is not None and end is not None and start[0] <= end[1]:
+            return start[0], end[1]
+    return None
+
+
+def _ledger_period_endpoint(normalized: str) -> tuple[date, date] | None:
+    normalized = normalized.removesuffix("全年")
     if span := date_range(normalized):
         return span
     if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", normalized):
@@ -49,13 +64,6 @@ def ledger_period_dates(period: str) -> tuple[date, date] | None:
             return day, day
         except ValueError:
             return None
-    if years := re.fullmatch(r"([0-9]{4})年?[至到~～—–-]([0-9]{4})年?", normalized):
-        try:
-            start, end = map(int, years.groups())
-            if start <= end:
-                return date(start, 1, 1), date(end, 12, 31)
-        except ValueError:
-            pass
     return None
 
 
@@ -101,9 +109,8 @@ def _trial_row(record: IndustrySnapshot, data: bytes, path: Path) -> LedgerRow:
                      grades, record.evaluated_at, digest, path)
 
 
-def _file_signature(path: Path) -> tuple[int, ...]:
-    stat = path.stat()
-    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+def _file_signature(stat: os.stat_result) -> tuple[int, ...]:
+    return stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
 class TrialArchive:
@@ -115,16 +122,23 @@ class TrialArchive:
 
     def _scan(self) -> tuple[dict[str, LedgerRow], list[str]]:
         entries, errors, updated = {}, [], {}
-        for path in sorted(self.directory.glob("*.json")):
+        try:
+            with os.scandir(self.directory) as directory:
+                files = sorted((entry for entry in directory if entry.name.lower().endswith(".json")),
+                               key=lambda entry: entry.name)
+        except FileNotFoundError:
+            files = []
+        for file in files:
+            path = Path(file.path)
             try:
-                signature = _file_signature(path)
+                signature = _file_signature(file.stat())
                 cached = self._cache.get(path)
                 if cached is None or cached[0] != signature:
-                    data = path.read_bytes()
-                    entry = self._validated_entry(data, path)
-                    if _file_signature(path) != signature:
-                        raise ValueError("读取时试算文件已变化，请重新打开台账后核对。")
-                    cached = signature, entry
+                    with path.open("rb") as source:
+                        data = source.read()
+                        if _file_signature(os.fstat(source.fileno())) != signature:
+                            raise ValueError("读取时试算文件已变化，请重新打开台账后核对。")
+                    cached = signature, self._validated_entry(data, path)
                 updated[path] = cached
                 identity, row = cached[1]
                 entries.setdefault(identity, row)
@@ -170,9 +184,9 @@ class TrialArchive:
         if existing := entries.get(identity):
             try:
                 original = existing.trial_file
-                if _file_signature(original) == self._cache[original][0]:
+                if hashlib.sha256(original.read_bytes()).hexdigest() == existing.key:
                     return original
-            except (KeyError, OSError):
+            except OSError:
                 pass
         self.directory.mkdir(exist_ok=True, parents=True)
         if target.exists():

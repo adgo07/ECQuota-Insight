@@ -9,6 +9,7 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 import pytest
 
+from uebench.application.industry_benchmark import IndustrySnapshot
 from uebench.application.management_records import TrialArchive, archive_trial, ledger_period_years, load_ledger, read_trial
 from uebench.infrastructure.management_records import export_ledger
 from uebench.infrastructure.word_report import WordReportWriter
@@ -118,6 +119,17 @@ def test_trial_archive_reuses_verified_index_and_keeps_distinct_calculations(tmp
     assert len(errors) == 1 and first.name in errors[0]
 
 
+def test_archiving_resaved_v3_preserves_the_first_complete_snapshot(tmp_path, snapshot):
+    snapshot["format_version"] = "uebench.industry.3"
+    snapshot["results"][0]["basic_inputs"] = {"detail": {"energy": [["10.00", "2.0"]]}}
+    data = json.dumps(snapshot).encode()
+    archive = TrialArchive(tmp_path)
+    first = archive.archive(data)
+    resaved = IndustrySnapshot.model_validate_json(data).saved_json().encode()
+    assert json.loads(resaved)["format_version"] == "uebench.industry.4"
+    assert archive.archive(resaved) == first and first.read_bytes() == data
+
+
 @pytest.mark.parametrize(("period", "years"), [
     ("2025", (2025, 2025)),
     ("2025年 全年", (2025, 2025)),
@@ -127,6 +139,7 @@ def test_trial_archive_reuses_verified_index_and_keeps_distinct_calculations(tmp
     ("2024年11月1日至2026年2月28日", (2024, 2026)),
     ("2024-11-01 — 2026-02-28", (2024, 2026)),
     ("2024年—2026年", (2024, 2026)),
+    ("2024-11至2026-02", (2024, 2026)),
     ("2025年 自定义第八生产期", (2025, 2025)),
     ("2026-02-28 至 2024-11-01", None),
     ("历史第三季度", None),
