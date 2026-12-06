@@ -454,15 +454,22 @@ def test_trial_from_library_to_json_history_and_word(
         assert f"{product} · {metric}" in paragraphs
         assert f"{value:.2f} {unit}　{grade}" in paragraphs
 
-def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypatch):
+def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypatch, tmp_path):
     from uebench.application.batch_roster import BatchRoster
     from uebench.ui.batch_entry import BatchFormalDialog
     from uebench.ui.batch_workbench import BatchWorkbench
 
     store = desktop._batch_store()
     standards = desktop.context.application.list_library_standards()
-    store.import_text("企业名称\t标准编号\t统计年度\n宁夏川北选煤有限公司\tGB 29446-2019\t2025\n"
-                      "宁夏川南水泥有限公司\tGB 16780-2021\t2025", standards)
+    from openpyxl import Workbook
+    book = Workbook()
+    book.active.append(["企业名称", "标准编号", "统计年度", "统计期内选煤电力消耗量（kW·h）", "统计期内入选原煤量（t）"])
+    book.active.append(["宁夏川北选煤有限公司", "GB 29446-2019", "2025", "6720000", "1200000"])
+    book.active.append(["宁夏川南水泥有限公司", "GB 16780-2021", "2025"])
+    path = tmp_path / "多企业原始数据.xlsx"
+    book.save(path)
+    feedback = store.import_file(path, standards)
+    assert len(feedback.accepted_inputs) == 2
     first, second = store.rows
     observations = []
 
@@ -475,8 +482,8 @@ def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypa
             assert coal.gb29446_year.text() == "2025"
             coal.gb29446_coal_type.setCurrentIndex(coal.gb29446_coal_type.findText("炼焦煤"))
             coal.gb29446_process.setCurrentIndex(coal.gb29446_process.findData("重介"))
-            coal.gb29446_electricity.setText("6720000")
-            coal.gb29446_raw_coal.setText("1200000")
+            assert coal.gb29446_electricity.text() == "6720000"
+            assert coal.gb29446_raw_coal.text() == "1200000"
             original_complete = store.complete
             def interrupted_link(*args):
                 raise OSError("模拟批次文件暂不可写")
@@ -492,6 +499,9 @@ def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypa
             assert form.completed
             saved = desktop.context.application.list_ledger_evaluations()
             assert [row.evaluation_id for row in saved] == [saved_key]
+            request, result, _ = desktop.context.application.get_evaluation(saved_key)
+            assert str(request.inputs["electricity_consumption"].value) == "6720000"
+            assert str(result.results[0].actual_value) == "6.272"
         except BaseException as exc:
             observations.append(exc)
             form.done(0)

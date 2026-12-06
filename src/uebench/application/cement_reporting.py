@@ -2,6 +2,7 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
 
 from .gb16780 import MODE_LABELS, completeness_problems
+from .scientific_symbols import display_unit
 from .reporting import (
     CementLineReport, CementMetricView, CementReportView, ReportField,
     display_limit_field, upper_limit_comparison, _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash, saved_period,
@@ -34,15 +35,17 @@ def _boundary_comparison(item, shown: str) -> str:
 
 
 def cement_metric_view(item):
+    unit = display_unit(item.unit)
+
     def fields(values, suffix):
-        return tuple(display_limit_field(grade.value, f"{GRADE_LABELS[grade]}{suffix}", values[grade.value], item.unit)
+        return tuple(display_limit_field(grade.value, f"{GRADE_LABELS[grade]}{suffix}", values[grade.value], unit)
                      for grade in (Grade.LEVEL_1, Grade.LEVEL_2, Grade.LEVEL_3) if grade.value in values)
 
     shown = "—" if item.actual_value is None else _display_two_places(item.actual_value)
-    return CementMetricView(item.indicator_name, shown, _plain(item.actual_value), item.unit,
+    return CementMetricView(item.indicator_name, shown, _plain(item.actual_value), unit,
                             GRADE_LABELS[item.grade], fields(item.corrected_thresholds, "有效上限"),
                             fields(item.base_thresholds, "基准上限"),
-                            upper_limit_comparison(item.actual_value, item.grade, item.corrected_thresholds, item.unit))
+                            upper_limit_comparison(item.actual_value, item.grade, item.corrected_thresholds, unit))
 
 
 def build_cement_report_view(request, result, snapshot):

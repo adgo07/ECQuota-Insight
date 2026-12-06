@@ -407,7 +407,7 @@ class MainWindow(QMainWindow):
         batch_title = QLabel("多企业评价")
         batch_title.setProperty("class", "sectionTitle")
         batch_text.addWidget(batch_title)
-        guidance = QLabel("导入 WPS 企业清单或粘贴名单，按标准逐项办理。产量和能耗在评价表单录入。")
+        guidance = QLabel("导入 WPS 企业清单或粘贴名单，按标准逐项办理。选煤、水泥和焦炭可预填指定业务列，其他资料在评价页补录。")
         guidance.setWordWrap(True)
         batch_text.addWidget(guidance)
         batch_row.addLayout(batch_text, 1)
@@ -996,6 +996,10 @@ class MainWindow(QMainWindow):
                 self.mark_records_dirty()
                 self.refresh_home()
             workbench.refresh(prefer_next_after=task_id if accepted else None)
+            if accepted and getattr(dialog, "continue_after_save", False):
+                selected = workbench.selected_id()
+                if selected and store.get(selected).state != "已完成":
+                    QTimer.singleShot(0, workbench, lambda: workbench.start_row(selected))
         except (ValueError, OSError, RuntimeError) as exc:
             QMessageBox.warning(workbench, "批次办理未完成", str(exc))
 

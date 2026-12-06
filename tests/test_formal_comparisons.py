@@ -5,6 +5,7 @@ from html import unescape
 from docx import Document
 import pytest
 
+from uebench.application.gb29446 import encode_period_notes
 from uebench.application.reporting import build_report_view, upper_limit_comparison
 from uebench.domain.models import Grade
 from uebench.infrastructure.word_report import WordReportWriter
@@ -37,7 +38,7 @@ def test_coal_archived_word_and_result_view_match(tmp_path):
 def integrated_cement_request():
     request = golden_request()
     request.organization_name = "宁夏青舟水泥有限公司"
-    request.notes = "核算周期：全年"
+    request.notes = encode_period_notes("全年", "", "", year="2025")
     line = request.cement_lines[0]
     line.production_mode = "integrated"
     line.clinker_ratio_mode = "automatic"

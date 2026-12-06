@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
+from uebench.application.batch_inputs import FORM_COLUMNS
 from uebench.application.gb29446 import GB29446_STANDARD_ID
 from uebench.application.standard_modules import GB16780_STANDARD_ID, GB21342_STANDARD_ID
 from uebench.domain.models import StandardSelectionMode
@@ -39,6 +40,15 @@ def _prefill_form(editor, task):
     year.setText(str(task.year))
     name.setReadOnly(True)
     year.setReadOnly(True)
+    if task.standard_id == GB29446_STANDARD_ID:
+        fields = {"electricity_consumption": editor.gb29446_electricity, "raw_coal_input": editor.gb29446_raw_coal}
+    elif task.standard_id == GB16780_STANDARD_ID:
+        fields = editor.form.lines[0].fields
+    else:
+        fields = editor.form.fields
+    for column, key in FORM_COLUMNS[task.standard_id].items():
+        if column in task.form_inputs:
+            fields[key].setText(task.form_inputs[column])
 
 
 def trial_period(task):
@@ -58,6 +68,7 @@ class BatchFormalDialog(QDialog):
         self.record_key = None
         self.edited = False
         self.completed = False
+        self.continue_after_save = False
         self.setWindowTitle(f"{task.organization} · 正式评价")
         region = self.screen().availableGeometry()
         self.resize(min(1040, region.width() - 40), min(780, region.height() - 64))
@@ -84,7 +95,27 @@ class BatchFormalDialog(QDialog):
         self.editor.activate(standard)
         _prefill_form(self.editor, task)
         if task.standard_id == GB29446_STANDARD_ID:
-            self.editor.gb29446_scope_toggle.setChecked(True)
+            from .coal_desktop import coal_requirements
+            requirements = coal_requirements(standard)
+            self.limits = QLabel()
+            self.limits.setTextFormat(Qt.TextFormat.PlainText)
+            self.limits.setWordWrap(True)
+            self.limits.setProperty("class", "sectionTitle")
+            layout.insertWidget(2, self.limits)
+            def update_limits():
+                product = self.editor.gb29446_coal_type.currentText()
+                row = next((r for r in requirements.rows if r[0] == product), None)
+                self.limits.setText(
+                    f"{product}限额　1级 ≤ {row[3]}　｜　2级 ≤ {row[4]}　｜　3级 ≤ {row[5]} {row[2]}"
+                    if row else "请选择选煤企业类型，核对对应的三级限额。"
+                )
+            self.editor.gb29446_coal_type.currentIndexChanged.connect(update_limits)
+            update_limits()
+            scope_note = QLabel("同一统计期取数：电量从原煤入厂输送至选煤产品出厂，含相关线损、电损；原煤量取实际入选吨数。")
+            scope_note.setWordWrap(True)
+            form_layout = self.editor.gb29446_form_container.layout()
+            field_row, _ = form_layout.getWidgetPosition(self.editor.gb29446_business_fields)
+            form_layout.insertRow(field_row, scope_note)
         self.editor.view_record.hide()
         self.editor.export_word.hide()
         self.editor.form.changed.connect(self._changed)
@@ -97,6 +128,10 @@ class BatchFormalDialog(QDialog):
         self.submit = QPushButton("计算并保存，返回工作台")
         self.submit.setProperty("role", "primary")
         self.submit.clicked.connect(self.save)
+        self.next_submit = QPushButton("保存并办理下一家")
+        self.next_submit.setVisible(any(row.id != task.id and row.state != "已完成" for row in store.rows))
+        self.next_submit.clicked.connect(lambda: self.save(continue_after=True))
+        controls.addWidget(self.next_submit)
         controls.addWidget(self.submit)
         layout.addLayout(controls)
 
@@ -116,8 +151,9 @@ class BatchFormalDialog(QDialog):
             return
         super().reject()
 
-    def save(self):
+    def save(self, _checked=False, *, continue_after=False):
         self.submit.setEnabled(False)
+        self.next_submit.setEnabled(False)
         try:
             if self.record_key is None:
                 target = self.editor.calculate(self.context.application, self.standard,
@@ -135,8 +171,14 @@ class BatchFormalDialog(QDialog):
                 self.submit.setText("关联已保存记录并返回")
             summary = next(item for item in self.context.application.list_ledger_evaluations()
                            if item.evaluation_id == self.record_key)
-            self.store.complete(self.task.id, "正式记录", self.record_key,
-                                f"{summary.status} · {summary.core_result}")
+            result_text = f"{summary.status} · {summary.core_result}"
+            if self.task.standard_id == GB29446_STANDARD_ID:
+                view = self.context.application.get_report_view(self.record_key)
+                thresholds = " / ".join(field.value for field in view.thresholds)
+                if thresholds:
+                    result_text += f"\n1/2/3级上限 {thresholds} {view.actual.unit}"
+            self.store.complete(self.task.id, "正式记录", self.record_key, result_text)
+            self.continue_after_save = continue_after
             self.completed = True
             self.accept()
         except (ValueError, OSError, RuntimeError, LookupError, StopIteration) as exc:
@@ -145,6 +187,7 @@ class BatchFormalDialog(QDialog):
             QMessageBox.warning(self, "批次办理", f"{message}\n{exc}")
         finally:
             self.submit.setEnabled(True)
+            self.next_submit.setEnabled(True)
 
 
 def setup_trial(dialog, store, task, archive):

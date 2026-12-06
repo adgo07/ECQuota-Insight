@@ -15,12 +15,13 @@ from PySide6.QtWidgets import (
     QTabBar, QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
+from uebench.application.batch_inputs import column_guide
 from uebench.application.evaluation_support import supports_formal_evaluation
 from .standard_ui import standard_adapter
 from .wheel_safe_combo import WheelSafeComboBox
 
 
-_IMPORT_HINT = "支持从 WPS 粘贴或导入企业名称、标准编号或产品、年度和期间。产量与能耗请在评价页录入。"
+_IMPORT_HINT = "支持从 WPS 粘贴或导入企业名称、标准编号或产品、年度和期间。文件可预填指定业务列，其他数据在评价页补录。"
 
 
 class BatchWorkbench(QDialog):
@@ -72,6 +73,9 @@ class BatchWorkbench(QDialog):
         self.feedback_button.hide()
         for button in (self.import_button, self.paste_button, self.feedback_button):
             actions.addWidget(button)
+        columns = QPushButton("查看可导入列")
+        columns.clicked.connect(lambda: self._show_import_text("可导入列（可复制）", column_guide()))
+        actions.addWidget(columns)
         actions.addStretch()
         self.ledger_button = QPushButton("核对结果并导出")
         self.ledger_button.clicked.connect(self.ledger_requested.emit)
@@ -87,7 +91,16 @@ class BatchWorkbench(QDialog):
         for label in ("全部", "待办", "缺项", "已完成"):
             self.status_tabs.addTab(label)
         self.status_tabs.setTabToolTip(1, "未开始、进行中和缺项的任务")
-        outer.addWidget(self.status_tabs)
+        filters = QHBoxLayout()
+        filters.addWidget(self.status_tabs)
+        filters.addStretch()
+        self.mode_summary = QLabel()
+        filters.addWidget(self.mode_summary)
+        self.standard_filter = WheelSafeComboBox()
+        self.standard_filter.setAccessibleName("按标准评价方式筛选")
+        self.standard_filter.addItems(["全部标准", "正式评价", "仅试算", "待确认"])
+        filters.addWidget(self.standard_filter)
+        outer.addLayout(filters)
         self.table = QTableWidget(0, 6)
         self.table.setAccessibleName("批次企业任务")
         self.table.setHorizontalHeaderLabels(["企业名称", "适用标准 / 产品", "统计期", "办理状态", "已保存结果 / 待补资料", "操作"])
@@ -121,6 +134,7 @@ class BatchWorkbench(QDialog):
         footer.addWidget(self.next_button)
         outer.addLayout(footer)
         self.status_tabs.currentChanged.connect(lambda _: self.refresh())
+        self.standard_filter.currentIndexChanged.connect(lambda _: self.refresh())
         self._feedback = None
         self.refresh()
 
@@ -141,7 +155,9 @@ class BatchWorkbench(QDialog):
             self.next_button.setEnabled(True)
         elif selected:
             action = "办理" if editable else "核对"
-            self.next_button.setText(f"{action} · {selected.organization}")
+            name = self.next_button.fontMetrics().elidedText(selected.organization, Qt.TextElideMode.ElideRight, 165)
+            self.next_button.setText(f"{action} · {name}")
+            self.next_button.setToolTip(f"{action} · {selected.organization}")
             self.next_button.setEnabled(True)
         else:
             self.next_button.setText("请选择待办企业")
@@ -150,8 +166,21 @@ class BatchWorkbench(QDialog):
     def refresh(self, prefer_next_after=None):
         previous = self.selected_id()
         all_rows = self.store.rows
-        groups = [all_rows, [r for r in all_rows if r.state != "已完成"],
-                  [r for r in all_rows if r.state == "缺项"], [r for r in all_rows if r.state == "已完成"]]
+        labels = ("全部标准", "正式评价", "仅试算", "待确认")
+        route_rows = [all_rows] + [[r for r in all_rows if self.modes.get(r.standard_id, "待确认") == label]
+                                   for label in labels[1:]]
+        route = self.standard_filter.currentIndex()
+        self.standard_filter.blockSignals(True)
+        for i, label in enumerate(labels):
+            self.standard_filter.setItemText(i, f"{label} {len(route_rows[i])}")
+        if prefer_next_after and all(r.state == "已完成" for r in route_rows[route]):
+            route = 0
+            self.standard_filter.setCurrentIndex(route)
+        self.standard_filter.blockSignals(False)
+        self.mode_summary.setText("　".join(f"{label} {len(rows)}" for label, rows in zip(labels[1:], route_rows[1:])))
+        filtered = route_rows[route]
+        groups = [filtered, [r for r in filtered if r.state != "已完成"],
+                  [r for r in filtered if r.state == "缺项"], [r for r in filtered if r.state == "已完成"]]
         mode = self.status_tabs.currentIndex()
         self.status_tabs.blockSignals(True)
         for i, title in enumerate(("全部", "待办", "缺项", "已完成")):
@@ -164,6 +193,10 @@ class BatchWorkbench(QDialog):
         self.title.setText(f"{self.store.name}　·　批量对标工作台")
         formal = sum(r.state == "已完成" and r.record_kind == "正式记录" for r in all_rows)
         trials = sum(r.state == "已完成" and r.record_kind == "试算记录" for r in all_rows)
+        self.ledger_button.setText(f"核对并导出已办 {formal + trials} 项" if formal + trials else "核对结果并导出")
+        self.ledger_button.setProperty("role", "primary" if formal + trials else "")
+        self.ledger_button.style().unpolish(self.ledger_button)
+        self.ledger_button.style().polish(self.ledger_button)
         states = [r.state for r in all_rows]
         self.progress.setText(f"名单 {len({r.organization for r in all_rows})} 家　·　默认统计期 {self.store.year}年 {self.store.period}　　 已完成 {formal + trials}/{len(all_rows)} 项"
                               f"（正式 {formal}，试算 {trials}）　·　未开始 {states.count('未开始')}　"
@@ -175,10 +208,10 @@ class BatchWorkbench(QDialog):
             label = f"待确认 · {task.standard_hint}" if task.standard_hint else "待选择标准"
             if standard:
                 mode = self.modes.get(standard.id, "待确认")
-                label = f"{mode} · {standard.number}"
-            values = [task.organization, "　".join(filter(None, (label, task.product))),
+                label = f"{mode} ·{standard.number}"
+            values = [task.organization, " ".join(filter(None, (label, task.product))),
                       f"{task.year}年 {task.period}", task.state,
-                      (f"{task.record_kind} · {task.result}" if task.state == "已完成" else task.reason or "—")]
+                      (task.result or task.record_kind if task.state == "已完成" else task.reason or "—")]
             for col, value in enumerate(values):
                 cell = QTableWidgetItem(value)
                 cell.setData(Qt.ItemDataRole.UserRole, task.id)
@@ -249,7 +282,21 @@ class BatchWorkbench(QDialog):
 
     def show_feedback(self):
         if self._feedback:
-            QMessageBox.information(self, "名单识别结果", self._feedback.summary() + "\n" + self._feedback.details())
+            self._show_import_text("名单识别结果", self._feedback.summary() + "\n" + self._feedback.details())
+
+    def _show_import_text(self, title, text):
+        dialog = QDialog(self)
+        dialog.setWindowTitle(title)
+        dialog.resize(640, 460)
+        layout = QVBoxLayout(dialog)
+        content = QPlainTextEdit()
+        content.setReadOnly(True)
+        content.setPlainText(text)
+        layout.addWidget(content)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.exec()
 
     def configure(self):
         dialog = QDialog(self)

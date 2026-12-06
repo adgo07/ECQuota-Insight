@@ -115,7 +115,13 @@ def test_workbench_direct_start_and_focus_next(tmp_path, monkeypatch):
     workbench.table.cellWidget(0, 5).click()
     assert opened == [first.id]
     assert second.organization in workbench.next_button.text()
+    assert "正式评价 1" in workbench.mode_summary.text()
+    assert "待确认 1" in workbench.mode_summary.text()
+    workbench.standard_filter.setCurrentIndex(1)
+    assert workbench.table.rowCount() == 1 and workbench.selected_id() == first.id
     workbench.status_tabs.setCurrentIndex(1)
+    assert workbench.table.rowCount() == 0
+    workbench.standard_filter.setCurrentIndex(3)
     assert workbench.table.rowCount() == 1 and workbench.selected_id() == second.id
     assert "正式评价" in workbench.modes[COAL.id]
     monkeypatch.setattr(workbench, "_choose_standard", lambda task: "")
@@ -171,3 +177,61 @@ def test_wrong_table_and_failed_atomic_replace_preserve_previous_batch(tmp_path,
         store.import_text("新企业", STANDARDS)
     assert [r.organization for r in store.rows] == ["原企业"]
     assert BatchRoster(store.path).rows == store.rows
+
+def test_optional_source_inputs_are_lexical_bound_and_prefilled(tmp_path):
+    from PySide6.QtWidgets import QApplication
+    from uebench.application.batch_inputs import FORM_COLUMNS
+    from uebench.ui.batch_entry import _prefill_form
+    from uebench.ui.coal_desktop import CoalEditor
+    from uebench.ui.cement_desktop import CementEditor
+    from uebench.ui.coke_desktop import CokeEditor
+
+    app = QApplication.instance() or QApplication([])
+    coke = standard("gb-21342-2025", "GB 21342-2025", "焦炭", [])
+    electricity, raw = FORM_COLUMNS[COAL.id]
+    clinker, _, cement_output = FORM_COLUMNS[CEMENT.id]
+    dry_coke = "干全焦产量（t）"
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["企业名称", "标准编号", electricity, raw, clinker, cement_output, dry_coke, "综合能耗（tce）"])
+    sheet.append(["选煤甲", COAL.number, "6720000.000", "1200000", None, None, None, 555])
+    sheet.append(["水泥乙", CEMENT.number, None, None, "521.00", "6.2e2", "5", None])
+    sheet.append(["焦化丙", coke.number, None, None, None, None, "1000.25"])
+    sheet.append(["选煤丁", COAL.number, 12.5, "=2+3"])
+    sheet.append(["选煤戊", COAL.number, "#DIV/0!", "NaN"])
+    source = tmp_path / "填报.xlsx"
+    book.save(source)
+    store = BatchRoster(tmp_path / "批次.json")
+    feedback = store.import_file(source, [COAL, CEMENT, coke])
+    assert feedback.added == 5 and not feedback.invalid
+    assert len(feedback.accepted_inputs) == 5 and len(feedback.skipped_inputs) == 5
+    assert feedback.ignored_columns == ["综合能耗（tce）"]
+    store.reload()
+    coal, cement, carbon = store.rows[:3]
+    first = CoalEditor()
+    _prefill_form(first, coal)
+    assert first.gb29446_electricity.text() == "6720000.000"
+    assert first.gb29446_raw_coal.text() == "1200000"
+    second = CementEditor()
+    _prefill_form(second, cement)
+    assert second.form.lines[0].fields["clinker.production_t"].text() == "521.00"
+    assert second.form.lines[0].fields["cement.production_t"].text() == "6.2e2"
+    third = CokeEditor()
+    _prefill_form(third, carbon)
+    assert third.form.fields["dry_coke_output_t"].text() == "1000.25"
+    assert all(not row.form_inputs for row in store.rows[3:])
+    # 更换适用标准后，原企业列不能串入其他评价。
+    _prefill_form(CokeEditor(), coal.model_copy(update={"standard_id": coke.id}))
+
+
+def test_csv_decimal_rejection_preserves_identity_and_other_values(tmp_path):
+    from uebench.application.batch_inputs import FORM_COLUMNS
+    electricity, raw = FORM_COLUMNS[COAL.id]
+    source = tmp_path / "批次.csv"
+    source.write_text(f"企业名称,标准编号,{electricity},{raw}\n洗煤甲,{COAL.number},1_200,6720000.000\n"
+                      f"洗煤乙,{COAL.number},0,=20\n", encoding="utf-8")
+    store = BatchRoster(tmp_path / "批次.json")
+    report = store.import_file(source, [COAL])
+    assert report.added == 2 and len(report.skipped_inputs) == 3
+    assert store.rows[0].form_inputs == {raw: "6720000.000"}
+    assert store.rows[1].form_inputs == {}

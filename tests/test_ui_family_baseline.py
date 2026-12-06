@@ -106,7 +106,7 @@ def test_first_calculation_consequence_and_single_result_placeholder(window):
     assert not window.calculation_save_notice.isHidden()
     assert "自动生成一条对标记录" in window.calculation_save_notice.text()
     coal_editor = window.evaluation_editor("gb-29446-2019")
-    assert coal_editor.gb29446_result_message.text() == "填写数据后计算"
+    assert coal_editor.gb29446_result_message.text() == "请录入选煤用电量和入选原煤量。"
     assert coal_editor.gb29446_explanation.text() == coal_editor.gb29446_basis.text() == ""
     fill_and_calculate(window)
     assert window.calculation_save_notice.isHidden()

@@ -1,4 +1,4 @@
-"""企业批次任务。名单只保存办理身份和结果引用，业务结果仍由原评价服务生成。"""
+"""企业批次任务。保存办理身份、可选原始输入与结果引用，业务结果仍由原评价服务生成。"""
 from __future__ import annotations
 
 import csv
@@ -16,6 +16,8 @@ from uuid import uuid4
 from openpyxl import load_workbook
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from .batch_inputs import NUMERIC_HEADERS, read_form_inputs
+
 
 class BatchTask(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -26,6 +28,7 @@ class BatchTask(BaseModel):
     product: str = ""
     standard_hint: str = ""
     standard_id: str = ""
+    form_inputs: dict[str, str] = Field(default_factory=dict)
     imported_standard: str | None = None
     state: Literal["未开始", "进行中", "缺项", "已完成"] = "未开始"
     reason: str = ""
@@ -58,13 +61,18 @@ class ImportFeedback:
     trimmed: list[str] = field(default_factory=list)
     ignored_sheets: list[str] = field(default_factory=list)
 
+    accepted_inputs: list[str] = field(default_factory=list)
+    skipped_inputs: list[str] = field(default_factory=list)
+    ignored_columns: list[str] = field(default_factory=list)
+
     def summary(self):
-        return f"新增 {self.added} 项，重复 {len(self.duplicates)} 行，异常 {len(self.invalid)} 行，去除首尾空格 {len(self.trimmed)} 行"
+        return f"新增 {self.added} 项，重复 {len(self.duplicates)} 行，异常 {len(self.invalid)} 行，去除首尾空格 {len(self.trimmed)} 行；预填 {len(self.accepted_inputs)} 格，跳过 {len(self.skipped_inputs)} 格，忽略 {len(self.ignored_columns)} 列"
 
     def details(self):
         parts = []
         for title, items in (("重复", self.duplicates), ("异常", self.invalid), ("去除首尾空格", self.trimmed),
-                             ("未含名单表头的工作表", self.ignored_sheets)):
+                             ("已预填字段", self.accepted_inputs), ("跳过的字段", self.skipped_inputs),
+                             ("忽略的列", self.ignored_columns), ("未含名单表头的工作表", self.ignored_sheets)):
             if items:
                 parts.append(title + "：" + "、".join(items))
         return "\n".join(parts)
@@ -105,8 +113,14 @@ def resolve_standard(hint, product, industry, standards):
     return ""
 
 
-def _column_map(cells):
-    return {ix: _HEADERS[str(value).strip()] for ix, value in enumerate(cells) if str(value).strip() in _HEADERS}
+def _column_map(cells, info):
+    names = [str(value).strip() if value is not None else "" for value in cells]
+    mapping = {ix: _HEADERS.get(name, name) for ix, name in enumerate(names) if name in _HEADERS or name in NUMERIC_HEADERS}
+    if "organization" in mapping.values():
+        for ix, name in enumerate(names):
+            if name and ix not in mapping and name not in info.ignored_columns:
+                info.ignored_columns.append(name)
+    return mapping
 
 
 def _table_rows(rows, info, *, sheet="", allow_plain=False):
@@ -115,7 +129,7 @@ def _table_rows(rows, info, *, sheet="", allow_plain=False):
     headers = {}
     pending = []
     for number, row in iterator:
-        mapping = _column_map(row)
+        mapping = _column_map(row, info)
         if "organization" in mapping.values():
             if len(mapping) != len(set(mapping.values())):
                 raise ValueError(f"{sheet} 第 {number} 行存在重复的名单列，请核对表头。")
@@ -142,6 +156,8 @@ def _table_rows(rows, info, *, sheet="", allow_plain=False):
 def _identity_fields(values, pos, info):
     result = {}
     for key, cell in values.items():
+        if key in NUMERIC_HEADERS:
+            continue
         if hasattr(cell, "data_type"):
             if cell.data_type in ("f", "e"):
                 raise ValueError("名单字段含公式或错误单元格")
@@ -285,7 +301,7 @@ class BatchRoster:
                 continue
             record = lookup.get((task.record_kind, task.record_key))
             if record and record.organization.strip() == task.organization and not record.result.startswith("记录损坏"):
-                state, reason, result = "已完成", "", record.result
+                state, reason, result = "已完成", "", task.result or record.result
             else:
                 state, reason, result = "缺项", "原记录已移除或无法核验，请恢复原记录或重新办理", ""
             if (task.state, task.reason, task.result) != (state, reason, result):
@@ -322,7 +338,7 @@ class BatchRoster:
         return self._update(task_id, state="已完成", reason="", record_kind=record_kind,
                             record_key=record_key, result=result)
 
-    def _add(self, source, info, standards):
+    def _add(self, source, info, standards, *, from_file=False):
         rows = self.rows
         known = {identity for row in rows for identity in (row.identity(), row.identity(imported=True))}
         added = []
@@ -341,7 +357,8 @@ class BatchRoster:
                 info.duplicates.append(pos)
             else:
                 known.add(row.identity())
-                added.append(row)
+                inputs = read_form_inputs(raw, standard_id, pos, info, from_file=from_file)
+                added.append(row.model_copy(update={"form_inputs": inputs}))
         if not added and not (info.duplicates or info.invalid) and info.ignored_sheets:
             raise ValueError("未找到带有企业数据的名单表。请使用“企业名称”作为表头，在下方录入企业。")
         if added:
@@ -369,7 +386,7 @@ class BatchRoster:
             except UnicodeDecodeError:
                 text = path.read_text("gb18030")
             rows = csv.reader(io.StringIO(text))
-            return self._add(_table_rows(rows, info, sheet=path.name), info, standards)
+            return self._add(_table_rows(rows, info, sheet=path.name), info, standards, from_file=True)
         if path.suffix.lower() != ".xlsx":
             raise ValueError("请选择 .xlsx 或 .csv 名单。")
         book = load_workbook(path, read_only=True, data_only=False)
@@ -381,7 +398,7 @@ class BatchRoster:
                     # 表头识别只取文本；数据行保留单元格类型，以便拒绝身份字段中的公式。
                     iterator = iter(sheet.rows)
                     for number, cells in enumerate(iterator, 1):
-                        mapping = _column_map([c.value for c in cells])
+                        mapping = _column_map([c.value for c in cells], info)
                         if "organization" in mapping.values():
                             break
                     else:
@@ -391,6 +408,6 @@ class BatchRoster:
                         raise ValueError(f"{sheet.title} 第 {number} 行有重复的名单列，请核对表头。")
                     for number, cells in enumerate(iterator, number+1):
                         yield f"{sheet.title} 第 {number} 行", {key: cells[i] if i < len(cells) else "" for i, key in mapping.items()}
-            return self._add(entries(), info, standards)
+            return self._add(entries(), info, standards, from_file=True)
         finally:
             book.close()

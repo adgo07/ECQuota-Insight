@@ -484,7 +484,7 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
     assert coal_editor.gb29446_raw_coal.text() == "100"
     assert coal_editor.gb29446_coal_type.currentData() == request.product_id
     assert coal_editor.gb29446_process.currentData() == "重介"
-    assert coal_editor.gb29446_result_message.text() == "填写数据后计算"
+    assert coal_editor.gb29446_result_message.text() == "电量与原煤量已录入，等待计算。"
     if drift:
         assert len(notices) == 1
         assert all(part in notices[0][1] for part in ["规则修订 2", "规则修订 3", "原记录不会被修改"])

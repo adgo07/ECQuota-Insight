@@ -276,4 +276,5 @@ def test_saved_g_difference_independent_of_ambient_context(cement_context):
         context.rounding = ROUND_DOWN
         view = build_report_view(*loaded)
     field = next(field for field in view.lines[0].inputs if field.key == "clinker_percent_difference")
-    assert field.value == "1.1234567890123456789"
+    assert field.value == "1.12"
+    assert field.full_value == "1.1234567890123456789"
