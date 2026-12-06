@@ -453,3 +453,35 @@ def test_trial_from_library_to_json_history_and_word(
     for metric, value, unit, grade in expected:
         assert f"{product} · {metric}" in paragraphs
         assert f"{value:.2f} {unit}　{grade}" in paragraphs
+
+def test_company_list_can_resume_after_opening_standard_library(desktop, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog, QListWidget
+    from uebench.ui.management_records import ManagementRecordsDialog
+
+    name = "宁夏青岭工业材料有限公司"
+    monkeypatch.setattr(QInputDialog, "getMultiLineText", lambda *_: (name, True))
+
+    def begin_company(ledger):
+        QApplication.processEvents()
+        assert ledger.missing_names == [name]
+
+        def select_standard(queue):
+            assert queue.findChild(QListWidget).currentItem().text() == name
+            _click(_button(queue, "复制企业名称并选择标准"))
+
+        QTimer.singleShot(0, lambda: select_standard(QApplication.activeModalWidget()))
+        _click(ledger.missing_button)
+
+    # 首页入口会在台账打开后弹出一次名单录入框。
+    _interact_with_modal(desktop.batch_start, ManagementRecordsDialog, begin_company)
+    assert desktop.pages.currentWidget() is desktop.page_widgets["standards"]
+    assert QApplication.clipboard().text() == name
+    desktop.navigate("home")
+    assert desktop.batch_start.text() == "继续核对企业名单"
+
+    def check_restored(ledger):
+        assert ledger.names == (name,)
+        assert ledger.missing_names == [name]
+        assert not ledger.export_button.isEnabled()
+
+    _interact_with_modal(desktop.batch_start, ManagementRecordsDialog, check_restored)

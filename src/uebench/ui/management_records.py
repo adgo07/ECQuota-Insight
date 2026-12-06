@@ -1,12 +1,14 @@
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+    QAbstractItemView, QApplication, QDialog, QHeaderView, QInputDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QMessageBox, QPushButton, QTableView, QVBoxLayout,
 )
 
 from uebench.application.management_records import COLUMNS, formal_ledger_rows, ledger_period_years, read_trial
+from .presentation import format_local_datetime
 from .industry_benchmark import ResultDialog
 from .wheel_safe_combo import WheelSafeComboBox
 
@@ -39,7 +41,17 @@ class LedgerTableModel(QAbstractTableModel):
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if index.isValid() and role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
-            return self.display_rows[index.row()][index.column()]
+            value = self.display_rows[index.row()][index.column()]
+            if role == Qt.ItemDataRole.DisplayRole:
+                row = self.rows[index.row()]
+                if index.column() == 4 and row.kind == "试算记录":
+                    return f"试算 · {value}"
+                if index.column() == 5:
+                    try:
+                        return format_local_datetime(datetime.fromisoformat(value))
+                    except ValueError:
+                        pass
+            return value
         return None
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
@@ -53,16 +65,20 @@ class LedgerFilter(QSortFilterProxyModel):
         super().__init__(parent)
         self._query = ""
         self._kind = ""
+        self._names = frozenset()
         self._year = None
         self.setSourceModel(model)
 
-    def set_filters(self, query, kind, year):
+    def set_filters(self, query, kind, year, names=frozenset()):
         self.beginFilterChange()
+        self._names = names
         self._query, self._kind, self._year = query, kind, year
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
 
     def filterAcceptsRow(self, source_row, _parent):
         source = self.sourceModel()
+        if self._names and source.rows[source_row].organization.strip() not in self._names:
+            return False
         if self._kind and source.rows[source_row].kind != self._kind:
             return False
         if self._year is not None:
@@ -82,8 +98,25 @@ class ManagementRecordsDialog(QDialog):
         self.archive = context.trial_archive
         self.formal_rows = formal_ledger_rows(context.application.list_ledger_evaluations())
         self.setWindowTitle("企业对标台账")
-        self.resize(960, 600)
+        self.resize(min(1200, self.screen().availableGeometry().width() - 32), min(700, self.screen().availableGeometry().height() - 64))
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(10)
+        heading = QLabel("企业评价汇总")
+        heading.setProperty("class", "sectionTitle")
+        title_row = QHBoxLayout()
+        title_row.addWidget(heading, 1)
+        self.names = getattr(parent, "ledger_company_names", ())
+        self.names_button = QPushButton("按企业名单核对")
+        self.names_button.clicked.connect(self.edit_names)
+        self.missing_button = QPushButton()
+        self.missing_button.setProperty("role", "primary")
+        self.missing_button.clicked.connect(self.show_missing)
+        title_row.addWidget(self.missing_button)
+        title_row.addWidget(self.names_button)
+        layout.addLayout(title_row)
+        self.count = QLabel()
+        layout.addWidget(self.count)
         self.search = QLineEdit()
         self.search.setPlaceholderText("按企业、标准或结果筛选")
         self.search.setAccessibleName("按企业、标准或结果筛选")
@@ -105,15 +138,18 @@ class ManagementRecordsDialog(QDialog):
         self.filtered_model = LedgerFilter(self.table_model, self)
         self.table.setModel(self.filtered_model)
         self.table.verticalHeader().setDefaultSectionSize(48)
-        self.table.horizontalHeader().setStretchLastSection(True)
-        for column, width in enumerate((94, 160, 160, 240, 200, 196)):
+        self.table.verticalHeader().hide()
+        self.table.setAlternatingRowColors(True)
+        for column, width in enumerate((86, 180, 125, 225, 210, 142)):
             self.table.setColumnWidth(column, width)
+        for column in (1, 3, 4):
+            self.table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
+        self.table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self.table.verticalHeader().setMinimumSectionSize(44)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         layout.addWidget(self.table)
-        self.count = QLabel()
-        layout.addWidget(self.count)
         actions = QHBoxLayout()
         add = QPushButton("归集试算文件")
         add.clicked.connect(self.import_trials)
@@ -122,9 +158,10 @@ class ManagementRecordsDialog(QDialog):
         self.view_button.clicked.connect(self.open_selected)
         self.table.doubleClicked.connect(lambda *_: self.open_selected())
         self.table.selectionModel().selectionChanged.connect(self._update_view_button)
-        self.export_button = QPushButton("导出筛选结果（汇总表与 Word）")
+        self.export_button = QPushButton("导出当前汇总及 Word 报告")
         self.export_button.setToolTip("批量归档的试算报告包含保存时的软件追溯信息。")
         self.export_button.clicked.connect(self.export)
+        self.export_button.setProperty("role", "primary")
         for button in (add, self.view_button, self.export_button):
             actions.addWidget(button)
         layout.addLayout(actions)
@@ -132,6 +169,39 @@ class ManagementRecordsDialog(QDialog):
         self.kind.currentIndexChanged.connect(self.filter)
         self.year.currentIndexChanged.connect(self.filter)
         self.reload()
+
+    def edit_names(self):
+        text, ok = QInputDialog.getMultiLineText(
+            self, "按企业名单核对", "从表格复制企业名称，每行一家。按全名匹配，可配合年度和记录类型筛选。"
+            "\n名单在本次运行期间保留；清空可恢复查看全部企业。",
+            "\n".join(self.names),
+        )
+        if ok:
+            self.names = tuple(dict.fromkeys(line.strip() for line in text.splitlines() if line.strip()))
+            if self.parentWidget() is not None:
+                self.parentWidget().ledger_company_names = self.names
+            self.filter()
+
+    def show_missing(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("当前筛选未匹配的企业")
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel("选择企业，复制名称并到标准库开始评价。"))
+        companies = QListWidget()
+        companies.addItems(self.missing_names)
+        companies.setCurrentRow(0)
+        layout.addWidget(companies)
+        start = QPushButton("复制企业名称并选择标准")
+        start.setProperty("role", "primary")
+        start.clicked.connect(dialog.accept)
+        layout.addWidget(start)
+        if dialog.exec() and companies.currentItem():
+            QApplication.clipboard().setText(companies.currentItem().text())
+            self.accept()
+            window = self.parentWidget()
+            window.navigate("standards")
+            window._clear_standard_filters()
+            window.standard_search.setFocus()
 
     def reload(self):
         rows, errors = self.archive.load()
@@ -162,11 +232,21 @@ class ManagementRecordsDialog(QDialog):
     def filter(self, *_args):
         self.filtered_model.set_filters(self.search.text().strip().casefold(),
                                         self.kind.currentText() if self.kind.currentIndex() else "",
-                                        self.year.currentData())
+                                        self.year.currentData(), set(self.names))
         self.visible_rows = [self._row_at(self.filtered_model.index(index, 0))
                              for index in range(self.filtered_model.rowCount())]
         enterprises = {row.organization.strip() for row in self.visible_rows if row.organization.strip()}
-        self.count.setText(f"当前筛选共 {len(self.visible_rows)} 条记录，涉及 {len(enterprises)} 个已具名评价对象。")
+        self.missing_names = [name for name in self.names if name not in enterprises]
+        self.missing_button.setVisible(bool(self.missing_names))
+        self.missing_button.setText(f"查看未匹配 {len(self.missing_names)} 家")
+        self.names_button.setText(f"编辑名单（{len(self.names)} 家）" if self.names else "按企业名单核对")
+        formal = sum(row.kind == "正式记录" for row in self.visible_rows)
+        self.count.setText(f"当前范围　{len(enterprises)} 个已具名评价对象　·　{len(self.visible_rows)} 条记录"
+                           f"　　 正式 {formal} 条　 /　 试算 {len(self.visible_rows) - formal} 条")
+        if self.names:
+            self.count.setText(f"名单 {len(self.names)} 家　·　当前筛选有记录 {len(enterprises)} 家　·　"
+                               f"未匹配 {len(self.missing_names)} 家　　 正式 {formal} 条　 /　 试算 {len(self.visible_rows)-formal} 条")
+        self.export_button.setText(f"导出当前 {len(self.visible_rows)} 条（汇总表与 Word）")
         self.export_button.setEnabled(bool(self.visible_rows))
         self._update_view_button()
 

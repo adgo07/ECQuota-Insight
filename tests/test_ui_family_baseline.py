@@ -111,7 +111,10 @@ def test_first_calculation_consequence_and_single_result_placeholder(window):
     fill_and_calculate(window)
     assert window.calculation_save_notice.isHidden()
     assert window.calculate_button.text() == "重新计算并生成新记录"
-    assert coal_editor.view_record.property("role") == "primary"
+    assert coal_editor.view_record.property("role") == "secondary"
+    assert coal_editor.gb29446_next_company.property("role") == "primary"
+    assert not coal_editor.gb29446_next_company.isHidden()
+    assert coal_editor.gb29446_details_toggle.isEnabled()
     assert coal_editor.gb29446_explanation.text() and coal_editor.gb29446_basis.text()
     coal_editor.gb29446_electricity.setText("9")
     assert coal_editor.gb29446_result_message.text() == "数据已修改，请重新计算"

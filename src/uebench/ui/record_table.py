@@ -60,8 +60,8 @@ class ResponsiveTable(QTableWidget):
 
 
 class RecordTable(ResponsiveTable):
-    minimum_widths = (102, 96, 230, 94, 72, 160, 88)
-    width_weights = (2, 0, 6, 0, 0, 0, 0)
+    minimum_widths = (125, 102, 156, 162, 72, 126, 72)
+    width_weights = (2, 0, 2, 3, 0, 0, 0)
 
 
 class StandardTable(ResponsiveTable):

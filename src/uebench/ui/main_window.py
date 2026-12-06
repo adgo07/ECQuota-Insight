@@ -384,18 +384,34 @@ class MainWindow(QMainWindow):
         settings.clicked.connect(lambda: self.navigate("settings"))
         header.addWidget(settings)
         layout.addLayout(header)
+        batch, batch_layout = self._card()
+        batch_row = QHBoxLayout()
+        batch_text = QVBoxLayout()
+        batch_title = QLabel("多企业评价")
+        batch_title.setProperty("class", "sectionTitle")
+        batch_text.addWidget(batch_title)
+        batch_text.addWidget(QLabel("粘贴本批企业名单，逐家选择适用标准；在台账核对缺项并导出结果。"))
+        batch_row.addLayout(batch_text, 1)
+        self.batch_start = QPushButton("按企业名单开始")
+        self.batch_start.setProperty("role", "primary")
+        self.batch_start.clicked.connect(lambda: self.open_management_records(start_batch=True))
+        batch_row.addWidget(self.batch_start)
+        batch_layout.addLayout(batch_row)
+        layout.addWidget(batch)
         tasks = TaskCardGrid()
         self.home_task_buttons = {}
-        for key, title, icon_name in (
-            ("standards", "标准库", "standards-white"),
-            ("evaluation", "新建正式对标", "new"),
-            ("trials", _TRIAL_LIBRARY_TITLE, "standards"),
-            ("records", "正式对标记录", "records"),
+        for key, title, icon_name, detail in (
+            ("standards", "查找适用标准", "standards", "按产品查标准和适用范围"),
+            ("evaluation", "开始正式评价", "new", "选煤、焦炭、水泥"),
+            ("trials", _TRIAL_LIBRARY_TITLE, "standards", "其他行业按指标试算，单独标记结果"),
+            ("records", "企业汇总台账", "records", "粘贴企业名单，核对缺项并导出"),
         ):
-            button = TaskCard(title, self._icon(icon_name), emphasized=key == "standards")
+            button = TaskCard(title, self._icon(icon_name), detail=detail)
             if key == "evaluation":
                 self.home_start_evaluation = button
                 button.clicked.connect(self.start_formal_evaluation)
+            elif key == "records":
+                button.clicked.connect(self.open_management_records)
             elif key == "trials":
                 button.clicked.connect(lambda: self.navigate("standards", trials_only=True))
             else:
@@ -436,7 +452,7 @@ class MainWindow(QMainWindow):
         self.home_recent_notice.setMinimumHeight(64)
         card_layout.addWidget(self.home_recent_notice)
         self.home_empty_start = QPushButton("新建正式对标")
-        self.home_empty_start.setProperty("role", "primary")
+        self.home_empty_start.setProperty("role", "secondary")
         self.home_empty_start.clicked.connect(self.start_formal_evaluation)
         card_layout.addWidget(self.home_empty_start, 0, Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(card)
@@ -820,9 +836,11 @@ class MainWindow(QMainWindow):
         controls.addWidget(refresh)
         layout.addLayout(controls)
         actions = QHBoxLayout()
-        ledger = QPushButton("企业对标台账")
+        ledger = QPushButton("企业汇总台账")
+        ledger.setProperty("role", "primary")
         ledger.clicked.connect(self.open_management_records)
         actions.addWidget(ledger)
+        actions.addWidget(QLabel("按企业名单核对正式与试算结果，导出汇总表。"))
         actions.addStretch()
         actions.addWidget(delete)
         layout.addLayout(actions)
@@ -874,14 +892,17 @@ class MainWindow(QMainWindow):
         else:
             self.start_formal_evaluation()
 
-    def open_management_records(self):
+    def open_management_records(self, *, start_batch=False):
         from .management_records import ManagementRecordsDialog
         try:
             dialog = ManagementRecordsDialog(self.context, self)
         except Exception as exc:
             QMessageBox.warning(self, "台账读取失败", _friendly_error(exc, "读取记录"))
             return
+        if start_batch and not dialog.names:
+            QTimer.singleShot(0, dialog.edit_names)
         dialog.exec()
+        self.batch_start.setText("继续核对企业名单" if dialog.names else "按企业名单开始")
 
     def _record_filters_changed(self, *_args) -> None:
         self.record_search_timer.stop()
@@ -1948,7 +1969,7 @@ class MainWindow(QMainWindow):
             row = self.record_table.rowCount()
             self.record_table.insertRow(row)
             values = [record.organization or "未填写企业名称", record.period, record.standard, record.core_result, record.status,
-                      format_local_datetime(record.created_at), "查看"]
+                      format_local_datetime(record.created_at), ""]
             for column, value in enumerate(values):
                 cell = _item(value, align_right=column == 3)
                 cell.setToolTip(str(value))

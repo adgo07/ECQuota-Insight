@@ -176,6 +176,18 @@ def test_ledger_desktop_filters_by_covered_year_and_exports_that_selection(tmp_p
                                   rows, target, application, WordReportWriter()))
     dialog = ManagementRecordsDialog(context, None)
     try:
+        from PySide6.QtWidgets import QInputDialog
+        monkeypatch.setattr(QInputDialog, "getMultiLineText",
+                            lambda *_: ("正式企业\n 缺资料企业 \n正式企业", True))
+        dialog.names_button.click()
+        assert dialog.names == ("正式企业", "缺资料企业")
+        assert dialog.missing_names == ["缺资料企业"]
+        assert [row.organization for row in dialog.visible_rows] == ["正式企业"]
+        dialog.kind.setCurrentIndex(2)
+        assert not dialog.visible_rows and not dialog.export_button.isEnabled()
+        dialog.kind.setCurrentIndex(0)
+        monkeypatch.setattr(QInputDialog, "getMultiLineText", lambda *_: ("", True))
+        dialog.names_button.click()
         assert dialog.year.findData(2026) == -1
         dialog.search.setText("2026")
         assert not dialog.visible_rows and not dialog.export_button.isEnabled()
