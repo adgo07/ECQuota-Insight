@@ -70,7 +70,8 @@ QLabel[class="muted"] { color: #526A7D; font-size: 13px; }
 QLabel[resultTone] { background: #EAF0F5; color: #334C62; border-left: 4px solid #738799; padding: 10px 14px; font-size: 18px; font-weight: 600; }
 QLabel[resultTone="achieved"] { background: #E7F3EF; color: #175743; border-left-color: #337864; }
 QLabel[resultTone="graded"] { background: #E8F1F8; color: #204D70; border-left-color: #447497; }
-QLabel[resultTone="exceeded"] { background: #FCF0EA; color: #82391E; border-left-color: #A34823; }
+QLabel[resultTone="third"] { background: #FFF1CB; color: #805500; border-left-color: #A67415; }
+QLabel[resultTone="exceeded"] { background: #FCEBEC; color: #A6252C; border-left-color: #B9484A; }
 QLabel[class="dataCheck"] { background: #FFF5DB; color: #6F4C11; padding: 7px 10px; border-radius: 4px; }
 QTableWidget:focus { border: 1px solid #236A97; }
 QScrollArea { border: none; }

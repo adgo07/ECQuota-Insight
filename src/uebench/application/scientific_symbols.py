@@ -8,6 +8,11 @@ _COMMON_SYMBOLS = r"[EeWwPQm]_(?:shx|sh|sg|he|fm|fz|fc|BM|idw|H|d|s|h|m|g|i|0)"
 _SYMBOL = re.compile(rf"(?<![A-Za-z0-9_])(?:{_COKE_SYMBOLS}|{_COMMON_SYMBOLS})(?![A-Za-z0-9_])")
 
 
+def display_unit(unit: str) -> str:
+    """电量单位在标签和报告中的写法。录入和快照保留标准原编码。"""
+    return unit.replace("kWh", "kW·h").replace("MWh", "MW·h")
+
+
 def symbol_runs(value):
     """返回 (文字, 是否下标)，供 Qt/Word 共用。"""
     text = "" if value is None else str(value)

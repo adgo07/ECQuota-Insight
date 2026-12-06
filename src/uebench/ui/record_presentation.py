@@ -1,7 +1,7 @@
 """只读历史记录的通用 HTML，数据来自保存的输入、结果及规则快照。"""
 
 from uebench.application.reporting import saved_period
-from uebench.application.scientific_symbols import symbols_html
+from uebench.application.scientific_symbols import display_unit, symbols_html
 from uebench.domain.models import GRADE_LABELS, Grade
 
 from .presentation import format_local_date, format_local_datetime
@@ -35,15 +35,15 @@ def snapshot_history_html(loaded, *, labels_for=None, input_keys=None, warning_f
         for key, value in request.inputs.items():
             if input_keys is not None and key not in input_keys:
                 continue
-            inputs.append(f"{labels.get(key, '保存的输入项')}：{value.value} {value.unit or ''}".strip())
+            inputs.append(f"{labels.get(key, '保存的输入项')}：{value.value} {display_unit(value.unit or '')}".strip())
     else:
         inputs.append("保存的规则快照缺少对应产品定义，未从当前规则补充字段名称。")
     for item in result.results:
         label = GRADE_LABELS[item.grade]
-        basic += [f"指标：{item.indicator_name}", f"实际值：{item.actual_value if item.actual_value is not None else '未记录'} {item.unit}", f"等级：{label}"]
+        basic += [f"指标：{item.indicator_name}", f"实际值：{item.actual_value if item.actual_value is not None else '未记录'} {display_unit(item.unit)}", f"等级：{label}"]
         if item.grade is Grade.INCOMPLETE:
             basic.append("数据不完整，未形成正常等级或符合性结论。")
-        basic += [f"{GRADE_LABELS[Grade(key)]}上限：{value} {item.unit}" for key, value in item.corrected_thresholds.items()]
+        basic += [f"{GRADE_LABELS[Grade(key)]}上限：{value} {display_unit(item.unit)}" for key, value in item.corrected_thresholds.items()]
         inputs += [f"标准依据：{ref.standard_number} 第{ref.page}页 {ref.clause or ''} {ref.table or ''}" for ref in item.source_references]
         if product:
             inputs += [warning_for(w, snapshot, product) if warning_for else w for w in item.warnings]

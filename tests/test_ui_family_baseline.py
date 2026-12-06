@@ -106,12 +106,16 @@ def test_first_calculation_consequence_and_single_result_placeholder(window):
     assert not window.calculation_save_notice.isHidden()
     assert "自动生成一条对标记录" in window.calculation_save_notice.text()
     coal_editor = window.evaluation_editor("gb-29446-2019")
-    assert coal_editor.gb29446_result_message.text() == "填写数据后计算"
+    assert coal_editor.gb29446_result_message.text() == "请录入选煤用电量和入选原煤量。"
     assert coal_editor.gb29446_explanation.text() == coal_editor.gb29446_basis.text() == ""
     fill_and_calculate(window)
     assert window.calculation_save_notice.isHidden()
-    assert window.calculate_button.text() == "重新计算并生成新记录"
-    assert coal_editor.view_record.property("role") == "primary"
+    assert window.calculate_button.text() == "更多操作"
+    assert [a.text() for a in window.calculate_button.menu().actions()] == ["重新计算并生成新记录"]
+    assert coal_editor.view_record.property("role") == "secondary"
+    assert coal_editor.gb29446_next_company.property("role") == "primary"
+    assert not coal_editor.gb29446_next_company.isHidden()
+    assert coal_editor.gb29446_details_toggle.isEnabled()
     assert coal_editor.gb29446_explanation.text() and coal_editor.gb29446_basis.text()
     coal_editor.gb29446_electricity.setText("9")
     assert coal_editor.gb29446_result_message.text() == "数据已修改，请重新计算"

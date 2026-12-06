@@ -184,8 +184,11 @@ class CoalWidgets:
         self.gb29446_metrics.setLayout(metrics)
         gb29446_layout.addWidget(self.gb29446_metrics)
         self.gb29446_metrics.hide()
+        self.gb29446_next_company = QPushButton("评价下一家选煤企业")
+        self.gb29446_next_company.hide()
+        self.gb29446_next_company.setProperty("role", "primary")
         self.gb29446_view_record = QPushButton("查看对标记录")
-        self.gb29446_view_record.setProperty("role", "primary")
+        self.gb29446_view_record.setProperty("role", "secondary")
         self.gb29446_view_record.setEnabled(False)
         self.gb29446_export_word = QPushButton("导出Word报告")
         self.gb29446_export_word.setObjectName("gb29446ExportWordButton")
@@ -218,12 +221,21 @@ class CoalWidgets:
         )
         gb_form.addRow(self.gb29446_scope_toggle)
         gb_form.addRow(self.gb29446_scope_details)
+        self.gb29446_details_toggle = QPushButton("展开计算过程与条款依据")
+        self.gb29446_details_toggle.setCheckable(True)
+        self.gb29446_details_toggle.hide()
+        self.gb29446_details_toggle.toggled.connect(self.toggle_result_details)
+        self.gb29446_precision = QLabel()
+        self.gb29446_precision.setWordWrap(True)
+        gb29446_layout.addWidget(self.gb29446_precision)
+        gb29446_layout.addWidget(self.gb29446_details_toggle)
         gb29446_layout.addWidget(self.gb29446_explanation)
         gb29446_layout.addWidget(self.gb29446_basis)
         result_actions = QHBoxLayout()
         result_actions.addStretch()
         result_actions.addWidget(self.gb29446_view_record)
         result_actions.addWidget(self.gb29446_export_word)
+        result_actions.addWidget(self.gb29446_next_company)
         gb29446_layout.addLayout(result_actions)
         self.gb29446_result_card.setStyleSheet("QFrame#card, QWidget#coreMetric, QWidget#coreMetrics { background: transparent; border: none; }")
 
@@ -322,7 +334,9 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
     def __init__(self):
         CoalWidgets.__init__(self)
         EvaluationEditor.__init__(self)
+        self.gb29446_next_company.clicked.connect(self.start_next_company)
         self.form = self.gb29446_form_container
+        self.year_input = self.gb29446_year
         self.result_section = self.gb29446_result_section
         self.view_record = self.gb29446_view_record
         self.export_word = self.gb29446_export_word
@@ -338,6 +352,21 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_coal_type.currentIndexChanged.connect(self._emit_changed)
         self.gb29446_process.currentIndexChanged.connect(self._gb29446_process_changed)
         self.gb29446_process.currentIndexChanged.connect(self._emit_changed)
+
+    def toggle_result_details(self, expanded):
+        self.gb29446_explanation.setVisible(expanded)
+        self.gb29446_basis.setVisible(expanded)
+        self.gb29446_details_toggle.setText("收起计算过程与条款依据" if expanded else "展开计算过程与条款依据")
+
+    def start_next_company(self):
+        if self.saved_id is None:
+            return
+        for field in (self.gb29446_organization, self.gb29446_electricity,
+                      self.gb29446_raw_coal, self.gb29446_notes):
+            field.clear()
+        self.activate(self.current_standard)
+        self.gb29446_organization.setFocus()
+        self.scroll.ensureWidgetVisible(self.gb29446_organization)
 
     def _emit_changed(self, *_args):
         self.form.changed.emit()
@@ -369,6 +398,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             self.gb29446_coal_type.setCurrentIndex(index)
 
     def invalidate(self):
+        self.gb29446_next_company.hide()
         had_result = self.saved_id is not None or self._result_invalidated
         self.clear_result()
         if had_result:
@@ -539,13 +569,22 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_custom_period.setVisible(is_custom)
 
     def clear_result(self) -> None:
+        self.gb29446_next_company.hide()
+        self.gb29446_precision.clear()
+        self.gb29446_precision.hide()
+        self.gb29446_details_toggle.setChecked(False)
+        self.gb29446_details_toggle.hide()
         self._result_invalidated = False
         self.gb29446_field_error.clear()
         self.set_saved()
         self.gb29446_metrics.hide()
         self.gb29446_result_ed.setText("— kW·h/t")
         self.gb29446_result_grade.setText("—")
-        self.gb29446_result_message.setText("填写数据后计算")
+        has_quantities = all(field.text().strip() for field in
+                             (self.gb29446_electricity, self.gb29446_raw_coal))
+        self.gb29446_result_message.setText(
+            "电量与原煤量已录入，等待计算。" if has_quantities else "请录入选煤用电量和入选原煤量。"
+        )
         self.gb29446_explanation.clear()
         self.gb29446_basis.clear()
         self.gb29446_explanation.hide()
@@ -679,12 +718,21 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             return False
         self.gb29446_result_ed.setText(f"{view.actual.value} {view.actual.unit}")
         self.gb29446_metrics.show()
+        self.gb29446_next_company.setVisible(self.saved_id is not None)
         self.gb29446_result_grade.setText(view.grade.value)
         self.gb29446_result_grade.setStyleSheet(f"color: {RESULT_INK[result_tone(view.grade.value)]};")
         self.gb29446_result_message.setText("已生成对标记录。" if self.saved_id else "尚未实施标准预览，未生成对标记录。")
         check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, COAL_CHECK)
+        limit_band = "　｜　".join(f"{field.label.removesuffix('上限')} ≤ {field.value}" for field in view.thresholds)
+        self.gb29446_precision.setText(
+            f"{request.organization_name or '未填写企业名称'}　·　判级采用完整值 {view.actual_full_value} {item.unit}\n"
+            f"{limit_band} {item.unit}\n{view.comparison}　{view.basis[0] if view.basis else ''}")
+        self.gb29446_precision.setTextFormat(Qt.TextFormat.PlainText)
+        self.gb29446_precision.show()
         self.gb29446_explanation.setText(_rich_text("\n".join(filter(None, (check, *view.explanation, *view.warnings)))))
-        self.gb29446_explanation.show()
+        self.gb29446_details_toggle.show()
+        self.gb29446_details_toggle.setChecked(bool(check or view.warnings))
+        self.toggle_result_details(self.gb29446_details_toggle.isChecked())
         self.gb29446_basis.setText("\n".join(view.basis))
         self.gb29446_scope_details.setText(view.scope.value)
         return True
@@ -822,7 +870,7 @@ def coal_history_html(loaded, view):
 
     request, result, _ = loaded
     basic = history_basics(request, result)
-    grade_basis = [*(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
+    grade_basis = [view.comparison, *(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
     fields = (view.enterprise_type, view.process_type, view.electricity, view.raw_coal, view.factor)
     inputs = [f"{f.label}：{f.value} {f.unit}" for f in fields if f is not None]
     explanation = [*view.explanation, *view.basis, f"{view.scope.label}：{view.scope.value}", *view.warnings]

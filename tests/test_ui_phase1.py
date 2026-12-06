@@ -179,7 +179,8 @@ def test_saved_action_transition_never_recalculates_on_view(window, monkeypatch,
     fill_and_calculate(window)
     saved = window.last_result_id
     assert len(calls) == 1
-    assert window.calculate_button.text() == "重新计算并生成新记录"
+    assert window.calculate_button.text() == "更多操作"
+    assert [a.text() for a in window.calculate_button.menu().actions()] == ["重新计算并生成新记录"]
     coal_editor = window.evaluation_editor("gb-29446-2019")
     assert coal_editor.view_record.isEnabled()
     if render_failure:

@@ -453,3 +453,124 @@ def test_trial_from_library_to_json_history_and_word(
     for metric, value, unit, grade in expected:
         assert f"{product} · {metric}" in paragraphs
         assert f"{value:.2f} {unit}　{grade}" in paragraphs
+
+def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypatch, tmp_path):
+    from uebench.application.batch_roster import BatchRoster
+    from uebench.ui.batch_entry import BatchFormalDialog
+    from uebench.ui.batch_workbench import BatchWorkbench
+
+    store = desktop._batch_store()
+    standards = desktop.context.application.list_library_standards()
+    from openpyxl import Workbook
+    book = Workbook()
+    book.active.append(["企业名称", "标准编号", "统计年度", "统计期内选煤电力消耗量（kW·h）", "统计期内入选原煤量（t）"])
+    book.active.append(["宁夏川北选煤有限公司", "GB 29446-2019", "2025", "6720000", "1200000"])
+    book.active.append(["宁夏川南水泥有限公司", "GB 16780-2021", "2025"])
+    path = tmp_path / "多企业原始数据.xlsx"
+    book.save(path)
+    feedback = store.import_file(path, standards)
+    assert len(feedback.accepted_inputs) == 2
+    first, second = store.rows
+    observations = []
+
+    def calculate():
+        form = QApplication.activeModalWidget()
+        try:
+            assert isinstance(form, BatchFormalDialog)
+            coal = form.editor
+            assert coal.gb29446_organization.text() == first.organization
+            assert coal.gb29446_year.text() == "2025"
+            coal.gb29446_coal_type.setCurrentIndex(coal.gb29446_coal_type.findText("炼焦煤"))
+            coal.gb29446_process.setCurrentIndex(coal.gb29446_process.findData("重介"))
+            assert coal.gb29446_electricity.text() == "6720000"
+            assert coal.gb29446_raw_coal.text() == "1200000"
+            original_complete = store.complete
+            def interrupted_link(*args):
+                raise OSError("模拟批次文件暂不可写")
+            monkeypatch.setattr(store, "complete", interrupted_link)
+            from PySide6.QtWidgets import QMessageBox
+            monkeypatch.setattr(QMessageBox, "warning", lambda *_: QMessageBox.StandardButton.Ok)
+            form.submit.click()
+            saved_key = form.record_key
+            assert saved_key and not form.completed
+            assert store.get(first.id).state != "已完成"
+            monkeypatch.setattr(store, "complete", original_complete)
+            form.submit.click()
+            assert form.completed
+            saved = desktop.context.application.list_ledger_evaluations()
+            assert [row.evaluation_id for row in saved] == [saved_key]
+            request, result, _ = desktop.context.application.get_evaluation(saved_key)
+            assert str(request.inputs["electricity_consumption"].value) == "6720000"
+            assert str(result.results[0].actual_value) == "6.272"
+        except BaseException as exc:
+            observations.append(exc)
+            form.done(0)
+
+    def exercise(queue):
+        assert isinstance(queue, BatchWorkbench)
+        assert queue.table.rowCount() == 2
+        QTimer.singleShot(0, calculate)
+        queue.start_row(first.id)
+        if observations:
+            raise observations[0]
+        assert queue.selected_id() == second.id
+        assert "2级" in store.get(first.id).result
+        assert store.get(first.id).record_kind == "正式记录"
+        assert store.get(second.id).state == "未开始"
+
+    _interact_with_modal(desktop.batch_start, BatchWorkbench, exercise)
+    assert BatchRoster(store.path).get(first.id).record_key == store.get(first.id).record_key
+
+def test_batch_trial_requires_successful_archive(desktop, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from uebench.application.management_records import load_ledger
+    from uebench.ui.batch_workbench import BatchWorkbench
+
+    store = desktop._batch_store()
+    standards = desktop.context.application.list_library_standards()
+    store.import_text("企业名称\t标准编号\t主要产品\t统计年度\n"
+                      "宁夏青舟建材有限公司\tGB 36888-2018\t预拌混凝土\t2025", standards)
+    task = store.rows[0]
+    errors = []
+
+    def simulate_archive_error(data):
+        raise OSError("模拟归集目录不可写")
+
+    def save(result):
+        archive = desktop.context.trial_archive
+        with monkeypatch.context() as scoped:
+            scoped.setattr(archive, "archive", simulate_archive_error)
+            scoped.setattr(QMessageBox, "warning", lambda *_: QMessageBox.StandardButton.Ok)
+            result.save()
+        assert store.get(task.id).state != "已完成"
+        assert not result.batch_saved
+        result.save()
+        assert result.batch_saved
+
+    def enter():
+        dialog = QApplication.activeModalWidget()
+        try:
+            assert isinstance(dialog, IndustryDialog)
+            assert dialog.organization.text() == task.organization
+            assert dialog.period.text() == "2025年"
+            assert dialog.product.currentText() == task.product
+            _fill_named(dialog, "单位产品生产能耗（kgce/m³）", "0.8")
+            _fill_named(dialog, "单位产品运输能耗（kgce/m³）", "2.65")
+            _interact_with_modal(_button(dialog, "计算并查看结果"), ResultDialog, save)
+        except BaseException as exc:
+            errors.append(exc)
+            dialog.done(0)
+
+    def exercise(queue):
+        QTimer.singleShot(0, enter)
+        queue.start_row(task.id)
+        if errors:
+            raise errors[0]
+        saved = store.get(task.id)
+        assert saved.state == "已完成"
+        assert saved.record_kind == "试算记录"
+        rows, issues = load_ledger(desktop.context.application, desktop.context.trial_archive)
+        assert not issues
+        assert [row.key for row in rows] == [saved.record_key]
+
+    _interact_with_modal(desktop.batch_start, BatchWorkbench, exercise)

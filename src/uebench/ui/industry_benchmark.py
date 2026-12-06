@@ -1,6 +1,7 @@
 """产业标准按指标试算；快照可独立保存、查看及导出。"""
 from decimal import Decimal, DecimalException, localcontext
 from functools import partial
+from hashlib import sha256
 import re
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
 from uebench.application.industry_benchmark import STANDARDS, TRIAL_USE_NOTE, IndustrySnapshot, adapter_for, assess, edition_notice, context_fields, load_rules, product_groups
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+from uebench.application.scientific_symbols import display_unit
 from uebench.application.benchmark_display import result_tone, threshold_gap
 from uebench.application.industry_display import compact_actual, group_label, result_summary, silicon_batches, trial_limits
 from uebench.domain.basic_parameters import is_blank
@@ -65,11 +67,12 @@ def field(form, label):
 
 
 def direct_input_hint(unit):
+    unit = display_unit(unit)
     numerator, separator, denominator = unit.partition("/")
     alternates = {
-        "kWh": "1 MWh = 1000 kWh",
         "kW·h": "1 MW·h = 1000 kW·h",
-        "kgce": "1 tce = 1000 kgce",
+        "kgce": "kgce 为千克标准煤，tce 为吨标准煤，1 tce = 1000 kgce",
+        "tce": "tce 为吨标准煤，1 tce = 1000 kgce",
     }
     if separator and numerator in alternates:
         hint = f"按 {unit} 填写。{alternates[numerator]}。"
@@ -96,7 +99,7 @@ def silicon_batch_table(batches):
 
 def decimal_field(form, label, **rules):
     editor = DecimalField(label, **rules)
-    caption = QLabel(label)
+    caption = QLabel(display_unit(label))
     caption.setBuddy(editor)
     form.addRow(caption, editor.feedback_widget)
     return editor
@@ -358,7 +361,7 @@ class IndustryDialog(QDialog):
             layout.addWidget(heading)
             adjustable = "extra_per_count" in row or bool(context_fields(adapter, self.standard.id, row["key"]))
             limits = trial_limits(row["limits"], row.get("comparison", "lte"), row.get("criterion"))
-            layout.addWidget(note(f"{'基准限额' if adjustable else '限额'}（{row['unit']}）　{limits}"))
+            layout.addWidget(note(f"{'基准限额' if adjustable else '限额'}（{display_unit(row['unit'])}）　{limits}"))
             basis = note(f"{row['reference']}　{row['basis']}")
             basis.hide()
             disclosure = QCheckBox("查看统计口径与依据")
@@ -372,7 +375,7 @@ class IndustryDialog(QDialog):
             actual = decimal_field(form, f"{row['metric']}（{row['unit']}）", minimum=minimum, required=True)
             hint = direct_input_hint(row["unit"])
             actual.setToolTip(hint)
-            actual.setPlaceholderText(f"按 {row['unit']} 填写")
+            actual.setPlaceholderText(f"按 {display_unit(row['unit'])} 填写")
             if self.standard.id == "gb-29141-2012" and row["key"].startswith("sulfur-") and row.get("allow_negative"):
                 actual.setPlaceholderText("例如 -120")
                 form.addRow("", note("净能耗按输入能源减实际输出能源计算，负值表示实际输出大于输入。"))
@@ -657,6 +660,8 @@ class IndustryDialog(QDialog):
         dialog.exec()
         if dialog.saved:
             self.saved_form = self.form_data()
+            if dialog.batch_saved:
+                self.accept()
 
     def open_saved(self):
         path, _ = QFileDialog.getOpenFileName(self, "打开试算记录", "", "试算记录 (*.json)")
@@ -674,6 +679,8 @@ class ResultDialog(QDialog):
         super().__init__(parent)
         self.record, self.writer = record, writer
         self.saved = False
+        self.batch_saved = False
+        self.batch_owner = parent if new_result and hasattr(parent, "finish_batch") else None
         self.setWindowTitle("指标试算结果")
         self.resize(780, 620)
         layout = QVBoxLayout(self)
@@ -699,7 +706,7 @@ class ResultDialog(QDialog):
         shown_batches = set()
         for item in record.results:
             heading = item.label if item.label.endswith(item.metric) else f"{item.label} · {item.metric}"
-            reading = item.grade if item.grade == "暂不能判定" else f"{compact_actual(item)} {item.unit}　{item.grade}"
+            reading = item.grade if item.grade == "暂不能判定" else f"{compact_actual(item)} {display_unit(item.unit)}　{item.grade}"
             result = note(f"{heading}\n{reading}")
             result.setProperty("resultTone", result_tone(item.grade))
             content.addWidget(result)
@@ -726,7 +733,7 @@ class ResultDialog(QDialog):
                     content.addWidget(warning)
             limits = item.limits_text()
             if limits:
-                content.addWidget(note(f"{limits}（{item.unit}）"))
+                content.addWidget(note(f"{limits}（{display_unit(item.unit)}）"))
             if gap := threshold_gap(item):
                 content.addWidget(note(gap))
             batches = silicon_batches(record, item)
@@ -766,7 +773,7 @@ class ResultDialog(QDialog):
         export = QPushButton("导出 Word")
         export.clicked.connect(self.export)
         actions.addWidget(export)
-        save = QPushButton("保存试算记录")
+        save = QPushButton("保存试算并返回工作台" if self.batch_owner else "保存试算记录")
         save.setProperty("role", "primary")
         save.setDefault(True)
         save.clicked.connect(self.save)
@@ -774,6 +781,18 @@ class ResultDialog(QDialog):
         layout.addLayout(actions)
 
     def save(self):
+        if self.batch_owner is not None:
+            try:
+                data = self.record.saved_json().encode("utf-8")
+                saved_path = self.batch_owner.batch_archive.archive(data)
+                key = sha256(saved_path.read_bytes()).hexdigest()
+                self.batch_owner.finish_batch(key, self.record)
+            except (ValueError, OSError, RuntimeError) as exc:
+                QMessageBox.warning(self, "批次试算保存未完成", str(exc))
+                return
+            self.saved = self.batch_saved = True
+            self.accept()
+            return
         path, _ = QFileDialog.getSaveFileName(self, "保存试算记录", record_filename(self.record, "json"), "试算记录 (*.json)")
         if path:
             try:

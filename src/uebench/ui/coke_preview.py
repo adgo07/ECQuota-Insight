@@ -1,7 +1,7 @@
 """焦炭隔离预览页。普通正式流程不注册此页，不写记录。"""
 from dataclasses import asdict
 from datetime import date
-from decimal import localcontext
+from decimal import Decimal, localcontext
 from html import escape
 
 from PySide6.QtCore import Qt
@@ -11,9 +11,11 @@ from PySide6.QtWidgets import (
 )
 from .wheel_safe_combo import WheelSafeComboBox
 from .numeric_feedback import DecimalField
+from uebench.application.benchmark_display import RESULT_INK, result_tone
 from uebench.application.coke_reporting import (
     coke_flow_report_fields, coke_flow_report_warnings, coke_heating_report_fields,
 )
+from uebench.application.reporting import _display_two_places, upper_limit_comparison
 from uebench.application.gb21342 import preview_coke
 from uebench.domain.coke_flows import normalize_energy, verified_flow_reference_payload
 from .coke_flows_form import CokeFlowsForm
@@ -27,7 +29,7 @@ from uebench.domain.gb21342 import (
 
 def result_html(result, flow_warnings=()):
     def number(value):
-        return "待确定" if value is None else escape(str(value))
+        return "待确定" if value is None else _display_two_places(Decimal(str(value)))
     energy = result.energy
     rows = "".join(
         f"<tr><td>{escape(GRADE_LABELS[level.grade])}</td><td>{number(level.threshold)}</td>"
@@ -41,8 +43,12 @@ def result_html(result, flow_warnings=()):
                                "kgce/t", COKE_CHECK)
     warnings = "<br>".join(escape(w) for w in (*result.warnings, *flow_warnings, check) if w)
     warning_text = f"<p>{warnings}</p>" if warnings else ""
+    comparison = upper_limit_comparison(energy.evaluation_energy_kgce_per_t, result.grade,
+                                        {level.grade: level.threshold for level in result.levels}, "kgce/t")
+    grade = GRADE_LABELS[result.grade]
     return (
-        f"<h2>{escape(GRADE_LABELS[result.grade])}</h2>"
+        f"<h2 style='color:{RESULT_INK[result_tone(grade)]}'>{escape(grade)}</h2>"
+        f"<p>{escape(comparison)}</p><p>GB 21342—2025 第4章表1、第5.3条表2</p>"
         f"<p>实际能耗：{number(energy.actual_energy_kgce_per_t)} kgce/t<br>"
         f"外属调整：{number(energy.adjustment_kgce_per_t)} kgce/t<br>"
         f"评价能耗：{number(energy.evaluation_energy_kgce_per_t)} kgce/t</p>"
@@ -165,7 +171,7 @@ class CokePreviewPage(QWidget):
         form = section("能量与产量")
         self.energy_mode = choice(form, "energy_mode", "录入方式", [("已折标五分量总量", "totals"), ("原始能流明细", "flows")])
         self.energy_mode.currentIndexChanged.connect(self.update_energy_mode)
-        self.totals_hint = QLabel("无发生量的能量分量填 0。")
+        self.totals_hint = QLabel("kgce 为千克标准煤，1 tce（吨标准煤）= 1000 kgce。无发生量的分量填 0。")
         self.totals_hint.setWordWrap(True)
         form.addRow(self.totals_hint)
         self.energy_labels = {}
