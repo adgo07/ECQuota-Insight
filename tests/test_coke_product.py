@@ -91,7 +91,7 @@ def test_preview_partial_stale_and_literal_text(page):
     assert "待确定" in page.output.toPlainText()
     assert "最高满足级别" not in page.details.toPlainText()
     page.fields["raw_coal_energy_kgce"].setText("111.000000000000000000001")
-    assert page.result is None and "过期" in page.notice.text()
+    assert page.result is None and "请重新计算" in page.notice.text()
     page.run_preview()
     assert str(page.result.inputs.energy.raw_coal_energy_kgce) == "111.000000000000000000001"
     page.fields["dry_coke_output_t"].clear()
@@ -142,7 +142,7 @@ def test_flow_mode_ignores_totals_and_shows_effective_source(page):
     method = form.table.cellWidget(0, 9)
     method.setCurrentIndex(method.findData("coefficient"))
     form.table.item(0,4).setText("0.2")
-    assert form.table.cellWidget(0, 5).currentText() == "kgce/kWh"
+    assert form.table.cellWidget(0, 5).currentText() == "kgce/kW·h"
     page.run_preview()
     assert page.result.energy.actual_energy_kgce_per_t == 200
     assert "来源待补" not in page.output.toPlainText()
