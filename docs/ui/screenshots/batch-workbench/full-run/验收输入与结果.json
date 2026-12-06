@@ -1,0 +1,525 @@
+[
+  {
+    "序号": 1,
+    "企业": "宁夏青舟煤业洗选有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "炼焦煤",
+      "产量t": 1200000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 6.27 kW·h/t；年度综合能耗 986 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-coking-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "6720000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "1200000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "宁夏青舟煤业洗选有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.coking-coal",
+        "完整实际值": "4.648",
+        "等级": "LEVEL_1"
+      }
+    ]
+  },
+  {
+    "序号": 2,
+    "企业": "石嘴山惠农洗煤有限责任公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "炼焦煤",
+      "产量t": 2150000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 7.42 kW·h/t；年度综合能耗 1850 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-coking-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "15820000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "2150000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "石嘴山惠农洗煤有限责任公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.coking-coal",
+        "完整实际值": "6.107255813953488372093023256",
+        "等级": "LEVEL_2"
+      }
+    ]
+  },
+  {
+    "序号": 3,
+    "企业": "吴忠市金积选煤有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "动力煤",
+      "产量t": 860000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 8.91 kW·h/t；年度综合能耗 861 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-power-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "5600000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "860000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "吴忠市金积选煤有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.power-coal",
+        "完整实际值": "4.948837209302325581395348837",
+        "等级": "NOT_QUALIFIED"
+      }
+    ]
+  },
+  {
+    "序号": 4,
+    "企业": "青铜峡大坝选煤有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "炼焦煤",
+      "产量t": 1760000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 5.84 kW·h/t；年度综合能耗 1297 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-coking-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "9120000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "1760000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "青铜峡大坝选煤有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.coking-coal",
+        "完整实际值": "4.300909090909090909090909091",
+        "等级": "LEVEL_1"
+      }
+    ]
+  },
+  {
+    "序号": 5,
+    "企业": "中卫市迎水桥选煤有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "动力煤",
+      "产量t": 640000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 9.36 kW·h/t；年度综合能耗 704 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-power-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "4810000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "640000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "中卫市迎水桥选煤有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.power-coal",
+        "完整实际值": "5.711875",
+        "等级": "NOT_QUALIFIED"
+      }
+    ]
+  },
+  {
+    "序号": 6,
+    "企业": "盐池县冯记沟选煤有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "炼焦煤",
+      "产量t": 980000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 4.62 kW·h/t；年度综合能耗 712 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-coking-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "5090000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "980000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "盐池县冯记沟选煤有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.coking-coal",
+        "完整实际值": "4.310918367346938775510204082",
+        "等级": "LEVEL_1"
+      }
+    ]
+  },
+  {
+    "序号": 7,
+    "企业": "灵武市磁窑堡选煤有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "动力煤",
+      "产量t": 1380000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 7.05 kW·h/t；年度综合能耗 1289 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-power-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "9810000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "1380000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "灵武市磁窑堡选煤有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.power-coal",
+        "完整实际值": "5.402608695652173913043478261",
+        "等级": "NOT_QUALIFIED"
+      }
+    ]
+  },
+  {
+    "序号": 8,
+    "企业": "固原市王洼选煤有限公司",
+    "原表": {
+      "行业": "煤炭洗选",
+      "产品": "炼焦煤",
+      "产量t": 540000,
+      "综合能耗tce": "—",
+      "上报值（只作对照）": "选煤电力单耗 6.98 kW·h/t；年度综合能耗 412 tce"
+    },
+    "标准": "gb-29446-2019",
+    "期间": "2025年全年",
+    "来源说明": "原表产量在测试中假设为入选原煤量；工艺与用电量为固定补录测试输入。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-29446-2019",
+      "product_id": "gb_29446-2019-coking-coal",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {
+        "washing_process": {
+          "value": "重介、浮选联合"
+        },
+        "electricity_consumption": {
+          "value": "4350000",
+          "unit": "kW·h"
+        },
+        "raw_coal_input": {
+          "value": "540000",
+          "unit": "t"
+        }
+      },
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [],
+      "cement_shared_energy": [],
+      "organization_name": "固原市王洼选煤有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "GB_29446-2019.coking-coal",
+        "完整实际值": "6.686111111111111111111111111",
+        "等级": "LEVEL_2"
+      }
+    ]
+  },
+  {
+    "序号": 9,
+    "企业": "宁夏青舟水泥有限公司",
+    "原表": {
+      "行业": "水泥",
+      "产品": "熟料/水泥",
+      "产量t": 3000000,
+      "综合能耗tce": 106800,
+      "上报值（只作对照）": "熟料单位产品综合能耗 95.36 kgce/t"
+    },
+    "标准": "gb-16780-2021",
+    "期间": "2025年全年",
+    "来源说明": "原表产量作为水泥产量。其他分项按固定验收样例随产量同比例缩放；粉磨企业假设为外购熟料，单列制备电量。原表综合能耗仅供对照。",
+    "送算输入": {
+      "evaluation_date": "2026-12-06",
+      "standard_id": "gb-16780-2021",
+      "product_id": "cement-assessment",
+      "selection_mode": "current",
+      "input_mode": "DETAIL",
+      "inputs": {},
+      "energy_lines": [],
+      "production_lines": [],
+      "cement_lines": [
+        {
+          "line_id": "kiln-1",
+          "line_name": "一号生产线",
+          "production_mode": "integrated",
+          "clinker_ratio_mode": "automatic",
+          "inputs": {
+            "fuel.standard_coal_heat_kj_per_kgce": {
+              "value": "29307",
+              "unit": "kJ/kgce"
+            },
+            "cement.clinker_consumption_t": {
+              "value": "2250000",
+              "unit": "t"
+            },
+            "clinker.production_t": {
+              "value": "1500000",
+              "unit": "t"
+            },
+            "cement.grinding_packaging_kwh": {
+              "value": "45000000",
+              "unit": "kWh"
+            },
+            "heat.own_use_kwh": {
+              "value": "1500000",
+              "unit": "kWh"
+            },
+            "cement.preparation_fuel_kgce": {
+              "value": "1500000",
+              "unit": "kgce"
+            },
+            "clinker.electricity_kwh": {
+              "value": "90000000",
+              "unit": "kWh"
+            },
+            "deduction.co_processing_electricity_kwh": {
+              "value": "1500000",
+              "unit": "kWh"
+            },
+            "deduction.alternative_fuel_tce": {
+              "value": "4500",
+              "unit": "tce"
+            },
+            "cement.preparation_electricity_kwh": {
+              "value": "102000000",
+              "unit": "kWh"
+            },
+            "cement.auxiliary_kwh": {
+              "value": "3000000",
+              "unit": "kWh"
+            },
+            "cement.production_t": {
+              "value": "3000000",
+              "unit": "t"
+            },
+            "deduction.co_processing_fuel_tce": {
+              "value": "3000",
+              "unit": "tce"
+            },
+            "deduction.alternative_fuel_electricity_kwh": {
+              "value": "3000000",
+              "unit": "kWh"
+            },
+            "site.altitude_m": {
+              "value": "0",
+              "unit": "m"
+            },
+            "heat.generation_kwh": {
+              "value": "15000000",
+              "unit": "kWh"
+            },
+            "cement.additives_preprocessing_kwh": {
+              "value": "3000000",
+              "unit": "kWh"
+            },
+            "cement.gypsum_preprocessing_kwh": {
+              "value": "1500000",
+              "unit": "kWh"
+            },
+            "cement.clinker_percent": {
+              "value": "75.00",
+              "unit": "%"
+            }
+          },
+          "fuels": [
+            {
+              "line_id": "fuel-1",
+              "energy_name": "燃料A",
+              "mass_kg": "180000000",
+              "low_calorific_value_kj_per_kg": "29307"
+            }
+          ]
+        }
+      ],
+      "cement_shared_energy": [],
+      "organization_name": "宁夏青舟水泥有限公司",
+      "notes": "核算周期：全年\n统计年度：2025"
+    },
+    "计算结果": [
+      {
+        "指标": "cement.comprehensive_energy",
+        "完整实际值": "93.325150",
+        "等级": "LEVEL_3"
+      },
+      {
+        "指标": "clinker.comprehensive",
+        "完整实际值": "120.8992",
+        "等级": "NOT_QUALIFIED"
+      },
+      {
+        "指标": "clinker.electricity",
+        "完整实际值": "57",
+        "等级": "LEVEL_2"
+      },
+      {
+        "指标": "clinker.coal",
+        "完整实际值": "113.8939",
+        "等级": "NOT_QUALIFIED"
+      },
+      {
+        "指标": "cement-preparation.electricity",
+        "完整实际值": "34",
+        "等级": "LEVEL_3"
+      }
+    ]
+  },

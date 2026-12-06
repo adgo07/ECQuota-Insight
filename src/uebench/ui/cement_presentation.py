@@ -24,10 +24,10 @@ def result_html(result):
             check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, CEMENT_CHECK)
             if check:
                 notes.append(f"{item.indicator_name} · {check}")
-        if notes:
-            body += section("数据检查", notes)
         metrics = [cement_metric_view(item) for item in items]
         body += metric_table(metrics) + comparisons_html(metrics)
+        if notes:
+            body += section("数据检查", notes)
         references = dict.fromkeys(" ".join(part for part in (ref.clause, ref.table) if part)
                                    for item in items for ref in item.source_references if ref.clause or ref.table)
         if references:

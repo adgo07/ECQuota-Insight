@@ -131,7 +131,9 @@ def build_coke_report_view(request, result, snapshot):
                               GRADE_LABELS[result.results[0].grade], limits, bases, comparison)
     calculations = [f"实际能耗：{actual} kgce/t",f"外属调整：{energy['adjustment_kgce_per_t']} kgce/t",
                     f"评价能耗：{evaluation} kgce/t"]
-    for level in saved["levels"]:
+    for level, limit in zip(saved["levels"], limits, strict=True):
+        if limit.full_value and Decimal(limit.full_value) != Decimal(limit.value):
+            calculations.append(f"{limit.label}完整值：{limit.full_value} {limit.unit}")
         match = level["matched"]
         calculations.append(GRADE_LABELS[Grade(level["grade"])]+"："+("待确定" if match is None else "满足" if match else "不满足")
                             + ("；"+"；".join(level["undetermined_reasons"]) if level["undetermined_reasons"] else ""))

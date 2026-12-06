@@ -110,10 +110,29 @@ def test_workbench_direct_start_and_focus_next(tmp_path, monkeypatch):
     workbench.refresh(prefer_next_after=first.id)
     assert workbench.selected_id() == second.id
     assert "已完成 1/2" in workbench.progress.text() and "正式 1" in workbench.progress.text()
-    assert not workbench.table.cellWidget(0, 5).isEnabled()
+    opened = []
+    workbench.result_requested.connect(opened.append)
+    workbench.table.cellWidget(0, 5).click()
+    assert opened == [first.id]
+    assert second.organization in workbench.next_button.text()
+    workbench.status_tabs.setCurrentIndex(1)
+    assert workbench.table.rowCount() == 1 and workbench.selected_id() == second.id
+    assert "正式评价" in workbench.modes[COAL.id]
     monkeypatch.setattr(workbench, "_choose_standard", lambda task: "")
     workbench.next_button.click()
     assert captured == [first.id] and store.get(second.id).state == "未开始"
+    store.missing(second.id, "缺少产量")
+    workbench.status_tabs.setCurrentIndex(2)
+    assert workbench.table.rowCount() == 1 and workbench.table.item(0, 4).text() == "缺少产量"
+    store.start(second.id, COAL.id)
+    store.complete(second.id, "正式记录", "efg", "2级")
+    workbench.refresh(prefer_next_after=second.id)
+    assert workbench.table.rowCount() == 2
+    export = []
+    workbench.ledger_requested.connect(lambda: export.append(True))
+    assert "导出全部 2 项" in workbench.next_button.text()
+    workbench.next_button.click()
+    assert export
     workbench.close()
 
 def test_deleted_bound_record_remains_recoverable_or_can_be_reprocessed(tmp_path):

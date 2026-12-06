@@ -12,7 +12,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
     QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
-    QTableWidget, QTableWidgetItem, QVBoxLayout,
+    QTabBar, QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
 from uebench.application.evaluation_support import supports_formal_evaluation
@@ -26,6 +26,7 @@ _IMPORT_HINT = "支持从 WPS 粘贴或导入企业名称、标准编号或产�
 class BatchWorkbench(QDialog):
     start_requested = Signal(str)
     ledger_requested = Signal()
+    result_requested = Signal(str)
 
     def __init__(self, store, standards, parent=None):
         super().__init__(parent)
@@ -80,9 +81,16 @@ class BatchWorkbench(QDialog):
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.TextFormat.PlainText)
         outer.addWidget(self.notice)
+        self.status_tabs = QTabBar()
+        self.status_tabs.setAccessibleName("任务状态筛选")
+        self.status_tabs.setExpanding(False)
+        for label in ("全部", "待办", "缺项", "已完成"):
+            self.status_tabs.addTab(label)
+        self.status_tabs.setTabToolTip(1, "未开始、进行中和缺项的任务")
+        outer.addWidget(self.status_tabs)
         self.table = QTableWidget(0, 6)
         self.table.setAccessibleName("批次企业任务")
-        self.table.setHorizontalHeaderLabels(["企业名称", "产品 / 适用标准", "统计期", "办理状态", "已保存结果 / 待补资料", "操作"])
+        self.table.setHorizontalHeaderLabels(["企业名称", "适用标准 / 产品", "统计期", "办理状态", "已保存结果 / 待补资料", "操作"])
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -112,6 +120,7 @@ class BatchWorkbench(QDialog):
         self.next_button.clicked.connect(self.start_next)
         footer.addWidget(self.next_button)
         outer.addLayout(footer)
+        self.status_tabs.currentChanged.connect(lambda _: self.refresh())
         self._feedback = None
         self.refresh()
 
@@ -122,18 +131,41 @@ class BatchWorkbench(QDialog):
 
     def _selection_changed(self):
         task_id = self.selected_id()
-        editable = bool(task_id and any(t.id == task_id and t.state != "已完成" for t in self.store.rows))
+        rows = self.store.rows
+        selected = next((r for r in rows if r.id == task_id), None)
+        editable = bool(selected and selected.state != "已完成")
         self.correct_standard.setEnabled(editable)
         self.mark_missing.setEnabled(editable)
+        if rows and all(row.state == "已完成" for row in rows):
+            self.next_button.setText(f"核对并导出全部 {len(rows)} 项")
+            self.next_button.setEnabled(True)
+        elif selected:
+            action = "办理" if editable else "核对"
+            self.next_button.setText(f"{action} · {selected.organization}")
+            self.next_button.setEnabled(True)
+        else:
+            self.next_button.setText("请选择待办企业")
+            self.next_button.setEnabled(False)
 
     def refresh(self, prefer_next_after=None):
         previous = self.selected_id()
-        rows = self.store.rows
+        all_rows = self.store.rows
+        groups = [all_rows, [r for r in all_rows if r.state != "已完成"],
+                  [r for r in all_rows if r.state == "缺项"], [r for r in all_rows if r.state == "已完成"]]
+        mode = self.status_tabs.currentIndex()
+        self.status_tabs.blockSignals(True)
+        for i, title in enumerate(("全部", "待办", "缺项", "已完成")):
+            self.status_tabs.setTabText(i, f"{title} {len(groups[i])}")
+        if prefer_next_after and not groups[mode]:
+            mode = 1 if groups[1] else 3
+            self.status_tabs.setCurrentIndex(mode)
+        self.status_tabs.blockSignals(False)
+        rows = groups[mode]
         self.title.setText(f"{self.store.name}　·　批量对标工作台")
-        formal = sum(r.state == "已完成" and r.record_kind == "正式记录" for r in rows)
-        trials = sum(r.state == "已完成" and r.record_kind == "试算记录" for r in rows)
-        states = [r.state for r in rows]
-        self.progress.setText(f"名单 {len({r.organization for r in rows})} 家　·　默认统计期 {self.store.year}年 {self.store.period}　　 已完成 {formal + trials}/{len(rows)} 项"
+        formal = sum(r.state == "已完成" and r.record_kind == "正式记录" for r in all_rows)
+        trials = sum(r.state == "已完成" and r.record_kind == "试算记录" for r in all_rows)
+        states = [r.state for r in all_rows]
+        self.progress.setText(f"名单 {len({r.organization for r in all_rows})} 家　·　默认统计期 {self.store.year}年 {self.store.period}　　 已完成 {formal + trials}/{len(all_rows)} 项"
                               f"（正式 {formal}，试算 {trials}）　·　未开始 {states.count('未开始')}　"
                               f"进行中 {states.count('进行中')}　缺项 {states.count('缺项')}")
         self.table.setRowCount(0)
@@ -144,7 +176,7 @@ class BatchWorkbench(QDialog):
             if standard:
                 mode = self.modes.get(standard.id, "待确认")
                 label = f"{mode} · {standard.number}"
-            values = [task.organization, "\n".join(filter(None, (task.product, label))),
+            values = [task.organization, "　".join(filter(None, (label, task.product))),
                       f"{task.year}年 {task.period}", task.state,
                       (f"{task.record_kind} · {task.result}" if task.state == "已完成" else task.reason or "—")]
             for col, value in enumerate(values):
@@ -155,23 +187,22 @@ class BatchWorkbench(QDialog):
                     cell.setForeground(QColor({"已完成": "#197459", "缺项": "#9B5C08",
                                                "进行中": "#176AA3", "未开始": "#53687A"}[task.state]))
                 self.table.setItem(i, col, cell)
-            button = QPushButton("已保存" if task.state == "已完成" else "开始" if task.state == "未开始" else "继续")
-            button.setEnabled(task.state != "已完成")
+            button = QPushButton("核对" if task.state == "已完成" else "开始" if task.state == "未开始" else "继续")
             button.clicked.connect(lambda _checked=False, task_id=task.id: self.start_row(task_id))
             self.table.setCellWidget(i, 5, button)
         pending = [i for i, r in enumerate(rows) if r.state != "已完成"]
         index = next((i for i, r in enumerate(rows) if r.id == previous), pending[0] if pending else 0)
         if prefer_next_after and pending:
-            after = next((i for i, r in enumerate(rows) if r.id == prefer_next_after), -1)
-            index = next((i for i in pending if i > after), pending[0])
+            positions = {r.id: i for i, r in enumerate(all_rows)}
+            after = positions.get(prefer_next_after, -1)
+            index = next((i for i in pending if positions[rows[i].id] > after), pending[0])
         if rows:
             self.table.selectRow(index)
             if prefer_next_after:
                 self.table.scrollToItem(self.table.item(index, 0))
                 self.table.setFocus()
-        self.next_button.setEnabled(bool(pending))
-        self.clear_button.setEnabled(bool(rows))
-        self.ledger_button.setEnabled(bool(rows))
+        self.clear_button.setEnabled(bool(all_rows))
+        self.ledger_button.setEnabled(bool(all_rows))
         self._selection_changed()
 
     def _save(self, action):
@@ -291,4 +322,15 @@ class BatchWorkbench(QDialog):
     def start_row(self, task_id):
         task = self.store.get(task_id)
         if task.state == "已完成":
-   
+            self.result_requested.emit(task.id)
+            return
+        standard_id = task.standard_id if task.standard_id in self.modes else self._choose_standard(task)
+        if standard_id and self._save(lambda: self.store.start(task.id, standard_id)):
+            self.start_requested.emit(task.id)
+
+    def start_next(self):
+        rows = self.store.rows
+        if rows and all(row.state == "已完成" for row in rows):
+            self.ledger_requested.emit()
+        elif self.selected_id():
+            self.start_row(self.selected_id())

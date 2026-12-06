@@ -16,14 +16,14 @@ class RecordDetailPage(ResponsivePage):
     export_requested = Signal(str)
     source_requested = Signal(str)
 
-    def __init__(self):
+    def __init__(self, *, back_label="返回对标记录"):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.record_id = None
         self.standard_id = None
         body = QVBoxLayout(self)
         body.setContentsMargins(24, 20, 24, 20)
-        back = QPushButton("返回对标记录")
+        back = QPushButton(back_label)
         back.setIcon(QIcon(str(Path(__file__).resolve().parents[1] / "resources/icons/back.svg")))
         back.setIconSize(QSize(18, 18))
         back.clicked.connect(self.back_requested)

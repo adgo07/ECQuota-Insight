@@ -922,7 +922,7 @@ class MainWindow(QMainWindow):
         try:
             store = self._batch_store()
             store.reload()
-            if any(task.record_key is not None for task in store.rows):
+            if any(task.record_key for task in store.rows):
                 from uebench.application.management_records import load_ledger
                 rows, errors = load_ledger(self.context.application, self.context.trial_archive)
                 if errors:
@@ -935,7 +935,37 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "批次读取失败", str(exc))
             return
         dialog.start_requested.connect(lambda task_id: self._open_batch_entry(dialog, task_id))
+        dialog.result_requested.connect(lambda task_id: self._open_batch_result(dialog, task_id))
         dialog.ledger_requested.connect(lambda: self.open_management_records(workbench=dialog))
+        dialog.exec()
+        dialog.deleteLater()
+
+    def _open_batch_result(self, workbench, task_id):
+        task = self._batch_store().get(task_id)
+        if task.record_kind == "正式记录":
+            dialog = QDialog(workbench)
+            dialog.setWindowTitle(f"{task.organization} · 已保存评价")
+            region = dialog.screen().availableGeometry()
+            dialog.resize(min(1000, region.width() - 40), min(740, region.height() - 64))
+            layout = QVBoxLayout(dialog)
+            page = RecordDetailPage(back_label="返回批次工作台")
+            page.back_requested.connect(dialog.accept)
+            page.export_requested.connect(self.export_word_record)
+            page.source_requested.connect(self.open_official_source)
+            layout.addWidget(page)
+            self._load_record_detail(task.record_key, page)
+        else:
+            from uebench.application.management_records import read_trial
+            from .industry_benchmark import ResultDialog
+            try:
+                rows, errors = self.context.trial_archive.load()
+                row = next((r for r in rows if r.key == task.record_key), None)
+                if row is None:
+                    raise ValueError("试算记录不可读取。" + "\n".join(errors))
+                dialog = ResultDialog(read_trial(row), self.context.word_report_writer, workbench)
+            except (OSError, ValueError) as exc:
+                QMessageBox.warning(workbench, "无法打开试算记录", str(exc))
+                return
         dialog.exec()
         dialog.deleteLater()
 
@@ -2119,17 +2149,21 @@ class MainWindow(QMainWindow):
         self.view_record(evaluation_id)
 
     def view_record(self, evaluation_id: str) -> None:
+        self._load_record_detail(evaluation_id, self.record_detail_page)
+        self.navigate("record_detail")
+
+    def _load_record_detail(self, evaluation_id, page):
         try:
             loaded = self.context.application.get_evaluation(evaluation_id)
         except StorageCorruptionError:
             _LOGGER.exception("保存记录损坏：%s", evaluation_id)
-            self.record_detail_page.show_error(evaluation_id, "记录损坏：保存数据无法读取。记录已保留，请联系技术支持。")
+            page.show_error(evaluation_id, "记录损坏：保存数据无法读取。记录已保留，请联系技术支持。")
         except Exception:
             _LOGGER.exception("保存记录读取失败：%s", evaluation_id)
-            self.record_detail_page.show_error(evaluation_id, "记录读取失败，请返回列表后重试。")
+            page.show_error(evaluation_id, "记录读取失败，请返回列表后重试。")
         else:
             if loaded is None:
-                self.record_detail_page.show_error(evaluation_id, "该对标记录已被删除或不存在。")
+                page.show_error(evaluation_id, "该对标记录已被删除或不存在。")
             else:
                 view = None
                 reason = "该标准尚未开放 Word 报告。"
@@ -2144,8 +2178,7 @@ class MainWindow(QMainWindow):
                     except Exception:
                         _LOGGER.exception("历史报告视图不可用：%s", evaluation_id)
                         reason = "保存的报告数据暂时无法读取，请重试。"
-                self.record_detail_page.show_record(loaded, view, reason)
-        self.navigate("record_detail")
+                page.show_record(loaded, view, reason)
 
     def open_evaluation_standard_source(self, evaluation_id: str) -> None:
         """打开该评价所依据标准的**官方来源页面**（普通界面不再打开本机 PDF）。"""

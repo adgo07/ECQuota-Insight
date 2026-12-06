@@ -580,7 +580,11 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_metrics.hide()
         self.gb29446_result_ed.setText("— kW·h/t")
         self.gb29446_result_grade.setText("—")
-        self.gb29446_result_message.setText("填写数据后计算")
+        has_quantities = all(field.text().strip() for field in
+                             (self.gb29446_electricity, self.gb29446_raw_coal))
+        self.gb29446_result_message.setText(
+            "电量与原煤量已录入，等待计算。" if has_quantities else "请录入选煤用电量和入选原煤量。"
+        )
         self.gb29446_explanation.clear()
         self.gb29446_basis.clear()
         self.gb29446_explanation.hide()

@@ -35,8 +35,8 @@ def _boundary_comparison(item, shown: str) -> str:
 
 def cement_metric_view(item):
     def fields(values, suffix):
-        return tuple(display_limit_field(key, f"{GRADE_LABELS[Grade(key)]}{suffix}", value, item.unit)
-                     for key, value in values.items())
+        return tuple(display_limit_field(grade.value, f"{GRADE_LABELS[grade]}{suffix}", values[grade.value], item.unit)
+                     for grade in (Grade.LEVEL_1, Grade.LEVEL_2, Grade.LEVEL_3) if grade.value in values)
 
     shown = "—" if item.actual_value is None else _display_two_places(item.actual_value)
     return CementMetricView(item.indicator_name, shown, _plain(item.actual_value), item.unit,
@@ -222,6 +222,9 @@ def _historical_report(request, result, snapshot):
     metrics = tuple(cement_metric_view(item) for item in result.results)
     calculations = tuple(f"{step.label}：{_plain(step.value)} {step.unit or ''}"
                          for item in result.results for step in item.calculation_trace)
+    calculations += tuple(f"{metric.name} · {field.label}完整值：{field.full_value} {field.unit}"
+                          for metric in metrics for field in (*metric.base_thresholds, *metric.thresholds)
+                          if field.full_value and Decimal(field.value) != Decimal(field.full_value))
     return CementReportView(result.evaluation_id, "历史水泥评价报告（保存时结果）",
                (ReportField("standard", "标准", snapshot.number + " " + snapshot.title),
                 ReportField("organization", "企业名称", request.organization_name or "未填写"),

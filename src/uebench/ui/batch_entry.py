@@ -44,6 +44,8 @@ def _prefill_form(editor, task):
 def trial_period(task):
     if task.period == "全年":
         return f"{task.year}年"
+    if task.period in ("上半年", "下半年") or task.period.endswith("季度"):
+        return f"{task.year}年{task.period}"
     if task.period.endswith("月") and task.period[:-1].isdigit():
         return f"{task.year}-{int(task.period[:-1]):02d}"
     return task.period
@@ -81,12 +83,15 @@ class BatchFormalDialog(QDialog):
         scroll.setWidget(content)
         self.editor.activate(standard)
         _prefill_form(self.editor, task)
+        if task.standard_id == GB29446_STANDARD_ID:
+            self.editor.gb29446_scope_toggle.setChecked(True)
         self.editor.view_record.hide()
         self.editor.export_word.hide()
         self.editor.form.changed.connect(self._changed)
         self.editor.check_ready(standard)
         controls = QHBoxLayout()
-        self.status = QLabel("保存后返回工作台，并选中下一项待办任务。")
+        self.status = QLabel(f"本次保存至 {task.organization}。完成后可在工作台核对限值和判级依据。")
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         controls.addWidget(self.status, 1)
         self.submit = QPushButton("计算并保存，返回工作台")
@@ -100,6 +105,9 @@ class BatchFormalDialog(QDialog):
         self.editor.invalidate()
 
     def reject(self):
+        if self.record_key and not self.completed:
+            self.status.setText("正式记录已经保存。请点击“关联已保存记录并返回”，完成本批次登记。")
+            return
         if self.edited and not self.record_key and QMessageBox.question(
             self, "返回工作台", "当前企业的录入尚未保存。放弃这次录入并返回工作台？",
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
@@ -145,7 +153,11 @@ def setup_trial(dialog, store, task, archive):
     dialog.organization.setReadOnly(True)
     dialog.period.setText(trial_period(task))
     from uebench.domain.nx15.reporting_period import date_range
-    dialog.period.setReadOnly(date_range(dialog.period.text()) is not None)
+    if date_range(dialog.period.text()) is None:
+        reason = "试算需要可识别的统计期间，请按年度、季度、月份或完整起止日期重新导入本项。"
+        store.missing(task.id, reason)
+        raise ValueError(reason)
+    dialog.period.setReadOnly(True)
     index = dialog.product.findText(task.product)
     if index >= 0:
         dialog.product.setCurrentIndex(index)
