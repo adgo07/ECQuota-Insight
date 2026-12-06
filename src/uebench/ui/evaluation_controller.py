@@ -633,11 +633,13 @@ class EvaluationController(QObject):
             return
         try:
             request = request or self._collect_request()
-            result = self.application.evaluate(request)
+            # 普通录入请求固定为 CURRENT。已有程序化调用可显式提交未来版本预览。
+            is_preview = request.selection_mode is StandardSelectionMode.FUTURE
+            result = self.application.preview_evaluation(request) if is_preview else self.application.evaluate(request)
         except Exception as exc:
             QMessageBox.critical(self.page, "无法计算", friendly_error(exc, "计算和判级"))
             return
-        self.last_result_id = result.evaluation_id
+        self.last_result_id = None if is_preview else result.evaluation_id
         self.page.eval_results.setRowCount(0)
         counts = Counter(item.grade for item in result.results)
         summary = "；".join(
@@ -683,8 +685,11 @@ class EvaluationController(QObject):
                 if item.grade is Grade.NOT_QUALIFIED:
                     cell.setBackground(Qt.GlobalColor.red)
                 self.page.eval_results.setItem(row, column, cell)
-        self.record_saved.emit()
-        QMessageBox.information(self.page, "计算完成", "单项判级已完成并保存。")
+        if is_preview:
+            QMessageBox.information(self.page, "预览完成", "预览完成：尚未实施标准仅供参考，未保存正式评价记录。")
+        else:
+            self.record_saved.emit()
+            QMessageBox.information(self.page, "计算完成", "单项判级已完成并保存。")
 
     def _sync_evaluation_actions(self) -> None:
         """保存后的主要动作是查看；重算仍调用原正式用例，明确生成新记录。"""

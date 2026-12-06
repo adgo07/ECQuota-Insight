@@ -324,12 +324,15 @@ def test_duplicate_product_names_show_indicator_hint(tmp_path: Path, monkeypatch
     assert [window.eval_product.itemData(index) for index in range(window.eval_product.count())] == ["product", "product-2"]
     window.close()
     context.database.dispose()
-def test_future_standard_preview_is_available_through_application(tmp_path: Path) -> None:
+def test_future_standard_calculation_is_preview_only(tmp_path: Path, monkeypatch) -> None:
+    application = QApplication.instance() or QApplication([])
     context = create_isolated_context(tmp_path / "appdata")
     future = make_standard(standard_id="gb-00004-2027", standard_number="GB 00004-2027").model_copy(update={
         "effective_date": date(2027, 1, 1),
     })
     context.standards.install(future)
+    window = MainWindow(context.desktop)
+    monkeypatch.setattr("uebench.ui.main_window.QMessageBox.information", lambda *args, **kwargs: None)
     request = EvaluationRequest(
         evaluation_date=date(2026, 9, 1),
         standard_id=future.id,
@@ -338,9 +341,11 @@ def test_future_standard_preview_is_available_through_application(tmp_path: Path
         input_mode=InputMode.DIRECT,
         inputs={"actual": InputValue(value="20", unit="kgce/t")},
     )
-    result = context.application.preview_evaluation(request)
+    window.calculate_evaluation(request)
+    assert window.last_result_id is None
     assert context.application.list_recent_evaluations() == []
-    assert len(result.results) == 1
+    assert window.eval_results.rowCount() == 1
+    window.close()
     context.database.dispose()
 
 def test_settings_page_hides_package_management_details_by_default(tmp_path: Path, monkeypatch) -> None:
