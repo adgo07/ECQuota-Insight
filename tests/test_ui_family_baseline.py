@@ -278,8 +278,8 @@ def test_parameter_value_remains_editable_with_decimal_text(window, monkeypatch)
     product = SimpleNamespace(input_definitions=[
         InputDefinition(key="amount", label="用电量", unit="kW·h"),
     ], indicators=[])
-    monkeypatch.setattr(window, "evaluation_editor", lambda *_: None)
-    monkeypatch.setattr(window, "_selected_product", lambda: product)
+    monkeypatch.setattr(window.evaluation, "evaluation_editor", lambda *_: None)
+    monkeypatch.setattr(window.evaluation, "_selected_product", lambda: product)
     window._refresh_input_table()
     table = window.eval_inputs
     assert table.item(0, 2).flags() & Qt.ItemFlag.ItemIsEditable
