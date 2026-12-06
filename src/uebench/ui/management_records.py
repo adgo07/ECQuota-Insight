@@ -1,12 +1,14 @@
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt, QUrl
+from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QDialog, QHeaderView, QInputDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+    QAbstractItemView, QDialog, QHeaderView, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
     QMessageBox, QPushButton, QTableView, QVBoxLayout,
 )
 
+from uebench.application.batch_export import batch_coverage, batch_ledger_rows
 from uebench.application.management_records import COLUMNS, formal_ledger_rows, ledger_period_years, read_trial
 from .presentation import format_local_datetime
 from .industry_benchmark import ResultDialog
@@ -40,12 +42,14 @@ class LedgerTableModel(QAbstractTableModel):
         return 0 if parent.isValid() else len(COLUMNS)
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if index.isValid() and role == Qt.ItemDataRole.ForegroundRole and not self.rows[index.row()].key:
+            return QColor("#586D7C")
         if index.isValid() and role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             value = self.display_rows[index.row()][index.column()]
             if role == Qt.ItemDataRole.DisplayRole:
                 row = self.rows[index.row()]
                 if index.column() == 4 and row.kind == "试算记录":
-                    return f"试算 · {value}"
+                    return f"仅供试算 · {value}"
                 if index.column() == 5:
                     try:
                         return format_local_datetime(datetime.fromisoformat(value))
@@ -65,20 +69,16 @@ class LedgerFilter(QSortFilterProxyModel):
         super().__init__(parent)
         self._query = ""
         self._kind = ""
-        self._names = frozenset()
         self._year = None
         self.setSourceModel(model)
 
-    def set_filters(self, query, kind, year, names=frozenset()):
+    def set_filters(self, query, kind, year):
         self.beginFilterChange()
-        self._names = names
         self._query, self._kind, self._year = query, kind, year
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
 
     def filterAcceptsRow(self, source_row, _parent):
         source = self.sourceModel()
-        if self._names and source.rows[source_row].organization.strip() not in self._names:
-            return False
         if self._kind and source.rows[source_row].kind != self._kind:
             return False
         if self._year is not None:
@@ -92,9 +92,11 @@ class LedgerFilter(QSortFilterProxyModel):
 
 
 class ManagementRecordsDialog(QDialog):
-    def __init__(self, context, parent):
+    def __init__(self, context, parent, *, roster=None):
         super().__init__(parent)
         self.context = context
+        self.roster = roster
+        self.return_to_batch = False
         self.archive = context.trial_archive
         self.formal_rows = formal_ledger_rows(context.application.list_ledger_evaluations())
         self.setWindowTitle("企业对标台账")
@@ -106,14 +108,13 @@ class ManagementRecordsDialog(QDialog):
         heading.setProperty("class", "sectionTitle")
         title_row = QHBoxLayout()
         title_row.addWidget(heading, 1)
-        self.names = getattr(parent, "ledger_company_names", ())
-        self.names_button = QPushButton("按企业名单核对")
-        self.names_button.clicked.connect(self.edit_names)
-        self.missing_button = QPushButton()
-        self.missing_button.setProperty("role", "primary")
-        self.missing_button.clicked.connect(self.show_missing)
-        title_row.addWidget(self.missing_button)
-        title_row.addWidget(self.names_button)
+        self.scope = WheelSafeComboBox()
+        self.scope.setAccessibleName("台账范围")
+        if roster is not None and roster.rows:
+            self.scope.addItem("本批次任务", "batch")
+        self.scope.addItem("全部历史记录", "history")
+        self.scope.setVisible(self.scope.count() > 1)
+        title_row.addWidget(self.scope)
         layout.addLayout(title_row)
         self.count = QLabel()
         layout.addWidget(self.count)
@@ -168,40 +169,8 @@ class ManagementRecordsDialog(QDialog):
         self.search.textChanged.connect(self.filter)
         self.kind.currentIndexChanged.connect(self.filter)
         self.year.currentIndexChanged.connect(self.filter)
+        self.scope.currentIndexChanged.connect(self._refresh_scope)
         self.reload()
-
-    def edit_names(self):
-        text, ok = QInputDialog.getMultiLineText(
-            self, "按企业名单核对", "从表格复制企业名称，每行一家。按全名匹配，可配合年度和记录类型筛选。"
-            "\n名单在本次运行期间保留；清空可恢复查看全部企业。",
-            "\n".join(self.names),
-        )
-        if ok:
-            self.names = tuple(dict.fromkeys(line.strip() for line in text.splitlines() if line.strip()))
-            if self.parentWidget() is not None:
-                self.parentWidget().ledger_company_names = self.names
-            self.filter()
-
-    def show_missing(self):
-        dialog = QDialog(self)
-        dialog.setWindowTitle("当前筛选未匹配的企业")
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(QLabel("选择企业，复制名称并到标准库开始评价。"))
-        companies = QListWidget()
-        companies.addItems(self.missing_names)
-        companies.setCurrentRow(0)
-        layout.addWidget(companies)
-        start = QPushButton("复制企业名称并选择标准")
-        start.setProperty("role", "primary")
-        start.clicked.connect(dialog.accept)
-        layout.addWidget(start)
-        if dialog.exec() and companies.currentItem():
-            QApplication.clipboard().setText(companies.currentItem().text())
-            self.accept()
-            window = self.parentWidget()
-            window.navigate("standards")
-            window._clear_standard_filters()
-            window.standard_search.setFocus()
 
     def reload(self):
         rows, errors = self.archive.load()
@@ -210,7 +179,13 @@ class ManagementRecordsDialog(QDialog):
             self.show_errors(errors)
 
     def _set_rows(self, trials):
-        self.table_model.replace_rows(self.formal_rows + trials)
+        self.all_records = self.formal_rows + trials
+        self._refresh_scope()
+
+    def _refresh_scope(self, *_args):
+        self.batch_mode = self.scope.currentData() == "batch"
+        display_rows = batch_ledger_rows(self.roster, self.all_records) if self.batch_mode else self.all_records
+        self.table_model.replace_rows(display_rows)
         years = set()
         unknown = False
         for span in self.table_model.years:
@@ -232,20 +207,20 @@ class ManagementRecordsDialog(QDialog):
     def filter(self, *_args):
         self.filtered_model.set_filters(self.search.text().strip().casefold(),
                                         self.kind.currentText() if self.kind.currentIndex() else "",
-                                        self.year.currentData(), set(self.names))
-        self.visible_rows = [self._row_at(self.filtered_model.index(index, 0))
+                                        self.year.currentData())
+        displayed_rows = [self._row_at(self.filtered_model.index(index, 0))
                              for index in range(self.filtered_model.rowCount())]
-        enterprises = {row.organization.strip() for row in self.visible_rows if row.organization.strip()}
-        self.missing_names = [name for name in self.names if name not in enterprises]
-        self.missing_button.setVisible(bool(self.missing_names))
-        self.missing_button.setText(f"查看未匹配 {len(self.missing_names)} 家")
-        self.names_button.setText(f"编辑名单（{len(self.names)} 家）" if self.names else "按企业名单核对")
+        self.visible_rows = [row for row in displayed_rows if row.key]
         formal = sum(row.kind == "正式记录" for row in self.visible_rows)
-        self.count.setText(f"当前范围　{len(enterprises)} 个已具名评价对象　·　{len(self.visible_rows)} 条记录"
-                           f"　　 正式 {formal} 条　 /　 试算 {len(self.visible_rows) - formal} 条")
-        if self.names:
-            self.count.setText(f"名单 {len(self.names)} 家　·　当前筛选有记录 {len(enterprises)} 家　·　"
-                               f"未匹配 {len(self.missing_names)} 家　　 正式 {formal} 条　 /　 试算 {len(self.visible_rows)-formal} 条")
+        trial = len(self.visible_rows) - formal
+        self.coverage = batch_coverage(self.roster, self.all_records, self.visible_rows) if self.batch_mode else None
+        if self.coverage:
+            done = self.coverage.tasks - self.coverage.missing
+            self.count.setText(f"{self.roster.name}　·　名单 {self.coverage.companies} 家，已办理 {done}/{self.coverage.tasks} 项"
+                               f"　·　当前选入正式 {formal} 项、仅试算 {trial} 项")
+        else:
+            enterprises = {row.organization.strip() for row in self.visible_rows if row.organization.strip()}
+            self.count.setText(f"历史记录　·　{len(enterprises)} 个具名对象　·　正式 {formal} 条 / 仅试算 {trial} 条")
         self.export_button.setText(f"导出当前 {len(self.visible_rows)} 条（汇总表与 Word）")
         self.export_button.setEnabled(bool(self.visible_rows))
         self._update_view_button()
@@ -254,7 +229,8 @@ class ManagementRecordsDialog(QDialog):
         return self.table_model.rows[self.filtered_model.mapToSource(index).row()]
 
     def _update_view_button(self, *_args):
-        self.view_button.setEnabled(self.table.selectionModel().hasSelection())
+        selected = self.table.selectionModel().selectedRows()
+        self.view_button.setEnabled(bool(selected and self._row_at(selected[0]).key))
 
     def show_errors(self, errors):
         box = QMessageBox(self)
@@ -277,9 +253,19 @@ class ManagementRecordsDialog(QDialog):
         if not selected:
             return
         row = self._row_at(selected[0])
+        if not row.key:
+            return
         if row.kind == "正式记录":
-            self.accept()
-            self.parentWidget().view_record(row.key)
+            owner = self.parentWidget()
+            dialogs = [self]
+            while owner is not None and not hasattr(owner, "view_record"):
+                if isinstance(owner, QDialog):
+                    dialogs.append(owner)
+                owner = owner.parentWidget()
+            if owner is not None:
+                for dialog in dialogs:
+                    dialog.accept()
+                owner.view_record(row.key)
             return
         try:
             record = read_trial(row)
@@ -287,14 +273,56 @@ class ManagementRecordsDialog(QDialog):
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "试算记录读取失败", str(exc))
 
+    def confirm_partial(self):
+        box = QMessageBox(self)
+        box.setWindowTitle("本次导出未覆盖全部任务")
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(self.coverage.summary)
+        box.setInformativeText("汇总表将附缺项清单，每份 Word 将注明本次覆盖范围。")
+        back = box.addButton("返回补录", QMessageBox.ButtonRole.ActionRole)
+        proceed = box.addButton(f"仅导出选入的 {self.coverage.selected_companies} 家", QMessageBox.ButtonRole.AcceptRole)
+        cancel = box.addButton("取消", QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(cancel)
+        box.setEscapeButton(cancel)
+        box.exec()
+        if box.clickedButton() == back:
+            self.return_to_batch = True
+            self.accept()
+        return box.clickedButton() == proceed
+
     def export(self):
-        name, _ = QFileDialog.getSaveFileName(self, "导出台账与报告", "企业能耗对标.zip", "压缩包 (*.zip)")
+        if not self.visible_rows:
+            return
+        if self.coverage and self.coverage.gaps and not self.confirm_partial():
+            return
+        suggested = self.coverage.suggested_filename() if self.coverage else "企业能耗对标_历史记录.zip"
+        name, _ = QFileDialog.getSaveFileName(self, "导出台账与报告", suggested, "压缩包 (*.zip)")
         if not name:
             return
+        target = Path(name)
         try:
-            failures = self.context.export_management_records(self.visible_rows, Path(name))
+            if self.coverage:
+                failures = self.context.export_management_records(self.visible_rows, target, coverage=self.coverage)
+            else:
+                failures = self.context.export_management_records(self.visible_rows, target)
         except Exception as exc:
             QMessageBox.warning(self, "导出失败", str(exc))
             return
-        QMessageBox.information(self, "导出完成", f"已导出 {len(self.visible_rows)} 条记录。"
-                                + (f"其中 {failures} 条未出具 Word，原因见汇总表。" if failures else ""))
+        message = f"已导出 {len(self.visible_rows)} 条记录。"
+        if failures:
+            message += f"其中 {failures} 条未出具 Word，原因见汇总表。"
+        if self.coverage:
+            self.show_batch_exported(message + "\n" + self.coverage.summary, target)
+        else:
+            QMessageBox.information(self, "导出完成", message)
+
+    def show_batch_exported(self, message, target):
+        box = QMessageBox(self)
+        box.setWindowTitle("部分导出完成" if self.coverage.gaps else "本批次导出完成")
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(message)
+        folder = box.addButton("打开所在文件夹", QMessageBox.ButtonRole.ActionRole)
+        box.addButton("关闭", QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() == folder:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(target.parent.resolve())))

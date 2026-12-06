@@ -91,3 +91,19 @@ def test_decimal_table_names_invalid_row_and_clears_after_edit(capsys):
         page.deleteLater()
         app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert "Traceback" not in capsys.readouterr().err
+
+
+def test_grouped_display_preserves_decimal_lexeme_on_blur_and_copy():
+    from uebench.ui.numeric_feedback import grouped_decimal_text
+    app = QApplication.instance() or QApplication(["input-feedback", "-platform", "offscreen"])
+    edit = DecimalField("电耗")
+    for raw, shown in (("6720000", "6,720,000"), ("-1200.050", "-1,200.050"), ("+0012.", "+0,012."),
+                       ("1e+5", "1e+5"), ("12.3", "12.3"), ("1E-", "1E-")):
+        assert grouped_decimal_text(raw) == shown
+        edit.setText(raw)
+        edit.grab()
+        assert edit.text() == raw
+    edit.setText("1200000")
+    edit.selectAll()
+    edit.copy()
+    assert app.clipboard().text() == "1200000"

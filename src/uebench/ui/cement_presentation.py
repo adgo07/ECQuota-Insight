@@ -2,17 +2,17 @@
 
 from html import escape
 
-from uebench.application.reporting import _display_two_places, _plain
+from uebench.application.cement_reporting import cement_metric_view
 from uebench.domain.models import GRADE_LABELS, Grade
 
 from .result_checks import CEMENT_CHECK, quantity_check
-from .sectioned_report import metric_table, report_inputs_html, report_results_html, section
+from .sectioned_report import cement_summary_html, comparisons_html, metric_table, report_inputs_html, report_results_html, section
 
 __all__ = ["report_inputs_html", "report_results_html", "result_html"]
 
 
 def result_html(result):
-    body = ""
+    body = cement_summary_html(GRADE_LABELS[item.grade] for item in result.results)
     line_ids = list(dict.fromkeys(item.line_id for item in result.results))
     for line_id in line_ids:
         items = [i for i in result.results if i.line_id == line_id]
@@ -26,7 +26,10 @@ def result_html(result):
                 notes.append(f"{item.indicator_name} · {check}")
         if notes:
             body += section("数据检查", notes)
-        body += metric_table((i.indicator_name, "—" if i.actual_value is None else _display_two_places(i.actual_value),
-            i.unit, GRADE_LABELS[i.grade], " / ".join(_plain(v) for v in i.base_thresholds.values()),
-            " / ".join(_plain(v) for v in i.corrected_thresholds.values())) for i in items)
+        metrics = [cement_metric_view(item) for item in items]
+        body += metric_table(metrics) + comparisons_html(metrics)
+        references = dict.fromkeys(" ".join(part for part in (ref.clause, ref.table) if part)
+                                   for item in items for ref in item.source_references if ref.clause or ref.table)
+        if references:
+            body += section("判级依据", references)
     return body

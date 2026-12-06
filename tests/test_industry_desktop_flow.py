@@ -454,34 +454,46 @@ def test_trial_from_library_to_json_history_and_word(
         assert f"{product} · {metric}" in paragraphs
         assert f"{value:.2f} {unit}　{grade}" in paragraphs
 
-def test_company_list_can_resume_after_opening_standard_library(desktop, monkeypatch):
-    from PySide6.QtWidgets import QInputDialog, QListWidget
-    from uebench.ui.management_records import ManagementRecordsDialog
+def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypatch):
+    from uebench.application.batch_roster import BatchRoster
+    from uebench.ui.batch_entry import BatchFormalDialog
+    from uebench.ui.batch_workbench import BatchWorkbench
 
-    name = "宁夏青岭工业材料有限公司"
-    monkeypatch.setattr(QInputDialog, "getMultiLineText", lambda *_: (name, True))
+    store = desktop._batch_store()
+    standards = desktop.context.application.list_library_standards()
+    store.import_text("企业名称\t标准编号\t统计年度\n宁夏川北选煤有限公司\tGB 29446-2019\t2025\n"
+                      "宁夏川南水泥有限公司\tGB 16780-2021\t2025", standards)
+    first, second = store.rows
+    observations = []
 
-    def begin_company(ledger):
-        QApplication.processEvents()
-        assert ledger.missing_names == [name]
+    def calculate():
+        form = QApplication.activeModalWidget()
+        try:
+            assert isinstance(form, BatchFormalDialog)
+            coal = form.editor
+            assert coal.gb29446_organization.text() == first.organization
+            assert coal.gb29446_year.text() == "2025"
+            coal.gb29446_coal_type.setCurrentIndex(coal.gb29446_coal_type.findText("炼焦煤"))
+            coal.gb29446_process.setCurrentIndex(coal.gb29446_process.findData("重介"))
+            coal.gb29446_electricity.setText("6720000")
+            coal.gb29446_raw_coal.setText("1200000")
+            form.submit.click()
+            assert form.completed
+        except BaseException as exc:
+            observations.append(exc)
+            form.done(0)
 
-        def select_standard(queue):
-            assert queue.findChild(QListWidget).currentItem().text() == name
-            _click(_button(queue, "复制企业名称并选择标准"))
+    def exercise(queue):
+        assert isinstance(queue, BatchWorkbench)
+        assert queue.table.rowCount() == 2
+        QTimer.singleShot(0, calculate)
+        queue.start_row(first.id)
+        if observations:
+            raise observations[0]
+        assert queue.selected_id() == second.id
+        assert "2级" in store.get(first.id).result
+        assert store.get(first.id).record_kind == "正式记录"
+        assert store.get(second.id).state == "未开始"
 
-        QTimer.singleShot(0, lambda: select_standard(QApplication.activeModalWidget()))
-        _click(ledger.missing_button)
-
-    # 首页入口会在台账打开后弹出一次名单录入框。
-    _interact_with_modal(desktop.batch_start, ManagementRecordsDialog, begin_company)
-    assert desktop.pages.currentWidget() is desktop.page_widgets["standards"]
-    assert QApplication.clipboard().text() == name
-    desktop.navigate("home")
-    assert desktop.batch_start.text() == "继续核对企业名单"
-
-    def check_restored(ledger):
-        assert ledger.names == (name,)
-        assert ledger.missing_names == [name]
-        assert not ledger.export_button.isEnabled()
-
-    _interact_with_modal(desktop.batch_start, ManagementRecordsDialog, check_restored)
+    _interact_with_modal(desktop.batch_start, BatchWorkbench, exercise)
+    assert BatchRoster(store.path).get(first.id).record_key == store.get(first.id).record_key

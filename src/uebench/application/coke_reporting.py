@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from .coke_records import require_complete
-from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text
+from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text, _display_two_places, display_limit_field, upper_limit_comparison
 from .gb29446 import recorded_period
 from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import LABELS, MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL
@@ -123,9 +123,12 @@ def build_coke_report_view(request, result, snapshot):
     inputs.append(field("煤气净化及废水处理", external[values["energy"]["external_services_status"]]))
     actual = energy["actual_energy_kgce_per_t"]
     evaluation = energy["evaluation_energy_kgce_per_t"]
-    limits = tuple(field(GRADE_LABELS[Grade(v["grade"])]+"修正限额",v["threshold"],"kgce/t") for v in saved["levels"])
-    bases = tuple(field(GRADE_LABELS[Grade(v["grade"])]+"基准限额",v["base_threshold"],"kgce/t") for v in saved["levels"])
-    metric = CementMetricView("评价能耗",evaluation,evaluation,"kgce/t",GRADE_LABELS[result.results[0].grade],limits,bases)
+    limits = tuple(display_limit_field(v["grade"], GRADE_LABELS[Grade(v["grade"])]+"修正限额", v["threshold"], "kgce/t") for v in saved["levels"])
+    bases = tuple(display_limit_field(v["grade"], GRADE_LABELS[Grade(v["grade"])]+"基准限额", v["base_threshold"], "kgce/t") for v in saved["levels"])
+    comparison = upper_limit_comparison(evaluation, result.results[0].grade,
+                                        {v["grade"]: v["threshold"] for v in saved["levels"]}, "kgce/t")
+    metric = CementMetricView("评价能耗", _display_two_places(Decimal(evaluation)), evaluation, "kgce/t",
+                              GRADE_LABELS[result.results[0].grade], limits, bases, comparison)
     calculations = [f"实际能耗：{actual} kgce/t",f"外属调整：{energy['adjustment_kgce_per_t']} kgce/t",
                     f"评价能耗：{evaluation} kgce/t"]
     for level in saved["levels"]:

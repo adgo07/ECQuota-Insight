@@ -110,7 +110,8 @@ def test_first_calculation_consequence_and_single_result_placeholder(window):
     assert coal_editor.gb29446_explanation.text() == coal_editor.gb29446_basis.text() == ""
     fill_and_calculate(window)
     assert window.calculation_save_notice.isHidden()
-    assert window.calculate_button.text() == "重新计算并生成新记录"
+    assert window.calculate_button.text() == "更多操作"
+    assert [a.text() for a in window.calculate_button.menu().actions()] == ["重新计算并生成新记录"]
     assert coal_editor.view_record.property("role") == "secondary"
     assert coal_editor.gb29446_next_company.property("role") == "primary"
     assert not coal_editor.gb29446_next_company.isHidden()

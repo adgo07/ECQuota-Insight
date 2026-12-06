@@ -1,0 +1,160 @@
+"""在批次任务中复用同一个正式标准编辑器和应用层保存入口。"""
+from collections import Counter
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+)
+
+from uebench.application.gb29446 import GB29446_STANDARD_ID
+from uebench.application.standard_modules import GB16780_STANDARD_ID, GB21342_STANDARD_ID
+from uebench.domain.models import StandardSelectionMode
+
+
+def _set_period(combo, custom, value):
+    index = combo.findText(value)
+    combo.setCurrentIndex(index if index >= 0 else combo.findText("自定义"))
+    custom.setText("" if index >= 0 else value)
+    combo.setEnabled(False)
+    custom.setReadOnly(True)
+
+
+def _prefill_form(editor, task):
+    if task.standard_id == GB29446_STANDARD_ID:
+        name, year = editor.gb29446_organization, editor.gb29446_year
+        _set_period(editor.gb29446_period, editor.gb29446_custom_period, task.period)
+        index = editor.gb29446_coal_type.findText(task.product)
+        if index >= 0:
+            editor.gb29446_coal_type.setCurrentIndex(index)
+    elif task.standard_id == GB16780_STANDARD_ID:
+        name, year = editor.form.organization, editor.form.year
+        _set_period(editor.form.period, editor.form.custom_period, task.period)
+    elif task.standard_id == GB21342_STANDARD_ID:
+        name, year = editor.form.fields["object_name"], editor.form.fields["year"]
+        editor.form.fields["period"].setText(task.period)
+        editor.form.lock_period()
+    else:
+        raise ValueError("当前标准未配置正式批次录入表单。")
+    name.setText(task.organization)
+    year.setText(str(task.year))
+    name.setReadOnly(True)
+    year.setReadOnly(True)
+
+
+def trial_period(task):
+    if task.period == "全年":
+        return f"{task.year}年"
+    if task.period.endswith("月") and task.period[:-1].isdigit():
+        return f"{task.year}-{int(task.period[:-1]):02d}"
+    return task.period
+
+
+class BatchFormalDialog(QDialog):
+    def __init__(self, context, store, task, standard, editor_type, parent=None):
+        super().__init__(parent)
+        self.context, self.store, self.task, self.standard = context, store, task, standard
+        self.record_key = None
+        self.edited = False
+        self.completed = False
+        self.setWindowTitle(f"{task.organization} · 正式评价")
+        region = self.screen().availableGeometry()
+        self.resize(min(1040, region.width() - 40), min(780, region.height() - 64))
+        layout = QVBoxLayout(self)
+        heading = QLabel(f"{task.organization}　·　{task.year}年 {task.period}")
+        heading.setProperty("class", "sectionTitle")
+        heading.setTextFormat(Qt.TextFormat.PlainText)
+        heading.setWordWrap(True)
+        layout.addWidget(heading)
+        layout.addWidget(QLabel(f"{standard.number}　{standard.title}"))
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        layout.addWidget(scroll, 1)
+        content = QWidget()
+        body = QVBoxLayout(content)
+        self.editor = editor_type()
+        self.editor.scroll = scroll
+        body.addWidget(self.editor.form)
+        if self.editor.result_section is not None:
+            body.addWidget(self.editor.result_section)
+        body.addStretch()
+        scroll.setWidget(content)
+        self.editor.activate(standard)
+        _prefill_form(self.editor, task)
+        self.editor.view_record.hide()
+        self.editor.export_word.hide()
+        self.editor.form.changed.connect(self._changed)
+        self.editor.check_ready(standard)
+        controls = QHBoxLayout()
+        self.status = QLabel("保存后返回工作台，并选中下一项待办任务。")
+        self.status.setWordWrap(True)
+        controls.addWidget(self.status, 1)
+        self.submit = QPushButton("计算并保存，返回工作台")
+        self.submit.setProperty("role", "primary")
+        self.submit.clicked.connect(self.save)
+        controls.addWidget(self.submit)
+        layout.addLayout(controls)
+
+    def _changed(self):
+        self.edited = True
+        self.editor.invalidate()
+
+    def reject(self):
+        if self.edited and not self.record_key and QMessageBox.question(
+            self, "返回工作台", "当前企业的录入尚未保存。放弃这次录入并返回工作台？",
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        ) != QMessageBox.StandardButton.Discard:
+            return
+        super().reject()
+
+    def save(self):
+        self.submit.setEnabled(False)
+        try:
+            if self.record_key is None:
+                target = self.editor.calculate(self.context.application, self.standard,
+                                               StandardSelectionMode.CURRENT, None)
+                if target is not None:
+                    self.editor.scroll.ensureWidgetVisible(target)
+                if self.editor.saved_id is None:
+                    notice = getattr(self.editor, "notice", None)
+                    reason = (notice.text() if notice else "请检查并补齐表单中标记的资料。")
+                    self.store.missing(self.task.id, reason)
+                    self.status.setText("尚未保存正式记录，请核对表单提示。")
+                    return
+                self.record_key = self.editor.saved_id
+                self.editor.form.setEnabled(False)
+                self.submit.setText("关联已保存记录并返回")
+            summary = next(item for item in self.context.application.list_ledger_evaluations()
+                           if item.evaluation_id == self.record_key)
+            self.store.complete(self.task.id, "正式记录", self.record_key,
+                                f"{summary.status} · {summary.core_result}")
+            self.completed = True
+            self.accept()
+        except (ValueError, OSError, RuntimeError, LookupError, StopIteration) as exc:
+            message = "记录已保存，批次关联未完成。请重试。" if self.record_key else "此次办理未完成。"
+            self.status.setText(message)
+            QMessageBox.warning(self, "批次办理", f"{message}\n{exc}")
+        finally:
+            self.submit.setEnabled(True)
+
+
+def setup_trial(dialog, store, task, archive):
+    """只绑定本次新计算、已归集的结果，回读旧快照不触发。"""
+    dialog.organization.setText(task.organization)
+    dialog.organization.setReadOnly(True)
+    dialog.period.setText(trial_period(task))
+    from uebench.domain.nx15.reporting_period import date_range
+    dialog.period.setReadOnly(date_range(dialog.period.text()) is not None)
+    index = dialog.product.findText(task.product)
+    if index >= 0:
+        dialog.product.setCurrentIndex(index)
+    dialog.saved_form = dialog.form_data()
+    dialog.batch_archive = archive
+
+    def finish(record_key, result):
+        counts = Counter(item.grade for item in result.results)
+        summary = " / ".join(f"{grade} {count} 项" for grade, count in counts.items())
+        store.complete(task.id, "试算记录", record_key, summary)
+
+    dialog.finish_batch = finish

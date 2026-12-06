@@ -336,6 +336,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         EvaluationEditor.__init__(self)
         self.gb29446_next_company.clicked.connect(self.start_next_company)
         self.form = self.gb29446_form_container
+        self.year_input = self.gb29446_year
         self.result_section = self.gb29446_result_section
         self.view_record = self.gb29446_view_record
         self.export_word = self.gb29446_export_word
@@ -718,7 +719,10 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_result_grade.setStyleSheet(f"color: {RESULT_INK[result_tone(view.grade.value)]};")
         self.gb29446_result_message.setText("已生成对标记录。" if self.saved_id else "尚未实施标准预览，未生成对标记录。")
         check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, COAL_CHECK)
-        self.gb29446_precision.setText(f"{request.organization_name or '未填写企业名称'}　·　判级采用完整值 {item.actual_value:f} {item.unit}")
+        limit_band = "　｜　".join(f"{field.label.removesuffix('上限')} ≤ {field.value}" for field in view.thresholds)
+        self.gb29446_precision.setText(
+            f"{request.organization_name or '未填写企业名称'}　·　判级采用完整值 {view.actual_full_value} {item.unit}\n"
+            f"{limit_band} {item.unit}\n{view.comparison}　{view.basis[0] if view.basis else ''}")
         self.gb29446_precision.setTextFormat(Qt.TextFormat.PlainText)
         self.gb29446_precision.show()
         self.gb29446_explanation.setText(_rich_text("\n".join(filter(None, (check, *view.explanation, *view.warnings)))))
@@ -862,7 +866,7 @@ def coal_history_html(loaded, view):
 
     request, result, _ = loaded
     basic = history_basics(request, result)
-    grade_basis = [*(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
+    grade_basis = [view.comparison, *(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
     fields = (view.enterprise_type, view.process_type, view.electricity, view.raw_coal, view.factor)
     inputs = [f"{f.label}：{f.value} {f.unit}" for f in fields if f is not None]
     explanation = [*view.explanation, *view.basis, f"{view.scope.label}：{view.scope.value}", *view.warnings]

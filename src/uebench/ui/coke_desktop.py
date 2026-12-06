@@ -23,13 +23,24 @@ class CokeEditor(EvaluationEditor):
     def __init__(self):
         super().__init__()
         self.form = CokeForm()
+        self.year_input = self.form.fields["year"]
         self.notice = self.form.notice
         self.view_record = self.form.view_record
         self.export_word = self.form.export_word
 
     def clear_result(self):
         self.form.output.clear()
+        self.form.output.hide()
+        self.form.details_toggle.hide()
+        self.form.details.hide()
+        self.form.details_toggle.setChecked(False)
         self.form.details.clear()
+
+    def activate(self, standard):
+        self.set_saved()
+        self.clear_result()
+        self.notice.setText("填写上方数据后计算等级，结果与判级依据将在这里显示。")
+        return self.selected_product_id()
 
     def selected_product_id(self):
         return PRODUCTS.get(self.form.choices["oven_type"].currentData())

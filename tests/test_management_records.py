@@ -176,18 +176,6 @@ def test_ledger_desktop_filters_by_covered_year_and_exports_that_selection(tmp_p
                                   rows, target, application, WordReportWriter()))
     dialog = ManagementRecordsDialog(context, None)
     try:
-        from PySide6.QtWidgets import QInputDialog
-        monkeypatch.setattr(QInputDialog, "getMultiLineText",
-                            lambda *_: ("正式企业\n 缺资料企业 \n正式企业", True))
-        dialog.names_button.click()
-        assert dialog.names == ("正式企业", "缺资料企业")
-        assert dialog.missing_names == ["缺资料企业"]
-        assert [row.organization for row in dialog.visible_rows] == ["正式企业"]
-        dialog.kind.setCurrentIndex(2)
-        assert not dialog.visible_rows and not dialog.export_button.isEnabled()
-        dialog.kind.setCurrentIndex(0)
-        monkeypatch.setattr(QInputDialog, "getMultiLineText", lambda *_: ("", True))
-        dialog.names_button.click()
         assert dialog.year.findData(2026) == -1
         dialog.search.setText("2026")
         assert not dialog.visible_rows and not dialog.export_button.isEnabled()
@@ -248,3 +236,107 @@ def test_ledger_keeps_unexportable_formal_records_in_summary(tmp_path):
             assert saved[-2:] == (None, "记录损坏")
         finally:
             workbook.close()
+
+
+def test_batch_export_one_of_thirty_requires_choice_and_marks_excel_and_word(tmp_path, monkeypatch):
+    from docx import Document
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QFileDialog
+    from uebench.application.batch_roster import BatchRoster
+    from uebench.ui.management_records import ManagementRecordsDialog
+    from .test_gb29446_word_report import _r3, _detail
+
+    app = QApplication.instance() or QApplication([])
+    standard = _r3()
+    request, result = _detail(standard, "6720000", "1200000")
+    organizations = [request.organization_name] + [f"宁夏样例企业{i:02}" for i in range(2, 31)]
+    roster = BatchRoster(tmp_path / "batch.json")
+    roster.configure("年度核查", "2025", "全年")
+    roster.import_text("\n".join(organizations), [standard])
+    roster.start(roster.rows[0].id, standard.id)
+    roster.complete(roster.rows[0].id, "正式记录", result.evaluation_id, "2级")
+    store = BatchRoster(roster.path)
+
+    def item(name, key):
+        return SimpleNamespace(organization=name, period="2025年 全年", standard=standard.number,
+                               status="2级", core_result="6.27 kW·h/t", created_at=datetime(2025, 12, 31),
+                               evaluation_id=key)
+
+    application = SimpleNamespace(list_ledger_evaluations=lambda: [
+        item(organizations[0], result.evaluation_id), item(organizations[1], "not-bound-to-task")
+    ], get_evaluation=lambda key: (request, result, standard))
+    context = SimpleNamespace(application=application, trial_archive=TrialArchive(tmp_path / "trials"),
+                              export_management_records=lambda rows, path, **kw:
+                                  export_ledger(rows, path, application, WordReportWriter(), **kw))
+    dialog = ManagementRecordsDialog(context, None, roster=store)
+    try:
+        assert dialog.table_model.rowCount() == 30
+        assert len(dialog.visible_rows) == 1
+        assert dialog.coverage.missing == 29
+        assert "同名历史" in dialog.coverage.gaps[0].reason
+        path = tmp_path / dialog.coverage.suggested_filename()
+        assert "30家" in path.name and "部分" in path.name
+        complete = []
+        monkeypatch.setattr(dialog, "show_batch_exported", lambda msg, file: complete.append((msg, file)))
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(path), ""))
+        def choose(label):
+            def click():
+                box = app.activeModalWidget()
+                next(button for button in box.buttons() if button.text().startswith(label)).click()
+            QTimer.singleShot(0, click)
+        choose("取消")
+        dialog.export()
+        assert not path.exists()
+        choose("仅导出")
+        dialog.export()
+        assert complete and "未取得本批记录 29 项" in complete[0][0]
+        with ZipFile(path) as archive:
+            book = load_workbook(BytesIO(archive.read("对标汇总.xlsx")), read_only=True)
+            try:
+                assert len(list(book["缺项清单"].values)) == 30
+                assert list(book["导出范围"].values)[2][1] == dialog.coverage.summary
+                assert list(book["对标台账"].values)[1][6] == result.evaluation_id
+                assert list(book["分项结果"].values)[1][-1] == "2级"
+            finally:
+                book.close()
+            document = Document(BytesIO(archive.read("正式记录-0001.docx")))
+            assert dialog.coverage.summary in document.paragraphs[0].text
+        dialog.search.setText(organizations[1])
+        assert dialog.coverage.missing == 29
+        assert len(dialog.coverage.gaps) == 30
+        assert "当前筛选排除" in dialog.coverage.gaps[0].reason
+        assert not dialog.export_button.isEnabled()
+        dialog.search.clear()
+        choose("返回补录")
+        dialog.export()
+        assert dialog.return_to_batch
+    finally:
+        dialog.close()
+        app.processEvents()
+
+
+def test_batch_coverage_distinguishes_trial_filtered_formal_and_missing_binding(tmp_path):
+    from uebench.application.batch_export import batch_coverage, batch_ledger_rows
+    from uebench.application.batch_roster import BatchData, BatchTask
+    from uebench.application.management_records import LedgerRow
+
+    roster = BatchData(year="2025", period="全年", rows=[
+        BatchTask(organization="同一企业", year="2025", period="全年", product=product,
+                  record_kind=kind, record_key=key, state="已完成")
+        for product, kind, key in (("选煤", "正式记录", "formal"), ("硅铁", "试算记录", "trial"),
+                                   ("水泥", "正式记录", "removed"))
+    ])
+    archive = [
+        LedgerRow(kind, "同一企业", "2025 全年", product, "2级", "", key)
+        for product, kind, key in (("选煤", "正式记录", "formal"), ("硅铁", "试算记录", "trial"),
+                                   ("水泥", "正式记录", "historical"))
+    ]
+    batch_rows = batch_ledger_rows(roster, archive)
+    assert [r.key for r in batch_rows] == ["formal", "trial", ""]
+    selected = batch_coverage(roster, archive, [batch_rows[1]])
+    assert (selected.formal, selected.trial, selected.companies, selected.tasks) == (0, 1, 1, 3)
+    assert selected.gaps[0].excluded and "当前筛选排除" in selected.gaps[0].reason
+    assert not selected.gaps[1].excluded and "绑定记录缺失" in selected.gaps[1].reason
+    assert "仅试算 1 项" in selected.summary
+    with pytest.raises(ValueError, match="范围不一致"):
+        export_ledger(archive, tmp_path / "结果.zip", None, None, coverage=selected)

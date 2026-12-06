@@ -72,18 +72,20 @@ def test_form_only_calculated_keyboard_and_line_isolation():
         field = line.fields["cement.clinker_percent"]
         line.fields["cement.clinker_consumption_t"].setText("1")
         line.fields["cement.production_t"].setText("3")
-        assert field.isReadOnly() and field.text() == "33.33333333333333333333333333"
+        assert field.isReadOnly() and field.text() == "33.33"
+        assert line.collect().inputs["cement.clinker_percent"].value == "33.33333333333333333333333333"
+        assert "33.33333333333333333333333333" in field.toolTip()
         field.setFocus()
         QTest.keyClicks(field, "99")
-        assert field.text() == "33.33333333333333333333333333"
+        assert field.text() == "33.33"
         assert not hasattr(line, "ratio_mode")
         assert second.fields["cement.clinker_percent"].text() == ""
         line.fields["cement.production_t"].setText("0")
         assert field.text() == "" and "大于0" in line.ratio_notice.text()
         line.fields["cement.production_t"].setText("2")
-        assert field.text() == "50.0"
+        assert field.text() == "50.00"
         line.load(line.collect())
-        assert field.isReadOnly() and field.text() == "50.0"
+        assert field.isReadOnly() and field.text() == "50.00"
         line.fields["cement.production_t"].setText("4")
         assert field.text() == "25.00"
         for mode in ("clinker_only", "purchased_clinker_grinding"):
@@ -122,7 +124,7 @@ def test_automatic_save_once_and_production_change_invalidates(window):
     assert window.last_result_id == first_id and state(window.context) == (1, 1)
     line.fields["cement.production_t"].setText("2500")
     assert window.last_result_id is None
-    assert line.fields["cement.clinker_percent"].text() == "60.0"
+    assert line.fields["cement.clinker_percent"].text() == "60.00"
     window.calculate_evaluation()
     assert window.last_result_id != first_id and state(window.context) == (2, 2)
 

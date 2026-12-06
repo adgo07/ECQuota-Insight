@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
 from .gb16780 import MODE_LABELS, completeness_problems
 from .reporting import (
     CementLineReport, CementMetricView, CementReportView, ReportField,
-    _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash, saved_period,
+    display_limit_field, upper_limit_comparison, _display_two_places, _local_datetime_text, _plain, _saved_snapshot_hash, saved_period,
 )
 from uebench.domain.gb16780 import DEDUCTIONS, NODE_LABELS, adopted
 from uebench.domain.models import GRADE_LABELS, Grade
@@ -31,6 +31,18 @@ def _boundary_comparison(item, shown: str) -> str:
     if not comparisons:
         return ""
     return f"{item.indicator_name}完整比较值：{_plain(actual)} {item.unit}；{'、'.join(comparisons)}。"
+
+
+def cement_metric_view(item):
+    def fields(values, suffix):
+        return tuple(display_limit_field(key, f"{GRADE_LABELS[Grade(key)]}{suffix}", value, item.unit)
+                     for key, value in values.items())
+
+    shown = "—" if item.actual_value is None else _display_two_places(item.actual_value)
+    return CementMetricView(item.indicator_name, shown, _plain(item.actual_value), item.unit,
+                            GRADE_LABELS[item.grade], fields(item.corrected_thresholds, "有效上限"),
+                            fields(item.base_thresholds, "基准上限"),
+                            upper_limit_comparison(item.actual_value, item.grade, item.corrected_thresholds, item.unit))
 
 
 def build_cement_report_view(request, result, snapshot):
@@ -64,15 +76,18 @@ def build_cement_report_view(request, result, snapshot):
                 if key in DEDUCTIONS:
                     fields.append(ReportField(key, definition.label, "未填（无需软件额外扣除）", definition.unit or ""))
                 continue
-            fields.append(ReportField(key, definition.label, _plain(supplied.value), supplied.unit or definition.unit or ""))
+            if key == "cement.clinker_percent":
+                fields.append(display_limit_field(key, definition.label, supplied.value, supplied.unit or "%"))
+            else:
+                fields.append(ReportField(key, definition.label, _plain(supplied.value), supplied.unit or definition.unit or ""))
         supplied_g = line.inputs.get("cement.clinker_percent")
         if supplied_g is not None and supplied_g.value not in (None, ""):
             with localcontext() as context:
                 context.prec = 28
                 context.rounding = ROUND_HALF_EVEN
                 difference = Decimal(str(supplied_g.value)) - Decimal(75)
-            fields.append(ReportField("clinker_percent_difference", "熟料配比与75%的百分点差（g−75）",
-                                      _plain(difference), "百分点"))
+            fields.append(display_limit_field("clinker_percent_difference", "熟料配比与75%的百分点差（g−75）",
+                                      difference, "百分点"))
         for fuel in line.fuels:
             fields += [ReportField("fuel_mass", f"{fuel.energy_name}实物量", _plain(fuel.mass_kg), "kg"),
                        ReportField("fuel_heat", f"{fuel.energy_name}低位发热量", _plain(fuel.low_calorific_value_kj_per_kg), "kJ/kg")]
@@ -80,14 +95,16 @@ def build_cement_report_view(request, result, snapshot):
         for item in result.results:
             if item.line_id != line.line_id:
                 continue
-            limits = tuple(ReportField(key, f"{GRADE_LABELS[Grade(key)]}有效上限", _plain(value), item.unit)
-                           for key, value in item.corrected_thresholds.items())
-            base = tuple(ReportField(key, f"{GRADE_LABELS[Grade(key)]}基准上限", _plain(value), item.unit)
-                         for key, value in item.base_thresholds.items())
-            shown = "—" if item.actual_value is None else _display_two_places(item.actual_value)
-            comparison = "" if item.actual_value is None else _boundary_comparison(item, shown)
-            metrics.append(CementMetricView(item.indicator_name, _plain(item.actual_value) if comparison else shown,
-                _plain(item.actual_value), item.unit, GRADE_LABELS[item.grade], limits, base))
+            metric = cement_metric_view(item)
+            metrics.append(metric)
+            comparison = "" if item.actual_value is None else _boundary_comparison(item, metric.actual)
+            exact_limits = " / ".join(f.full_value for f in metric.thresholds)
+            exact_base = " / ".join(f.full_value for f in metric.base_thresholds)
+            if exact_limits:
+                full_limits = f"{metric.name}完整上限（1/2/3级）：基准 {exact_base}，有效 {exact_limits} {metric.unit}"
+                calculations.append(full_limits)
+                if any(Decimal(f.value) != Decimal(f.full_value) for f in (*metric.base_thresholds, *metric.thresholds)):
+                    document_calculations.append(full_limits)
             for step in item.calculation_trace:
                 if step.operation in {"cement_formula", "allocation"} or step.label == NODE_LABELS["K"]:
                     label, expression = step.label, step.expression
@@ -120,6 +137,11 @@ def build_cement_report_view(request, result, snapshot):
             for ref in item.source_references:
                 basis.append(f"{ref.standard_number} 第{ref.page}页 {ref.clause or ''} {ref.table or ''}".strip())
             basis.extend(item.warnings)
+        for field in fields:
+            if field.full_value and Decimal(field.full_value) != Decimal(field.value):
+                full_input = f"{field.label}完整值：{field.full_value} {field.unit}"
+                calculations.append(full_input)
+                document_calculations.append(full_input)
         lines.append(CementLineReport(line.line_name, MODE_LABELS[line.production_mode], tuple(metrics), tuple(fields),
                                       tuple(dict.fromkeys(calculations)), tuple(dict.fromkeys(basis)),
                                       tuple(dict.fromkeys(document_calculations))))
@@ -197,14 +219,7 @@ def _historical_report(request, result, snapshot):
                 fields.append(ReportField("fuel_source", fuel.name + "来源说明", fuel.source_note))
     shared = tuple(f"{'熟料' if item.product == 'clinker' else '水泥'} / {definitions[item.target_input_key].label if item.target_input_key in definitions else '共用能耗'}：原总量{_plain(item.original_amount)} {item.unit}；目标生产线{item.target_line_id}；产量依据" + "、".join(f"{key}: {_plain(value)} t" for key, value in item.line_production_t.items()) + (f"；来源说明：{item.source_note}" if item.source_note else "")
                    for item in (request.cement_details.shared_allocations if request.cement_details else []))
-    metrics = tuple(CementMetricView(item.indicator_name,
-                    "—" if item.actual_value is None else _display_two_places(item.actual_value),
-                    _plain(item.actual_value), item.unit, GRADE_LABELS[item.grade],
-                    tuple(ReportField(key, GRADE_LABELS[Grade(key)], _plain(value), item.unit)
-                          for key, value in item.corrected_thresholds.items()),
-                    tuple(ReportField(key, GRADE_LABELS[Grade(key)] + "基准上限", _plain(value), item.unit)
-                          for key, value in item.base_thresholds.items()))
-                    for item in result.results)
+    metrics = tuple(cement_metric_view(item) for item in result.results)
     calculations = tuple(f"{step.label}：{_plain(step.value)} {step.unit or ''}"
                          for item in result.results for step in item.calculation_trace)
     return CementReportView(result.evaluation_id, "历史水泥评价报告（保存时结果）",

@@ -4,7 +4,9 @@ from pathlib import Path
 import tempfile
 
 
+from uebench.application.scientific_symbols import display_unit
 from uebench.application.benchmark_display import RESULT_FILL, result_tone
+from uebench.application.reporting import grade_summary
 from uebench.application.coke_reporting import CokeReportView
 from uebench.application.scientific_symbols import append_symbol_runs as _text
 from .word_report import add_report_signoff, report_archive_fields
@@ -93,6 +95,9 @@ def write_cement_report(view, path):
     document.add_heading("评价信息", level=1)
     information = (*report_archive_fields(view.record_id), *view.information)
     table(("项目", "内容"), ((f.label, f"{f.value} {f.unit}".strip()) for f in information), (4.5, 12.7))
+    if not is_coke_report:
+        document.add_paragraph("分项结果：" + grade_summary(m.grade for line in view.lines for m in line.metrics))
+        document.add_paragraph("有效上限为按该指标适用的海拔或熟料配比修正后的限值。")
     for line in view.lines:
         document.add_heading(line.name, level=1)
         mode = document.add_paragraph("生产模式：" + line.mode)
@@ -106,18 +111,21 @@ def write_cement_report(view, path):
                    for m in line.metrics for base, limit in zip(m.base_thresholds, m.thresholds, strict=True)),
                   (6.2, 6, 5))
         else:
-            table(("指标", "实际值", "等级", "基准上限\n1 / 2 / 3级", "有效上限\n1 / 2 / 3级"),
-                  ((m.name, f"{m.actual} {m.unit}", m.grade,
+            table(("指标", "实际值", "单位", "等级", "基准上限（1/2/3级）", "有效上限（1/2/3级）"),
+                  ((m.name, m.actual, m.unit, m.grade,
                     " / ".join(f.value for f in m.base_thresholds) or "—",
                     " / ".join(f.value for f in m.thresholds) or "—") for m in line.metrics),
-                  (4.1, 2.6, 1.8, 3.7, 5.0))
+                  (3.4, 1.7, 1.6, 1.5, 4.5, 4.5))
+        for metric in line.metrics:
+            if metric.comparison:
+                _text(document.add_paragraph(), f"{metric.name}：{metric.comparison}")
         document.add_heading("输入数据", level=2)
         pairs = []
         fields = list(line.inputs)
         for index in range(0, len(fields), 2):
             row = []
             for field in fields[index:index + 2]:
-                row.extend((field.label, f"{field.value} {field.unit}".strip()))
+                row.extend((field.label, f"{field.value} {display_unit(field.unit)}".strip()))
             pairs.append(row + [""] * (4 - len(row)))
         table(("输入项", "保存值", "输入项", "保存值"), pairs, (4.3, 4.3, 4.3, 4.3))
         document.add_heading("判级依据" if line.document_calculations else "计算与判级依据", level=2)

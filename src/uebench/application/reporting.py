@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import timezone
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
@@ -47,6 +48,7 @@ class ReportField:
     value: str
     unit: str = ""
     mapping_section: str = ""
+    full_value: str = ""
 
 
 @dataclass(frozen=True)
@@ -79,6 +81,7 @@ class ReportView:
     input_mode: InputMode
     saved_rule_revision: int
     saved_rule_snapshot_sha256: str
+    comparison: str = ""
 
 
 @dataclass(frozen=True)
@@ -90,6 +93,7 @@ class CementMetricView:
     grade: str
     thresholds: tuple[ReportField, ...]
     base_thresholds: tuple[ReportField, ...]
+    comparison: str = ""
 
 
 @dataclass(frozen=True)
@@ -228,6 +232,53 @@ def _display_two_places(value: Decimal) -> str:
         return format(value.quantize(Decimal("0.01")), ".2f")
 
 
+def display_limit_field(key, label, value, unit, mapping_section=""):
+    if value is None:
+        return ReportField(key, label, "待确定", unit, mapping_section)
+    numeric = Decimal(str(value))
+    return ReportField(key, label, _display_two_places(numeric), unit, mapping_section, _plain(numeric))
+
+
+def upper_limit_comparison(actual, grade, limits, unit, *, show_full_actual=False):
+    """解释保存的等级；修正限额可能相等、未确定或只适用于部分等级。"""
+    grade = Grade(grade)
+    grade_keys = [Grade.LEVEL_1, Grade.LEVEL_2, Grade.LEVEL_3]
+    if actual is None or grade not in (*grade_keys, Grade.NOT_QUALIFIED):
+        return ""
+    actual = Decimal(str(actual))
+    maximum_grade = Grade.LEVEL_3 if grade == Grade.NOT_QUALIFIED else grade
+    maximum = limits.get(maximum_grade.value)
+    if maximum is None:
+        return ""
+    maximum = Decimal(str(maximum))
+    # 不将历史显示规则导致的不一致解释为当前的判级规则。
+    if (actual > maximum) != (grade == Grade.NOT_QUALIFIED):
+        return f"保存等级为{GRADE_LABELS[grade]}，请核对保存时的判级依据。"
+    bounds = [(maximum_grade, maximum, ">" if grade == Grade.NOT_QUALIFIED else "≤")]
+    index = grade_keys.index(maximum_grade)
+    if grade != Grade.NOT_QUALIFIED and index:
+        previous = grade_keys[index - 1]
+        limit = limits.get(previous.value)
+        if limit is not None and actual > Decimal(str(limit)):
+            bounds.insert(0, (previous, Decimal(str(limit)), ">"))
+    shown = _display_two_places(actual)
+    ambiguous = any(shown == _display_two_places(bound) and (actual != bound or actual != Decimal(shown))
+                    for _, bound, _ in bounds)
+    number = _plain(actual) if ambiguous or show_full_actual else shown
+    if grade == Grade.NOT_QUALIFIED:
+        upper = _plain(maximum) if ambiguous else _display_two_places(maximum)
+        return f"{number} {unit} 超过3级上限 {upper} {unit}，判为{GRADE_LABELS[grade]}。"
+    comparisons = " 且 ".join(
+        f"{op} {GRADE_LABELS[level]}上限 {_plain(bound) if ambiguous else _display_two_places(bound)}"
+        for level, bound, op in bounds)
+    return f"{number} {unit} {comparisons}，判为{GRADE_LABELS[grade]}。"
+
+
+def grade_summary(labels):
+    counts = Counter(labels)
+    return " / ".join(f"{grade} {counts[grade]} 项" for grade in dict.fromkeys(GRADE_LABELS.values()) if counts[grade])
+
+
 def _display_implies_different_grade(display: str, item: IndicatorResult) -> bool:
     shown = Decimal(display)
     for key, grade in (("LEVEL_1", Grade.LEVEL_1), ("LEVEL_2", Grade.LEVEL_2), ("LEVEL_3", Grade.LEVEL_3)):
@@ -324,7 +375,7 @@ def build_report_view(
     actual_display = _display_two_places(item.actual_value)
     grade_label = GRADE_LABELS[item.grade]
     thresholds = tuple(
-        ReportField(key, f"{GRADE_LABELS[grade]}上限", _plain(item.corrected_thresholds[key]), item.unit, "§5、§10")
+        display_limit_field(key, f"{GRADE_LABELS[grade]}上限", item.corrected_thresholds[key], item.unit, "§5、§10")
         for key, grade in (("LEVEL_1", Grade.LEVEL_1), ("LEVEL_2", Grade.LEVEL_2), ("LEVEL_3", Grade.LEVEL_3))
         if key in item.corrected_thresholds
     )
@@ -380,6 +431,7 @@ def build_report_view(
         mapping_id=MAPPING_ID,
         mapping_sha256=MAPPING_SHA256,
         mapping_adoption=mapping_adoption,
+        comparison=upper_limit_comparison(item.actual_value, item.grade, item.corrected_thresholds, item.unit, show_full_actual=True),
         presentation_version=PRESENTATION_VERSION,
         input_mode=request.input_mode,
         saved_rule_revision=snapshot.rule_revision,

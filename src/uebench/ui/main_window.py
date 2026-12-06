@@ -11,7 +11,7 @@ from zipfile import BadZipFile
 
 _LOGGER = logging.getLogger(__name__)
 
-from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer
+from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer, QSettings, QSignalBlocker
 from PySide6.QtGui import QDesktopServices, QIcon, QColor, QKeySequence, QShortcut
 from .brand import BrandLabel
 from .window_placement import WindowPlacement
@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QPushButton,
     QRadioButton,
@@ -71,8 +72,9 @@ from uebench.application.evaluation_support import (
     supports_formal_evaluation,
 )
 from uebench.application.industry_benchmark import TRIAL_USE_NOTE, edition_replacement_notice
+from uebench.application.benchmark_display import RESULT_INK, result_tone
 from uebench.application.gb29446 import (
-    GB29446_STANDARD_ID,
+    GB29446_STANDARD_ID, period_year, valid_period_year,
 )
 from uebench.application.official_sources import (
     NO_OFFICIAL_SOURCE_LABEL,
@@ -204,6 +206,14 @@ class MainWindow(QMainWindow):
         self.current_standard: StandardDefinition | None = None
         self.last_result_id: str | None = None
         self._evaluation_editors = evaluation_editors()
+        self._evaluation_preferences = QSettings(str(context.paths.root / "preferences.ini"), QSettings.Format.IniFormat)
+        self._unvisited_editors = set(self._evaluation_editors.values())
+        previous_year = self._evaluation_preferences.value("evaluation/statistics_year", "", type=str)
+        if valid_period_year(previous_year):
+            for editor in self._evaluation_editors.values():
+                with QSignalBlocker(editor.year_input):
+                    editor.year_input.setText(previous_year)
+        self.batch_roster = None
         #: ECQ-RS05 M3：「评价记录」只在首次进入时加载（或在被标记为待刷新后重进时
         #: 加载）。全局刷新只把它标记为脏，绝不为用户从未打开过的页面读取 200 条记录。
         self._records_loaded = False
@@ -232,6 +242,10 @@ class MainWindow(QMainWindow):
         self.navigation.setObjectName("navigation")
         self.navigation.setIconSize(QSize(18, 18))
         self.pages = QStackedWidget()
+        batch_navigation = QPushButton("多企业工作台")
+        batch_navigation.setIcon(self._icon("records"))
+        batch_navigation.clicked.connect(self.open_batch_workbench)
+        side_layout.addWidget(batch_navigation)
         side_layout.addWidget(self.navigation, 1)
         settings = QPushButton("设置")
         settings.setObjectName("sidebarSettings")
@@ -283,6 +297,7 @@ class MainWindow(QMainWindow):
                 item.setToolTip("当前暂未开放")
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled & ~Qt.ItemFlag.ItemIsSelectable)
             self.navigation.addItem(item)
+            item.setHidden(not enabled)
         # 先把首页设为当前项再连信号：否则 setCurrentRow(0) 会立刻触发一次
         # `_page_changed(0)`，紧接着的 `refresh_all()` 又把首页刷新一遍——同一份
         # 标准定义在一次构造里被完整解析两遍。最终状态与从前一致（页面栈默认就是
@@ -312,6 +327,8 @@ class MainWindow(QMainWindow):
         if key == "settings":
             if self.pages.currentWidget() is not self.page_widgets["settings"]:
                 self._settings_from_home = self.pages.currentWidget() is self.page_widgets["home"]
+        if key == "evaluation":
+            self._unvisited_editors.discard(self.evaluation_editor())
         self.pages.setCurrentWidget(self.page_widgets[key])
         self.sidebar.setVisible(key != "home" and not (key == "settings" and self._settings_from_home))
         self.settings_page.home_button.setVisible(key == "settings" and self._settings_from_home)
@@ -390,11 +407,13 @@ class MainWindow(QMainWindow):
         batch_title = QLabel("多企业评价")
         batch_title.setProperty("class", "sectionTitle")
         batch_text.addWidget(batch_title)
-        batch_text.addWidget(QLabel("粘贴本批企业名单，逐家选择适用标准；在台账核对缺项并导出结果。"))
+        guidance = QLabel("导入 WPS 企业清单或粘贴名单，按标准逐项办理。产量和能耗在评价表单录入。")
+        guidance.setWordWrap(True)
+        batch_text.addWidget(guidance)
         batch_row.addLayout(batch_text, 1)
-        self.batch_start = QPushButton("按企业名单开始")
+        self.batch_start = QPushButton("打开多企业工作台")
         self.batch_start.setProperty("role", "primary")
-        self.batch_start.clicked.connect(lambda: self.open_management_records(start_batch=True))
+        self.batch_start.clicked.connect(self.open_batch_workbench)
         batch_row.addWidget(self.batch_start)
         batch_layout.addLayout(batch_row)
         layout.addWidget(batch)
@@ -404,14 +423,12 @@ class MainWindow(QMainWindow):
             ("standards", "查找适用标准", "standards", "按产品查标准和适用范围"),
             ("evaluation", "开始正式评价", "new", "选煤、焦炭、水泥"),
             ("trials", _TRIAL_LIBRARY_TITLE, "standards", "其他行业按指标试算，单独标记结果"),
-            ("records", "企业汇总台账", "records", "粘贴企业名单，核对缺项并导出"),
+            ("records", "正式评价记录", "records", "回读既有评价，查看依据与报告"),
         ):
             button = TaskCard(title, self._icon(icon_name), detail=detail)
             if key == "evaluation":
                 self.home_start_evaluation = button
                 button.clicked.connect(self.start_formal_evaluation)
-            elif key == "records":
-                button.clicked.connect(self.open_management_records)
             elif key == "trials":
                 button.clicked.connect(lambda: self.navigate("standards", trials_only=True))
             else:
@@ -774,6 +791,8 @@ class MainWindow(QMainWindow):
         self.calculate_button = calculate
         # clicked 会传 checked(bool)；用无参 lambda 接线，避免它落进 request 参数。
         calculate.clicked.connect(lambda: self.calculate_evaluation())
+        self.recalculate_menu = QMenu(calculate)
+        self.recalculate_menu.addAction("重新计算并生成新记录", lambda: self.calculate_evaluation())
         buttons.addWidget(add_energy)
         buttons.addWidget(add_product)
         input_controls_layout.addLayout(buttons)
@@ -892,17 +911,75 @@ class MainWindow(QMainWindow):
         else:
             self.start_formal_evaluation()
 
-    def open_management_records(self, *, start_batch=False):
+    def _batch_store(self):
+        from uebench.application.batch_roster import BatchRoster
+        if self.batch_roster is None:
+            self.batch_roster = BatchRoster(self.context.paths.root / "batch-roster.json")
+        return self.batch_roster
+
+    def open_batch_workbench(self):
+        from .batch_workbench import BatchWorkbench
+        try:
+            store = self._batch_store()
+            store.reload()
+            if any(task.record_key is not None for task in store.rows):
+                from uebench.application.management_records import load_ledger
+                rows, errors = load_ledger(self.context.application, self.context.trial_archive)
+                if errors:
+                    QMessageBox.warning(self, "部分试算记录无法读取", "本次未更新批次记录的关联状态。\n" + "\n".join(map(str, errors)))
+                else:
+                    store.reconcile_records(rows)
+            standards = self.context.application.list_library_standards()
+            dialog = BatchWorkbench(store, standards, self)
+        except (ValueError, OSError, RuntimeError) as exc:
+            QMessageBox.warning(self, "批次读取失败", str(exc))
+            return
+        dialog.start_requested.connect(lambda task_id: self._open_batch_entry(dialog, task_id))
+        dialog.ledger_requested.connect(lambda: self.open_management_records(workbench=dialog))
+        dialog.exec()
+        dialog.deleteLater()
+
+    def _open_batch_entry(self, workbench, task_id):
+        from .batch_entry import BatchFormalDialog, setup_trial
+        store = self._batch_store()
+        task = store.get(task_id)
+        standard = self._library_standard(task.standard_id)
+        adapter = standard_adapter(task.standard_id)
+        if standard is None or adapter is None:
+            QMessageBox.warning(workbench, "无法办理", "当前版本缺少该标准的评价入口。")
+            return
+        try:
+            if adapter.editor:
+                reason = self.context.application.formal_evaluation_block_message()
+                if reason:
+                    QMessageBox.warning(workbench, "正式评价不可用", reason)
+                    return
+                dialog = BatchFormalDialog(self.context, store, task, standard, adapter.editor, workbench)
+            elif adapter.trial_dialog:
+                dialog = adapter.trial_dialog(standard, self.context.word_report_writer, workbench)
+                setup_trial(dialog, store, task, self.context.trial_archive)
+            else:
+                raise ValueError("当前标准尚无可办理的表单。")
+            accepted = dialog.exec() == QDialog.DialogCode.Accepted
+            dialog.deleteLater()
+            if accepted:
+                self.mark_records_dirty()
+                self.refresh_home()
+            workbench.refresh(prefer_next_after=task_id if accepted else None)
+        except (ValueError, OSError, RuntimeError) as exc:
+            QMessageBox.warning(workbench, "批次办理未完成", str(exc))
+
+    def open_management_records(self, *, workbench=None):
         from .management_records import ManagementRecordsDialog
         try:
-            dialog = ManagementRecordsDialog(self.context, self)
+            store = self._batch_store()
+            dialog = ManagementRecordsDialog(self.context, workbench or self, roster=store)
         except Exception as exc:
             QMessageBox.warning(self, "台账读取失败", _friendly_error(exc, "读取记录"))
             return
-        if start_batch and not dialog.names:
-            QTimer.singleShot(0, dialog.edit_names)
         dialog.exec()
-        self.batch_start.setText("继续核对企业名单" if dialog.names else "按企业名单开始")
+        if dialog.return_to_batch and workbench is None:
+            self.open_batch_workbench()
 
     def _record_filters_changed(self, *_args) -> None:
         self.record_search_timer.stop()
@@ -1066,6 +1143,10 @@ class MainWindow(QMainWindow):
             self.calculation_save_notice.setText("计算成功后自动生成一条对标记录")
             self.calculation_save_notice.setVisible(True)
             label = "计算并判级"
+        repeat = saved and editor.repeat_after_save
+        self.calculate_button.setMenu(self.recalculate_menu if repeat else None)
+        if repeat:
+            label = "更多操作"
         role = "secondary" if saved else "primary"
         self.calculate_button.setText("正在计算…" if busy else label)
         if self.calculate_button.property("role") != role:
@@ -1637,6 +1718,8 @@ class MainWindow(QMainWindow):
             self._clear_selection_form()
             self.last_result_id = None
             self._sync_editor_product(editor.activate(self.current_standard))
+            if self.pages.currentWidget() is self.page_widgets["evaluation"]:
+                self._unvisited_editors.discard(editor)
         else:
             self._rebuild_selection_widgets()
             self._refresh_input_table()
@@ -1869,6 +1952,13 @@ class MainWindow(QMainWindow):
             finally:
                 self.last_result_id = editor.saved_id
                 if editor.saved_id is not None and editor.saved_id != previous_id:
+                    year = period_year(request.notes) if request is not None else editor.year_input.text().strip()
+                    if valid_period_year(year):
+                        self._evaluation_preferences.setValue("evaluation/statistics_year", year)
+                        self._evaluation_preferences.sync()
+                        for fresh_editor in self._unvisited_editors:
+                            with QSignalBlocker(fresh_editor.year_input):
+                                fresh_editor.year_input.setText(year)
                     self.mark_records_dirty()
                     self.refresh_home()
             if target is not None:
@@ -1975,7 +2065,12 @@ class MainWindow(QMainWindow):
                 cell.setToolTip(str(value))
                 cell.setData(Qt.ItemDataRole.UserRole, record.evaluation_id)
                 if column == 4:
-                    cell.setForeground(QColor("#168268" if record.status in {"1级", "2级", "3级"} else "#956420" if record.status in {"未达3级", "不完整"} else "#B9484A" if record.status in {"记录损坏", "无法判定"} else "#526A7D"))
+                    ink = RESULT_INK[result_tone(record.status)]
+                    if record.status in {"记录损坏", "无法判定"}:
+                        ink = RESULT_INK["exceeded"]
+                    elif record.status == "不完整":
+                        ink = RESULT_INK["third"]
+                    cell.setForeground(QColor(ink))
                 self.record_table.setItem(row, column, cell)
             button = QPushButton("查看")
             button.clicked.connect(lambda _=False, rid=record.evaluation_id: self.view_record(rid))

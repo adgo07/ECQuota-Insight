@@ -9,6 +9,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+from uebench.application.scientific_symbols import display_unit
 from uebench.application.benchmark_display import RESULT_INK, result_tone, threshold_gap
 from uebench.application.industry_benchmark import TRIAL_USE_NOTE
 from uebench.application.industry_display import compact_actual, result_summary, silicon_batches
@@ -21,7 +22,7 @@ from uebench.application.scientific_symbols import append_symbol_runs as _add_su
 def _row(table, field: ReportField) -> None:
     cells = table.add_row().cells
     _add_subscript(cells[0].paragraphs[0], field.label)
-    value = f"{field.value} {field.unit}".strip()
+    value = f"{field.value} {display_unit(field.unit)}".strip()
     _add_subscript(cells[1].paragraphs[0], value)
     for cell in cells:
         cell.paragraphs[0].paragraph_format.space_after = 0
@@ -172,14 +173,14 @@ class WordReportWriter:
                 document.add_paragraph(item.grade)
             else:
                 reading = document.add_paragraph()
-                reading.add_run(f"{compact_actual(item)} {item.unit}　")
+                reading.add_run(f"{compact_actual(item)} {display_unit(item.unit)}　")
                 grade = reading.add_run(item.grade)
                 grade.font.color.rgb = RGBColor.from_string(RESULT_INK[result_tone(item.grade)][1:])
                 grade.bold = True
                 grade.font.size = Pt(13)
             limits = item.limits_text()
             if limits:
-                document.add_paragraph(f"限额（{item.unit}）：{limits}")
+                document.add_paragraph(f"限额（{display_unit(item.unit)}）：{limits}")
             if gap := threshold_gap(item):
                 document.add_paragraph(gap)
         _trial_report_inputs(document, snapshot)
@@ -221,7 +222,7 @@ class WordReportWriter:
                 document.add_paragraph(f"{label}：{value}")
         for item in snapshot.results:
             if item.grade != "暂不能判定":
-                document.add_paragraph(f"{item.metric}判定用值：{item.actual} {item.unit}")
+                document.add_paragraph(f"{item.metric}判定用值：{item.actual} {display_unit(item.unit)}")
             if item.numeric_subprofile:
                 document.add_paragraph(f"{item.label} · {item.metric}数值子配置：{item.numeric_subprofile}")
         return self._save(document, path)
@@ -304,6 +305,7 @@ class WordReportWriter:
                     run.bold = True
                     run.font.color.rgb = RGBColor.from_string(RESULT_INK[result_tone(field.value)][1:])
 
+        document.add_paragraph(view.comparison)
         document.add_heading(view.headings[2], level=1)
         for line in view.explanation:
             _add_subscript(document.add_paragraph(), line)

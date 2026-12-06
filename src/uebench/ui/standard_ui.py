@@ -1,5 +1,6 @@
 """桌面标准适配注册。正式评价资格由应用层批准范围决定。"""
 
+from uebench.application.scientific_symbols import display_unit
 from uebench.application.industry_benchmark import STANDARDS, load_rules
 from uebench.application.gb29446 import GB29446_STANDARD_ID
 from uebench.application.standard_modules import GB16780_STANDARD_ID, GB21342_STANDARD_ID, GB30185_STANDARD_ID
@@ -26,7 +27,7 @@ def industry_requirements(standard):
             f"{row.get('criterion') or str(level) + '级'} {operator} {value}"
             for level, value in enumerate(row["limits"], 1) if value is not None
         )
-        rows.append((product, row["metric"], row["unit"], limits, row["reference"]))
+        rows.append((product, row["metric"], display_unit(row["unit"]), limits, row["reference"]))
         row_basis.append(f"{product} · {row['metric']}\n{row['basis']}")
     return StandardRequirements(
         "下表列出试算规则中的基准限值。部分指标的适用限值需结合工况计算。"
