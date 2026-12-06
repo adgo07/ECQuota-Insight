@@ -40,7 +40,6 @@ from uebench.application.official_sources import (
     VIEW_OFFICIAL_SOURCE_BUTTON_TEXT,
     official_source_url,
 )
-from uebench.bootstrap import create_context
 from tests.support.contexts import create_isolated_context
 from uebench.domain.models import StandardDefinition
 from uebench.ui.coal_desktop import gb29446_rule_is_compatible
@@ -514,7 +513,7 @@ def test_unregistered_standard_disables_the_official_source_control(window, monk
 def test_ordinary_ui_never_opens_a_local_pdf(tmp_path: Path, qt_app: QApplication, monkeypatch) -> None:
     """Guard: a matching local PDF exists, yet the ordinary UI opens only the registry page."""
 
-    context = create_context(tmp_path / "pdf-appdata", public_key_path=PUBLIC_KEY)
+    context = create_isolated_context(tmp_path / "pdf-appdata", public_key_path=PUBLIC_KEY)
     standard = _gb29446_definition()
     source = context.paths.standards / "gb29446-local-source.pdf"
     source.write_bytes(b"local PDF the ordinary UI must no longer open")
