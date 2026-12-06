@@ -27,7 +27,7 @@ from openpyxl import load_workbook
 from sqlalchemy import text
 
 from uebench.application.gb29446 import decode_period_notes
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import (
     EvaluationRequest,
     InputMode,
@@ -351,7 +351,7 @@ def definition() -> dict:
 
 @pytest.fixture
 def ctx(tmp_path):
-    context = create_context(tmp_path / "中文数据")
+    context = create_isolated_context(tmp_path / "中文数据")
     context.standards.install(definition_standard())
     try:
         yield context

@@ -115,7 +115,7 @@ def test_malformed_payload_is_readable_error(payload):
 
 
 def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
-    from uebench.bootstrap import create_context
+    from tests.support.contexts import create_isolated_context
     from uebench.application import coke_records
     from uebench.application.reporting import build_report_view
     from uebench.infrastructure.database import EvaluationRow
@@ -123,7 +123,7 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
     monkeypatch.setattr("uebench.application.standard_modules.gb21342.uuid4",
                         lambda: UUID("4582c6c9-a364-419c-b5cf-c0015acf06a5"))
     request,snapshot = sample()
-    context = create_context(tmp_path / "isolated")
+    context = create_isolated_context(tmp_path / "isolated")
     context.standards.install(snapshot)
     result = context.application.evaluate(request)
     assert context.evaluations.count() == 1
@@ -147,10 +147,10 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
 
 
 def test_audit_failure_rolls_back_record(tmp_path, monkeypatch):
-    from uebench.bootstrap import create_context
+    from tests.support.contexts import create_isolated_context
     request,snapshot = sample()
     result = calculate_record(request,snapshot)
-    context = create_context(tmp_path / "isolated")
+    context = create_isolated_context(tmp_path / "isolated")
     def fail(*args,**kwargs):
         raise RuntimeError("合成审计写失败")
     monkeypatch.setattr(context.audit,"append",fail)
@@ -328,7 +328,7 @@ def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch
         filenames.append(args[2])
         return str(target), "Word"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", dialog)
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     try:
         win.view_record(result.evaluation_id)
         detail = win.record_detail_page

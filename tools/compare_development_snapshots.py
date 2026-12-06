@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-"""Compare the canonical and legacy development rule snapshots.
+"""Compare two archived development rule snapshots.
 
-The current development baseline is kept in scope-63.  scope-65 is a
-historical comparison snapshot and must never silently become a publish input.
-This tool produces an auditable report so replacements and content changes are
-explicit before either snapshot is changed.
+Scope-63 was the baseline of the archived comparison with scope-65.
+The report documents historical replacements and rule differences.
 """
 
 import argparse
@@ -160,7 +158,7 @@ def compare_snapshots(
         },
         "valid": canonical_valid and legacy_valid and not unresolved,
         "merge_decision": (
-            "scope-63是唯一开发基线；scope-65仅保留用于历史追溯，旧版标准必须通过替代关系进入历史目录。"
+            "scope-63为当时的比较基准，scope-63和scope-65现仅用于历史追溯。"
             if canonical_valid and legacy_valid and not unresolved
             else "不能合并：先修复范围/定义缺失或补齐旧版标准替代关系。"
         ),

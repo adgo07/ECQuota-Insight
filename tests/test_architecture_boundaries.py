@@ -263,7 +263,8 @@ APPLICATION_FORBIDDEN = (
     "uebench.ui",
     "uebench.bootstrap",
 )
-UI_FORBIDDEN = ("uebench.infrastructure", "uebench.bootstrap")
+UI_ADAPTERS_FORBIDDEN = ("openpyxl", "uebench.infrastructure")
+UI_FORBIDDEN = (*UI_ADAPTERS_FORBIDDEN, "uebench.bootstrap")
 INFRASTRUCTURE_FORBIDDEN = ("uebench.ui", "uebench.bootstrap")
 
 
@@ -285,6 +286,12 @@ def test_ui_absolute_infrastructure_import_is_a_violation() -> None:
     # A deferred absolute import must be caught too.
     deferred = "def lazy():\n    from uebench.infrastructure.excel import X\n"
     assert _violations_in_source(deferred, path, UI_FORBIDDEN)
+
+
+def test_ui_openpyxl_exception_import_is_a_violation() -> None:
+    path = SRC / "ui" / "batch_workbench.py"
+    source = "from openpyxl.utils.exceptions import InvalidFileException\n"
+    assert _violations_in_source(source, path, UI_ADAPTERS_FORBIDDEN)
 
 
 def test_infrastructure_absolute_ui_import_is_a_violation() -> None:
@@ -381,16 +388,11 @@ def test_domain_has_no_framework_or_outer_layer_imports() -> None:
 
 
 def test_application_layer_has_no_desktop_storage_or_outer_layer_imports() -> None:
-    assert not _violations(
-        SRC / "application",
-        ("PySide6", "sqlalchemy", "openpyxl", "uebench.infrastructure", "uebench.ui", "uebench.bootstrap"),
-        include_type_only=True,
-    )
+    assert not _violations(SRC / "application", APPLICATION_FORBIDDEN, include_type_only=True)
 
 
-def test_ui_never_imports_infrastructure_even_for_typing() -> None:
-    """UI must depend on application ports, not on concrete adapters."""
-    assert not _violations(SRC / "ui", ("uebench.infrastructure",), include_type_only=True)
+def test_ui_has_no_workbook_framework_or_infrastructure_imports() -> None:
+    assert not _violations(SRC / "ui", UI_ADAPTERS_FORBIDDEN, include_type_only=True)
 
 
 def test_ui_does_not_import_composition_root_at_runtime() -> None:

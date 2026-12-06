@@ -248,7 +248,7 @@ Numeric v1 已完成，**不再重新设计 ROUND6**。
 其他 Deferred（仅登记）：
 
 - 旧“规则确认表”的只读校验与相关测试可作为历史证据保留；`tools/publish_confirmed_rules.py --apply` 和会覆盖多处目录的旧发布写入口不再作为现行发布路径。后续发布从 `data/definitions/` 与 `data/delivery-scope.json` 生成；派生索引和发布门禁仍按本轮集成结果验证；
-- `data/catalog.json` 中 `gb-29435-2025` 的 `lifecycle_status` 与定义文件不一致。
+- 历史[早期确认目录](standards/development/scope-47-confirmation/catalog.json)中的 `gb-29435-2025.lifecycle_status` 与现行定义有差异。旧目录保留用于追溯，当前签包与现行定义已通过交付范围一致性校验。
   **只登记，不修改任何标准数据**，应在后续独立任务中收口；
 - 历史列表 `result-json` 性能优化（RS02 deferred）仍未处理。
 

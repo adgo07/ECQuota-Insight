@@ -82,7 +82,7 @@ def _source_confirms_non_monotonic(indicator) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="验证标准范围、定义、原文引用和规则状态")
-    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument("--data-dir", type=Path, default=Path("standards/development/scope-63"), help="历史范围工作区（须同时含目录与定义）")
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--scope-file", type=Path, help="范围清单；省略时依次使用scope-63.json、scope-65.json、scope-44.json")
     parser.add_argument("--output", type=Path, default=Path("work/verification/scope-report.json"))

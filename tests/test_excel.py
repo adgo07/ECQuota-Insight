@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import pytest
 from openpyxl import load_workbook
 
 from uebench.application import evaluation_support
@@ -19,7 +20,7 @@ from uebench.infrastructure.excel import (
 from uebench.infrastructure.paths import AppPaths
 from uebench.infrastructure.repositories import AuditRepository, SqlEvaluationRepository, SqlStandardRepository
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 
 def _in_formal_scope(monkeypatch, *standard_ids: str) -> None:
@@ -143,3 +144,19 @@ def test_export_matches_saved_result(tmp_path: Path, monkeypatch) -> None:
     assert summary["A6"].value == "单位产品能耗"
     assert summary["G6"].value == "2级"
     assert workbook["标准依据"]["E4"].value == 5
+def test_import_invalid_workbook_and_internal_parser_error(tmp_path: Path, monkeypatch) -> None:
+    database, audit, _, _ = setup_services(tmp_path)
+    service = WorkbookImportService(database, audit)
+    broken = tmp_path / "broken.xlsx"
+    broken.write_text("invalid workbook", encoding="utf-8")
+    report = service.validate(broken)
+    assert not report.valid
+    assert [issue.sheet for issue in report.issues] == ["工作簿"]
+
+    def fail_parser(*args):
+        raise RuntimeError("模拟解析实现错误")
+
+    valid = WorkbookTemplateService().create_template(tmp_path / "valid.xlsx")
+    monkeypatch.setattr(service, "_parse_generic", fail_parser)
+    with pytest.raises(RuntimeError, match="模拟解析实现错误"):
+        service.validate(valid)

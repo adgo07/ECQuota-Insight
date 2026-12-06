@@ -30,7 +30,7 @@ from openpyxl import load_workbook
 from sqlalchemy import event, text
 
 from uebench.application import gb29446 as gb
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import (
     EvaluationRequest,
     Grade,
@@ -70,7 +70,7 @@ EVALUATION_DATE = date(2026, 6, 1)
 
 @pytest.fixture
 def ctx(tmp_path):
-    context = create_context(tmp_path / "中文数据")
+    context = create_isolated_context(tmp_path / "中文数据")
     standard = json.loads((ROOT / "data/definitions" / "gb-29446-2019.json").read_text(encoding="utf-8"))
     from uebench.domain.models import StandardDefinition
 
@@ -702,7 +702,7 @@ def test_record_and_audit_roll_back_if_workbook_finalization_fails(ctx, tmp_path
 def test_concurrent_submissions_use_same_record_across_connections(ctx, tmp_path, monkeypatch):
     report = validate(ctx, fill(make_template(ctx, tmp_path)))
     assert report.valid, report.issues
-    other = create_context(ctx.paths.root)
+    other = create_isolated_context(ctx.paths.root)
     writer_entered = Event()
     second_attempted_lock = Event()
     release_writer = Event()
@@ -907,7 +907,7 @@ def test_real_gui_form_request_equals_excel_request(ctx, tmp_path, monkeypatch):
     from uebench.ui.main_window import MainWindow
 
     app = QApplication.instance() or QApplication([])
-    window = MainWindow(ctx)
+    window = MainWindow(ctx.desktop)
     try:
         window.refresh_all()
         # Drive the real controls rather than assigning the request directly.

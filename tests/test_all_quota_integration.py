@@ -21,7 +21,7 @@ from uebench.ui.cement_trial import CementTrialDialog
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from uebench.ui.main_window import create_main_window
 
-from .test_industry_desktop_flow import _button, _click, _interact_with_modal, qt_application
+from .support.desktop import _button, _click, _interact_with_modal
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +29,7 @@ PORT = "gb-31823-2021"
 
 
 @pytest.fixture
-def desktop(qt_application, tmp_path, monkeypatch):
+def desktop_context(tmp_path, monkeypatch):
     # 通过产品默认入口载入只读配套目录，同时把数据目录隔离在测试临时路径。
     monkeypatch.setenv("UEBENCH_DATA_DIR", str(tmp_path / "appdata"))
     context = create_context(
@@ -39,15 +39,20 @@ def desktop(qt_application, tmp_path, monkeypatch):
     try:
         outcome = reconcile_standard_package(context, ROOT / "release/standard-packages")
         assert outcome is not None and outcome.action == ReconciliationAction.INSTALL and outcome.executed
-        window = create_main_window(context)
-        try:
-            window.show()
-            QApplication.processEvents()
-            yield window
-        finally:
-            window.close()
+        yield context
     finally:
         context.database.dispose()
+
+
+@pytest.fixture
+def desktop(qt_application, desktop_context):
+    window = create_main_window(desktop_context.desktop)
+    try:
+        window.show()
+        QApplication.processEvents()
+        yield window
+    finally:
+        window.close()
 
 
 def _open_standard(window, number):
@@ -329,10 +334,10 @@ def test_library_details_and_filter_follow_the_legal_edition_boundary(desktop, m
             assert table.rowCount() == 0
 
 
-def test_signed_desktop_excludes_equipment_energy_efficiency(desktop, monkeypatch):
+def test_signed_desktop_excludes_equipment_energy_efficiency(desktop, desktop_context, monkeypatch):
     legacy_id = "gb-47834-2026"
-    assert len(desktop.context.standards.list_all()) == 47
-    assert desktop.context.standards.get_published(legacy_id) is None
+    assert len(desktop_context.standards.list_all()) == 47
+    assert desktop_context.standards.get_published(legacy_id) is None
     application = desktop.context.application
     assert len(application.list_all_standards()) == 47
     assert len(application.list_library_standards()) == 65

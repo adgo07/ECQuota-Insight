@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 
 from uebench.application.batch_roster import BatchRoster
+from uebench.application.desktop_services import DesktopServices
 from uebench.application.facade import ApplicationFacade
 from uebench.application.management_records import TrialArchive
 from uebench.application.package_reconciliation import PackageReconciliationService
@@ -36,6 +37,16 @@ def _bundled_package_directory() -> Path:
 
 @dataclass
 class AppContext:
+    @cached_property
+    def desktop(self) -> DesktopServices:
+        return DesktopServices(
+            application=self.application,
+            data_directory=self.paths.root,
+            trial_archive=self.trial_archive,
+            create_batch_roster=self.create_batch_roster,
+            export_management_records=self.export_management_records,
+        )
+
     def create_batch_roster(self) -> BatchRoster:
         return BatchRoster(self.paths.root / "batch-roster.json", workbook_reader=read_roster_workbook)
 
@@ -132,6 +143,7 @@ def create_context(
         backup_service=backup_service,
         audit=audit,
         source_service=source_service,
+        read_database_revision=database.current_revision,
         # The normal executable (root=None) exposes bundled, read-only
         # catalogue entries such as pending GB 29435-2025.  Tests and callers
         # that supply an explicit isolated root remain deterministic and only

@@ -288,7 +288,7 @@ class ManagementRecordsDialog(QDialog):
             return
         try:
             record = read_trial(row)
-            ResultDialog(record, self.context.word_report_writer, self).exec()
+            ResultDialog(record, self.context.application, self).exec()
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "试算记录读取失败", str(exc))
 

@@ -39,7 +39,7 @@ def records(tmp_path, monkeypatch):
         context.evaluations.save(req, saved, standard)
     with context.database.engine.begin() as connection:
         connection.execute(text("UPDATE evaluations SET result_json='{' WHERE evaluation_id=:id"), {"id": f"{12:036}"})
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     win.show()
     yield context, win
     win.close()

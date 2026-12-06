@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from sqlalchemy import text
 
 from uebench.application.backup_errors import BackupValidationError, RestoreSafetyError
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.ui.main_window import MainWindow, _restore_failure_message
 from uebench.ui.message_box_text import install_chinese_message_box_buttons
 from .test_gb29446_record_lifecycle import request_r2, standard_r2
@@ -166,12 +166,12 @@ def test_restore_safety_error_keeps_the_actual_rollback_instructions():
 
 @pytest.fixture
 def window_context(tmp_path, app):
-    context = create_context(tmp_path / "独立 合成数据")
+    context = create_isolated_context(tmp_path / "独立 合成数据")
     standard = standard_r2()
     context.standards.install(standard)
     for electricity in ("560", "600"):
         context.application.evaluate(request_r2(standard, electricity))
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         yield window, context, standard
     finally:

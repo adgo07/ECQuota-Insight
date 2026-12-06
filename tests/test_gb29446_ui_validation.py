@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
     QPushButton,
 )
 
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.ui.coal_desktop import CoalEditor
 from uebench.ui.main_window import MainWindow
@@ -36,11 +36,6 @@ GB29446_DEFINITION = ROOT / "data" / "definitions" / "gb-29446-2019.json"
 #: 两个必填数量的业务标签（与规则定义逐字一致，界面不得另写一套）。
 ELECTRICITY_LABEL = "统计期内选煤电力消耗量 E_d"
 RAW_COAL_LABEL = "统计期内入选原煤量 m"
-
-
-@pytest.fixture(scope="module")
-def qt_app() -> QApplication:
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(autouse=True)
@@ -56,11 +51,11 @@ def _never_block_on_a_modal_dialog(monkeypatch):
 def window(tmp_path: Path, qt_app: QApplication, monkeypatch):
     """真实组合根 + 仓库权威 GB 29446 r2 规则 + 「新建评价」页；返回 (窗口, 上下文, 提示)。"""
 
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     context.standards.install(
         StandardDefinition.model_validate_json(GB29446_DEFINITION.read_text(encoding="utf-8"))
     )
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     win.navigation.setCurrentRow(2)
 
     warnings: list[str] = []

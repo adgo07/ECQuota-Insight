@@ -14,7 +14,7 @@ from uebench.ui import industry_benchmark as desktop_trial
 from uebench.ui.cement_trial import CementTrialDialog
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 
-from .test_industry_desktop_flow import _button, _click, _interact_with_modal, qt_application
+from .support.desktop import _button, _click, _interact_with_modal
 
 
 ROOT = Path(__file__).resolve().parents[1]

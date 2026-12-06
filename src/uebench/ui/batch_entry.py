@@ -27,12 +27,15 @@ def _prefill_form(editor, task):
         index = editor.gb29446_coal_type.findText(task.product)
         if index >= 0:
             editor.gb29446_coal_type.setCurrentIndex(index)
+        fields = {"electricity_consumption": editor.gb29446_electricity, "raw_coal_input": editor.gb29446_raw_coal}
     elif task.standard_id == GB16780_STANDARD_ID:
         name, year = editor.form.organization, editor.form.year
         _set_period(editor.form.period, editor.form.custom_period, task.period)
+        fields = editor.form.lines[0].fields
     elif task.standard_id == GB21342_STANDARD_ID:
-        name, year = editor.form.fields["object_name"], editor.form.fields["year"]
-        editor.form.fields["period"].setText(task.period)
+        fields = editor.form.fields
+        name, year = fields["object_name"], fields["year"]
+        fields["period"].setText(task.period)
         editor.form.lock_period()
     else:
         raise ValueError("当前标准未配置正式批次录入表单。")
@@ -40,12 +43,6 @@ def _prefill_form(editor, task):
     year.setText(str(task.year))
     name.setReadOnly(True)
     year.setReadOnly(True)
-    if task.standard_id == GB29446_STANDARD_ID:
-        fields = {"electricity_consumption": editor.gb29446_electricity, "raw_coal_input": editor.gb29446_raw_coal}
-    elif task.standard_id == GB16780_STANDARD_ID:
-        fields = editor.form.lines[0].fields
-    else:
-        fields = editor.form.fields
     for column, key in FORM_COLUMNS[task.standard_id].items():
         if column in task.form_inputs:
             fields[key].setText(task.form_inputs[column])

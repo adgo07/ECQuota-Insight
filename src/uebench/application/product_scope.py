@@ -17,6 +17,14 @@ _EXCLUDED_TITLE_TERMS = ("能效限定", "能效等级", "能源效率", "设备
 _LEGACY_TRIAL_TITLES = frozenset({("gb-36888-2018", "预拌混凝土")})
 
 
+def standard_id_of(value: object) -> str | None:
+    """从标准 ID 或带有字符串 ID 的对象取得标准标识。"""
+    if isinstance(value, str):
+        return value
+    candidate = getattr(value, "id", None)
+    return candidate if isinstance(candidate, str) else None
+
+
 def is_in_product_scope(standard: StandardDefinition | str) -> bool:
     """已知排除项可按 ID 提前识别，实际定义还需检查标准名称。"""
     if isinstance(standard, str):

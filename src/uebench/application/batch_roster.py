@@ -12,16 +12,31 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, TypeGuard
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .batch_inputs import NUMERIC_HEADERS, RosterCell, read_form_inputs
 
+if TYPE_CHECKING:
+    from .management_records import LedgerRow
+
 
 RosterSheet = tuple[str, Iterable[tuple[RosterCell, ...]]]
 RosterWorkbookReader = Callable[[Path], AbstractContextManager[Iterable[RosterSheet]]]
+
+
+class RosterImportError(ValueError):
+    """无法读取导入名单。"""
+
+
+def record_matches_organization(record: LedgerRow | None, organization: str) -> TypeGuard[LedgerRow]:
+    return (
+        record is not None
+        and record.organization.strip() == organization
+        and not record.result.startswith("记录损坏")
+    )
 
 
 class BatchTask(BaseModel):
@@ -103,6 +118,23 @@ _HEADERS = {
     "统计年度": "year", "统计年份": "year", "年度": "year", "年份": "year",
     "统计期": "period", "统计期间": "period", "期间": "period", "核算周期": "period",
 }
+
+
+def _csv_rows(text, *, delimiter=","):
+    try:
+        yield from csv.reader(io.StringIO(text), delimiter=delimiter)
+    except csv.Error as exc:
+        raise RosterImportError("无法读取企业名单，请检查分列格式及单元格长度。") from exc
+
+
+def _read_csv_text(path: Path) -> str:
+    try:
+        return path.read_text("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            return path.read_text("gb18030")
+        except UnicodeDecodeError as exc:
+            raise RosterImportError("无法识别 CSV 名单编码，请另存为 UTF-8 后重试。") from exc
 
 
 def _number_key(value):
@@ -305,10 +337,10 @@ class BatchRoster:
                 return row
         raise ValueError("任务已移除，请刷新名单。")
 
-    def _update(self, task_id, **changes):
-        row = self.get(task_id).model_copy(update=changes)
-        self._write(rows=[row if item.id == task_id else item for item in self.rows])
-        return row
+    def _update(self, row: BatchTask, **changes):
+        updated = row.model_copy(update=changes)
+        self._write(rows=[updated if item.id == row.id else item for item in self.rows])
+        return updated
 
     def reconcile_records(self, records):
         """核实整个资料库内的已绑定记录。保留失效引用，原记录恢复后可再次辨认。"""
@@ -319,7 +351,7 @@ class BatchRoster:
             if not task.record_key:
                 continue
             record = lookup.get((task.record_kind, task.record_key))
-            if record and record.organization.strip() == task.organization and not record.result.startswith("记录损坏"):
+            if record_matches_organization(record, task.organization):
                 state, reason, result = "已完成", "", task.result or record.result
             else:
                 state, reason, result = "缺项", "原记录已移除或无法核验，请恢复原记录或重新办理", ""
@@ -333,18 +365,22 @@ class BatchRoster:
         row = self.get(task_id)
         if row.state == "已完成" or not standard_id:
             raise ValueError("已完成任务的标准不能改动。")
-        return self._update(task_id, standard_id=standard_id, state="未开始", reason="", record_key="", record_kind="", result="")
+        return self._restart(row, standard_id, "未开始")
 
     def start(self, task_id, standard_id):
         row = self.get(task_id)
         if row.state == "已完成" or not standard_id:
             raise ValueError("请选择未完成的任务和适用标准。")
-        return self._update(task_id, standard_id=standard_id, state="进行中", reason="", record_key="", record_kind="", result="")
+        return self._restart(row, standard_id, "进行中")
+
+    def _restart(self, row, standard_id, state):
+        return self._update(row, standard_id=standard_id, state=state, reason="", record_key="", record_kind="", result="")
 
     def missing(self, task_id, reason):
-        if self.get(task_id).state == "已完成":
+        row = self.get(task_id)
+        if row.state == "已完成":
             raise ValueError("已绑定结果的任务不能改为缺项。")
-        return self._update(task_id, state="缺项", reason=reason or "请补全评价资料")
+        return self._update(row, state="缺项", reason=reason or "请补全评价资料")
 
     def complete(self, task_id, record_kind, record_key, result):
         row = self.get(task_id)
@@ -354,7 +390,7 @@ class BatchRoster:
             raise ValueError("未取得已保存的正式或试算记录。")
         if row.record_key or any((r.record_kind, r.record_key) == (record_kind, record_key) for r in self.rows):
             raise ValueError("此任务或记录已绑定，请检查批次。")
-        return self._update(task_id, state="已完成", reason="", record_kind=record_kind,
+        return self._update(row, state="已完成", reason="", record_kind=record_kind,
                             record_key=record_key, result=result)
 
     def _add(self, source, info, standards, *, from_file=False):
@@ -393,23 +429,19 @@ class BatchRoster:
 
     def import_text(self, text, standards):
         info = ImportFeedback()
-        rows = csv.reader(io.StringIO(text), delimiter="\t")
+        rows = _csv_rows(text, delimiter="\t")
         return self._add(_table_rows(rows, info, allow_plain=True), info, standards)
 
     def import_file(self, path, standards):
         path = Path(path)
         info = ImportFeedback()
         if path.suffix.lower() == ".csv":
-            try:
-                text = path.read_text("utf-8-sig")
-            except UnicodeDecodeError:
-                text = path.read_text("gb18030")
-            rows = csv.reader(io.StringIO(text))
+            rows = _csv_rows(_read_csv_text(path))
             return self._add(_table_rows(rows, info, sheet=path.name), info, standards, from_file=True)
         if path.suffix.lower() != ".xlsx":
             raise ValueError("请选择 .xlsx 或 .csv 名单。")
         if self._workbook_reader is None:
-            raise RuntimeError("当前未配置 Excel 名单读取功能。可以另存为 CSV 后导入。")
+            raise RosterImportError("当前未配置 Excel 名单读取功能。可以另存为 CSV 后导入。")
         with self._workbook_reader(path) as sheets:
             entries = (entry for title, rows in sheets for entry in _table_rows(rows, info, sheet=title))
             return self._add(entries, info, standards, from_file=True)

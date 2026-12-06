@@ -2,8 +2,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from .coke_records import require_complete
-from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text, _display_two_places, display_limit_field, upper_limit_comparison
-from .gb29446 import recorded_period
+from .reporting import ReportField, CementReportView, CementLineReport, CementMetricView, _local_datetime_text, _display_two_places, display_limit_field, saved_period, upper_limit_comparison
 from uebench.domain.models import GRADE_LABELS, Grade
 from uebench.domain.gb21342 import LABELS, MIXED_GAS_HOURS_LABEL, TOTAL_HEATING_HOURS_LABEL
 
@@ -102,7 +101,7 @@ def build_coke_report_view(request, result, snapshot):
     information = (
         field("标准", f"{snapshot.number} {snapshot.title}"),
         field("企业名称", request.organization_name or "未填写"),
-        field("统计期", recorded_period(request.notes, allow_free_text=True)),
+        field("统计期", saved_period(request)),
         field("评价时间", _local_datetime_text(result.evaluated_at)),
     )
     inputs = [field(label, values["energy"][key], "t" if key == "dry_coke_output_t" else "kgce") for key,label in LABELS.items()]

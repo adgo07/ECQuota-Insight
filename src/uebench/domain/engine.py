@@ -4,6 +4,13 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from uuid import uuid4
 
+from .evaluation_context import (
+    EvaluationContext,
+    EvaluationValidationError,
+    MissingInputError,
+    RuleEvaluationError,
+)
+from .grading import format_comparison_operand, grade_value
 from .models import (
     CalculationStep,
     ComparisonDirection,
@@ -20,6 +27,7 @@ from .models import (
     PublicationStatus,
     Scalar,
     StandardDefinition,
+    ThresholdSet,
     parse_decimal,
 )
 
@@ -30,43 +38,7 @@ from .numeric import (
     GB29446_NUMERIC_BEHAVIOR_VERSION,
     NumericProfile,
 )
-
-
-def _format_comparison_operand(value: Decimal) -> str:
-    """Format a Decimal without changing its value or showing insignificant zeros."""
-    formatted = format(value, "f")
-    return formatted.rstrip("0").rstrip(".") if "." in formatted else formatted
-
-
-class EvaluationValidationError(ValueError):
-    """The request cannot be formally evaluated."""
-
-
-class MissingInputError(EvaluationValidationError):
-    pass
-
-
-class RuleEvaluationError(EvaluationValidationError):
-    pass
-
-
-class EvaluationContext:
-    def __init__(
-        self,
-        values: dict[str, Scalar],
-        units: dict[str, str | None],
-        pre_steps: list[CalculationStep] | None = None,
-        input_labels: dict[str, str] | None = None,
-    ) -> None:
-        self.values = values
-        self.units = units
-        self.pre_steps = pre_steps or []
-        self.input_labels = input_labels or {}
-
-    def require(self, key: str) -> Scalar:
-        if key not in self.values or self.values[key] is None or self.values[key] == "":
-            raise MissingInputError(f"缺少输入：{self.input_labels.get(key, key)}")
-        return self.values[key]
+from .standard_calculations import evaluate_specialized
 
 
 class ConditionEvaluator:
@@ -292,8 +264,6 @@ class EvaluationEngine:
             )
 
         # 专属计算器复用本模块的表达式、限额和判级实现。
-        from .standard_calculations import evaluate_specialized
-
         specialized_result = evaluate_specialized(self, standard, request)
         if specialized_result is not None:
             return specialized_result
@@ -657,11 +627,11 @@ class EvaluationEngine:
                 if input_mode in display.modes
             }
 
-            base_thresholds = self._evaluate_threshold_set(
+            base_thresholds = self.evaluate_threshold_set(
                 indicator.base_thresholds or indicator.thresholds, context, trace, "修正前"
             )
-            corrected_thresholds = self._evaluate_threshold_set(indicator.thresholds, context, trace, "修正后")
-            grade = self._grade(
+            corrected_thresholds = self.evaluate_threshold_set(indicator.thresholds, context, trace, "修正后")
+            grade = grade_value(
                 actual,
                 corrected_thresholds,
                 indicator.comparison,
@@ -706,8 +676,8 @@ class EvaluationEngine:
                             operation="compliance",
                             expression=(
                                 f"numeric_behavior={numeric_behavior_version}; "
-                                f"{_format_comparison_operand(actual)} {relation} "
-                                f"{_format_comparison_operand(compliance_limit)}"
+                                f"{format_comparison_operand(actual)} {relation} "
+                                f"{format_comparison_operand(compliance_limit)}"
                             ),
                             value=compliance_result,
                             unit=indicator.unit,
@@ -741,52 +711,9 @@ class EvaluationEngine:
                 warnings=[str(exc)],
             )
 
-    @staticmethod
-    def _grade(
-        actual: Decimal,
-        thresholds: dict[str, Decimal],
-        comparison: ComparisonDirection,
-        *,
-        trace: list[CalculationStep] | None = None,
-        unit: str | None = None,
-        numeric_behavior_version: str = ECQUOTA_FULL_VALUE_BEHAVIOR_VERSION,
-    ) -> Grade:
-        predicate = (lambda left, right: left <= right) if comparison is ComparisonDirection.LTE else (
-            lambda left, right: left >= right
-        )
-        relation = "<=" if comparison is ComparisonDirection.LTE else ">="
-
-        for key, grade in (
-            ("LEVEL_1", Grade.LEVEL_1),
-            ("LEVEL_2", Grade.LEVEL_2),
-            ("LEVEL_3", Grade.LEVEL_3),
-        ):
-            threshold = thresholds.get(key)
-            if threshold is None:
-                continue
-            matched = predicate(actual, threshold)
-            if trace is not None:
-                trace.append(
-                    CalculationStep(
-                        sequence=len(trace) + 1,
-                        label=f"{grade.value}等级判定比较",
-                        operation="grade_comparison",
-                        expression=(
-                            f"numeric_behavior={numeric_behavior_version}; "
-                            f"{_format_comparison_operand(actual)} {relation} "
-                            f"{_format_comparison_operand(threshold)}"
-                        ),
-                        value=matched,
-                        unit=unit,
-                    )
-                )
-            if matched:
-                return grade
-        return Grade.NOT_QUALIFIED
-
-    def _evaluate_threshold_set(
+    def evaluate_threshold_set(
         self,
-        threshold_set,
+        threshold_set: ThresholdSet,
         context: EvaluationContext,
         trace: list[CalculationStep],
         prefix: str,

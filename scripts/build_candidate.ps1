@@ -182,8 +182,6 @@ if ($LASTEXITCODE -ne 0) {
 & $PythonExe (Join-Path $ProjectRoot "tools\check_delivery_scope.py") `
     --package (Join-Path $ProjectRoot "release\standard-packages\initial-standard-package-published.uebench")
 if ($LASTEXITCODE -ne 0) { throw "随包与正式评价范围校验失败，停止构建。" }
-& $PythonExe (Join-Path $ProjectRoot "tools\sync_catalogue_resource.py") --check
-if ($LASTEXITCODE -ne 0) { throw "目录预览派生资源与定义源不一致，停止构建。" }
 & $PythonExe (Join-Path $ProjectRoot "tools\sync_gb29446_factor_rows.py") --check
 if ($LASTEXITCODE -ne 0) { throw "选煤系数派生副本与公式参数源不一致，停止构建。" }
 

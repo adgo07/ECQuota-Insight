@@ -1,4 +1,4 @@
-"""宁夏产业标准候选试算。各指标独立使用正式引擎的全值比较方法。"""
+"""宁夏产业标准候选试算，使用领域层的全值判级。"""
 from __future__ import annotations
 
 import hashlib
@@ -13,14 +13,14 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
-from uebench.application import remaining_standards
 from uebench.application.product_scope import (
     OUTSIDE_SCOPE_MESSAGE, is_in_product_scope, is_trial_identity_in_product_scope,
 )
 from uebench.application.trial_provenance import TrialBuildIdentity, current_trial_build
-from uebench.domain.engine import EvaluationEngine
+from uebench.domain.grading import grade_value
 from uebench.domain.models import ComparisonDirection, Grade, GRADE_LABELS, StandardDefinition, parse_decimal
-from uebench.domain.nx15 import construction_products
+from uebench.domain.nx15 import construction_products, registry
+from uebench.domain.nx15.registry import BATCH_ONE as BATCH_ONE, BATCH_TWO as BATCH_TWO, STANDARDS as STANDARDS
 from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
@@ -28,16 +28,6 @@ INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
 INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v2"
 INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
 TRIAL_USE_NOTE = "试算结果可单独保存为试算记录，不生成正式对标记录。"
-
-COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}
-METALS = {"gb-21346-2022", "gb-21347-2023", "gb-21351-2023", "gb-25324-2022", "gb-21370-2017"}
-MATERIALS = {"gb-36888-2018", "gb-38263-2019", "gb-33654-2017", "gb-36892-2018", "gb-30526-2019"}
-POWER_METALS = {"gb-21256-2025", "gb-21258-2024", "gb-45247-2025", "gb-31335-2024", "gb-21350-2023"}
-PROCESS_CHEMISTRY = {"gb-21257-2024", "gb-21343-2023", "gb-29140-2024", "gb-29449-2024", "gb-29438-2012"}
-CONSTRUCTION = {"gb-21252-2023", "gb-21340-2019", "gb-30183-2013", "gb-30184-2013", "gb-36891-2018"}
-BATCH_ONE = frozenset(COAL | METALS | MATERIALS)
-BATCH_TWO = frozenset(POWER_METALS | PROCESS_CHEMISTRY | CONSTRUCTION)
-STANDARDS = BATCH_ONE | BATCH_TWO | remaining_standards.STANDARDS
 
 
 def load_rules(standard: StandardDefinition):
@@ -72,21 +62,7 @@ def adapter_for(standard_id):
     registered_adapter = getattr(get_standard_module(standard_id), "TRIAL_ADAPTER", None)
     if registered_adapter is not None:
         return registered_adapter
-    if standard_id in COAL:
-        from uebench.domain.nx15 import coal as adapter
-    elif standard_id in METALS:
-        from uebench.domain.nx15 import metals as adapter
-    elif standard_id in MATERIALS:
-        from uebench.domain.nx15 import materials as adapter
-    elif standard_id in POWER_METALS:
-        from uebench.domain.nx15 import power_metals as adapter
-    elif standard_id in PROCESS_CHEMISTRY:
-        from uebench.domain.nx15 import process_chemistry as adapter
-    elif standard_id in CONSTRUCTION:
-        from uebench.domain.nx15 import construction_products as adapter
-    else:
-        return remaining_standards.adapter_for(standard_id)
-    return adapter
+    return registry.adapter_for(standard_id)
 
 
 def product_groups(spec):
@@ -246,8 +222,8 @@ def evaluate_metric(row, value, count=None, *, standard_id=None, conditions=None
                         standard_id, row["key"], conditions or {}, share_quantities
                     )
                 limits = adapter.evaluated_limits(standard_id, row["key"], limits, conditions or {})
-        grade = EvaluationEngine._grade(actual, {f"LEVEL_{i}": limit for i, limit in enumerate(limits, 1)
-                                                 if limit is not None}, ComparisonDirection(row.get("comparison", "lte")))
+        thresholds = {f"LEVEL_{i}": limit for i, limit in enumerate(limits, 1) if limit is not None}
+        grade = grade_value(actual, thresholds, ComparisonDirection(row.get("comparison", "lte")))
         return str(actual), [None if v is None else str(v) for v in limits], grade
 
 

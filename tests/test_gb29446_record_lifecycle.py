@@ -20,13 +20,13 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButto
 from uebench.application import evaluation_support
 from uebench.application.evaluation_support import FORMAL_EVALUATION_UNSUPPORTED_LABEL
 from uebench.application.official_sources import official_source_url
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EvaluationRequest, EvaluationResult, Grade, InputValue, StandardDefinition, StandardSelectionMode
 from uebench.application.gb29446 import encode_period_notes
 from uebench.ui.main_window import MainWindow
 from .test_gb29446 import _request
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/gb29446_record_r2.json"
@@ -74,19 +74,14 @@ def seed_legacy_record(context, request):
     return result
 
 
-@pytest.fixture(scope="module")
-def qt_app():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture
 def lifecycle(tmp_path, qt_app, monkeypatch):
-    context = create_context(tmp_path / "中文数据")
+    context = create_isolated_context(tmp_path / "中文数据")
     standard = standard_r2()
     context.standards.install(standard)
     request = request_r2(standard)
     result = context.application.evaluate(request)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args: None)
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
     monkeypatch.setattr(QMessageBox, "critical", lambda *args: pytest.fail(str(args)))
@@ -576,7 +571,11 @@ def test_backup_restore_preserves_old_r2_after_r3(lifecycle, tmp_path):
 def test_two_real_processes_restore_ui_then_create_b_without_drifting_a(tmp_path):
     env = os.environ.copy()
     env.update(UEBENCH_DATA_DIR=str(tmp_path / "跨进程中文数据"), PYTHONPATH=str(ROOT / "src") + os.pathsep + str(ROOT), QT_QPA_PLATFORM="offscreen", PYTHONIOENCODING="utf-8")
-    common = "from tests.test_gb29446_record_lifecycle import *\ncontext=create_context(enforce_standard_library_readiness=False)\n"
+    common = (
+        "from tests.test_gb29446_record_lifecycle import *\n"
+        "from uebench.bootstrap import create_context\n"
+        "context=create_context(enforce_standard_library_readiness=False)\n"
+    )
     process_a = common + '''
 standard=standard_r2()
 context.standards.install(standard)
@@ -600,7 +599,7 @@ assert any(s.evaluation_id==a["id"] for s in context.application.list_recent_eva
 loaded=context.application.get_evaluation(a["id"])
 assert normalized(loaded)==a["models"]
 app=QApplication.instance() or QApplication([])
-window=MainWindow(context)
+window=MainWindow(context.desktop)
 window.show()
 window.navigate("records")
 select_record(window,a["id"])

@@ -331,6 +331,30 @@ def test_backup_archive_is_valid_uebackup(tmp_path: Path, caplog: pytest.LogCapt
         context.database.dispose()
 
 
+def test_full_backup_manifest_matches_the_bytes_copied_from_an_open_log(tmp_path: Path, monkeypatch) -> None:
+    context = create_context(tmp_path / "appdata")
+    log = context.paths.logs / "test.log"
+    log.write_bytes(b"before\n")
+    open_member = zipfile.ZipFile.open
+
+    def append_before_copy(archive, name, mode="r", *args, **kwargs):
+        if mode == "w" and isinstance(name, zipfile.ZipInfo) and name.filename == "logs/test.log":
+            with log.open("ab") as active_log:
+                active_log.write(b"during backup\n")
+        return open_member(archive, name, mode, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", append_before_copy)
+    try:
+        service = context.backup_service
+        path = service.create_full_environment(tmp_path / "active-log.uebackup")
+        manifest = service.validate(path)
+        assert "logs/test.log" in manifest["files"]
+        with zipfile.ZipFile(path) as archive:
+            assert archive.read("logs/test.log") == b"before\nduring backup\n"
+    finally:
+        context.database.dispose()
+
+
 def test_pre_alembic_adoption_creates_backup(tmp_path: Path) -> None:
     """The legacy stamp path changes schema state, so it is backed up too."""
 

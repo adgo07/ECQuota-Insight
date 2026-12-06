@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.engine import GB29446_NUMERIC_BEHAVIOR_VERSION, EvaluationEngine
 from uebench.domain.models import EvaluationRequest, Grade, InputMode, InputValue, StandardDefinition
 
@@ -176,7 +176,7 @@ def test_detail_e2e_keeps_calculation_comparison_and_display_separate(standard):
 
 
 def test_saved_result_preserves_numeric_behavior_trace(tmp_path: Path, standard):
-    context = create_context(tmp_path / "n01-a-record")
+    context = create_isolated_context(tmp_path / "n01-a-record")
     try:
         context.standards.install(standard)
         saved = context.application.evaluate(_direct_request(standard, "炼焦煤", "5.0000004"))

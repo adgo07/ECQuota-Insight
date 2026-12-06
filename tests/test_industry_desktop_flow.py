@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QLa
 from uebench.application.industry_benchmark import STANDARDS, adapter_for, context_fields
 from uebench.application.package_reconciliation import ReconciliationAction
 from uebench.bootstrap import create_context
-from uebench.main import configure_application_font, reconcile_standard_package
+from uebench.main import reconcile_standard_package
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from uebench.ui.main_window import create_main_window
 from uebench.ui.numeric_feedback import DecimalField
@@ -26,20 +26,16 @@ from uebench.ui.standard_ui import _ADAPTERS, standard_adapter
 from uebench.ui.wheel_safe_combo import WheelSafeComboBox
 
 
+from .support.desktop import _button, _click, _fill, _fill_named, _interact_with_modal
+
+
 _ROOT = Path(__file__).resolve().parents[1]
 _PACKAGE_DIRECTORY = _ROOT / "release" / "standard-packages"
 _VERIFYING_KEY = _ROOT / "src" / "uebench" / "resources" / "update_public_key.pem"
 
 
-@pytest.fixture(scope="module")
-def qt_application():
-    application = QApplication.instance() or QApplication([])
-    configure_application_font(application)
-    return application
-
-
 @pytest.fixture
-def desktop(qt_application, tmp_path, monkeypatch):
+def desktop_context(tmp_path, monkeypatch):
     monkeypatch.setenv("UEBENCH_DATA_DIR", str(tmp_path / "appdata"))
     context = create_context(
         public_key_path=_VERIFYING_KEY,
@@ -52,62 +48,20 @@ def desktop(qt_application, tmp_path, monkeypatch):
         assert outcome.action == ReconciliationAction.INSTALL and outcome.executed, outcome
         assert outcome.standards_installed == pin["standard_count"]
         assert outcome.installed.package_sha256 == pin["sha256"]
-        window = create_main_window(context)
-        try:
-            window.show()
-            QApplication.processEvents()
-            yield window
-        finally:
-            window.close()
+        yield context
     finally:
         context.database.dispose()
 
 
-def _click(widget):
-    assert widget.isVisible() and widget.isEnabled()
-    QTest.mouseClick(widget, Qt.MouseButton.LeftButton)
-
-
-def _button(parent, text):
-    return next(widget for widget in parent.findChildren(QPushButton) if widget.text() == text and widget.isVisible())
-
-
-def _fill(editor, value):
-    editor.setFocus()
-    QTest.keyClicks(editor, value)
-    assert editor.text() == value
-
-
-def _fill_named(parent, name, value):
-    editor = next(widget for widget in parent.findChildren(QLineEdit) if widget.accessibleName() == name)
-    _fill(editor, value)
-
-
-def _interact_with_modal(button, expected_type, interact):
-    visited = []
-    errors = []
-
-    def visit():
-        modal = QApplication.activeModalWidget()
-        try:
-            assert isinstance(modal, expected_type), f"预期对话框为 {expected_type.__name__}，实际为 {modal}"
-            visited.append(modal)
-            interact(modal)
-        except BaseException as error:
-            errors.append(error)
-        finally:
-            if modal is not None:
-                modal.reject()
-
-    timer = QTimer()
-    timer.setSingleShot(True)
-    timer.timeout.connect(visit)
-    timer.start(0)
-    _click(button)
-    timer.stop()
-    if errors:
-        raise errors[0]
-    assert visited, "点击后未进入应有对话框"
+@pytest.fixture
+def desktop(qt_application, desktop_context):
+    window = create_main_window(desktop_context.desktop)
+    try:
+        window.show()
+        QApplication.processEvents()
+        yield window
+    finally:
+        window.close()
 
 
 def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(desktop):
@@ -182,8 +136,8 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     assert desktop.eval_standard.currentData() == "gb-16780-2021"
 
 
-def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
-    standard = desktop.context.standards.get_published("gb-21342-2025").model_copy(update={
+def test_new_trial_adapter_is_used_by_standard_library(desktop, desktop_context, monkeypatch):
+    standard = desktop_context.standards.get_published("gb-21342-2025").model_copy(update={
         "id": "gb-99999-2026",
         "number": "GB 99999-2026",
         "title": "试算产品单位产品能源消耗限额",
@@ -193,7 +147,7 @@ def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
         "coke_rule_parameters": None,
         "supersedes": [],
     })
-    desktop.context.standards.install(standard)
+    desktop_context.standards.install(standard)
 
     class TrialDialog(QDialog):
         def __init__(self, selected_standard, writer, parent):
@@ -217,7 +171,7 @@ def test_new_trial_adapter_is_used_by_standard_library(desktop, monkeypatch):
 
     def verify_registered_dialog(dialog):
         assert dialog.selected_standard.id == standard.id
-        assert dialog.writer is desktop.context.word_report_writer
+        assert dialog.writer is desktop.context.application
 
     _interact_with_modal(desktop.industry_button, TrialDialog, verify_registered_dialog)
 
@@ -239,7 +193,7 @@ def test_registered_industry_windows_calculate_source_boundary_cases(desktop, mo
         for case in cases:
             first_by_row.setdefault(case["row"], case)
 
-        dialog = standard_adapter(standard.id).trial_dialog(standard, desktop.context.word_report_writer, desktop)
+        dialog = standard_adapter(standard.id).trial_dialog(standard, desktop.context.application, desktop)
         try:
             fill_trial_identity(dialog)
             first_row = cases[0]["row"]
@@ -296,7 +250,7 @@ def test_registered_industry_forms_audit_every_product_group(desktop):
     assert set(standards) == STANDARDS and len(standards) == 62
     for sid, standard in standards.items():
         adapter = adapter_for(sid)
-        dialog = standard_adapter(sid).trial_dialog(standard, desktop.context.word_report_writer, desktop)
+        dialog = standard_adapter(sid).trial_dialog(standard, desktop.context.application, desktop)
         try:
             assert {dialog.product.itemData(i) for i in range(dialog.product.count())} == set(dialog.groups)
             for group, rows in dialog.groups.items():

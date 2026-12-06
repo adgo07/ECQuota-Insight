@@ -52,11 +52,6 @@ STANDARD_ID = "gb-29446-2019"
 POWER_COAL_PRODUCT_ID = "gb_29446-2019-power-coal"
 
 
-@pytest.fixture(scope="module")
-def qt_app() -> QApplication:
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture(autouse=True)
 def _silence_dialogs(monkeypatch):
     """No modal box may block: clicking really does open message boxes.
@@ -84,9 +79,10 @@ def window(qt_app: QApplication, tmp_path: Path):
         pytest.skip(f"缺少当前正式标准包：{BUNDLED_PACKAGE.name}")
     if LEGACY_PACKAGE.is_file():
         application.install_package(LEGACY_PACKAGE)
-    application.install_package(BUNDLED_PACKAGE)
+    outcome = application.reconcile_standard_library(BUNDLED_PACKAGE.parent)
+    assert outcome is not None and outcome.succeeded
 
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     win.eval_standard.setCurrentIndex(win.eval_standard.findData(STANDARD_ID))
     win._standard_changed()
     try:

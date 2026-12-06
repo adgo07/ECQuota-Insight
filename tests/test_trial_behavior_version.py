@@ -36,8 +36,7 @@ def _industry_modules() -> dict[str, tuple[str, ...]]:
         "application/industry_benchmark.py": ("assess", "_assess", "evaluate_metric", "adapter_for", "context_fields"),
         "application/standard_modules/__init__.py": ("get_standard_module",),
         "application/standard_modules/gb30185.py": ("assess_industry",),
-        "application/remaining_standards.py": (),
-        "domain/engine.py": ("EvaluationEngine._grade",),
+        "domain/grading.py": (),
         "domain/models.py": ("parse_decimal",),
     }
     for pattern in (
@@ -53,15 +52,15 @@ def _industry_modules() -> dict[str, tuple[str, ...]]:
         INDUSTRY_NUMERIC_BEHAVIOR_VERSION, _industry_modules(),
         {
             "industry-benchmark-full-value-v1": "87039ec3de368601799e83258e16ebf49176410240164c2ff8b7dac506770bba",
-            # 规则来源、接替版本与计算事件标识只写入快照，不参与判级。
-            "industry-benchmark-full-value-v2": "a1a19354f1108e85a1c29f363f166ccde393d6648492ffae990e905fd6552da7",
+            # 全值判级与适配器注册拆分后，经独立临界值、原文用例和历史快照复核，行为版本沿用。
+            "industry-benchmark-full-value-v2": "c1501a0a523312e230c1e6bef45a050abdb03b0b4e322520b9cb8a8d1185fb40",
         },
     ),
     (
         CEMENT_NUMERIC_BEHAVIOR_VERSION,
-        {"domain/gb16780.py": (), "domain/engine.py": (), "domain/numeric.py": (),
-         "domain/models.py": ("parse_decimal",)},
-        {"gb16780-v1.2-calculated-ratio-v2": "797092ad1c9c9363a26fcfe74685a82037ab8fdefce44f09340e2575452cb2f8"},
+        {"domain/gb16780.py": (), "domain/engine.py": (), "domain/numeric.py": (), "domain/grading.py": (),
+         "domain/evaluation_context.py": (), "domain/models.py": ("parse_decimal",)},
+        {"gb16780-v1.2-calculated-ratio-v2": "5c4b7c809c41ab9a647fa43a8ead082bee5a643fb2599258014f2084f5046611"},
     ),
 ], ids=["industry", "cement"])
 def test_reviewed_implementation_matches_numeric_behavior_version(version, modules, reviewed_implementations):
