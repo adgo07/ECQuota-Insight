@@ -1,12 +1,8 @@
 """跨标准批次工作台，办理与历史导出由宿主窗口连接到既有页面。"""
 from __future__ import annotations
 
-import csv
 from pathlib import Path
-from zipfile import BadZipFile
-from xml.etree.ElementTree import ParseError
 
-from openpyxl.utils.exceptions import InvalidFileException
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -234,7 +230,7 @@ class BatchWorkbench(QDialog):
     def _save(self, action):
         try:
             value = action()
-        except (OSError, ValueError, BadZipFile, InvalidFileException, csv.Error, ParseError, KeyError) as exc:
+        except (OSError, ValueError) as exc:
             QMessageBox.warning(self, "批次未能更新", str(exc))
             self.refresh()
             return None

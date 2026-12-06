@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .engine import EvaluationValidationError
+from .evaluation_context import EvaluationValidationError
+from .gb16780 import evaluate_cement_revision
 from .models import CEMENT_STANDARD_ID, EvaluationRequest, EvaluationResult, StandardDefinition
 
 if TYPE_CHECKING:
@@ -18,16 +19,8 @@ _PAYLOAD_OWNERS = {
 }
 
 
-def _evaluate_gb16780(
-    engine: EvaluationEngine, standard: StandardDefinition, request: EvaluationRequest,
-) -> EvaluationResult | None:
-    from .gb16780 import evaluate_cement_revision
-
-    return evaluate_cement_revision(engine, standard, request)
-
-
 _STANDARD_CALCULATIONS = {
-    CEMENT_STANDARD_ID: _evaluate_gb16780,
+    CEMENT_STANDARD_ID: evaluate_cement_revision,
 }
 
 

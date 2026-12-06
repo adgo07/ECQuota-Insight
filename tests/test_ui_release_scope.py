@@ -41,6 +41,7 @@ from uebench.application.official_sources import (
     official_source_url,
 )
 from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import StandardDefinition
 from uebench.ui.coal_desktop import gb29446_rule_is_compatible
 from uebench.ui.main_window import (
@@ -68,11 +69,6 @@ MICROSECONDS = re.compile(r"\.\d{3,}")
 COLUMN_SUPPORT_STATUS = 4
 #: 「计算与判定说明」的富文本行分隔符。
 EXPLANATION_LINE_BREAK = "<br>"
-
-
-@pytest.fixture(scope="module")
-def qt_app() -> QApplication:
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(autouse=True)
@@ -137,15 +133,22 @@ def _install_library(context) -> None:
 
 
 @pytest.fixture()
-def window(qt_app: QApplication, tmp_path: Path):
-    context = create_context(tmp_path / "appdata", public_key_path=PUBLIC_KEY)
+def installed_context(tmp_path: Path):
+    context = create_isolated_context(tmp_path / "appdata", public_key_path=PUBLIC_KEY)
     _install_library(context)
-    win = MainWindow(context)
+    try:
+        yield context
+    finally:
+        context.database.dispose()
+
+
+@pytest.fixture()
+def window(qt_app: QApplication, installed_context):
+    win = MainWindow(installed_context.desktop)
     try:
         yield win
     finally:
         win.close()
-        context.database.dispose()
 
 
 def _library_row(window: MainWindow, standard_id: str) -> int:
@@ -314,14 +317,14 @@ def test_library_shows_support_status_scope_and_unsurveyed_state(window) -> None
     assert not window.standard_detail_label.text().startswith("适用范围：适用范围")
 
 
-def test_library_confirmation_and_limits_follow_selected_standard(window) -> None:
+def test_library_confirmation_and_limits_follow_selected_standard(window, installed_context) -> None:
     cement_id = "gb-16780-2021"
     if not any(
         standard.id == cement_id
         for standard in window.context.application.list_library_standards()
     ):
         cement_definition = ROOT / "data" / "definitions" / "gb-16780-2021.json"
-        window.context.standards.install(
+        installed_context.standards.install(
             StandardDefinition.model_validate_json(cement_definition.read_text(encoding="utf-8"))
         )
         window.refresh_all()
@@ -524,7 +527,7 @@ def test_ordinary_ui_never_opens_a_local_pdf(tmp_path: Path, qt_app: QApplicatio
                 reference.source_sha256 = standard.source_sha256
     context.standards.install(standard)
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     opened: list[QUrl] = []
     monkeypatch.setattr(
         "uebench.ui.main_window.QDesktopServices.openUrl",
@@ -674,7 +677,7 @@ def test_records_page_hides_the_export_and_technical_detail_buttons(window, monk
     assert content is not None and content.toPlainText().strip(), "原记录内容仍必须可读"
 
     # 导出能力本轮不删除：导出入口仍在，只是不再占用普通界面按钮。
-    target = window.context.paths.root / "records-export.xlsx"
+    target = window.context.data_directory / "records-export.xlsx"
     monkeypatch.setattr(
         QFileDialog,
         "getSaveFileName",

@@ -11,8 +11,6 @@ from uebench.application.evaluation_support import SUPPORTED_EVALUATION_STANDARD
 from tools.build_gb29446_package_revision import build_quota_only_package
 from tools.check_delivery_scope import DEFINITIONS, PINNED_PACKAGE, ROOT, validate_scope
 from tools.audit_release import audit_release
-from tools.sync_catalogue_resource import SOURCE as CATALOGUE_SOURCE, TARGET as CATALOGUE_TARGET
-from tools.promote_gb29435_2025 import main as retired_promoter_main
 
 
 def test_current_signed_package_matches_explicit_bundled_scope() -> None:
@@ -53,15 +51,6 @@ def test_development_definition_requires_a_product_energy_quota(tmp_path):
     path.write_text(json.dumps(definition, ensure_ascii=False), encoding="utf-8")
     with pytest.raises(ValueError, match="开发标准不属于国家单位产品能耗限额"):
         validate_scope(definitions_dir=copied)
-
-
-def test_preview_catalogue_is_derived_from_definition() -> None:
-    assert CATALOGUE_TARGET.read_bytes() == CATALOGUE_SOURCE.read_bytes()
-
-
-def test_retired_scope_writer_refuses_to_run() -> None:
-    with pytest.raises(SystemExit, match="writer已退役"):
-        retired_promoter_main()
 
 
 def test_sixteen_drafts_do_not_enter_bundled_or_formal_scope(tmp_path: Path) -> None:

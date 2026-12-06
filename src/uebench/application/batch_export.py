@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import re
 
+from .batch_roster import record_matches_organization
 from .management_records import LedgerRow
 
 
@@ -57,9 +58,8 @@ def task_standard(task):
 
 def linked_record(task, records):
     row = records.get((task.record_kind, task.record_key))
-    if task.state == "已完成" and row and row.organization.strip() == task.organization.strip():
-        if not row.result.startswith("记录损坏"):
-            return row
+    if task.state == "已完成" and record_matches_organization(row, task.organization.strip()):
+        return row
     return None
 
 
@@ -78,12 +78,14 @@ def batch_ledger_rows(roster, records):
 
 
 def batch_coverage(roster, records, visible):
+    records = tuple(records)
+    tasks = roster.rows
     indexed = {(row.kind, row.key): row for row in records}
     selected = {(row.kind, row.key) for row in visible if row.key}
     history_names = {row.organization.strip() for row in records}
     gaps = []
     included = []
-    for task in roster.rows:
+    for task in tasks:
         record = linked_record(task, indexed)
         if record and (record.kind, record.key) in selected:
             included.append(record)
@@ -101,9 +103,9 @@ def batch_coverage(roster, records, visible):
         gaps.append(ExportGap(task.organization, task_period(task), task_standard(task), task.product,
                               reason, action, record is not None))
     formal = sum(row.kind == "正式记录" for row in included)
-    years = {task.year for task in roster.rows}
+    years = {task.year for task in tasks}
     year = next(iter(years)) if len(years) == 1 else "跨年度"
-    return BatchCoverage(roster.name, year, len({t.organization for t in roster.rows}),
-                         len(roster.rows), len({r.organization for r in included}),
+    return BatchCoverage(roster.name, year, len({task.organization for task in tasks}),
+                         len(tasks), len({r.organization for r in included}),
                          frozenset((r.kind, r.key) for r in included),
                          formal, len(included) - formal, tuple(gaps))

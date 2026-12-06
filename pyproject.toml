@@ -42,6 +42,7 @@ packages = ["src/uebench"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "data/definitions/candidates" = "uebench/resources/industry_candidates"
+"data/definitions/gb-29435-2025.json" = "uebench/resources/quota_previews/gb-29435-2025.json"
 
 "data/definitions/gb-21345-2024.json" = "uebench/resources/quota_previews/gb-21345-2024.json"
 "data/definitions/gb-29145-2023.json" = "uebench/resources/quota_previews/gb-29145-2023.json"

@@ -25,7 +25,7 @@ from sqlalchemy import desc, select, tuple_
 from uebench import RULE_ENGINE_VERSION, __version__
 from uebench.domain.models import PackageHistoryEntry, PublicationStatus, StandardDefinition
 
-from .archive_names import is_safe_archive_file_name, is_safe_archive_path
+from .archives import duplicate_names, file_sha256, is_safe_archive_file_name, is_safe_archive_path
 from .backup import BackupService
 from .backup_paths import PRE_PACKAGE_PREFIX, reserve_unique_backup_path
 from .database import DatabaseManager, PackageRow, StandardRow
@@ -231,14 +231,6 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _sha256_path(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
@@ -292,7 +284,7 @@ def _load_parent_package(path: Path) -> tuple[PackageManifest, list[StandardDefi
     try:
         with zipfile.ZipFile(path, "r") as archive:
             names = archive.namelist()
-            if len(names) != len(set(names)):
+            if duplicate_names(names):
                 raise StandardPackageError("父标准包包含重复文件")
             manifest = PackageManifest.model_validate_json(archive.read("manifest.json"))
             definitions: list[StandardDefinition] = []
@@ -589,7 +581,7 @@ class StandardPackageService:
         manifest: PackageManifest | None = None
         if path.exists() and not path.is_file():
             errors.append("标准包路径不是文件")
-        package_sha256 = _sha256_path(path) if path.is_file() else None
+        package_sha256 = file_sha256(path) if path.is_file() else None
         if path.suffix.lower() != ".uebench":
             errors.append("标准包扩展名必须为 .uebench")
         if not path.exists():
@@ -602,9 +594,9 @@ class StandardPackageService:
                 names = [member.orig_filename for member in archive.infolist()]
                 if any(not is_safe_archive_file_name(name) for name in names):
                     raise StandardPackageError("标准包包含不安全路径")
-                duplicate_names = sorted(name for name, count in Counter(names).items() if count > 1)
-                if duplicate_names:
-                    errors.append(f"标准包包含重复文件：{', '.join(duplicate_names)}")
+                repeated_names = duplicate_names(names)
+                if repeated_names:
+                    errors.append(f"标准包包含重复文件：{', '.join(repeated_names)}")
                 manifest_bytes = archive.read("manifest.json")
                 signature = archive.read("signature.ed25519")
                 try:
@@ -623,9 +615,7 @@ class StandardPackageService:
                         f"标准包规则引擎版本为 {manifest.rule_engine_version}，当前软件为 {RULE_ENGINE_VERSION}"
                     )
                 listed = {item.path: item for item in manifest.files}
-                manifest_duplicate_paths = sorted(
-                    path for path, count in Counter(item.path for item in manifest.files).items() if count > 1
-                )
+                manifest_duplicate_paths = duplicate_names(item.path for item in manifest.files)
                 if manifest_duplicate_paths:
                     errors.append(
                         "清单包含重复文件路径：" + ", ".join(manifest_duplicate_paths)
@@ -669,9 +659,7 @@ class StandardPackageService:
                     PurePosixPath(item.path).name: item for item in manifest.files if item.kind == "source"
                 }
                 source_names = [PurePosixPath(item.path).name for item in manifest.files if item.kind == "source"]
-                duplicate_source_names = sorted(
-                    name for name, count in Counter(source_names).items() if count > 1
-                )
+                duplicate_source_names = duplicate_names(source_names)
                 if duplicate_source_names:
                     errors.append(
                         "标准包原文文件名冲突，安装时会覆盖：" + ", ".join(duplicate_source_names)
@@ -689,7 +677,7 @@ class StandardPackageService:
                         "标准包包含重复标准版本：" + ", ".join(duplicate_definitions)
                     )
                 numbers = [definition.number for definition in definitions]
-                duplicate_numbers = sorted(number for number, count in Counter(numbers).items() if count > 1)
+                duplicate_numbers = duplicate_names(numbers)
                 if duplicate_numbers:
                     errors.append("标准包包含重复标准编号：" + ", ".join(duplicate_numbers))
                 definition_numbers = set(numbers)
@@ -1159,7 +1147,10 @@ class StandardPackageService:
                         # PDFs next to the user's data.
                         if item.kind == "correction":
                             target = temporary_path / PurePosixPath(item.path).name
-                            target.write_bytes(archive.read(item.path))
+                            data = archive.read(item.path)
+                            if len(data) != item.size or _sha256_bytes(data) != item.sha256:
+                                raise StandardPackageError(f"文件大小或哈希不匹配：{item.path}")
+                            target.write_bytes(data)
                 shutil.copytree(temporary_path, destination)
             with self.database.session() as session:
                 for definition in report.definitions:

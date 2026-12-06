@@ -11,7 +11,7 @@ from uebench.application import evaluation_support
 from uebench.application.facade import ApplicationFacade
 from uebench.application.industry_benchmark import load_rules
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import EvaluationRequest, InputMode, StandardDefinition, StandardSelectionMode
 from uebench.infrastructure.database import ImportBatchRow
 from uebench.infrastructure.excel import STATUS_VALIDATED
@@ -53,7 +53,7 @@ def test_out_of_scope_classification_uses_title_and_national_number(number, titl
 
 @pytest.fixture
 def scope_context(tmp_path):
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     try:
         context.standards.install(_load(LEGACY_ID))
         context.standards.install(_load("gb-47835-2026"))

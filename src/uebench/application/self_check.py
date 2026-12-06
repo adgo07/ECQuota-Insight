@@ -20,7 +20,7 @@
 
   - ``ContextFactory``：以 ``--data-dir`` 构造真实的 ``AppContext``
     （真实的 ``DatabaseManager`` / 仓储 / ``ApplicationFacade``）；
-  - ``WorkbookRowWriter``：用真实 Excel 引擎把单元格写入模板
+  - ``WorkbookFieldWriter``：用真实 Excel 引擎将样本业务字段写入模板
     （``openpyxl`` 由组合根持有）。
 
 报告 Schema（JSON，UTF-8）
@@ -190,7 +190,6 @@ from uebench.domain.models import (
 
 from .gb29446 import (
     FIELD_COAL_TYPE,
-    FIELD_CUSTOM_PERIOD,
     FIELD_ELECTRICITY,
     FIELD_EVALUATION_DATE,
     FIELD_NOTES,
@@ -276,22 +275,6 @@ GOLDEN_CASES: tuple[dict[str, Any], ...] = (
 #: 用于记录往返与 Excel 链路的 Golden 案例（exact-threshold 案例）。
 ROUNDTRIP_CASE_ID = "gb29446-coking-grade1-exact-l1"
 
-#: GB29446 模板中“评价数据”表的行号（值写入 B 列）。
-#: 与 ``uebench.infrastructure.excel.GB29446_DATA_ROWS`` 的表头顺序一致；
-#: 与 ``tests/test_gb29446_product_golden.py`` 的 ``EXCEL_DATA_ROWS`` 相同。
-GOLDEN_TEMPLATE_SHEET = "评价数据"
-GOLDEN_TEMPLATE_ROWS: dict[str, int] = {
-    FIELD_ORGANIZATION_NAME: 2,
-    FIELD_EVALUATION_DATE: 3,
-    FIELD_PERIOD: 4,
-    FIELD_CUSTOM_PERIOD: 5,
-    FIELD_COAL_TYPE: 6,
-    FIELD_WASHING_PROCESS: 7,
-    FIELD_ELECTRICITY: 8,
-    FIELD_RAW_COAL: 9,
-    FIELD_NOTES: 10,
-}
-
 #: 自检在工作簿中写入的说明文字（不参与业务判定）。
 GOLDEN_TEMPLATE_NOTE = "RS05 self-check"
 
@@ -314,14 +297,10 @@ class ContextFactory(Protocol):
     def __call__(self, data_dir: Path) -> object: ...
 
 
-class WorkbookRowWriter(Protocol):
-    """把 ``rows``（行号 → 值）写入 ``sheet_name`` 表的 B 列。
+class WorkbookFieldWriter(Protocol):
+    """将样本业务字段写入模板，并返回实际写入的表名与行号。"""
 
-    实现由组合根提供（``openpyxl``），因为 application 层不得导入
-    ``openpyxl``。应用层只决定“写什么”，不决定“怎么写”。
-    """
-
-    def __call__(self, path: Path, sheet_name: str, rows: Mapping[int, object]) -> None: ...
+    def __call__(self, path: Path, fields: Mapping[str, object]) -> tuple[str, list[int]]: ...
 
 
 # ---------------------------------------------------------------------------
@@ -441,7 +420,7 @@ class _Runner:
         *,
         data_dir: Path,
         context_factory: ContextFactory | None,
-        workbook_writer: WorkbookRowWriter | None,
+        workbook_writer: WorkbookFieldWriter | None,
         package_path: Path | None,
         public_key_path: Path | None,
         definition_path: Path | None,
@@ -1034,14 +1013,14 @@ class _Runner:
         if application is None:
             raise SelfCheckError("应用上下文未提供 application（ApplicationFacade）")
         if self.workbook_writer is None:
-            raise SelfCheckError("组合根未提供 Excel 模板填写适配器（WorkbookRowWriter）")
+            raise SelfCheckError("组合根未提供 Excel 模板填写适配器（WorkbookFieldWriter）")
         case = next(item for item in GOLDEN_CASES if item["case_id"] == ROUNDTRIP_CASE_ID)
         details: dict[str, Any] = {
             "case_id": case["case_id"],
             "standard_id": GOLDEN_STANDARD_ID,
             "template_path": None,
             "template_sha256": None,
-            "sheet": GOLDEN_TEMPLATE_SHEET,
+            "sheet": None,
             "valid": False,
             "import_id": None,
             "issues": [],
@@ -1071,19 +1050,18 @@ class _Runner:
             raise SelfCheckError(f"模板未生成：{template}", details=details)
         details["template_sha256"] = _sha256_file(template)
 
-        rows = {
-            GOLDEN_TEMPLATE_ROWS[FIELD_ORGANIZATION_NAME]: GOLDEN_ORGANIZATION,
-            GOLDEN_TEMPLATE_ROWS[FIELD_EVALUATION_DATE]: GOLDEN_EVALUATION_DATE,
-            GOLDEN_TEMPLATE_ROWS[FIELD_PERIOD]: PERIOD_FULL_YEAR,
-            GOLDEN_TEMPLATE_ROWS[FIELD_COAL_TYPE]: case["coal_type"],
-            GOLDEN_TEMPLATE_ROWS[FIELD_WASHING_PROCESS]: case["washing_process"],
-            GOLDEN_TEMPLATE_ROWS[FIELD_ELECTRICITY]: case["electricity_consumption"],
-            GOLDEN_TEMPLATE_ROWS[FIELD_RAW_COAL]: case["raw_coal_input"],
-            GOLDEN_TEMPLATE_ROWS[FIELD_NOTES]: GOLDEN_TEMPLATE_NOTE,
+        fields = {
+            FIELD_ORGANIZATION_NAME: GOLDEN_ORGANIZATION,
+            FIELD_EVALUATION_DATE: GOLDEN_EVALUATION_DATE,
+            FIELD_PERIOD: PERIOD_FULL_YEAR,
+            FIELD_COAL_TYPE: case["coal_type"],
+            FIELD_WASHING_PROCESS: case["washing_process"],
+            FIELD_ELECTRICITY: case["electricity_consumption"],
+            FIELD_RAW_COAL: case["raw_coal_input"],
+            FIELD_NOTES: GOLDEN_TEMPLATE_NOTE,
         }
-        details["filled_rows"] = sorted(int(row) for row in rows)
         try:
-            self.workbook_writer(template, GOLDEN_TEMPLATE_SHEET, rows)
+            details["sheet"], details["filled_rows"] = self.workbook_writer(template, fields)
         except Exception as exc:
             raise SelfCheckError(
                 f"填写 GB29446 模板失败：{type(exc).__name__}: {exc}", details=details
@@ -1157,7 +1135,7 @@ def run_self_check(
     *,
     data_dir: Path,
     context_factory: ContextFactory | None,
-    workbook_writer: WorkbookRowWriter | None,
+    workbook_writer: WorkbookFieldWriter | None,
     package_path: Path | None = None,
     public_key_path: Path | None = None,
     definition_path: Path | None = None,

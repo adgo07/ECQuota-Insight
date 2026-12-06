@@ -32,7 +32,7 @@ def main() -> None:
     ).resolve()
     if not context.standards.list_all() and context.package_service is not None and package.exists():
         context.package_service.install(package)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.show()
     app.processEvents()
     window.grab().save(str(output))

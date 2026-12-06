@@ -36,7 +36,7 @@ from types import MappingProxyType
 
 from uebench.domain.models import CEMENT_STANDARD_ID, StandardDefinition
 
-from .product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
+from .product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope, standard_id_of
 
 __all__ = [
     "FORMAL_EVALUATION_SUPPORTED_LABEL",
@@ -96,20 +96,6 @@ _MAPPING_CONFIRMATIONS = MappingProxyType({
 _PENDING_MAPPING = MappingConfirmation(confirmed=False)
 
 
-def _standard_id_of(value: object) -> str | None:
-    """Resolve ``value`` to a canonical standard id, or ``None`` when unknown.
-
-    Accepts a plain id string as well as any object exposing a string ``id``
-    (notably a ``StandardDefinition``), so a UI call site can pass whichever it
-    happens to hold.  Passing a definition where an id is expected must not
-    silently answer "unsupported" for the one supported standard.
-    """
-    if isinstance(value, str):
-        return value
-    candidate = getattr(value, "id", None)
-    return candidate if isinstance(candidate, str) else None
-
-
 def supports_formal_evaluation(standard_id: str | StandardDefinition) -> bool:
     """Return ``True`` only for standards inside the formal evaluation scope.
 
@@ -117,7 +103,7 @@ def supports_formal_evaluation(standard_id: str | StandardDefinition) -> bool:
     answer requires an approved ID in the product scope. The definition's
     ``publication_status`` is deliberately ignored.
     """
-    identity = _standard_id_of(standard_id)
+    identity = standard_id_of(standard_id)
     if identity not in SUPPORTED_EVALUATION_STANDARD_IDS:
         return False
     if isinstance(standard_id, StandardDefinition) and identity == CEMENT_STANDARD_ID:
@@ -136,7 +122,7 @@ def evaluation_support_label(standard_id: str | StandardDefinition) -> str:
 
 def mapping_confirmation(standard_id: str | StandardDefinition) -> MappingConfirmation:
     """Return explicit mapping approval evidence, or the pending default."""
-    return _MAPPING_CONFIRMATIONS.get(_standard_id_of(standard_id), _PENDING_MAPPING)
+    return _MAPPING_CONFIRMATIONS.get(standard_id_of(standard_id), _PENDING_MAPPING)
 
 
 def standard_confirmation_message(standard_id: str | StandardDefinition) -> str:
@@ -146,13 +132,13 @@ def standard_confirmation_message(standard_id: str | StandardDefinition) -> str:
     mapping = mapping_confirmation(standard_id)
     if not mapping.confirmed:
         from uebench.application.industry_benchmark import STANDARDS
-        if _standard_id_of(standard_id) in STANDARDS:
+        if standard_id_of(standard_id) in STANDARDS:
             return "可按指标试算；业务映射待确认，结果用于核对。"
         return "业务映射待整理确认；旧规则未作为已验收依据。产品/工序、指标、单位及限值明细暂不展示。"
     mapping_part = f"业务映射已确认（{mapping.version}，{mapping.approved_on}）。"
-    if _standard_id_of(standard_id) == "gb-21342-2025":
+    if standard_id_of(standard_id) == "gb-21342-2025":
         return mapping_part + "配套规则提供顶装和捣固常规焦炉的能耗计算与最高等级判定。"
-    if _standard_id_of(standard_id) == CEMENT_STANDARD_ID:
+    if standard_id_of(standard_id) == CEMENT_STANDARD_ID:
         if supports_formal_evaluation(standard_id):
             return mapping_part + "配套规则提供水泥分线试算与正式评价。"
         return mapping_part + "请安装采用冻结映射 V1.2 的完整配套版本，以进行水泥分线试算和评价。"

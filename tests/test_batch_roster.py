@@ -1,10 +1,11 @@
 import os
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 from openpyxl import Workbook
 
-from uebench.application.batch_roster import BatchRoster, resolve_standard
+from uebench.application.batch_roster import BatchRoster, RosterImportError, resolve_standard
 from uebench.bootstrap import create_context
 from uebench.infrastructure.batch_workbook import read_roster_workbook
 
@@ -189,6 +190,38 @@ def test_wrong_table_and_failed_atomic_replace_preserve_previous_batch(tmp_path,
         store.import_text("新企业", STANDARDS)
     assert [r.organization for r in store.rows] == ["原企业"]
     assert BatchRoster(store.path).rows == store.rows
+
+
+@pytest.mark.parametrize("corrupt_member", [None, "xl/workbook.xml", "xl/worksheets/sheet2.xml"])
+def test_malformed_workbook_reports_import_error_and_preserves_batch(tmp_path, corrupt_member):
+    store = BatchRoster(tmp_path / "batch.json", workbook_reader=read_roster_workbook)
+    store.import_text("原企业", STANDARDS)
+    original = store.path.read_bytes()
+    source = tmp_path / "corrupt.xlsx"
+    if corrupt_member is None:
+        source.write_bytes(b"invalid XLSX")
+    else:
+        workbook = Workbook()
+        workbook.active.append(["企业名称"])
+        workbook.active.append(["正常新企业"])
+        sheet = workbook.create_sheet("第二个名单")
+        sheet.append(["企业名称"])
+        sheet.append(["另一家企业"])
+        intact = tmp_path / "intact.xlsx"
+        workbook.save(intact)
+        with ZipFile(intact) as clean, ZipFile(source, "w") as corrupt:
+            for member in clean.namelist():
+                data = clean.read(member)
+                if member == corrupt_member:
+                    data = data.rsplit(b"</", 1)[0]
+                corrupt.writestr(member, data)
+
+    with pytest.raises(RosterImportError, match="无法读取 Excel 名单"):
+        store.import_file(source, STANDARDS)
+    assert store.path.read_bytes() == original
+    assert [row.organization for row in store.rows] == ["原企业"]
+    source.rename(tmp_path / "released.xlsx")
+
 
 def test_optional_source_inputs_are_lexical_bound_and_prefilled(tmp_path):
     from PySide6.QtWidgets import QApplication

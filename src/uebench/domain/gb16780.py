@@ -11,7 +11,8 @@ from decimal import Decimal, DecimalException, localcontext
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from .engine import EvaluationContext, EvaluationValidationError
+from .evaluation_context import EvaluationContext, EvaluationValidationError
+from .grading import grade_value
 from .numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
 from .models import (
     CEMENT_STANDARD_ID as STANDARD_ID,
@@ -419,16 +420,17 @@ def evaluate_cement(
                             trace.extend(calc.steps.get("K", []))
                     if node == "E_s":
                         context.values["cement.clinker_percent"] = calc.get("cement.clinker_percent")
-                    item.base_thresholds = engine._evaluate_threshold_set(
+                    item.base_thresholds = engine.evaluate_threshold_set(
                         indicator.base_thresholds or indicator.thresholds, context, trace, "基准")
-                    item.corrected_thresholds = engine._evaluate_threshold_set(indicator.thresholds, context, trace, "有效")
+                    item.corrected_thresholds = engine.evaluate_threshold_set(indicator.thresholds, context, trace, "有效")
                     limits = list(item.corrected_thresholds.values())
                     if (len(limits) != 3 or any(not v.is_finite() for v in limits)
                             or not limits[0] <= limits[1] <= limits[2]):
                         raise NodeError("修正后的等级限额顺序无效，无法判级；请核对气压及配比")
-                    item.grade = engine._grade(item.actual_value, item.corrected_thresholds, indicator.comparison,
-                                               trace=trace, unit=item.unit,
-                                               numeric_behavior_version=NUMERIC_BEHAVIOR_VERSION)
+                    item.grade = grade_value(
+                        item.actual_value, item.corrected_thresholds, indicator.comparison,
+                        trace=trace, unit=item.unit, numeric_behavior_version=NUMERIC_BEHAVIOR_VERSION,
+                    )
                 except (ValueError, DecimalException) as exc:
                     item.grade = Grade.INCOMPLETE
                     item.warnings.append(str(exc))

@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 import re
-import tempfile
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -18,6 +16,9 @@ from uebench.application.reporting import ReportField, ReportView, CementReportV
 
 from uebench.application.scientific_symbols import append_symbol_runs as _add_subscript
 
+from .sectioned_word_report import write_sectioned_report
+from .word_document import add_report_signoff, report_archive_fields, save_document
+
 
 def _row(table, field: ReportField) -> None:
     cells = table.add_row().cells
@@ -26,19 +27,6 @@ def _row(table, field: ReportField) -> None:
     _add_subscript(cells[1].paragraphs[0], value)
     for cell in cells:
         cell.paragraphs[0].paragraph_format.space_after = 0
-
-
-def report_archive_fields(record_id: str) -> tuple[ReportField, ...]:
-    return (
-        ReportField("report_number", "报告编号", record_id),
-        ReportField("issued_date", "出具日期", date.today().isoformat()),
-    )
-
-
-def add_report_signoff(document) -> None:
-    document.add_heading("签核信息", level=1)
-    document.add_paragraph("编制人：________　审核人：________　批准人：________")
-    document.add_paragraph("数据截止日期（如适用，由编制人填写）：________")
 
 
 def _trial_table(document, headers, rows, widths):
@@ -185,7 +173,7 @@ class WordReportWriter:
                 document.add_paragraph(gap)
         _trial_report_inputs(document, snapshot)
         if not include_trace:
-            return self._save(document, path)
+            return save_document(document, path)
         trace_fields = []
         if identity := snapshot.build_identity:
             identity_kind = {
@@ -225,21 +213,17 @@ class WordReportWriter:
                 document.add_paragraph(f"{item.metric}判定用值：{item.actual} {display_unit(item.unit)}")
             if item.numeric_subprofile:
                 document.add_paragraph(f"{item.label} · {item.metric}数值子配置：{item.numeric_subprofile}")
-        return self._save(document, path)
+        return save_document(document, path)
 
     def write(self, view: ReportView | CementReportView, path: Path) -> Path:
         if isinstance(view, CementReportView):
-            from .cement_word_report import write_cement_report
-
-            return write_cement_report(view, path)
+            return write_sectioned_report(view, path)
         from docx import Document
         from docx.enum.table import WD_TABLE_ALIGNMENT
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         from docx.shared import Cm, Pt, RGBColor
         from docx.oxml.ns import qn
 
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
         document = Document()
         section = document.sections[0]
         section.top_margin = Cm(1.6)
@@ -321,17 +305,4 @@ class WordReportWriter:
         document.add_paragraph(view.mapping_adoption)
         add_report_signoff(document)
 
-        return self._save(document, path)
-
-    @staticmethod
-    def _save(document, path: Path) -> Path:
-        temporary: Path | None = None
-        try:
-            with tempfile.NamedTemporaryFile(prefix=f".{path.stem}-", suffix=".docx", dir=path.parent, delete=False) as handle:
-                temporary = Path(handle.name)
-            document.save(temporary)
-            os.replace(temporary, path)
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
-        return path
+        return save_document(document, path)

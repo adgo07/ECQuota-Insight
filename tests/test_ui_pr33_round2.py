@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, QPoint, QPointF
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QGroupBox, QFrame, QLabel
-from .test_ui_phase1 import window, fill_and_calculate
+from .test_ui_phase1 import window, fill_and_calculate, installed_context
 from .test_record_query_ui import records
 from uebench.application.official_sources import official_source_url
 

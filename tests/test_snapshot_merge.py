@@ -15,7 +15,7 @@ def test_development_snapshots_have_a_single_canonical_scope() -> None:
     assert report["valid"] is True
     assert report["comparison"]["canonical_only"] == ["GB 29141-2024", "GB 29435-2025"]
     assert report["comparison"]["unresolved_legacy_only"] == []
-    assert report["merge_decision"].startswith("scope-63是唯一开发基线")
+    assert report["merge_decision"].startswith("scope-63为当时的比较基准")
 
 def test_canonical_snapshot_does_not_embed_legacy_scope_manifest() -> None:
     root = Path(__file__).resolve().parents[1] / "standards" / "development"

@@ -115,18 +115,18 @@ def test_repeated_load_preserves_values_without_duplicating_fuels():
         app.processEvents()
 
 
-def test_automatic_save_once_and_production_change_invalidates(window):
+def test_automatic_save_once_and_production_change_invalidates(window, cement_context):
     line = window.evaluation_editor("gb-16780-2021").form.lines[0]
     window.calculate_evaluation()
     first_id = window.last_result_id
-    assert first_id and state(window.context) == (1, 1)
+    assert first_id and state(cement_context) == (1, 1)
     window.calculate_evaluation()
-    assert window.last_result_id == first_id and state(window.context) == (1, 1)
+    assert window.last_result_id == first_id and state(cement_context) == (1, 1)
     line.fields["cement.production_t"].setText("2500")
     assert window.last_result_id is None
     assert line.fields["cement.clinker_percent"].text() == "60.00"
     window.calculate_evaluation()
-    assert window.last_result_id != first_id and state(window.context) == (2, 2)
+    assert window.last_result_id != first_id and state(cement_context) == (2, 2)
 
 
 def test_old_request_without_mode_read_keeps_three_json_bytes(cement_context, monkeypatch):

@@ -4,7 +4,7 @@ from uebench.application.reporting import saved_period
 from uebench.application.scientific_symbols import display_unit, symbols_html
 from uebench.domain.models import GRADE_LABELS, Grade
 
-from .presentation import format_local_date, format_local_datetime
+from .local_time import format_local_date, format_local_datetime
 
 
 def rich_lines(lines):

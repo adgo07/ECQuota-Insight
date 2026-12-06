@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -51,6 +52,12 @@ def test_extracted_source_has_real_spec_inputs(tmp_path):
         assert Path(path).is_file(), path
     for path, _ in captured["datas"]:
         assert Path(path).exists(), path
+    preview_source = "data/definitions/gb-29435-2025.json"
+    preview_target = "uebench/resources/quota_previews"
+    assert (str(root / preview_source), preview_target) in captured["datas"]
+    wheel = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    includes = wheel["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
+    assert includes[preview_source] == f"{preview_target}/gb-29435-2025.json"
     migration_inputs = {
         Path(path).relative_to(root / "migrations").as_posix()
         for path, destination in captured["datas"]

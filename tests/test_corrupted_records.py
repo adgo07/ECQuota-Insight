@@ -27,7 +27,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QTextEdit
 from sqlalchemy import text
 
 from uebench.application import evaluation_support
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import (
     RECORD_CORRUPTED_LABEL,
     EvaluationRequest,
@@ -38,7 +38,7 @@ from uebench.domain.models import (
 )
 from uebench.ui.main_window import MainWindow, _friendly_error
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 CORRUPTED_RESULT_JSON = '{"evaluation_id": "truncated", "results": ['
 GENERIC_INPUT_MESSAGE = "导出Excel失败，请检查输入数据、单位和适用条件后重试。"
@@ -62,14 +62,9 @@ def _fixture_standard_is_formally_evaluable(monkeypatch):
     )
 
 
-@pytest.fixture(scope="module")
-def qt_app():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture
 def context(tmp_path, qt_app):
-    ctx = create_context(tmp_path / "中文数据")
+    ctx = create_isolated_context(tmp_path / "中文数据")
     ctx.standards.install(make_standard())
     try:
         yield ctx
@@ -261,7 +256,7 @@ def test_main_window_starts_and_refreshes_with_corrupted_row(context, qt_app, mo
     corrupted = save_evaluation(context, "25")
     corrupt_result_json(context, corrupted.evaluation_id)
 
-    window = MainWindow(context)  # __init__ 调用 refresh_all()
+    window = MainWindow(context.desktop)  # __init__ 调用 refresh_all()
     window.refresh_all()
     try:
         assert window.home_recent.rowCount() == 2, "损坏行不得从首页消失"
@@ -286,7 +281,7 @@ def test_main_window_starts_and_refreshes_with_corrupted_row(context, qt_app, mo
         QMessageBox, "critical", lambda _parent, _title, message: pytest.fail(message)
     )
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         select_record(window, corrupted.evaluation_id)
         window.view_selected_record()
@@ -304,7 +299,7 @@ def test_recalculate_corrupted_record_warns_and_does_not_raise(context, qt_app, 
     warnings: list[str] = []
     monkeypatch.setattr(QMessageBox, "warning", lambda _parent, title, message: warnings.append(message))
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         select_record(window, corrupted.evaluation_id)
         window.recalculate_selected_record()
@@ -348,7 +343,7 @@ def test_export_corrupted_record_reports_corruption_not_bad_input(context, qt_ap
     monkeypatch.setattr(
         "uebench.ui.main_window.QFileDialog.getSaveFileName", lambda *args: (str(target), "")
     )
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         select_record(window, corrupted.evaluation_id)
         window.export_selected_record()
@@ -421,7 +416,7 @@ def test_corrupted_record_opens_readonly_error_page(context, qt_app, monkeypatch
     corrupt_result_json(context, corrupted.evaluation_id)
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         select_record(window, corrupted.evaluation_id)
         window.view_selected_record()

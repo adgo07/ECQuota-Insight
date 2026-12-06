@@ -77,24 +77,6 @@ def create_self_check_context(data_dir: Path):
     return context
 
 
-def write_workbook_rows(path: Path, sheet_name: str, rows: Mapping[int, object]) -> None:
-    """把 ``rows``（行号 → 值）写入 ``sheet_name`` 表的 B 列。
-
-    这是自检使用的 Excel 填写适配器；它只负责“怎么写”，业务值由
-    ``uebench.application.self_check`` 决定。
-    """
-    from openpyxl import load_workbook
-
-    workbook = load_workbook(path)
-    try:
-        sheet = workbook[sheet_name]
-        for row, value in rows.items():
-            sheet.cell(row=int(row), column=2, value=value)
-        workbook.save(path)
-    finally:
-        workbook.close()
-
-
 def check_output_writable(path: Path) -> str | None:
     """返回不可写原因；可写时返回 ``None``。
 
@@ -138,13 +120,14 @@ def _summary_text(report: Mapping[str, object]) -> str:
 def run_self_check_command(data_dir: Path, output: Path | None) -> int:
     """执行 ``--self-check``；返回进程退出码。"""
     from .application.self_check import EXIT_CHECKS_FAILED, run_self_check
+    from .infrastructure.excel_template import write_gb29446_template_fields
     from .infrastructure.logging import close_logging
 
     try:
         report = run_self_check(
             data_dir=data_dir,
             context_factory=create_self_check_context,
-            workbook_writer=write_workbook_rows,
+            workbook_writer=write_gb29446_template_fields,
         )
     finally:
         # 自检使用隔离数据目录内的滚动日志；Windows 上必须先释放日志句柄，
@@ -194,7 +177,7 @@ def _run_desktop_application() -> int:
             # 对账失败绝不能阻止界面启动：standards 安装已由 install 自行回滚，
             # 存量数据保持可用（旧行为同样是记录日志后继续启动）。
             logging.getLogger(__name__).exception("内置标准包对账失败")
-        window = create_main_window(context)
+        window = create_main_window(context.desktop)
         window.show()
         return application.exec()
     finally:
