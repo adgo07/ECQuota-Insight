@@ -114,7 +114,7 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     _click(desktop.home_task_buttons["trials"])
     assert desktop.standard_library_title.text() == "行业指标试算"
     assert desktop.standard_trial_notice.isVisible()
-    assert "不生成正式评价记录" in desktop.standard_trial_notice.text()
+    assert "不生成正式对标记录" in desktop.standard_trial_notice.text()
     assert desktop.standard_table.rowCount() == 62
     assert {desktop.standard_table.item(row, 0).data(Qt.ItemDataRole.UserRole)
             for row in range(desktop.standard_table.rowCount())} == set(STANDARDS)
@@ -142,26 +142,29 @@ def test_home_trials_open_searchable_test_catalogue_and_preserve_formal_route(de
     assert desktop.standard_library_title.text() == "标准库"
     assert desktop.standard_trial_notice.isHidden()
     assert desktop.standard_table.rowCount() == 65
-    assert sum(desktop.standard_table.item(row, 4).text().endswith("定义：已安装签包")
-               for row in range(65)) == 47
+    assert all("定义：" not in desktop.standard_table.item(row, 4).text() for row in range(65))
     _fill(desktop.standard_search, "GB 21341-2022")
-    assert desktop.standard_table.item(0, 4).text() == "指标试算\n定义：已安装签包"
+    assert desktop.standard_table.item(0, 4).text() == "指标试算"
     _click(desktop.standard_library_detail_button)
-    assert "已安装签包 · 2026.11-published.3" in desktop.standard_metadata.text()
+    assert "已安装标准包 · 2026.11-published.3" in desktop.standard_metadata.text()
     assert "九种产品" in desktop.standard_detail_label.text()
     assert "独立试算规则" in desktop.standard_confirmation_label.text()
     assert desktop.standard_indicator_table.rowCount() > 10
     assert "8050" in desktop.standard_indicator_table.item(0, 3).text()
     assert "98%" in desktop.standard_requirements_basis.text()
     assert desktop.standard_official_status.isHidden()
-    assert desktop.standard_official_button.text().endswith("查看原文")
+    assert desktop.standard_official_button.text() == "查看标准原文"
     _click(_button(desktop, "返回标准库"))
     desktop.standard_search.clear()
     _fill(desktop.standard_search, "GB 21345-2024")
-    assert desktop.standard_table.item(0, 4).text().endswith("定义：随软件预览")
+    _click(desktop.standard_library_detail_button)
+    assert "随软件提供的预览定义" in desktop.standard_metadata.text()
+    _click(_button(desktop, "返回标准库"))
     desktop.standard_search.clear()
     _fill(desktop.standard_search, "GB 29447-2022")
-    assert desktop.standard_table.item(0, 4).text().endswith("定义：旧版目录")
+    _click(desktop.standard_library_detail_button)
+    assert "随软件提供的旧版目录" in desktop.standard_metadata.text()
+    _click(_button(desktop, "返回标准库"))
     assert "2027-01-01" in desktop.standard_table.item(0, 2).text()
     assert "GB 29447-2026" in desktop.standard_table.item(0, 2).text()
     desktop.standard_search.clear()
@@ -407,7 +410,7 @@ def test_trial_from_library_to_json_history_and_word(
 
     def reopen_and_export(result):
         assert [label.text() for label in result.findChildren(QLabel)] == rendered_result
-        _click(_button(result, "导出 Word"))
+        _click(_button(result, "导出报告（Word）"))
         assert report_path.is_file()
 
     def exercise_trial(trial):
@@ -455,31 +458,41 @@ def test_trial_from_library_to_json_history_and_word(
         assert f"{value:.2f} {unit}　{grade}" in paragraphs
 
 def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypatch, tmp_path):
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    from openpyxl import Workbook, load_workbook
+    from PySide6.QtWidgets import QMessageBox
+    from uebench.application.reporting import STATISTICS_SCOPE
     from uebench.application.batch_roster import BatchRoster
     from uebench.ui.batch_entry import BatchFormalDialog
     from uebench.ui.batch_workbench import BatchWorkbench
+    from uebench.ui.management_records import ManagementRecordsDialog
 
     store = desktop._batch_store()
-    standards = desktop.context.application.list_library_standards()
-    from openpyxl import Workbook
     book = Workbook()
     book.active.append(["企业名称", "标准编号", "统计年度", "统计期内选煤电力消耗量（kW·h）", "统计期内入选原煤量（t）"])
     book.active.append(["宁夏川北选煤有限公司", "GB 29446-2019", "2025", "6720000", "1200000"])
     book.active.append(["宁夏川南水泥有限公司", "GB 16780-2021", "2025"])
+    for index in range(3, 31):
+        book.active.append([f"宁夏样例企业{index:02}", "GB 21342-2025", "2025"])
     path = tmp_path / "多企业原始数据.xlsx"
     book.save(path)
-    feedback = store.import_file(path, standards)
-    assert len(feedback.accepted_inputs) == 2
-    first, second = store.rows
+    target = tmp_path / "批次部分导出.zip"
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(path), ""))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(target), ""))
     observations = []
 
     def calculate():
         form = QApplication.activeModalWidget()
         try:
+            first = store.rows[0]
             assert isinstance(form, BatchFormalDialog)
             coal = form.editor
             assert coal.gb29446_organization.text() == first.organization
             assert coal.gb29446_year.text() == "2025"
+            assert coal.gb29446_scope_toggle.isChecked()
+            assert coal.gb29446_scope_details.text() == STATISTICS_SCOPE
             coal.gb29446_coal_type.setCurrentIndex(coal.gb29446_coal_type.findText("炼焦煤"))
             coal.gb29446_process.setCurrentIndex(coal.gb29446_process.findData("重介"))
             assert coal.gb29446_electricity.text() == "6720000"
@@ -488,11 +501,11 @@ def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypa
             def interrupted_link(*args):
                 raise OSError("模拟批次文件暂不可写")
             monkeypatch.setattr(store, "complete", interrupted_link)
-            from PySide6.QtWidgets import QMessageBox
             monkeypatch.setattr(QMessageBox, "warning", lambda *_: QMessageBox.StandardButton.Ok)
             form.submit.click()
             saved_key = form.record_key
             assert saved_key and not form.completed
+            assert form.submit.text() == "登记本批次结果"
             assert store.get(first.id).state != "已完成"
             monkeypatch.setattr(store, "complete", original_complete)
             form.submit.click()
@@ -506,19 +519,51 @@ def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypa
             observations.append(exc)
             form.done(0)
 
+    def review_and_export(ledger):
+        assert ledger.windowTitle() == "企业汇总台账"
+        assert ledger.table_model.rowCount() == 30
+        assert ledger.coverage.selected_companies == 1
+        assert ledger.coverage.missing == 29
+        ledger.table.selectRow(0)
+        _interact_with_modal(ledger.view_button, QDialog,
+                             lambda detail: _click(_button(detail, "返回企业汇总台账")))
+        assert QApplication.activeModalWidget() is ledger
+        completed = []
+        monkeypatch.setattr(ledger, "show_batch_exported", lambda message, file: completed.append((message, file)))
+
+        def confirm_partial(box):
+            assert "未取得本批记录 29 项" in box.text()
+            _click(_button(box, "仅导出选入记录"))
+
+        _interact_with_modal(ledger.export_button, QMessageBox, confirm_partial)
+        assert completed and completed[0][1] == target
+        with ZipFile(target) as archive:
+            workbook = load_workbook(BytesIO(archive.read("对标汇总.xlsx")), read_only=True)
+            try:
+                assert len(list(workbook["缺项清单"].values)) == 30
+            finally:
+                workbook.close()
+            document = Document(BytesIO(archive.read("正式记录-0001.docx")))
+            assert "未取得本批记录 29 项" in document.paragraphs[0].text
+
     def exercise(queue):
         assert isinstance(queue, BatchWorkbench)
-        assert queue.table.rowCount() == 2
+        _click(queue.import_button)
+        assert queue.table.rowCount() == 30
+        assert "预填 2 格" in queue.notice.text()
+        first, second = store.rows[:2]
         QTimer.singleShot(0, calculate)
-        queue.start_row(first.id)
+        _click(queue.table.cellWidget(0, 5))
         if observations:
             raise observations[0]
         assert queue.selected_id() == second.id
         assert "2级" in store.get(first.id).result
         assert store.get(first.id).record_kind == "正式记录"
         assert store.get(second.id).state == "未开始"
+        _interact_with_modal(queue.ledger_button, ManagementRecordsDialog, review_and_export)
 
     _interact_with_modal(desktop.batch_start, BatchWorkbench, exercise)
+    first = store.rows[0]
     assert BatchRoster(store.path).get(first.id).record_key == store.get(first.id).record_key
 
 def test_batch_trial_requires_successful_archive(desktop, monkeypatch):

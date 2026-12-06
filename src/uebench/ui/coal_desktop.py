@@ -190,7 +190,7 @@ class CoalWidgets:
         self.gb29446_view_record = QPushButton("查看对标记录")
         self.gb29446_view_record.setProperty("role", "secondary")
         self.gb29446_view_record.setEnabled(False)
-        self.gb29446_export_word = QPushButton("导出Word报告")
+        self.gb29446_export_word = QPushButton("导出报告（Word）")
         self.gb29446_export_word.setObjectName("gb29446ExportWordButton")
         self.gb29446_export_word.setEnabled(False)
         self.gb29446_result_message = QLabel("尚未计算")
@@ -326,7 +326,6 @@ def warning_for_display(
 
 
 class CoalEditor(CoalWidgets, EvaluationEditor):
-    save_notice = "计算成功后自动生成一条对标记录"
     repeat_after_save = True
     refresh_readiness_on_input = False
     calculate_label_after_save = "重新计算并生成新记录"
@@ -403,7 +402,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.clear_result()
         if had_result:
             self._result_invalidated = True
-            self.gb29446_result_message.setText("数据已修改，请重新计算")
+            self.gb29446_result_message.setText(self.stale_notice)
         return self.selected_product_id()
 
     def load_request(self, request):
@@ -714,7 +713,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         except Exception:
             _LOGGER.exception("选煤结果共享视图生成失败：%s", result.evaluation_id)
             self.gb29446_export_word.setEnabled(False)
-            self.gb29446_result_message.setText("结果展示未完成；已保存的评价记录未被修改。")
+            self.gb29446_result_message.setText("结果暂未显示，请查看对标记录。" if self.saved_id else "预览结果暂未显示。")
             return False
         self.gb29446_result_ed.setText(f"{view.actual.value} {view.actual.unit}")
         self.gb29446_metrics.show()
@@ -766,7 +765,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         reason = self._incompatibility_reason(application, standard)
         if reason is not None:
             self.gb29446_result_message.setText(reason)
-            self.gb29446_explanation.setText("当前标准规则不能用于正式评价，因此未执行计算，也未生成评价记录。")
+            self.gb29446_explanation.setText("当前标准规则无法用于正式评价，未生成对标记录。")
             QMessageBox.warning(parent, "标准规则不兼容", reason)
             return None
         try:
@@ -814,7 +813,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             )
             QMessageBox.warning(
                 parent, "结果展示未完成",
-                "评价记录已保存，但结果展示未完成；请在评价记录中查看，必要时联系技术支持。"
+                "对标记录已保存，请在「对标记录」中查看结果。"
                 if not is_preview else "预览结果展示未完成，请重试。",
             )
             return None

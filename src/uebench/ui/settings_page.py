@@ -101,10 +101,7 @@ class SettingsPage(ResponsivePage):
         app_form.addRow("标准库版本", version_row)
         help_button = QPushButton("使用帮助（F1）")
         help_button.clicked.connect(self.help_requested)
-        history = QPushButton("查看标准包安装记录")
-        history.clicked.connect(self.package_history_requested)
         app_layout.addWidget(help_button)
-        app_layout.addWidget(history)
         app_form.addRow("数据存储位置", self.data_directory_value)
         root.addWidget(app_group)
 
@@ -120,7 +117,13 @@ class SettingsPage(ResponsivePage):
         backup_buttons.addWidget(self.restore_backup_button)
         backup_buttons.addStretch()
         backup_layout.addLayout(backup_buttons)
-        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。试算文件需单独复制；迁移台账时请同时复制数据目录中的 trial-records 文件夹。")
+        backup_hint = QLabel(
+            "恢复会替换当前数据库，软件会先创建数据库备份。\n"
+            "换机前备份数据库（.uebackup），保留项目中的原始试算 JSON，退出软件后从数据目录复制 "
+            "trial-records 文件夹和 batch-roster.json（如有）。在新机恢复数据库后退出软件，"
+            "将这两项复制到新机的数据目录，再重新打开软件。"
+        )
+        backup_hint.setObjectName("settingsBackupHint")
         backup_hint.setWordWrap(True)
         backup_layout.addWidget(backup_hint)
         root.addWidget(backup_group)
@@ -130,6 +133,7 @@ class SettingsPage(ResponsivePage):
         self.advanced_toggle.setText("高级")
         self.advanced_toggle.setCheckable(True)
         self.advanced_toggle.setChecked(False)
+        self.advanced_toggle.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.advanced_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.advanced_toggle.setArrowType(Qt.ArrowType.RightArrow)
         root.addWidget(self.advanced_toggle, 0, Qt.AlignmentFlag.AlignLeft)
@@ -146,10 +150,13 @@ class SettingsPage(ResponsivePage):
         self.copy_diagnostics_button = QPushButton("复制诊断信息")
         self.copy_diagnostics_button.setObjectName("settingsCopyDiagnostics")
         self.copy_diagnostics_button.clicked.connect(self.copy_diagnostics_requested)
+        self.package_history_button = QPushButton("查看标准包安装记录")
+        self.package_history_button.clicked.connect(self.package_history_requested)
         for button in (
             self.open_data_directory_button,
             self.view_diagnostics_button,
             self.copy_diagnostics_button,
+            self.package_history_button,
         ):
             advanced_layout.addWidget(button)
         root.addWidget(self.advanced_content)

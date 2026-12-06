@@ -27,7 +27,7 @@ from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
 INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v2"
 INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
-TRIAL_USE_NOTE = "指标试算用于核对数据和了解限额，不生成正式评价记录。"
+TRIAL_USE_NOTE = "试算结果可单独保存为试算记录，不生成正式对标记录。"
 
 COAL = {"gb-29445-2025", "gb-29995-2024", "gb-30180-2024", "gb-29436-2023", "gb-21341-2022"}
 METALS = {"gb-21346-2022", "gb-21347-2023", "gb-21351-2023", "gb-25324-2022", "gb-21370-2017"}

@@ -14,7 +14,7 @@ from .standard_editors import DesktopStandardAdapter, StandardRequirements
 
 def industry_requirements(standard):
     try:
-        specification, revision = load_rules(standard)
+        specification, _ = load_rules(standard)
     except (OSError, ValueError):
         return StandardRequirements("本机试算规则无法读取，请通过官方来源核对限值。", rows=())
     rows = []
@@ -30,8 +30,7 @@ def industry_requirements(standard):
         rows.append((product, row["metric"], display_unit(row["unit"]), limits, row["reference"]))
         row_basis.append(f"{product} · {row['metric']}\n{row['basis']}")
     return StandardRequirements(
-        "下表列出试算规则中的基准限值。部分指标的适用限值需结合工况计算。"
-        f"试算规则版本：{revision[:12]}。选择指标可查看统计口径。",
+        "部分指标的适用限值需结合工况计算。选择指标可查看统计口径。",
         rows=tuple(rows),
         headers=("产品 / 工艺", "指标", "单位", "基准限值", "原文条款"),
         row_basis=tuple(row_basis),

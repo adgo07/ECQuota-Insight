@@ -77,6 +77,7 @@ __all__ = [
     "OFFICIAL_SOURCE_URLS",
     "VIEW_OFFICIAL_SOURCE_BUTTON_TEXT",
     "has_official_source",
+    "official_source_platform_name",
     "official_source_url",
 ]
 
@@ -188,6 +189,13 @@ def official_source_url(standard_id: str | object) -> str | None:
     if resolved is None:
         return None
     return OFFICIAL_SOURCE_URLS.get(resolved)
+
+
+def official_source_platform_name(url: str) -> str:
+    """Name the service hosting a registered standard page."""
+    if url.startswith("https://openstd.samr.gov.cn/"):
+        return "国家标准全文公开系统"
+    return OFFICIAL_SOURCE_PLATFORM_NAME
 
 
 def has_official_source(standard_id: str | object) -> bool:

@@ -83,18 +83,18 @@ def software_support_text(standard) -> str:
             FORMAL_EVALUATION_UNSUPPORTED_LABEL:"未开放"}.get(label, label)
 
 
-def standard_definition_source_text(standard, origins, *, short: bool = False) -> str:
+def standard_definition_source_text(standard, origins) -> str:
     key = (standard.id, standard.version, standard.rule_revision)
     if key in origins:
         origin = origins[key]
         if origin is None:
-            return "本机安装" if short else "本机已安装，来源未登记"
+            return "本机已安装，来源未登记"
         version, is_latest = origin
-        label = "已安装签包" if is_latest else "既往签包"
-        return label if short else f"{label} · {version}"
+        label = "已安装标准包" if is_latest else "历史标准包"
+        return f"{label} · {version}"
     if standard.replaced_by:
-        return "旧版目录" if short else "随软件提供的旧版目录"
-    return "随软件预览" if short else "随软件提供的预览定义"
+        return "随软件提供的旧版目录"
+    return "随软件提供的预览定义"
 
 
 def to_local(dt: datetime) -> datetime:

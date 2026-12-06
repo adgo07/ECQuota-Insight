@@ -237,11 +237,9 @@ def test_parent_sidebar_mouse_return_context_and_single_navigation(records, monk
     click_navigation(win, "records")
     assert calls == ["records"]
     calls.clear()
-    click_navigation(win, "import")
-    assert calls == []
     win.navigation.setFocus()
-    win.navigation.setCurrentRow(4)  # 键盘导航仍经过 currentRowChanged。
-    QTest.keyClick(win.navigation, Qt.Key_Up)  # 跳过禁用的导入，进入新建。
+    QTest.keyClick(win.navigation, Qt.Key_Up)
+    assert calls == ["evaluation"]
     assert win.pages.currentWidget() is win.page_widgets["evaluation"]
 
 

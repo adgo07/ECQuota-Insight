@@ -5,7 +5,9 @@ from pathlib import Path
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTabWidget, QTextEdit
 from .record_presentation import snapshot_history_html
 from .standard_ui import standard_adapter
-from uebench.application.official_sources import official_source_url, NO_OFFICIAL_SOURCE_LABEL
+from uebench.application.official_sources import (
+    NO_OFFICIAL_SOURCE_LABEL, VIEW_OFFICIAL_SOURCE_BUTTON_TEXT, official_source_platform_name, official_source_url,
+)
 
 
 from .responsive_page import ResponsivePage
@@ -35,10 +37,10 @@ class RecordDetailPage(ResponsivePage):
         body.addWidget(self.title)
         actions = QHBoxLayout()
         actions.addStretch()
-        self.source_button = QPushButton("查看标准原文")
+        self.source_button = QPushButton(VIEW_OFFICIAL_SOURCE_BUTTON_TEXT)
         self.source_button.setObjectName("recordOfficialSourceButton")
         self.source_button.clicked.connect(lambda: self.source_requested.emit(self.standard_id))
-        self.export_button = QPushButton("导出Word报告")
+        self.export_button = QPushButton("导出报告（Word）")
         self.export_button.setObjectName("recordExportWordButton")
         self.export_button.setProperty("role", "primary")
         self.export_button.clicked.connect(lambda: self.export_requested.emit(self.record_id))
@@ -67,10 +69,11 @@ class RecordDetailPage(ResponsivePage):
         self.standard_id = None
         self.title.setText("对标记录详情")
         self.notice.setText(message)
+        self.notice.hide()
         self.export_button.setEnabled(False)
         self.source_button.setEnabled(False)
         self.result_content.setPlainText(message)
-        self.input_content.setPlainText("保存数据不可读取，未使用当前规则补造信息。")
+        self.input_content.clear()
         self.tabs.setCurrentIndex(0)
 
     def show_record(self, loaded, view, export_reason):
@@ -78,17 +81,21 @@ class RecordDetailPage(ResponsivePage):
         self.record_id = result.evaluation_id
         self.standard_id = result.standard_id
         self.title.setText(request.organization_name or "对标记录详情")
-        self.notice.setText("这是保存时结果。" + (" Word 不可用：" + export_reason if export_reason else ""))
         self.export_button.setEnabled(view is not None)
         self.export_button.setToolTip(export_reason or "使用该记录保存时的数据生成报告")
         source = official_source_url(result.standard_id)
         self.source_button.setEnabled(bool(source))
-        self.source_button.setToolTip(source or NO_OFFICIAL_SOURCE_LABEL)
+        self.source_button.setToolTip(official_source_platform_name(source) if source else NO_OFFICIAL_SOURCE_LABEL)
+        notices = []
+        if export_reason:
+            notices.append(f"无法导出 Word 报告。{export_reason}")
+        if not source:
+            notices.append(f"{NO_OFFICIAL_SOURCE_LABEL}。")
+        self.notice.setText("\n".join(notices))
+        self.notice.setVisible(bool(notices))
         adapter = standard_adapter(result.standard_id)
         rendered = adapter.history_html(view) if adapter and adapter.history_html else None
         if rendered is None:
-            if not source:
-                self.notice.setText(self.notice.text() + " " + NO_OFFICIAL_SOURCE_LABEL + "。")
             rendered = (adapter.history_snapshot_html(loaded, view)
                         if adapter and adapter.history_snapshot_html else snapshot_history_html(loaded))
         results_html, inputs_html = rendered

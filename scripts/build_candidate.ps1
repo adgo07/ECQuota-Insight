@@ -342,6 +342,7 @@ if (-not (Test-Path -LiteralPath $Package -PathType Leaf)) {
 Copy-Item -LiteralPath $Package -Destination (Join-Path $Release $Names.standard_package) -Force
 
 foreach ($Document in @(
+        @{ Source = (Join-Path $ProjectRoot "docs\安装与快速开始.md"); Name = "安装与快速开始.md" },
         @{ Source = (Join-Path $ProjectRoot "docs\用户手册.md"); Name = "用户手册.md" },
         @{ Source = (Join-Path $ProjectRoot ("docs\安装与发布说明-{0}.md" -f $Version)); Name = $Names.release_notes },
         @{ Source = (Join-Path $ProjectRoot ("docs\交付清单-{0}.md" -f $Version)); Name = $Names.delivery_list }

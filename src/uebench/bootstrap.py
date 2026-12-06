@@ -5,12 +5,14 @@ from functools import cached_property
 import logging
 from pathlib import Path
 
+from uebench.application.batch_roster import BatchRoster
 from uebench.application.facade import ApplicationFacade
 from uebench.application.management_records import TrialArchive
 from uebench.application.package_reconciliation import PackageReconciliationService
 from uebench.application.services import EvaluationService
 from uebench.bundled_resources import locate_standard_package
 from uebench.infrastructure.backup import BackupService
+from uebench.infrastructure.batch_workbook import read_roster_workbook
 from uebench.infrastructure.database import DatabaseManager
 from uebench.infrastructure.logging import configure_logging
 from uebench.infrastructure.management_records import export_ledger
@@ -34,6 +36,9 @@ def _bundled_package_directory() -> Path:
 
 @dataclass
 class AppContext:
+    def create_batch_roster(self) -> BatchRoster:
+        return BatchRoster(self.paths.root / "batch-roster.json", workbook_reader=read_roster_workbook)
+
     @cached_property
     def trial_archive(self) -> TrialArchive:
         return TrialArchive(self.paths.root / "trial-records")

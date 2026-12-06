@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import os
+import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QDialog, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QTextBrowser
 
 import pytest
 
@@ -16,6 +19,7 @@ from uebench.application.evaluation_support import (
 )
 from uebench.application.official_sources import VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
 from uebench.bootstrap import create_context
+from uebench.bundled_resources import locate_user_manual
 from uebench.infrastructure.backup import BackupValidationError
 from uebench.ui.main_window import MainWindow
 from uebench.domain.models import (
@@ -107,7 +111,7 @@ def test_main_window_starts_with_empty_database(tmp_path: Path) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
     window = MainWindow(context)
-    assert window.navigation.count() == 6
+    assert window.navigation.count() == 4
     assert window.home_recent_notice.text() == "暂无对标记录"
     assert not window.home_start_evaluation.isEnabled()
     assert not window.home_empty_start.isEnabled()
@@ -116,6 +120,58 @@ def test_main_window_starts_with_empty_database(tmp_path: Path) -> None:
     assert not window.record_empty_action.isEnabled()
     window.close()
     context.database.dispose()
+
+
+@pytest.mark.parametrize("layout", ["source", "installed", "portable"])
+def test_f1_opens_the_offline_manual_and_quick_start(tmp_path, monkeypatch, layout):
+    application = QApplication.instance() or QApplication([])
+    context = create_context(tmp_path / "appdata")
+    window = MainWindow(context)
+    manual_path = locate_user_manual()
+    assert manual_path is not None
+    quick_start = "安装与快速开始.md"
+    if layout != "source":
+        executable_root = tmp_path / "应用"
+        bundle = executable_root / "_internal"
+        doc_folder = (executable_root if layout == "installed" else bundle) / "文档"
+        doc_folder.mkdir(parents=True)
+        for name in (manual_path.name, quick_start):
+            (doc_folder / name).write_bytes((manual_path.parent / name).read_bytes())
+        manual_path = doc_folder / manual_path.name
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+        monkeypatch.setattr(sys, "executable", str(executable_root / "UEBench.exe"))
+    try:
+        window.show()
+        window.activateWindow()
+        application.processEvents()
+        QTest.keyClick(window, Qt.Key.Key_F1)
+        application.processEvents()
+        help_dialog = next(dialog for dialog in window.findChildren(QDialog)
+                           if dialog.isVisible() and dialog.windowTitle() == "使用帮助")
+        button = next(button for button in help_dialog.findChildren(QPushButton)
+                      if button.text() == "打开用户手册")
+        button.click()
+        application.processEvents()
+        manual_dialog = next(dialog for dialog in window.findChildren(QDialog)
+                             if dialog.isVisible() and dialog.windowTitle() == "用户手册")
+        content = manual_dialog.findChild(QTextBrowser)
+        assert Path(content.source().toLocalFile()) == manual_path
+        assert "单位产品能耗限额评价软件用户手册" in content.toPlainText()
+        assert f'href="{quick_start}"' in content.toHtml()
+        assert 'href="#附录指标试算的特定填报要求"' in content.toHtml()
+        content.anchorClicked.emit(QUrl("#附录指标试算的特定填报要求"))
+        assert content.textCursor().block().text() == "附录：指标试算的特定填报要求"
+        assert content.verticalScrollBar().value() > 0
+        content.anchorClicked.emit(QUrl(quick_start))
+        assert Path(content.source().toLocalFile()) == manual_path.with_name(quick_start)
+        assert "安装与快速开始" in content.toPlainText()
+        content.backward()
+        assert Path(content.source().toLocalFile()) == manual_path
+        manual_dialog.close()
+    finally:
+        window.close()
+        context.database.dispose()
 
 
 def test_main_window_lists_published_standard(tmp_path: Path) -> None:
@@ -129,8 +185,7 @@ def test_main_window_lists_published_standard(tmp_path: Path) -> None:
     # 但「新建评价」下拉框一个都不提供，可评价性由独立的支持状态列承载。
     assert window.eval_standard.count() == 0
     assert window.eval_standard.currentData() is None
-    # 软件用途列的第二行标识标准定义来源。
-    assert window.standard_table.item(0, 4).text() == "未开放\n定义：本机安装"
+    assert window.standard_table.item(0, 4).text() == "未开放"
     window.navigation.setCurrentRow(1)
     assert window.pages.currentIndex() == 1
     window.standard_table.selectRow(0)
@@ -138,6 +193,11 @@ def test_main_window_lists_published_standard(tmp_path: Path) -> None:
     assert window.standard_indicator_table.rowCount() == 0
     assert window.standard_indicator_table.isHidden()
     assert "仅供查阅" in window.standard_confirmation_label.text()
+    assert "本机已安装，来源未登记" in window.standard_metadata.text()
+    assert window.standard_technical_details.isHidden()
+    window.standard_technical_toggle.click()
+    assert not window.standard_technical_details.isHidden()
+    assert make_standard().source_sha256 in window.standard_technical_details.text()
     window.close()
     context.database.dispose()
 
@@ -307,7 +367,7 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     context.application.list_package_history = lambda limit=50: [entry]
     window = MainWindow(context)
     assert [window.navigation.item(i).text() for i in range(window.navigation.count())] == [
-        "首页", "标准库", "新建对标", "表格导入 · 暂未开放", "对标记录", "折标系数库 · 暂未开放"
+        "首页", "标准库", "新建对标", "对标记录"
     ]
     window.navigate("settings")
     page = window.settings_page
@@ -316,14 +376,16 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     assert page.advanced_content.isHidden()
     assert page.advanced_toggle.text() == "高级"
     assert [button.text() for button in page.advanced_content.findChildren(QPushButton)] == [
-        "打开数据目录", "查看诊断信息", "复制诊断信息"
+        "打开数据目录", "查看诊断信息", "复制诊断信息", "查看标准包安装记录"
     ]
     assert not hasattr(window, "package_history_table")
     assert not hasattr(window, "audit_table")
     all_text = "\n".join(widget.text() for widget in window.findChildren(QLabel))
     assert page.create_backup_button.text() == "备份数据库"
     assert page.restore_backup_button.text() == "从备份恢复数据库"
-    assert "恢复会替换当前数据库" in all_text and "试算文件需单独复制" in all_text
+    hint = page.findChild(QLabel, "settingsBackupHint").text()
+    assert "恢复会替换当前数据库" in hint
+    assert all(fragment in hint for fragment in (".uebackup", "trial-records", "batch-roster.json", "原始试算 JSON"))
     assert "安装标准包" not in all_text
     assert "扫描标准包" not in all_text
     assert "package_id" not in all_text
@@ -587,7 +649,7 @@ def test_backup_success_still_reports_completion(tmp_path: Path, monkeypatch) ->
 
     assert target.exists()  # 真的写出了备份文件
     assert len(information) == 1 and information[0][0] == "备份完成"
-    assert str(target) in information[0][1] and "另行复制项目的试算 JSON" in information[0][1]
+    assert information[0][1] == f"数据库备份已保存到：{target}"
 
     window.close()
     context.database.dispose()

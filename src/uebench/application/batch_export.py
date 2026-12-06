@@ -97,7 +97,7 @@ def batch_coverage(roster, records, visible):
         elif task.organization.strip() in history_names:
             reason, action = "有同名历史记录，本任务尚无绑定结果", "按本批年度、期间和标准办理"
         else:
-            reason, action = "尚无本任务记录", "在批量工作台开始或继续评价"
+            reason, action = "尚无本任务记录", "在批量对标工作台开始或继续办理"
         gaps.append(ExportGap(task.organization, task_period(task), task_standard(task), task.product,
                               reason, action, record is not None))
     formal = sum(row.kind == "正式记录" for row in included)

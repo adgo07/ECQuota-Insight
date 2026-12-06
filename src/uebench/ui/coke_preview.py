@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 from .wheel_safe_combo import WheelSafeComboBox
 from .numeric_feedback import DecimalField
+from .standard_editors import EvaluationEditor
 from uebench.application.benchmark_display import RESULT_INK, result_tone
 from uebench.application.coke_reporting import (
     coke_flow_report_fields, coke_flow_report_warnings, coke_heating_report_fields,
@@ -169,7 +170,7 @@ class CokePreviewPage(QWidget):
         choice(form, "oven_type", "焦炉类型", [("请选择", None), ("顶装焦炉", "top_charging"), ("捣固焦炉", "stamp_charging")])
         choice(form, "conventional_oven", "是否常规焦炉", [("待确定", None), ("是", True), ("否", False)])
         form = section("能量与产量")
-        self.energy_mode = choice(form, "energy_mode", "录入方式", [("已折标五分量总量", "totals"), ("原始能流明细", "flows")])
+        self.energy_mode = choice(form, "energy_mode", "录入方式", [("已折标分项能量", "totals"), ("原始能流明细", "flows")])
         self.energy_mode.currentIndexChanged.connect(self.update_energy_mode)
         self.totals_hint = QLabel("kgce 为千克标准煤，1 tce（吨标准煤）= 1000 kgce。无发生量的分量填 0。")
         self.totals_hint.setWordWrap(True)
@@ -276,7 +277,7 @@ class CokePreviewPage(QWidget):
     def invalidate(self, *_):
         if self.result is not None:
             self.result = None
-            self.notice.setText("数据已修改，结果已过期，请重新计算。")
+            self.notice.setText(EvaluationEditor.stale_notice)
             self.output.clear()
             self.details.clear()
 

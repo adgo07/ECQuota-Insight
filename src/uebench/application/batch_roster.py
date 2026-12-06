@@ -6,6 +6,8 @@ import io
 import os
 import re
 import sys
+from collections.abc import Callable, Iterable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -13,10 +15,13 @@ from tempfile import NamedTemporaryFile
 from typing import Literal
 from uuid import uuid4
 
-from openpyxl import load_workbook
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .batch_inputs import NUMERIC_HEADERS, read_form_inputs
+from .batch_inputs import NUMERIC_HEADERS, RosterCell, read_form_inputs
+
+
+RosterSheet = tuple[str, Iterable[tuple[RosterCell, ...]]]
+RosterWorkbookReader = Callable[[Path], AbstractContextManager[Iterable[RosterSheet]]]
 
 
 class BatchTask(BaseModel):
@@ -66,7 +71,19 @@ class ImportFeedback:
     ignored_columns: list[str] = field(default_factory=list)
 
     def summary(self):
-        return f"新增 {self.added} 项，重复 {len(self.duplicates)} 行，异常 {len(self.invalid)} 行，去除首尾空格 {len(self.trimmed)} 行；预填 {len(self.accepted_inputs)} 格，跳过 {len(self.skipped_inputs)} 格，忽略 {len(self.ignored_columns)} 列"
+        parts = [f"新增 {self.added} 项"]
+        if self.accepted_inputs:
+            parts.append(f"预填 {len(self.accepted_inputs)} 格")
+        if self.duplicates:
+            parts.append(f"重复 {len(self.duplicates)} 行")
+        if self.invalid:
+            parts.append(f"需修正 {len(self.invalid)} 行")
+        if self.skipped_inputs:
+            parts.append(f"{len(self.skipped_inputs)} 格业务数值待核对")
+        summary = "，".join(parts) + "。"
+        if self.skipped_inputs:
+            summary += "请查看导入明细，缺少的业务数值可在办理时补录。"
+        return summary
 
     def details(self):
         parts = []
@@ -74,8 +91,8 @@ class ImportFeedback:
                              ("已预填字段", self.accepted_inputs), ("跳过的字段", self.skipped_inputs),
                              ("忽略的列", self.ignored_columns), ("未含名单表头的工作表", self.ignored_sheets)):
             if items:
-                parts.append(title + "：" + "、".join(items))
-        return "\n".join(parts)
+                parts.append(f"{title}（{len(items)}）\n" + "\n".join(items))
+        return "\n\n".join(parts)
 
 
 _HEADERS = {
@@ -114,7 +131,8 @@ def resolve_standard(hint, product, industry, standards):
 
 
 def _column_map(cells, info):
-    names = [str(value).strip() if value is not None else "" for value in cells]
+    values = (cell.value if isinstance(cell, RosterCell) else cell for cell in cells)
+    names = [str(value).strip() if value is not None else "" for value in values]
     mapping = {ix: _HEADERS.get(name, name) for ix, name in enumerate(names) if name in _HEADERS or name in NUMERIC_HEADERS}
     if "organization" in mapping.values():
         for ix, name in enumerate(names):
@@ -158,8 +176,8 @@ def _identity_fields(values, pos, info):
     for key, cell in values.items():
         if key in NUMERIC_HEADERS:
             continue
-        if hasattr(cell, "data_type"):
-            if cell.data_type in ("f", "e"):
+        if isinstance(cell, RosterCell):
+            if cell.kind in {"formula", "error"}:
                 raise ValueError("名单字段含公式或错误单元格")
             cell = cell.value
         if key != "year" and cell is not None and not isinstance(cell, str):
@@ -205,8 +223,9 @@ def _period_fields(year, period, default_year, default_period):
 
 
 class BatchRoster:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, workbook_reader: RosterWorkbookReader | None = None):
         self.path = Path(path)
+        self._workbook_reader = workbook_reader
         self.reload()
 
     def reload(self):
@@ -389,25 +408,8 @@ class BatchRoster:
             return self._add(_table_rows(rows, info, sheet=path.name), info, standards, from_file=True)
         if path.suffix.lower() != ".xlsx":
             raise ValueError("请选择 .xlsx 或 .csv 名单。")
-        book = load_workbook(path, read_only=True, data_only=False)
-        try:
-            def entries():
-                for sheet in book:
-                    if sheet.sheet_state != "visible":
-                        continue
-                    # 表头识别只取文本；数据行保留单元格类型，以便拒绝身份字段中的公式。
-                    iterator = iter(sheet.rows)
-                    for number, cells in enumerate(iterator, 1):
-                        mapping = _column_map([c.value for c in cells], info)
-                        if "organization" in mapping.values():
-                            break
-                    else:
-                        info.ignored_sheets.append(sheet.title)
-                        continue
-                    if len(mapping) != len(set(mapping.values())):
-                        raise ValueError(f"{sheet.title} 第 {number} 行有重复的名单列，请核对表头。")
-                    for number, cells in enumerate(iterator, number+1):
-                        yield f"{sheet.title} 第 {number} 行", {key: cells[i] if i < len(cells) else "" for i, key in mapping.items()}
-            return self._add(entries(), info, standards, from_file=True)
-        finally:
-            book.close()
+        if self._workbook_reader is None:
+            raise RuntimeError("当前未配置 Excel 名单读取功能。可以另存为 CSV 后导入。")
+        with self._workbook_reader(path) as sheets:
+            entries = (entry for title, rows in sheets for entry in _table_rows(rows, info, sheet=title))
+            return self._add(entries, info, standards, from_file=True)

@@ -106,7 +106,11 @@ def test_readonly_saved_record_two_tabs_and_no_engine(window, monkeypatch):
     assert "93.33" in detail.result_content.toPlainText()
     assert "93.32515" in detail.input_content.toPlainText()
     assert "海拔修正系数K" in detail.input_content.toPlainText()
+    assert "Issue001" not in detail.input_content.toPlainText()
+    assert "Issue003" not in detail.input_content.toPlainText()
     assert detail.export_button.isEnabled()
+    assert detail.source_button.text() == "查看标准原文"
+    assert detail.source_button.toolTip() == "国家标准全文公开系统"
     assert state(window.context) == (1, 1)
 
 
@@ -185,7 +189,7 @@ def test_missing_preprocessing_inputs_list_and_focus_then_save(window):
     QApplication.processEvents()
     assert editor.issue_list.topLevelItemCount() == 2
     assert all("水泥生产" in editor.issue_list.topLevelItem(i).text(0) for i in range(2))
-    assert "不能作为结论" in editor.notice.text()
+    assert "不能作为正式评价结论" in editor.notice.text()
     assert state(window.context) == (0, 0)
     for key in reversed(keys):
         field = line.fields[key]

@@ -221,7 +221,7 @@ def test_signed_desktop_cement_v12_trial_saves_and_exports_from_history(desktop,
             assert "水泥试算对象" in " ".join(label.text() for label in result.findChildren(QLabel))
             assert not result.include_trace.isChecked()
             _click(result.include_trace)
-            _click(_button(result, "导出 Word"))
+            _click(_button(result, "导出报告（Word）"))
 
         _interact_with_modal(_button(dialog, "打开已保存试算"), ResultDialog, export)
 

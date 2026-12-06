@@ -25,6 +25,8 @@ datas = [
     (str(migrations_dir / "script.py.mako"), "migrations"),
     (str(resources_dir), "uebench/resources"),
     (str(project_root / STANDARD_PACKAGE_RELATIVE_PATH), "uebench/resources"),
+    (str(project_root / "docs" / "用户手册.md"), "文档"),
+    (str(project_root / "docs" / "安装与快速开始.md"), "文档"),
 ]
 datas.extend((str(path), "migrations/versions")
              for path in sorted((migrations_dir / "versions").glob("*.py")))

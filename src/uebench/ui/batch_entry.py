@@ -111,24 +111,20 @@ class BatchFormalDialog(QDialog):
                 )
             self.editor.gb29446_coal_type.currentIndexChanged.connect(update_limits)
             update_limits()
-            scope_note = QLabel("同一统计期取数：电量从原煤入厂输送至选煤产品出厂，含相关线损、电损；原煤量取实际入选吨数。")
-            scope_note.setWordWrap(True)
-            form_layout = self.editor.gb29446_form_container.layout()
-            field_row, _ = form_layout.getWidgetPosition(self.editor.gb29446_business_fields)
-            form_layout.insertRow(field_row, scope_note)
+            self.editor.gb29446_scope_toggle.setChecked(True)
         self.editor.view_record.hide()
         self.editor.export_word.hide()
         self.editor.form.changed.connect(self._changed)
         self.editor.check_ready(standard)
         controls = QHBoxLayout()
-        self.status = QLabel(f"本次保存至 {task.organization}。完成后可在工作台核对限值和判级依据。")
+        self.status = QLabel("计算并保存后，结果将登记到本批次任务。")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         controls.addWidget(self.status, 1)
         self.submit = QPushButton("计算并保存，返回工作台")
         self.submit.setProperty("role", "primary")
         self.submit.clicked.connect(self.save)
-        self.next_submit = QPushButton("保存并办理下一家")
+        self.next_submit = QPushButton("保存并办理下一项")
         self.next_submit.setVisible(any(row.id != task.id and row.state != "已完成" for row in store.rows))
         self.next_submit.clicked.connect(lambda: self.save(continue_after=True))
         controls.addWidget(self.next_submit)
@@ -141,7 +137,7 @@ class BatchFormalDialog(QDialog):
 
     def reject(self):
         if self.record_key and not self.completed:
-            self.status.setText("正式记录已经保存。请点击“关联已保存记录并返回”，完成本批次登记。")
+            self.status.setText("正式记录已保存，请登记本批次结果。")
             return
         if self.edited and not self.record_key and QMessageBox.question(
             self, "返回工作台", "当前企业的录入尚未保存。放弃这次录入并返回工作台？",
@@ -168,7 +164,8 @@ class BatchFormalDialog(QDialog):
                     return
                 self.record_key = self.editor.saved_id
                 self.editor.form.setEnabled(False)
-                self.submit.setText("关联已保存记录并返回")
+                self.submit.setText("登记本批次结果")
+                self.next_submit.hide()
             summary = next(item for item in self.context.application.list_ledger_evaluations()
                            if item.evaluation_id == self.record_key)
             result_text = f"{summary.status} · {summary.core_result}"
@@ -182,7 +179,7 @@ class BatchFormalDialog(QDialog):
             self.completed = True
             self.accept()
         except (ValueError, OSError, RuntimeError, LookupError, StopIteration) as exc:
-            message = "记录已保存，批次关联未完成。请重试。" if self.record_key else "此次办理未完成。"
+            message = "正式记录已保存，批次登记未完成。请重试登记。" if self.record_key else "此次办理未完成。"
             self.status.setText(message)
             QMessageBox.warning(self, "批次办理", f"{message}\n{exc}")
         finally:

@@ -4,8 +4,9 @@ from shiboken6 import isValid
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTextEdit, QTreeWidget, QTreeWidgetItem, QVBoxLayout
 
-from uebench.application.gb16780 import IncompleteCementEvaluationError, RULE_UNAVAILABLE, approved_rule_adopted
-from uebench.application.scientific_symbols import symbols_html
+from uebench.application.gb16780 import APPLICABLE, MODE_LABELS, IncompleteCementEvaluationError, RULE_UNAVAILABLE, approved_rule_adopted
+from uebench.application.scientific_symbols import display_unit, symbols_html
+from uebench.domain.gb16780 import PRODUCT_ID
 from uebench.domain.models import StandardSelectionMode
 
 from .cement_presentation import result_html as cement_result_html
@@ -33,7 +34,7 @@ class CementEditor(EvaluationEditor):
         self._has_calculated = False
         self._show_issues = False
         self._highlighted_field = None
-        self.notice = QLabel("填写上方数据后点击“计算等级”，此处将显示结果与判级依据。")
+        self.notice = QLabel()
         self.notice.setWordWrap(True)
         self.issue_list = QTreeWidget()
         self.issue_list.setHeaderLabels(["所在分组", "需补录或修正的字段", "操作"])
@@ -91,8 +92,7 @@ class CementEditor(EvaluationEditor):
     def invalidate(self):
         self.set_saved()
         self.clear_result()
-        self.notice.setText("数据已修改，请重新计算；尚未生成新记录。" if self._has_calculated
-                            else "填写上方数据后点击“计算等级”，此处将显示结果与判级依据。")
+        self.notice.setText(self.stale_notice if self._has_calculated else "")
         if self._show_issues:
             self._list_issues(list(self.form.validation_issues()))
         return self.selected_product_id()
@@ -134,7 +134,7 @@ class CementEditor(EvaluationEditor):
             self.results.setHtml(cement_result_html(exc.preview_result))
             self.results.show()
             self.notice.setTextFormat(Qt.TextFormat.RichText)
-            self.notice.setText(symbols_html("部分预览：未生成记录，不能作为结论。" + "；".join(exc.problems)))
+            self.notice.setText(symbols_html(str(exc)))
             return self.notice
         except (ValueError, TypeError, LookupError) as exc:
             self.results.clear()
@@ -150,12 +150,26 @@ class CementEditor(EvaluationEditor):
             self.notice.setText("预览完成，未生成正式记录。")
         else:
             self.set_saved(result.evaluation_id, fingerprint)
-            self.notice.setText("各适用指标已完整判级，已生成一条对标记录。")
+            self.notice.setText("已生成一条对标记录。")
         return self.notice
 
 
-def cement_requirements(_standard):
-    return StandardRequirements("可按生产线试算熟料、水泥和制备工段的适用指标。")
+def cement_requirements(standard):
+    header = "适用生产方式"
+    if not approved_rule_adopted(standard):
+        return StandardRequirements(RULE_UNAVAILABLE, header, ())
+    rows = []
+    product = next(product for product in standard.products if product.id == PRODUCT_ID)
+    for indicator in product.indicators:
+        production_modes = "、".join(label for mode, label in MODE_LABELS.items() if indicator.id in APPLICABLE[mode])
+        base = indicator.base_thresholds
+        rows.append((production_modes, indicator.name, display_unit(indicator.unit),
+                     base.level_1.value, base.level_2.value, base.level_3.value))
+    return StandardRequirements(
+        "表1～表3列示各指标基准限值。水泥综合能耗限值按熟料配比修正。海拔高于 1500 m 时，"
+        "水泥综合能耗和熟料三项指标按软件采用的口径修正3级限值。粉磨站制备工段电耗按表3判级。",
+        header, tuple(rows),
+    )
 
 
 def cement_recent_result(request):
@@ -168,6 +182,8 @@ DESKTOP_ADAPTER = DesktopStandardAdapter(
     trial_dialog=CementTrialDialog,
     editor=CementEditor,
     requirements=cement_requirements,
+    scope_text="适用于通用硅酸盐水泥生产企业的单位产品能耗计算、考核及新建、改建和扩建项目的能耗控制。"
+               "软件按生产方式计算各适用指标的等级。",
     report_filename="水泥分线能耗等级评价报告.docx",
     history_html=structured_history_html,
     recent_result=cement_recent_result,

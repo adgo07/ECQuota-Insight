@@ -12,7 +12,7 @@ from zipfile import BadZipFile
 _LOGGER = logging.getLogger(__name__)
 
 from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer, QSettings, QSignalBlocker
-from PySide6.QtGui import QDesktopServices, QIcon, QColor, QKeySequence, QShortcut
+from PySide6.QtGui import QDesktopServices, QIcon, QColor, QKeySequence, QShortcut, QTextDocument
 from .brand import BrandLabel
 from .window_placement import WindowPlacement
 from .responsive_page import ResponsivePage
@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDateEdit,
     QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -49,7 +50,9 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
+    QTextBrowser,
     QTextEdit,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -81,10 +84,13 @@ from uebench.application.official_sources import (
     OFFICIAL_SOURCE_PLATFORM_HOME,
     OFFICIAL_SOURCE_PLATFORM_NAME,
     VIEW_OFFICIAL_SOURCE_BUTTON_TEXT,
+    official_source_platform_name,
     official_source_url,
 )
+from uebench.application.package_reconciliation import FORMAL_EVALUATION_INSTALLATION_MESSAGE
 from uebench.application.trial_provenance import current_trial_build
 from uebench.application.reporting import saved_period
+from uebench.bundled_resources import locate_user_manual
 from uebench.domain.models import (
     EnergyLine,
     EvaluationRequest,
@@ -105,6 +111,7 @@ from uebench.ui.presentation import (
     standard_definition_source_text, standard_status_text,
 )
 from uebench.ui.settings_page import SettingsPage
+from uebench.ui.standard_editors import EvaluationEditor
 from uebench.ui.design_tokens import APP_STYLE
 from uebench.ui.task_card import TaskCard, TaskCardGrid
 from uebench.ui.record_detail import RecordDetailPage
@@ -242,7 +249,7 @@ class MainWindow(QMainWindow):
         self.navigation.setObjectName("navigation")
         self.navigation.setIconSize(QSize(18, 18))
         self.pages = QStackedWidget()
-        batch_navigation = QPushButton("多企业工作台")
+        batch_navigation = QPushButton("批量对标工作台")
         batch_navigation.setIcon(self._icon("records"))
         batch_navigation.clicked.connect(self.open_batch_workbench)
         side_layout.addWidget(batch_navigation)
@@ -283,21 +290,15 @@ class MainWindow(QMainWindow):
         self.record_detail_page.source_requested.connect(self.open_official_source)
         self.page_widgets["record_detail"] = self.record_detail_page
         self.pages.addWidget(self.record_detail_page)
-        for key, title, icon_name, enabled in (
-            ("home", "首页", "home", True),
-            ("standards", "标准库", "standards", True),
-            ("evaluation", "新建对标", "new", True),
-            ("import", "表格导入 · 暂未开放", "excel", False),
-            ("records", "对标记录", "records", True),
-            ("factors", "折标系数库 · 暂未开放", "factors", False),
+        for key, title, icon_name in (
+            ("home", "首页", "home"),
+            ("standards", "标准库", "standards"),
+            ("evaluation", "新建对标", "new"),
+            ("records", "对标记录", "records"),
         ):
             item = QListWidgetItem(self._icon(icon_name), title)
             item.setData(Qt.ItemDataRole.UserRole, key)
-            if not enabled:
-                item.setToolTip("当前暂未开放")
-                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled & ~Qt.ItemFlag.ItemIsSelectable)
             self.navigation.addItem(item)
-            item.setHidden(not enabled)
         # 先把首页设为当前项再连信号：否则 setCurrentRow(0) 会立刻触发一次
         # `_page_changed(0)`，紧接着的 `refresh_all()` 又把首页刷新一遍——同一份
         # 标准定义在一次构造里被完整解析两遍。最终状态与从前一致（页面栈默认就是
@@ -404,14 +405,14 @@ class MainWindow(QMainWindow):
         batch, batch_layout = self._card()
         batch_row = QHBoxLayout()
         batch_text = QVBoxLayout()
-        batch_title = QLabel("多企业评价")
+        batch_title = QLabel("批量对标工作台")
         batch_title.setProperty("class", "sectionTitle")
         batch_text.addWidget(batch_title)
-        guidance = QLabel("导入 WPS 企业清单或粘贴名单，按标准逐项办理。选煤、水泥和焦炭可预填指定业务列，其他资料在评价页补录。")
+        guidance = QLabel("导入 XLSX、CSV 或粘贴企业名单，核对标准后逐项办理。")
         guidance.setWordWrap(True)
         batch_text.addWidget(guidance)
         batch_row.addLayout(batch_text, 1)
-        self.batch_start = QPushButton("打开多企业工作台")
+        self.batch_start = QPushButton("打开工作台")
         self.batch_start.setProperty("role", "primary")
         self.batch_start.clicked.connect(self.open_batch_workbench)
         batch_row.addWidget(self.batch_start)
@@ -421,9 +422,9 @@ class MainWindow(QMainWindow):
         self.home_task_buttons = {}
         for key, title, icon_name, detail in (
             ("standards", "查找适用标准", "standards", "按产品查标准和适用范围"),
-            ("evaluation", "开始正式评价", "new", "选煤、焦炭、水泥"),
+            ("evaluation", "新建对标", "new", "选煤、焦炭、水泥"),
             ("trials", _TRIAL_LIBRARY_TITLE, "standards", "其他行业按指标试算，单独标记结果"),
-            ("records", "正式评价记录", "records", "回读既有评价，查看依据与报告"),
+            ("records", "对标记录", "records", "回读既有评价，查看依据与报告"),
         ):
             button = TaskCard(title, self._icon(icon_name), detail=detail)
             if key == "evaluation":
@@ -468,7 +469,7 @@ class MainWindow(QMainWindow):
         self.home_recent_notice.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.home_recent_notice.setMinimumHeight(64)
         card_layout.addWidget(self.home_recent_notice)
-        self.home_empty_start = QPushButton("新建正式对标")
+        self.home_empty_start = QPushButton("新建对标")
         self.home_empty_start.setProperty("role", "secondary")
         self.home_empty_start.clicked.connect(self.start_formal_evaluation)
         card_layout.addWidget(self.home_empty_start, 0, Qt.AlignmentFlag.AlignCenter)
@@ -592,8 +593,18 @@ class MainWindow(QMainWindow):
         self.standard_requirements_basis = QLabel("")
         self.standard_requirements_basis.setTextFormat(Qt.TextFormat.PlainText)
         self.standard_metadata = QLabel("")
+        self.standard_technical_details = QLabel("")
+        self.standard_technical_details.setTextFormat(Qt.TextFormat.PlainText)
+        self.standard_technical_details.hide()
+        self.standard_technical_toggle = QToolButton()
+        self.standard_technical_toggle.setText("技术追溯")
+        self.standard_technical_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.standard_technical_toggle.setArrowType(Qt.ArrowType.RightArrow)
+        self.standard_technical_toggle.setCheckable(True)
+        self.standard_technical_toggle.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.standard_technical_toggle.toggled.connect(self._set_standard_technical_details_visible)
         for title, widgets in (
-            ("基本信息", [self.standard_metadata, self.standard_confirmation_label]),
+            ("基本信息", [self.standard_metadata, self.standard_confirmation_label, self.standard_technical_toggle, self.standard_technical_details]),
             ("适用范围", [self.standard_detail_label]),
             ("标准要求", [self.standard_requirements_notice, self.standard_requirements_basis, self.standard_indicator_table]),
         ):
@@ -605,12 +616,21 @@ class MainWindow(QMainWindow):
                 if isinstance(widget, QLabel):
                     widget.setWordWrap(True)
                     widget.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-                body.addWidget(widget)
+                if widget is self.standard_technical_toggle:
+                    body.addWidget(widget, 0, Qt.AlignmentFlag.AlignLeft)
+                else:
+                    body.addWidget(widget)
             blocks.addWidget(card)
         blocks.addStretch()
         scroll.setWidget(content)
         layout.addWidget(scroll, 1)
         return page
+
+    def _set_standard_technical_details_visible(self, expanded: bool) -> None:
+        self.standard_technical_toggle.setArrowType(
+            Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow
+        )
+        self.standard_technical_details.setVisible(expanded)
 
     def show_standard_detail(self) -> None:
         if self._selected_library_standard_id() is None:
@@ -620,7 +640,7 @@ class MainWindow(QMainWindow):
         self.navigate("standard_detail")
 
     def _build_evaluation(self) -> QWidget:
-        page, page_layout = self._page("新建正式对标")
+        page, page_layout = self._page("新建对标")
         self.eval_standard_summary = QLabel("")
         self.eval_standard_summary.setWordWrap(True)
         self.eval_standard_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -683,7 +703,7 @@ class MainWindow(QMainWindow):
         self.eval_standard_choices_layout.setContentsMargins(0, 0, 0, 0)
         self.eval_standard_choice_group = QButtonGroup(self.eval_standard_choices)
         self.eval_standard_choice_group.idClicked.connect(self.eval_standard.setCurrentIndex)
-        self.eval_standard_status = QLabel("评价日期自动读取今天")
+        self.eval_standard_status = QLabel()
         self.eval_standard_status.setWordWrap(True)
         self.eval_standard_status.setMinimumWidth(250)
         page_layout.insertWidget(3, self.eval_standard_status)
@@ -798,7 +818,7 @@ class MainWindow(QMainWindow):
         input_controls_layout.addLayout(buttons)
         layout.addWidget(self.input_controls_container)
         action_row = QHBoxLayout()
-        self.calculation_save_notice = QLabel("计算成功后自动生成一条对标记录")
+        self.calculation_save_notice = QLabel()
         self.calculation_save_notice.setWordWrap(True)
         action_row.addWidget(self.calculation_save_notice)
         action_row.addStretch()
@@ -912,9 +932,8 @@ class MainWindow(QMainWindow):
             self.start_formal_evaluation()
 
     def _batch_store(self):
-        from uebench.application.batch_roster import BatchRoster
         if self.batch_roster is None:
-            self.batch_roster = BatchRoster(self.context.paths.root / "batch-roster.json")
+            self.batch_roster = self.context.create_batch_roster()
         return self.batch_roster
 
     def open_batch_workbench(self):
@@ -940,7 +959,7 @@ class MainWindow(QMainWindow):
         dialog.exec()
         dialog.deleteLater()
 
-    def _open_batch_result(self, workbench, task_id):
+    def _open_batch_result(self, workbench, task_id, *, back_label="返回批量对标工作台"):
         task = self._batch_store().get(task_id)
         if task.record_kind == "正式记录":
             dialog = QDialog(workbench)
@@ -948,7 +967,7 @@ class MainWindow(QMainWindow):
             region = dialog.screen().availableGeometry()
             dialog.resize(min(1000, region.width() - 40), min(740, region.height() - 64))
             layout = QVBoxLayout(dialog)
-            page = RecordDetailPage(back_label="返回批次工作台")
+            page = RecordDetailPage(back_label=back_label)
             page.back_requested.connect(dialog.accept)
             page.export_requested.connect(self.export_word_record)
             page.source_requested.connect(self.open_official_source)
@@ -1011,6 +1030,9 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.warning(self, "台账读取失败", _friendly_error(exc, "读取记录"))
             return
+        dialog.batch_result_requested.connect(
+            lambda task_id: self._open_batch_result(dialog, task_id, back_label="返回企业汇总台账")
+        )
         dialog.exec()
         if dialog.return_to_batch and workbench is None:
             self.open_batch_workbench()
@@ -1051,17 +1073,80 @@ class MainWindow(QMainWindow):
         self.help_shortcut.activated.connect(self.show_user_help)
         return self.settings_page
 
-    def show_user_help(self):
-        QMessageBox.information(
-            self, "使用帮助",
-            "正式评价：从「新建对标」选择标准、企业和包含年份的统计期。计算后到「对标记录」查看保存时的结果和报告。\n\n"
-            "指标试算：从标准库选择产品、工艺与适用条件。试算用于核对数据；在试算窗口保存后可在企业对标台账归集。\n\n"
-            "试算报告：复核需要查看软件版本、规则版本和计算依据时，勾选「附计算明细与技术追溯（供复核）」。\n\n"
-            "等级按所选标准和指标判定。限定值、准入值、先进值有各自的适用对象，请核对标准条款。"
-            "同一企业的多个分项分别判定，不能据此推导综合等级或行政处置。\n\n"
-            "企业台账：在「对标记录」中打开，可按企业、标准、年度和结果检索，再批量导出汇总表和 Word。"
-            "旧试算 JSON 可多选归集。换机时请分别复制数据库备份和数据目录内的 trial-records 文件夹。"
+    def show_user_help(self) -> None:
+        dialog = QDialog(self)
+        dialog.setWindowTitle("使用帮助")
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.resize(620, 300)
+        layout = QVBoxLayout(dialog)
+        summary = QLabel(
+            "在「批量对标工作台」导入或粘贴企业清单，逐项办理。资料不齐时可标记缺项，核对后可先导出已完成的记录。\n\n"
+            "单项正式评价从「新建对标」进入，符合保存条件时自动生成记录。指标试算从「标准库」进入，选择产品和工况，填写数据、核对结果后保存试算。\n\n"
+            "等级按所选标准和适用指标分别判定。在「对标记录」查看正式历史，在「企业汇总台账」检索记录并导出 Excel 汇总表和 Word 报告。\n\n"
+            "备份、恢复及换机步骤见「设置」的「数据与备份」。"
         )
+        summary.setWordWrap(True)
+        layout.addWidget(summary, 1)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText("关闭")
+        manual = buttons.addButton("打开用户手册", QDialogButtonBox.ButtonRole.ActionRole)
+        manual.clicked.connect(dialog.accept)
+        dialog.accepted.connect(self.open_user_manual)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.open()
+
+    def open_user_manual(self) -> None:
+        path = locate_user_manual()
+        if path is None:
+            QMessageBox.warning(self, "用户手册", "找不到用户手册，请检查软件安装目录或源码中的文档。")
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle("用户手册")
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        available = dialog.screen().availableGeometry()
+        dialog.resize(min(820, available.width() - 40), min(640, available.height() - 64))
+        layout = QVBoxLayout(dialog)
+        content = QTextBrowser()
+        content.setOpenLinks(False)
+        content.anchorClicked.connect(lambda url: self._open_manual_link(content, url))
+        content.setSource(QUrl.fromLocalFile(str(path)), QTextDocument.ResourceType.MarkdownResource)
+        layout.addWidget(content, 1)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText("关闭")
+        back = buttons.addButton("返回", QDialogButtonBox.ButtonRole.ActionRole)
+        back.setEnabled(False)
+        back.clicked.connect(content.backward)
+        content.backwardAvailable.connect(back.setEnabled)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.open()
+
+    @staticmethod
+    def _open_manual_link(content: QTextBrowser, url: QUrl) -> None:
+        url = content.source().resolved(url)
+        if url.isLocalFile() and Path(url.toLocalFile()).suffix.lower() == ".md":
+            if not Path(url.toLocalFile()).is_file():
+                QMessageBox.warning(content, "用户手册", "找不到所链接的文档。")
+                return
+            content.setSource(url, QTextDocument.ResourceType.MarkdownResource)
+            if url.hasFragment():
+                # Qt renders Markdown headings without anchors.
+                block = content.document().firstBlock()
+                while block.isValid():
+                    if block.blockFormat().headingLevel() > 0:
+                        heading = block.text().strip().lower().replace(" ", "-")
+                        slug = "".join(char for char in heading if char.isalnum() or char in "-_")
+                        if slug == url.fragment():
+                            cursor = content.textCursor()
+                            cursor.setPosition(block.position())
+                            content.setTextCursor(cursor)
+                            content.ensureCursorVisible()
+                            break
+                    block = block.next()
+        elif url.scheme() in {"https", "http"}:
+            with external_browser_environment():
+                QDesktopServices.openUrl(url)
 
     def show_package_history(self):
         try:
@@ -1132,7 +1217,7 @@ class MainWindow(QMainWindow):
         try:
             message = self.context.application.formal_evaluation_block_message()
         except Exception:
-            message = "当前安装文件不完整或已损坏，请重新安装完整版本。历史记录和备份仍可继续使用。"
+            message = FORMAL_EVALUATION_INSTALLATION_MESSAGE
         message = str(message).strip() if message else None
         # 新建入口和计算共用已从正式评价选择路径加载的标准。
         if message is None and self.current_standard is None:
@@ -1169,13 +1254,13 @@ class MainWindow(QMainWindow):
         editor = self.evaluation_editor()
         if editor is not None:
             saved = editor.saved_id is not None
-            self.calculation_save_notice.setVisible(not saved or not editor.repeat_after_save)
+            self.calculation_save_notice.setVisible(not saved)
             self.calculation_save_notice.setText(editor.save_notice)
             label = editor.calculate_label_after_save if saved else editor.calculate_label
         else:
             saved = False
-            self.calculation_save_notice.setText("计算成功后自动生成一条对标记录")
-            self.calculation_save_notice.setVisible(True)
+            self.calculation_save_notice.setText(EvaluationEditor.save_notice)
+            self.calculation_save_notice.setVisible(self.current_standard is not None)
             label = "计算并判级"
         repeat = saved and editor.repeat_after_save
         self.calculate_button.setMenu(self.recalculate_menu if repeat else None)
@@ -1278,13 +1363,12 @@ class MainWindow(QMainWindow):
             row = self.standard_table.rowCount()
             self.standard_table.insertRow(row)
             replacement = edition_replacement_notice(standard, today)
-            origin = self._library_definition_source(standard, short=True)
             values = [
                 standard.number,
                 standard.title,
                 "\n".join(filter(None, (status, replacement))),
                 format_local_date(standard.effective_date),
-                f"{software_support_text(standard)}\n定义：{origin}",
+                software_support_text(standard),
             ]
             for column, value in enumerate(values):
                 item = _item(value)
@@ -1305,8 +1389,8 @@ class MainWindow(QMainWindow):
         else:
             self.refresh_standard_detail()
 
-    def _library_definition_source(self, standard: StandardDefinition, *, short: bool = False) -> str:
-        return standard_definition_source_text(standard, getattr(self, "_library_origins", {}), short=short)
+    def _library_definition_source(self, standard: StandardDefinition) -> str:
+        return standard_definition_source_text(standard, getattr(self, "_library_origins", {}))
 
     def _show_trial_indicator_basis(self) -> None:
         table = self.standard_indicator_table
@@ -1350,6 +1434,7 @@ class MainWindow(QMainWindow):
         self.standard_indicator_table.setRowCount(0)
         self.standard_requirements_basis.clear()
         self.standard_requirements_basis.hide()
+        self.standard_technical_toggle.setChecked(False)
         standard_id = self._selected_library_standard_id()
         standard = self._library_standard(standard_id)
         adapter = standard_adapter(standard.id) if standard else None
@@ -1372,6 +1457,8 @@ class MainWindow(QMainWindow):
         if standard is None:
             self.standard_detail_label.setText("选择标准后查看适用范围")
             self.standard_confirmation_label.setText("选择标准后查看软件用途与来源")
+            self.standard_technical_toggle.hide()
+            self.standard_technical_details.clear()
             self.standard_indicator_table.setVisible(False)
             self.standard_official_button.setEnabled(False)
             self.standard_official_button.hide()
@@ -1380,6 +1467,8 @@ class MainWindow(QMainWindow):
             self.refresh_formal_evaluation_readiness()
             return
         self.standard_detail_title.setText(f"{standard.number} {standard.title}")
+        self.standard_technical_toggle.show()
+        self.standard_technical_details.setText(f"原文 SHA-256：{standard.source_sha256}")
         state = standard_status_text(standard, date.today())
         self.standard_metadata.setText("\n".join(filter(None, (
             f"标准状态：{state}",
@@ -1406,10 +1495,9 @@ class MainWindow(QMainWindow):
         official_url = official_source_url(standard.id)
         self.standard_official_button.setVisible(official_url is not None)
         self.standard_official_button.setEnabled(official_url is not None)
-        self.standard_official_button.setToolTip(official_url or NO_OFFICIAL_SOURCE_LABEL)
-        if official_url:
-            platform = "国家标准全文公开系统" if official_url.startswith("https://openstd.samr.gov.cn/") else OFFICIAL_SOURCE_PLATFORM_NAME
-            self.standard_official_button.setText(f"在{platform}查看原文")
+        self.standard_official_button.setToolTip(
+            official_source_platform_name(official_url) if official_url else NO_OFFICIAL_SOURCE_LABEL
+        )
         self.standard_official_status.setText(NO_OFFICIAL_SOURCE_LABEL)
         self.standard_official_status.setVisible(official_url is None)
         declared_rows = details.rows if details else None
@@ -1703,14 +1791,14 @@ class MainWindow(QMainWindow):
 
         standard_id = self.eval_standard.currentData() if hasattr(self, "eval_standard") else None
         url = official_source_url(standard_id) if standard_id else None
+        platform = official_source_platform_name(url) if url else NO_OFFICIAL_SOURCE_LABEL
         button = getattr(self, "eval_standard_open", None)
         if button is not None:
             button.setEnabled(url is not None)
-            button.setToolTip(url or NO_OFFICIAL_SOURCE_LABEL)
+            button.setToolTip(platform)
         status = getattr(self, "eval_official_status", None)
         if status is not None:
-            platform = "国家标准全文公开系统" if (url or "").startswith("https://openstd.samr.gov.cn/") else OFFICIAL_SOURCE_PLATFORM_NAME
-            status.setText(platform if url else NO_OFFICIAL_SOURCE_LABEL)
+            status.setText(platform)
         support = getattr(self, "eval_support_label", None)
         if support is not None:
             support.setText(software_support_text(standard_id) if standard_id else "—")
@@ -2375,13 +2463,13 @@ class MainWindow(QMainWindow):
             _LOGGER.exception("创建备份失败：%s", path)
             QMessageBox.critical(self, "备份失败", _backup_failure_message(exc))
             return
-        QMessageBox.information(self, "备份完成", f"数据库备份已保存到：{path}\n换机时，请另行复制项目的试算 JSON 文件。")
+        QMessageBox.information(self, "备份完成", f"数据库备份已保存到：{path}")
 
     def restore_backup(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "恢复备份", "", "UEBench备份 (*.uebackup)")
         if not path:
             return
-        if QMessageBox.question(self, "确认恢复", "恢复将替换当前数据，并先自动创建恢复前备份。是否继续？", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "确认恢复", "恢复会替换当前数据库，软件会先创建数据库备份。是否继续？", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         try:
             self.context.application.restore_backup(Path(path))

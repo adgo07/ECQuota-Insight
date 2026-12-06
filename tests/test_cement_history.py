@@ -23,6 +23,10 @@ def test_real_pr36_saved_snapshot_report(mode):
     view = build_report_view(request, result, snapshot)
     assert view.saved_rule_snapshot_sha256 == result.rule_snapshot_sha256
     assert result.model_dump_json() == before
+    assert all("Issue" not in note and "ECQ-STD" not in note and "哈希" not in note for note in view.explanations)
+    assert all(not step.startswith(("constant", "input", "LEVEL_")) for step in view.lines[0].calculations)
+    assert all(correction in view.document_explanations for correction in snapshot.corrections)
+    assert any(step.startswith("constant：") for step in view.lines[0].document_calculations)
     if mode != "grinding_station":
         assert any(field.key == "fuel" for field in view.lines[0].inputs)
     result.rule_snapshot_sha256 = "0" * 64

@@ -271,7 +271,7 @@ def test_settings_replaces_ordinary_package_management(window) -> None:
     window.navigate("settings")
 
     labels = [window.navigation.item(i).text() for i in range(window.navigation.count())]
-    assert labels == ["首页", "标准库", "新建对标", "表格导入 · 暂未开放", "对标记录", "折标系数库 · 暂未开放"]
+    assert labels == ["首页", "标准库", "新建对标", "对标记录"]
     assert not hasattr(window, "package_history_table")
     assert not hasattr(window, "audit_table")
     assert window.settings_page.advanced_toggle.isChecked() is False
@@ -337,7 +337,14 @@ def test_library_confirmation_and_limits_follow_selected_standard(window) -> Non
     assert "V1.2 已批准版" in window.standard_confirmation_label.text()
     assert "分线试算" in window.standard_confirmation_label.text()
     assert "正式评价" in window.standard_confirmation_label.text()
-    assert window.standard_indicator_table.rowCount() > 0
+    assert "通用硅酸盐水泥" in window.standard_detail_label.text()
+    assert "海拔高于 1500 m" in window.standard_requirements_notice.text()
+    table = window.standard_indicator_table
+    assert table.rowCount() == 5
+    assert table.horizontalHeaderItem(0).text() == "适用生产方式"
+    assert [table.item(4, column).text() for column in range(1, 6)] == ["水泥制备工段电耗", "kW·h/t", "26", "29", "34"]
+    assert ["全部外购熟料粉磨站" in table.item(row, 0).text() for row in range(5)] == [False] * 4 + [True]
+    assert ["仅生产熟料" in table.item(row, 0).text() for row in range(5)] == [False, True, True, True, False]
     assert not window.standard_indicator_table.isHidden()
     assert window.standard_evaluate_button.isEnabled()
     assert not window.industry_button.isHidden()
@@ -444,12 +451,14 @@ def test_view_official_source_opens_the_registry_url_from_both_pages(window, mon
 
     window.navigation.setCurrentRow(1)
     window.standard_table.selectRow(_library_row(window, GB29446_ID))
-    assert window.standard_official_button.text() == "在全国标准信息公共服务平台查看原文"
+    assert window.standard_official_button.text() == VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
+    assert window.standard_official_button.toolTip() == OFFICIAL_SOURCE_PLATFORM_NAME
     assert window.standard_official_status.isHidden()
     window.standard_official_button.click()
 
     window.navigation.setCurrentRow(2)
     assert window.eval_standard_open.text() == VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
+    assert window.eval_standard_open.toolTip() == OFFICIAL_SOURCE_PLATFORM_NAME
     window.eval_standard_open.click()
 
     assert [url.toString() for url in opened] == [expected, expected]

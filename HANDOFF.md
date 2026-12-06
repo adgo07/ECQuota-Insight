@@ -18,7 +18,7 @@
 | 按指标试算 | 62 个标准版本，水泥另有分线试算 |
 | 桌面目录 | 65 个标准版本 |
 | 配套签名包 | `2026.11-published.3`，47 项标准、744 条规则 |
-| Excel | 企业对标台账可导出汇总表。正式表格导入与评价流程暂缓 |
+| 企业批次与汇总 | 批量对标工作台支持 XLSX、CSV 和粘贴名单。企业汇总台账可导出 Excel 汇总表和 Word。标准模板整表导入并计算暂缓 |
 | 交付 | Windows 候选，0.2.0 尚未正式发布 |
 
 RS05 继续收口 Windows 交付环境，参考标准产品闭环仍为 PARTIAL。RS06 的水泥已通过 Windows Stage D，整体阶段保持 IN PROGRESS。对应业务证据见[水泥验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md)和[焦炭验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。正式评价门禁见[交付范围](data/delivery-scope.json)，配套包身份见[签包 PIN](release/standard-packages/PIN.json)。

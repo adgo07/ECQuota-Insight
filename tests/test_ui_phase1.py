@@ -50,13 +50,14 @@ def fill_and_calculate(window):
     window.calculate_button.click()
     assert window.last_result_id
 
-def test_shell_disabled_entries_and_named_navigation(window):
+def test_shell_lists_working_entries_and_navigates_by_name(window):
     assert window.sidebar.isHidden()
     assert window.home_recent.isHidden()
     assert not window.home_empty_start.isHidden()
     assert list(window.home_task_buttons) == ["standards", "evaluation", "trials", "records"]
-    for key, row in (("import", 3), ("factors", 5)):
-        assert not (window.navigation.item(row).flags() & Qt.ItemIsEnabled)
+    keys = [window.navigation.item(row).data(Qt.UserRole) for row in range(window.navigation.count())]
+    assert keys == ["home", "standards", "evaluation", "records"]
+    for key in ("import", "factors"):
         window.navigate(key)
         assert window.pages.currentWidget() is window.page_widgets["home"]
     window.navigate("settings")
@@ -84,7 +85,7 @@ def test_standard_number_and_title_open_same_detail_and_preserve_context(window,
 
 def test_three_standard_states_and_status_filter(window):
     assert window.standard_table.columnCount() == 5
-    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式评价记录")):
+    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式对标记录")):
         window.standard_table.selectRow(row_for(window, sid))
         window.show_standard_detail()
         assert phrase in window.standard_confirmation_label.text()

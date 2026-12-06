@@ -70,9 +70,6 @@ RELEASE_CHAIN_SOURCE_TREES: tuple[Path, ...] = (ROOT / "src" / "uebench",)
 #: explicit rather than an accident of which directories are scanned.
 _OUT_OF_SCOPE_LEGACY: tuple[str, ...] = (
     "dist/** (0.1.0 legacy artifacts are historical evidence, never rebuilt)",
-    "docs/安装发布说明.md",
-    "docs/交付清单.md",
-    "docs/非程序员验收与AI开发教程.md",
     "docs/验收记录.md",
     "docs/history/**",
     "TASK_STATE.md",
@@ -224,12 +221,7 @@ def test_installer_iss_includes_version_iss_and_uses_the_macro() -> None:
 
 
 def test_installer_iss_has_no_hard_coded_version_literal() -> None:
-    """Every version-bearing line must be macro-driven.
-
-    ECQ-RS05 removed the last hand-typed version literals (the delivered document
-    file names, which used to say ``-0.2.0.md``) so a version bump and a Candidate
-    build both flow through ``{#MyAppVersion}``.  Any ``X.Y.Z`` here is drift.
-    """
+    """Version-bearing installer directives use the shared release macros."""
     text = (ROOT / "packaging" / "installer.iss").read_text(encoding="utf-8")
     offenders: list[str] = []
     for number, line in enumerate(text.splitlines(), start=1):
@@ -243,10 +235,18 @@ def test_installer_iss_has_no_hard_coded_version_literal() -> None:
         "packaging/installer.iss 出现硬编码版本字面量；所有版本相关名称必须来自 "
         f"{{#MyAppVersion}}/{{#MyAppCandidateSuffix}}：{offenders}"
     )
-    # The delivered documents are the case that used to be hand-typed.
-    assert "..\\docs\\安装与发布说明-{#MyAppVersion}.md" in text
-    assert "..\\docs\\交付清单-{#MyAppVersion}.md" in text
     assert "{#MyAppVersion}" in text
+
+
+def test_installer_refreshes_the_user_document_directory() -> None:
+    installer = (ROOT / "packaging" / "installer.iss").read_text(encoding="utf-8")
+    doc_path = r"{app}\文档"
+    assert f'Type: filesandordirs; Name: "{doc_path}"' in installer
+    entries = [line for line in installer.splitlines() if f'DestDir: "{doc_path}"' in line]
+    assert entries == [
+        fr'Source: "..\docs\{name}"; DestDir: "{doc_path}"; Flags: ignoreversion'
+        for name in ("安装与快速开始.md", "用户手册.md")
+    ]
 
 
 # --------------------------------------------------------------------------
@@ -304,8 +304,9 @@ def test_stale_version_scanner_detects_a_real_offender(tmp_path: Path) -> None:
 
 
 def test_out_of_scope_legacy_material_is_documented() -> None:
-    """The exclusion list must stay explicit and non-empty (auditability)."""
-    assert len(_OUT_OF_SCOPE_LEGACY) >= 8
+    """Product-version validation leaves historical material outside its scope."""
+    assert "docs/history/**" in _OUT_OF_SCOPE_LEGACY
+    assert any(pattern.startswith("dist/**") for pattern in _OUT_OF_SCOPE_LEGACY)
     # The legacy artifacts really do still exist, which is why they are excluded
     # instead of asserted against.
     legacy_portable = ROOT / "dist" / "release" / "UEBench-0.1.0-win-x64.zip"

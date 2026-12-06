@@ -57,17 +57,30 @@ def test_three_stable_documents_have_consistent_current_states() -> None:
 
 
 def test_user_manual_matches_the_current_product() -> None:
-    """用户手册不得再描述 Excel 用户页面、标准包安装或“系统维护”页。"""
+    from uebench.application.batch_inputs import NUMERIC_HEADERS
 
-    manual = (ROOT / "docs" / "用户手册.md").read_text(encoding="utf-8")
+    docs = ROOT / "docs"
+    manual = (docs / "用户手册.md").read_text(encoding="utf-8")
+    quick_start = (docs / "安装与快速开始.md").read_text(encoding="utf-8")
     assert "无需单独安装" in manual, "用户手册必须说明普通用户无需安装标准包"
-    assert "系统维护" not in manual, "用户手册必须使用“设置”，不得再写“系统维护”"
     assert "全国标准信息公共服务平台" in manual, "标准原文必须走已登记的官方网页"
-    assert "Excel Adapter" in manual and "暂缓" in manual, (
-        "Excel 必须写明技术能力保留、正式用户流程暂缓"
+    assert "导入名单（XLSX / CSV）" in manual
+    assert "粘贴名单" in manual
+    assert "正式 Excel 整表导入与批量计算流程仍暂缓开放" in manual
+    assert "批量对标工作台" in manual and "企业汇总台账" in manual
+    assert "仅导出选入记录" in manual and "缺项清单" in manual
+    for document in (manual, quick_start):
+        assert all(name in document for name in (".uebackup", "trial-records", "batch-roster.json"))
+    assert all(f"`{name}`" in manual for name in NUMERIC_HEADERS)
+
+    scope = json.loads((ROOT / "data" / "delivery-scope.json").read_text(encoding="utf-8"))
+    assert all(
+        "GB " + standard_id.removeprefix("gb-").replace("-", "—") in manual
+        for standard_id in scope["formal_evaluation_standard_ids"]
     )
-    assert "「Excel导入」页面提供固定模板" not in manual, "不得再把 Excel 导入描述为用户页面"
-    assert "本候选版提供 GB 29446—2019 选煤、GB 21342—2025 焦炭和 GB 16780—2021 水泥的正式对标入口" in manual
+    assert "(安装与快速开始.md)" in manual
+    assert "(用户手册.md)" in quick_start
+    assert "(用户手册.md#备份恢复与换机)" in quick_start and "\n## 备份恢复与换机\n" in manual
 
 
 def test_repository_guide_describes_the_current_test_and_build_model() -> None:

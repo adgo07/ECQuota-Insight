@@ -87,7 +87,7 @@ def test_legacy_snapshot_reopens_and_exports_unchanged(
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         assert dialog.record == saved_trial
         assert dialog.record.results[0].comparison is None
-        _click(_button(dialog, "导出 Word"))
+        _click(_button(dialog, "导出报告（Word）"))
 
     _interact_with_modal(_button(trial_window, "打开已保存试算"), ResultDialog, export)
     text = "\n".join(p.text for p in Document(report).paragraphs)

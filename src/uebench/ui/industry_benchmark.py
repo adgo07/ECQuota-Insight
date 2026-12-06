@@ -37,6 +37,7 @@ def note(text):
 
 
 def add_calculation_actions(layout, run, open_saved):
+    layout.addWidget(note(TRIAL_USE_NOTE))
     actions = QHBoxLayout()
     history = QPushButton("打开已保存试算")
     history.clicked.connect(open_saved)
@@ -694,7 +695,6 @@ class ResultDialog(QDialog):
         title = note(record.standard_number + " " + record.title)
         title.setProperty("class", "sectionTitle")
         content.addWidget(title)
-        content.addWidget(note(TRIAL_USE_NOTE))
         content.addWidget(note(record.rule_source_note))
         if record.organization or record.period:
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
@@ -764,13 +764,14 @@ class ResultDialog(QDialog):
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)
-        layout.addWidget(note("保存后可在「对标记录 → 企业对标台账」查看。换机时请复制试算 JSON 或台账归集目录。"))
+        if not self.batch_owner:
+            layout.addWidget(note("保存的试算可在「对标记录 → 企业汇总台账」查看。换机时请复制数据目录中的 trial-records 文件夹，或重新归集试算 JSON。"))
         actions = QHBoxLayout()
         actions.addStretch()
         self.include_trace = QCheckBox("附计算明细与技术追溯（供复核）")
         self.include_trace.setToolTip("附上规则版本、软件版本与计算追溯信息，便于复核所用数据和口径。")
         actions.addWidget(self.include_trace)
-        export = QPushButton("导出 Word")
+        export = QPushButton("导出报告（Word）")
         export.clicked.connect(self.export)
         actions.addWidget(export)
         save = QPushButton("保存试算并返回工作台" if self.batch_owner else "保存试算记录")
@@ -812,7 +813,7 @@ class ResultDialog(QDialog):
                 try:
                     owner.context.trial_archive.archive(data)
                 except (OSError, ValueError) as exc:
-                    QMessageBox.warning(self, "试算文件已保存", f"台账归集失败，可在企业对标台账中重新归集。\n{exc}")
+                    QMessageBox.warning(self, "试算文件已保存", f"台账归集失败，可在企业汇总台账中重新归集。\n{exc}")
 
     def export(self):
         path, _ = QFileDialog.getSaveFileName(self, "导出试算结果", record_filename(self.record, "docx"), "Word (*.docx)")

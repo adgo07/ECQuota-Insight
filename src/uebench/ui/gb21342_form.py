@@ -26,7 +26,7 @@ class CokeForm(CokePreviewPage):
         self.title.hide()
         self._arrange_identity()
         self.calculate.hide()  # 主应用固定动作区统一发起计算。
-        self.scope_notice.setText("最高等级待确定或不适用时，仅显示预览。")
+        self.scope_notice.hide()
         self.view_record = QPushButton("查看对标记录")
         self.export_word = QPushButton("导出报告（Word）")
         actions = QHBoxLayout()
@@ -84,7 +84,6 @@ class CokeForm(CokePreviewPage):
         self.fields["period"].setReadOnly(True)
 
     def invalidate(self, *_):
-        super().invalidate()
         self.changed.emit()
 
     def collect_request(self, selection_mode):

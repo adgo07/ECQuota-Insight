@@ -10,7 +10,7 @@ from zipfile import BadZipFile, ZipFile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 from sqlalchemy import text
@@ -97,6 +97,46 @@ def test_real_notice_and_error_buttons_are_chinese(app, kind, title):
     result = getattr(QMessageBox, kind)(None, title, "提示正文")
     assert not errors, errors
     assert result == QMessageBox.StandardButton.Ok
+
+
+@pytest.mark.parametrize("action,expected", [
+    ("return", QMessageBox.StandardButton.Cancel),
+    ("escape", QMessageBox.StandardButton.Cancel),
+    ("close", QMessageBox.StandardButton.Cancel),
+    ("mouse_discard", QMessageBox.StandardButton.Discard),
+])
+def test_real_unsaved_work_confirmation_keeps_discard_and_cancel_buttons(app, action, expected):
+    errors = []
+
+    def respond(box):
+        discard = box.button(QMessageBox.StandardButton.Discard)
+        cancel = box.button(QMessageBox.StandardButton.Cancel)
+        assert discard.text() == "放弃更改" and cancel.text() == "取消"
+        assert box.defaultButton() is cancel
+        assert box.buttonRole(discard) == QMessageBox.ButtonRole.DestructiveRole
+        if action == "return":
+            QTest.keyClick(box, Qt.Key.Key_Return)
+        elif action == "escape":
+            QTest.keyClick(box, Qt.Key.Key_Escape)
+        elif action == "close":
+            box.close()
+        else:
+            QTest.mouseClick(discard, Qt.MouseButton.LeftButton)
+
+    interact_with_modal(respond, errors)
+    result = QMessageBox.question(
+        None, "放弃当前填写", "关闭后会丢弃未保存的更改。是否继续？",
+        QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+        QMessageBox.StandardButton.Cancel,
+    )
+    assert not errors, errors
+    assert result == expected
+
+
+def test_chinese_button_translator_leaves_unmatched_qt_text_visible(app):
+    box = QMessageBox()
+    assert box.addButton(QMessageBox.StandardButton.Save).text() == "Save"
+    assert QCoreApplication.translate("UnrelatedContext", "Save") == "Save"
 
 
 @pytest.mark.parametrize("exception,expected", [

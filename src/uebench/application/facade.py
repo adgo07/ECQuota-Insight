@@ -266,7 +266,7 @@ class ApplicationFacade:
     def get_report_view(self, evaluation_id: str) -> ReportView | CementReportView:
         loaded = self._evaluations.get(evaluation_id)
         if loaded is None:
-            raise LookupError("评价记录已删除或不存在。")
+            raise LookupError("对标记录已删除或不存在。")
         return build_report_view(*loaded)
 
     def export_word_report(self, evaluation_id: str, path: Path) -> Path:

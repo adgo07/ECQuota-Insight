@@ -907,7 +907,7 @@ class WorkbookImportService:
             ).limit(2)
         ).all()
         if len(links) != 1:
-            raise ValueError("已评价批次缺少唯一的评价记录关联，请在历史评价中核对。")
+            raise ValueError("已评价批次缺少唯一的对标记录关联，请在对标记录中核对。")
         try:
             details = json.loads(links[0])
         except (TypeError, ValueError):
@@ -919,13 +919,13 @@ class WorkbookImportService:
             or details.get("source_sha256") != row.source_sha256
             or not isinstance(details.get("evaluation_id"), str)
         ):
-            raise ValueError("已评价批次的评价记录关联不完整，请在历史评价中核对。")
+            raise ValueError("已评价批次的对标记录关联不完整，请在对标记录中核对。")
         loaded = self.evaluations.get(details["evaluation_id"])
         if loaded is None:
-            raise ValueError("该批次的评价记录已删除或不存在。")
+            raise ValueError("该批次的对标记录已删除或不存在。")
         saved_request, result, standard = loaded
         if saved_request != request or (standard.id, standard.version, standard.rule_revision) != identity:
-            raise ValueError("已评价批次与关联的评价记录不一致，请在历史评价中核对。")
+            raise ValueError("已评价批次与关联的对标记录不一致，请在对标记录中核对。")
         return result
 
     def commit(self, import_id: str) -> EvaluationDraft:
@@ -1477,7 +1477,7 @@ class WorkbookExportService:
         # ``_friendly_error`` produces for ASCII-only library messages.
         loaded = self.evaluations.get(evaluation_id)
         if loaded is None:
-            raise LookupError("评价记录不存在")
+            raise LookupError("对标记录不存在")
         request, result, standard = loaded
         if "gb-16780-2021" in {request.standard_id, result.standard_id, standard.id}:
             raise ValueError("水泥多指标 Excel 报告尚未实现，请使用 Word 报告。")

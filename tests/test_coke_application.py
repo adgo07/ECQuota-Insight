@@ -147,7 +147,7 @@ def test_partial_and_not_applicable_keep_preview_without_record(window, conditio
     before = window.context.evaluations.count()
     window.calculate_button.click()
     assert window.context.evaluations.count() == before and window.last_result_id is None
-    assert "尚未生成记录" in form.notice.text()
+    assert form.notice.text() == "预览完成，暂未形成可保存的等级，尚未生成对标记录。"
     assert "实际能耗" in form.output.toPlainText()
     assert ("不完整" if condition == "partial" else "不适用") in form.output.toPlainText()
     assert window.calculate_button.isEnabled() and not form.export_word.isEnabled()
@@ -306,7 +306,7 @@ def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, mo
     assert context.evaluations.count() == before and window.last_result_id is None
     assert context.audit.list_recent() == audit_before
     form = window.evaluation_editor(STANDARD_ID).form
-    assert "保存失败，未生成记录，可重试" in form.notice.text()
+    assert form.notice.text() == "保存失败，未生成对标记录，可重试。"
     assert "技术细节" not in form.notice.text() and "已生成一条" not in form.notice.text()
     assert "实际能耗" in form.output.toPlainText() and "111" in form.output.toPlainText()
     assert "1级" in form.output.toPlainText() and form.details.toPlainText()
@@ -386,12 +386,14 @@ def test_formal_service_requires_coke_payload(window):
 
 def test_formal_badge_official_source_and_inferred_heat_unit(window):
     from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
+    from uebench.application.official_sources import official_source_url
     from uebench.ui.presentation import software_support_text
     assert window.eval_support_label.text() == "正式评价"
     assert software_support_text("gb-29446-2019") == "正式评价"
     assert software_support_text("gb-21340-2019") == "指标试算"
     assert window.eval_standard_open.isEnabled()
-    assert window.eval_standard_open.toolTip() == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
+    assert window.eval_standard_open.toolTip() == "国家标准全文公开系统"
+    assert official_source_url(STANDARD_ID) == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
     assert window.eval_official_status.text() == "国家标准全文公开系统"
     form = window.evaluation_editor(STANDARD_ID).form
     form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))
