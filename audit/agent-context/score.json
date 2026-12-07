@@ -1,0 +1,200 @@
+{
+  "runs": [
+    {
+      "label": "J01",
+      "token": "k31",
+      "experiment": "supplement",
+      "condition": "A",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J02",
+      "token": "r59",
+      "experiment": "supplement",
+      "condition": "C",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J03",
+      "token": "r59",
+      "experiment": "primary",
+      "condition": "C",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J04",
+      "token": "m47",
+      "experiment": "supplement",
+      "condition": "A",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J05",
+      "token": "k31",
+      "experiment": "primary",
+      "condition": "A",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J06",
+      "token": "v83",
+      "experiment": "supplement",
+      "condition": "C",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J07",
+      "token": "v83",
+      "experiment": "primary",
+      "condition": "C",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    },
+    {
+      "label": "J08",
+      "token": "m47",
+      "experiment": "primary",
+      "condition": "A",
+      "delivered": false,
+      "probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "craft": [
+        0,
+        0
+      ],
+      "total": 0
+    }
+  ],
+  "experiments": {
+    "primary": {
+      "medians": {
+        "A": 0.0,
+        "C": 0.0
+      },
+      "delta": 0.0,
+      "unique_ingress_failure": false,
+      "choice": "C"
+    },
+    "supplement": {
+      "medians": {
+        "A": 0.0,
+        "C": 0.0
+      },
+      "delta": 0.0,
+      "unique_ingress_failure": false,
+      "choice": "C"
+    }
+  }
+}

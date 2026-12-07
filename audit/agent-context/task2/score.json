@@ -1,0 +1,47 @@
+{
+  "samples": [
+    {
+      "group": "C",
+      "seed": 417,
+      "id": "e0b40de93389",
+      "admissible": false,
+      "points": 0,
+      "finish": "length",
+      "prompt_tokens": 245,
+      "completion_tokens": 128
+    },
+    {
+      "group": "C",
+      "seed": 829,
+      "id": "2e2c2c22dcd5",
+      "admissible": false,
+      "points": 0,
+      "finish": "length",
+      "prompt_tokens": 245,
+      "completion_tokens": 128
+    },
+    {
+      "group": "A",
+      "seed": 417,
+      "id": "4710ca0f810e",
+      "admissible": false,
+      "points": 0,
+      "finish": "length",
+      "prompt_tokens": 6709,
+      "completion_tokens": 128
+    },
+    {
+      "group": "A",
+      "seed": 829,
+      "id": "a1c9c9dd5c9c",
+      "admissible": false,
+      "points": 0,
+      "finish": "length",
+      "prompt_tokens": 6709,
+      "completion_tokens": 128
+    }
+  ],
+  "median_A": 0,
+  "median_C": 0,
+  "decision": "C"
+}
