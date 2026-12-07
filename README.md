@@ -86,11 +86,6 @@ python -m venv .venv
 
 ## 阅读顺序
 
-1. `AGENTS.md`（执行治理）
-2. `TASK_STATE.md`（当前任务）
-3. `参考标准开发路线.md`（当前路线）
-4. `STANDARD_ISSUES_REGISTER.md`（标准问题）
-5. `platform-lock.json`（治理基线）
-6. 当前任务直接相关的代码 / 测试
+开发任务按[执行治理](AGENTS.md)查阅相关资料。做治理核对时，可运行 `python tools/repository_preflight.py`，先检查当前 Git 工作树身份。验证后可手动运行 `git fetch origin` 和 `git ls-remote --symref origin HEAD`，再用预检查查看本地 `main` 与已取得的 `origin/main` 的差异。
 
-Numeric 任务再读 `docs/统一判定规范.md`。历史资料（`docs/history/`、`docs/audits/`、`docs/验收记录.md`）按需读取，**不属于默认必读**。
+如需读取中央冻结文件，运行 `python tools/repository_preflight.py --central <已取得锁定提交的中央工作树>`，核对该中央工作树的 origin 和锁定提交中的冻结文件。预检查离线运行。

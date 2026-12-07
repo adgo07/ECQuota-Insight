@@ -94,7 +94,7 @@ RS05 仍 IN PROGRESS、Reference Standard Product Closure 仍 PARTIAL、0.2.0 NO
 | 中央治理仓 | `https://github.com/adgo07/Qingzhou-contracts.git` |
 | 默认分支 | `main` |
 
-本地绝对路径只是当前运行环境，**不是仓库身份**。开工前必须实际执行 `git rev-parse --show-toplevel`、`git remote get-url origin`、`git branch --show-current`、`git rev-parse HEAD`、`git status --short`、`git fetch origin`，并确认 `origin` 与上述 Canonical repository 一致；不一致必须 `BLOCKED`。
+开工前按[执行治理](AGENTS.md)核对仓库身份与远端基线。
 
 ## 2. 当前产品范围
 
@@ -106,11 +106,8 @@ Windows 目录的 65 个标准版本均有计算入口。正式评价、指标�
 |---|---|
 | 上一正式发布物基线 | `main` 上的历史发布（`UEBench 0.1.0` / standard package `2026.09-published.2`） |
 | **当前开发源码** | 以执行时实际 `main` SHA 为准；不要凭本文档记忆 SHA |
-| 中央锁定 SHA | `ee5feb0cc34dbd99790500fadd0c4c932e202a20`（见 `platform-lock.json`，`auto_follow_main: false`） |
-| Frozen Contract | Architecture V2.1；Numeric Contract v1；Numeric Profiles v1；Numeric Conformance Vector v1 |
-| DRAFT（未采用） | Unit Contract；Module/Capability Contract；Workspace/Attempt/Record/Result Contract；qzpack Contract |
 
-按当前治理规则，内部开发**不再**把"负责人手工逐字核对 64 位 SHA"当作日常 Gate；以脚本 / CI / release audit 输出为准。
+冻结基线、采用状态和登记偏差见[平台基线](PLATFORM_BASELINE.md)和[锁定文件](platform-lock.json)。
 
 ## 4. Reference Standard
 

@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -35,6 +36,7 @@ from uebench.domain.models import (
     StandardDefinition,
     StandardSelectionMode,
 )
+from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN_PATH = ROOT / "tests" / "golden" / "gb29446_product_golden_v1.json"
@@ -275,20 +277,12 @@ def numeric_governance_report() -> dict:
     standard-issues register must not serve as this Golden's numeric policy.
     """
     lock = json.loads(PLATFORM_LOCK_PATH.read_text(encoding="utf-8"))
-    policy_path = ROOT / GOLDEN["numeric_policy_document"]
-    policy = policy_path.read_text(encoding="utf-8") if policy_path.is_file() else ""
-    expected_phrase = GOLDEN["numeric_comparison_policy"]
     return {
         "numeric_contract_status": lock["numeric_contract"]["status"],
         "numeric_contract_version": lock["numeric_contract"]["version"],
         "numeric_profile_status": lock["numeric_profiles"]["status"],
         "numeric_profile_id": lock["numeric_profiles"]["project_profile_id"],
-        "numeric_comparison_policy": (
-            expected_phrase
-            if expected_phrase in policy
-            and "comparison value = full calculation value" in policy
-            else "MISSING_OR_CHANGED"
-        ),
+        "numeric_comparison_policy": f"{ECQUOTA_DECIMAL_FULL_VALUE_V1.comparison_policy} comparison",
     }
 
 
@@ -458,6 +452,7 @@ def test_golden_declares_required_metadata() -> None:
     assert GOLDEN["numeric_contract_expected_status"] == "FROZEN"
     assert GOLDEN["numeric_profile_expected_status"] == "FROZEN"
     assert GOLDEN["numeric_policy_document"] == "docs/统一判定规范.md"
+    assert (ROOT / GOLDEN["numeric_policy_document"]).is_file()
     assert GOLDEN["numeric_comparison_policy"] == "full-value exact comparison"
 
 
@@ -470,6 +465,17 @@ def test_golden_upstream_basis_matches_repository() -> None:
     mismatches = _applicability_mismatches()
     assert not mismatches, (
         "Golden 上游依据已变化，需要重新复核/批准：\n  " + "\n  ".join(mismatches)
+    )
+
+
+def test_golden_upstream_basis_detects_numeric_comparison_drift(monkeypatch) -> None:
+    profile = replace(ECQUOTA_DECIMAL_FULL_VALUE_V1, comparison_policy="ROUND6")
+    monkeypatch.setattr(sys.modules[__name__], "ECQUOTA_DECIMAL_FULL_VALUE_V1", profile)
+
+    mismatches = _applicability_mismatches()
+    assert any(
+        mismatch.startswith("numeric_comparison_policy:") and "ROUND6" in mismatch
+        for mismatch in mismatches
     )
 
 

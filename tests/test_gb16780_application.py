@@ -12,6 +12,7 @@ from uebench.application.reporting import CementReportView
 from uebench.bootstrap import create_context
 from uebench.domain.models import Grade, InputMode, StandardDefinition
 from uebench.domain.models import CementSharedEnergy, InputValue
+from .support.numeric_trace import assert_formal_numeric_trace
 from .test_gb16780_core import golden_request, IDS, put
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,8 @@ def test_complete_not_qualified_is_saved_once_with_all_lines_and_snapshots(cemen
     assert state(cement_context) == (1, 1)
     assert any(item.grade is Grade.NOT_QUALIFIED for item in result.results)
     loaded = cement_context.application.get_evaluation(result.evaluation_id)
+    assert loaded is not None
+    assert_formal_numeric_trace(result, loaded[1], loaded[2])
     assert len(loaded[1].results) == 5 and loaded[1].results[0].line_id == "kiln-1"
     assert loaded[1].results[0].display_values["K"] == 1
 

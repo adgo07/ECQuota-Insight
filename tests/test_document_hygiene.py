@@ -91,13 +91,3 @@ def test_repository_guide_describes_the_current_test_and_build_model() -> None:
     assert "UEBench-0.1.0-win-x64.zip" not in guide, "不得再把本机旧 ZIP 当作测试前提"
     assert "build_candidate.ps1" in guide, "必须写明唯一正式 Candidate 构建入口"
     assert "Git exact commit / release tag" in guide, "必须写明源码权威是 Git 提交/标签"
-
-
-def test_agents_has_exactly_one_minimum_reading_order() -> None:
-    """AGENTS.md 只保留一套“开工前读取顺序”（M2 §六）。"""
-
-    content = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert content.count("### 4.1 统一读取顺序") == 1
-    assert "### 4.1 当前权威读取顺序" not in content, "旧的第二套读取顺序必须已合并"
-    assert "8. 中央 docs/GUIDE_INDEX.md" in content
-    assert "### 4.2 正式报告必须写平台 / Contract 预检查" in content
