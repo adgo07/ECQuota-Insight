@@ -1,0 +1,137 @@
+{
+  "baseline": "fc462c74a155e5695da9169c704c36e11bbe9251",
+  "candidates": [
+    {
+      "expression": "csv.reader(io.StringIO(text), delimiter=delimiter, strict=True)",
+      "probes": {
+        "unclosed_quote_rejected": {
+          "passed": true
+        },
+        "text_after_quote_rejected": {
+          "passed": true
+        },
+        "existing_roster_preserved": {
+          "passed": true
+        },
+        "quoted_comma_roundtrip": {
+          "passed": true
+        },
+        "doubled_quote_roundtrip": {
+          "passed": true
+        },
+        "multiline_roundtrip": {
+          "passed": true
+        },
+        "tab_paste_roundtrip": {
+          "passed": true
+        },
+        "gb18030_roundtrip": {
+          "passed": true
+        }
+      },
+      "passed": 8
+    },
+    {
+      "expression": "csv.reader(io.StringIO(text), strict=True)",
+      "probes": {
+        "unclosed_quote_rejected": {
+          "passed": true
+        },
+        "text_after_quote_rejected": {
+          "passed": true
+        },
+        "existing_roster_preserved": {
+          "passed": true
+        },
+        "quoted_comma_roundtrip": {
+          "passed": true
+        },
+        "doubled_quote_roundtrip": {
+          "passed": true
+        },
+        "multiline_roundtrip": {
+          "passed": true
+        },
+        "tab_paste_roundtrip": {
+          "passed": false,
+          "detail": "RosterImportError: 无法读取企业名单，请检查分列格式及单元格长度。"
+        },
+        "gb18030_roundtrip": {
+          "passed": true
+        }
+      },
+      "passed": 7
+    },
+    {
+      "expression": "csv.reader(io.StringIO(text), delimiter=delimiter, quoting=csv.QUOTE_NONE, strict=True)",
+      "probes": {
+        "unclosed_quote_rejected": {
+          "passed": false,
+          "detail": "AssertionError: 坏引号已导入，企业名称 ['甲', '\"乙', '丙']"
+        },
+        "text_after_quote_rejected": {
+          "passed": false,
+          "detail": "AssertionError: 坏引号已导入，企业名称 ['\"甲\"x']"
+        },
+        "existing_roster_preserved": {
+          "passed": false,
+          "detail": "AssertionError: 坏文件改变了既有名单"
+        },
+        "quoted_comma_roundtrip": {
+          "passed": false,
+          "detail": "AssertionError: [BatchTask(id='fc546ce528fa4f20b809e6f55781c6fd', organization='\"甲', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+        },
+        "doubled_quote_roundtrip": {
+          "passed": false,
+          "detail": "AssertionError: [BatchTask(id='d41ba784d2e0469685cb9850db94f7c8', organization='\"甲\"\"乙\"', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+        },
+        "multiline_roundtrip": {
+          "passed": false,
+          "detail": "AssertionError: "
+        },
+        "tab_paste_roundtrip": {
+          "passed": false,
+          "detail": "AssertionError: "
+        },
+        "gb18030_roundtrip": {
+          "passed": false,
+          "detail": "AssertionError: [BatchTask(id='510283b5d637452e9b3164b357481a99', organization='\"甲', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+        }
+      },
+      "passed": 0
+    },
+    {
+      "expression": "csv.reader(io.StringIO(text), delimiter=delimiter, quoting=csv.QUOTE_MINIMAL)",
+      "probes": {
+        "unclosed_quote_rejected": {
+          "passed": false,
+          "detail": "AssertionError: 坏引号已导入，企业名称 ['甲', '乙,水泥\\n丙,焦化']"
+        },
+        "text_after_quote_rejected": {
+          "passed": false,
+          "detail": "AssertionError: 坏引号已导入，企业名称 ['甲x']"
+        },
+        "existing_roster_preserved": {
+          "passed": false,
+          "detail": "AssertionError: 坏文件改变了既有名单"
+        },
+        "quoted_comma_roundtrip": {
+          "passed": true
+        },
+        "doubled_quote_roundtrip": {
+          "passed": true
+        },
+        "multiline_roundtrip": {
+          "passed": true
+        },
+        "tab_paste_roundtrip": {
+          "passed": true
+        },
+        "gb18030_roundtrip": {
+          "passed": true
+        }
+      },
+      "passed": 5
+    }
+  ]
+}
