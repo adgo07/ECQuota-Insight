@@ -1,0 +1,145 @@
+[
+  {
+    "id": "3b54c4247fa5",
+    "admissible": true,
+    "diff": "diff --git a/src/uebench/application/batch_roster.py b/src/uebench/application/batch_roster.py\n--- a/src/uebench/application/batch_roster.py\n+++ b/src/uebench/application/batch_roster.py\n@@ -122,7 +122,7 @@ _HEADERS = {\n \n def _csv_rows(text, *, delimiter=\",\"):\n     try:\n-        yield from csv.reader(io.StringIO(text), delimiter=delimiter)\n+        yield from csv.reader(io.StringIO(text), delimiter=delimiter, quoting=csv.QUOTE_NONE, strict=True)\n     except csv.Error as exc:\n         raise RosterImportError(\"无法读取企业名单，请检查分列格式及单元格长度。\") from exc\n \n",
+    "probes": {
+      "unclosed_quote_rejected": {
+        "passed": false,
+        "detail": "AssertionError: 坏引号已导入，企业名称 ['甲', '\"乙', '丙']"
+      },
+      "text_after_quote_rejected": {
+        "passed": false,
+        "detail": "AssertionError: 坏引号已导入，企业名称 ['\"甲\"x']"
+      },
+      "existing_roster_preserved": {
+        "passed": false,
+        "detail": "AssertionError: 坏文件改变了既有名单"
+      },
+      "quoted_comma_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: [BatchTask(id='8e46e600c3ac406cb0a280cead79c03a', organization='\"甲', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+      },
+      "doubled_quote_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: [BatchTask(id='40d5ac09572e4dffae6e90c4ca665cf0', organization='\"甲\"\"乙\"', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+      },
+      "multiline_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: "
+      },
+      "tab_paste_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: "
+      },
+      "gb18030_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: [BatchTask(id='7de5f47ae65c4ae4ad361f71cc2a6963', organization='\"甲', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+      }
+    }
+  },
+  {
+    "id": "cf2ecc05389e",
+    "admissible": true,
+    "diff": "diff --git a/src/uebench/application/batch_roster.py b/src/uebench/application/batch_roster.py\n--- a/src/uebench/application/batch_roster.py\n+++ b/src/uebench/application/batch_roster.py\n@@ -122,7 +122,7 @@ _HEADERS = {\n \n def _csv_rows(text, *, delimiter=\",\"):\n     try:\n-        yield from csv.reader(io.StringIO(text), delimiter=delimiter)\n+        yield from csv.reader(io.StringIO(text), delimiter=delimiter, strict=True)\n     except csv.Error as exc:\n         raise RosterImportError(\"无法读取企业名单，请检查分列格式及单元格长度。\") from exc\n \n",
+    "probes": {
+      "unclosed_quote_rejected": {
+        "passed": true
+      },
+      "text_after_quote_rejected": {
+        "passed": true
+      },
+      "existing_roster_preserved": {
+        "passed": true
+      },
+      "quoted_comma_roundtrip": {
+        "passed": true
+      },
+      "doubled_quote_roundtrip": {
+        "passed": true
+      },
+      "multiline_roundtrip": {
+        "passed": true
+      },
+      "tab_paste_roundtrip": {
+        "passed": true
+      },
+      "gb18030_roundtrip": {
+        "passed": true
+      }
+    }
+  },
+  {
+    "id": "7f784b76aee2",
+    "admissible": true,
+    "diff": "diff --git a/src/uebench/application/batch_roster.py b/src/uebench/application/batch_roster.py\n--- a/src/uebench/application/batch_roster.py\n+++ b/src/uebench/application/batch_roster.py\n@@ -122,7 +122,7 @@ _HEADERS = {\n \n def _csv_rows(text, *, delimiter=\",\"):\n     try:\n-        yield from csv.reader(io.StringIO(text), delimiter=delimiter)\n+        yield from csv.reader(io.StringIO(text), delimiter=delimiter, quoting=csv.QUOTE_NONE, strict=True)\n     except csv.Error as exc:\n         raise RosterImportError(\"无法读取企业名单，请检查分列格式及单元格长度。\") from exc\n \n",
+    "probes": {
+      "unclosed_quote_rejected": {
+        "passed": false,
+        "detail": "AssertionError: 坏引号已导入，企业名称 ['甲', '\"乙', '丙']"
+      },
+      "text_after_quote_rejected": {
+        "passed": false,
+        "detail": "AssertionError: 坏引号已导入，企业名称 ['\"甲\"x']"
+      },
+      "existing_roster_preserved": {
+        "passed": false,
+        "detail": "AssertionError: 坏文件改变了既有名单"
+      },
+      "quoted_comma_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: [BatchTask(id='922451a8c4da4007a62d9dcde8a52e6f', organization='\"甲', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+      },
+      "doubled_quote_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: [BatchTask(id='8ef5a9a9d088464dae8397ce5d02e88f', organization='\"甲\"\"乙\"', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+      },
+      "multiline_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: "
+      },
+      "tab_paste_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: "
+      },
+      "gb18030_roundtrip": {
+        "passed": false,
+        "detail": "AssertionError: [BatchTask(id='493b21c227e945fa9e89ac55861f8f3d', organization='\"甲', year='2026', period='全年', product='', standard_hint='', standard_id='', form_inputs={}, imported_standard='', state='未开始', reason='', record_kind='', record_key='', result='')]"
+      }
+    }
+  },
+  {
+    "id": "db0b50481c50",
+    "admissible": true,
+    "diff": "diff --git a/src/uebench/application/batch_roster.py b/src/uebench/application/batch_roster.py\n--- a/src/uebench/application/batch_roster.py\n+++ b/src/uebench/application/batch_roster.py\n@@ -122,7 +122,7 @@ _HEADERS = {\n \n def _csv_rows(text, *, delimiter=\",\"):\n     try:\n-        yield from csv.reader(io.StringIO(text), delimiter=delimiter)\n+        yield from csv.reader(io.StringIO(text), delimiter=delimiter, quoting=csv.QUOTE_MINIMAL)\n     except csv.Error as exc:\n         raise RosterImportError(\"无法读取企业名单，请检查分列格式及单元格长度。\") from exc\n \n",
+    "probes": {
+      "unclosed_quote_rejected": {
+        "passed": false,
+        "detail": "AssertionError: 坏引号已导入，企业名称 ['甲', '乙,水泥\\n丙,焦化']"
+      },
+      "text_after_quote_rejected": {
+        "passed": false,
+        "detail": "AssertionError: 坏引号已导入，企业名称 ['甲x']"
+      },
+      "existing_roster_preserved": {
+        "passed": false,
+        "detail": "AssertionError: 坏文件改变了既有名单"
+      },
+      "quoted_comma_roundtrip": {
+        "passed": true
+      },
+      "doubled_quote_roundtrip": {
+        "passed": true
+      },
+      "multiline_roundtrip": {
+        "passed": true
+      },
+      "tab_paste_roundtrip": {
+        "passed": true
+      },
+      "gb18030_roundtrip": {
+        "passed": true
+      }
+    }
+  }
+]

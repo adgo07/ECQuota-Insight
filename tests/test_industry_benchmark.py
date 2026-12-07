@@ -8,7 +8,7 @@ from docx import Document
 from PySide6.QtWidgets import QApplication, QLabel
 
 from uebench.application.industry_benchmark import (
-    BATCH_ONE, IndustrySnapshot, adapter_for, assess, evaluate_metric, load_rules, product_groups,
+    BATCH_ONE, BATCH_TWO, STANDARDS, IndustrySnapshot, adapter_for, assess, evaluate_metric, load_rules, product_groups,
 )
 from uebench.domain.models import Grade, StandardDefinition
 from uebench.infrastructure.word_report import WordReportWriter
@@ -26,6 +26,19 @@ def standard_for(sid):
 def fill_trial_identity(dialog):
     dialog.organization.setText("试算企业")
     dialog.period.setText("2025年")
+
+
+def test_registry_covers_every_candidate_and_preserves_pilot_adapter():
+    assert STANDARDS == {path.stem for path in (DEFINITIONS / "candidates").glob("*.json")}
+    assert len(STANDARDS) == 62
+    assert len(BATCH_ONE) == len(BATCH_TWO) == 15
+    assert BATCH_ONE.isdisjoint(BATCH_TWO)
+    for standard_id in STANDARDS:
+        adapter = adapter_for(standard_id)
+        assert callable(adapter.fields) and callable(adapter.calculate)
+    assert adapter_for("gb-30185-2025").__name__ == "uebench.domain.gb30185"
+    with pytest.raises(ValueError, match="未知能耗限额标准"):
+        adapter_for("gb-00000-2026")
 
 
 @pytest.mark.parametrize("sid", sorted(BATCH_ONE))

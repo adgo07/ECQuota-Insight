@@ -18,7 +18,7 @@
 | 按指标试算 | 62 个标准版本，水泥另有分线试算 |
 | 桌面目录 | 65 个标准版本 |
 | 配套签名包 | `2026.11-published.3`，47 项标准、744 条规则 |
-| Excel | 企业对标台账可导出汇总表。正式表格导入与评价流程暂缓 |
+| 企业批次与汇总 | 批量对标工作台支持 XLSX、CSV 和粘贴名单。企业汇总台账可导出 Excel 汇总表和 Word。标准模板整表导入并计算暂缓 |
 | 交付 | Windows 候选，0.2.0 尚未正式发布 |
 
 RS05 继续收口 Windows 交付环境，参考标准产品闭环仍为 PARTIAL。RS06 的水泥已通过 Windows Stage D，整体阶段保持 IN PROGRESS。对应业务证据见[水泥验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md)和[焦炭验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。正式评价门禁见[交付范围](data/delivery-scope.json)，配套包身份见[签包 PIN](release/standard-packages/PIN.json)。
@@ -29,7 +29,7 @@ RS05 继续收口 Windows 交付环境，参考标准产品闭环仍为 PARTIAL�
 
 Windows 目录的 65 个标准版本均有计算入口。三个正式评价标准按交付门禁保存正式记录，其他 62 个版本可录入核定指标值或使用支持的明细。标为核定量的折标、分摊或修正小计按适用条款在录入前核定。字段和用例见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
 
-台账的年度筛选按统计期覆盖的年份匹配。重复归集同一次试算只计一条，独立重算分别保留。操作和换机步骤见[用户手册](docs/用户手册.md#企业对标台账)。
+批次名单导入后按企业、标准和统计期逐项办理。可预填指定的选煤、焦炭和水泥原始字段。本批次汇总以已保存并关联的记录为准，部分导出会附缺项清单。操作见[企业汇总台账](docs/用户手册.md#企业汇总台账)，迁移见[备份恢复与换机](docs/用户手册.md#备份恢复与换机)。
 
 ## 2026-12-03 管理人员试用复核（当时记录）
 
@@ -248,7 +248,7 @@ Numeric v1 已完成，**不再重新设计 ROUND6**。
 其他 Deferred（仅登记）：
 
 - 旧“规则确认表”的只读校验与相关测试可作为历史证据保留；`tools/publish_confirmed_rules.py --apply` 和会覆盖多处目录的旧发布写入口不再作为现行发布路径。后续发布从 `data/definitions/` 与 `data/delivery-scope.json` 生成；派生索引和发布门禁仍按本轮集成结果验证；
-- `data/catalog.json` 中 `gb-29435-2025` 的 `lifecycle_status` 与定义文件不一致。
+- 历史[早期确认目录](standards/development/scope-47-confirmation/catalog.json)中的 `gb-29435-2025.lifecycle_status` 与现行定义有差异。旧目录保留用于追溯，当前签包与现行定义已通过交付范围一致性校验。
   **只登记，不修改任何标准数据**，应在后续独立任务中收口；
 - 历史列表 `result-json` 性能优化（RS02 deferred）仍未处理。
 

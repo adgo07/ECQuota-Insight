@@ -1,8 +1,8 @@
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt, QUrl
-from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt, QUrl, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QHeaderView, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
     QMessageBox, QPushButton, QTableView, QVBoxLayout,
@@ -92,6 +92,8 @@ class LedgerFilter(QSortFilterProxyModel):
 
 
 class ManagementRecordsDialog(QDialog):
+    batch_result_requested = Signal(str)
+
     def __init__(self, context, parent, *, roster=None):
         super().__init__(parent)
         self.context = context
@@ -99,12 +101,12 @@ class ManagementRecordsDialog(QDialog):
         self.return_to_batch = False
         self.archive = context.trial_archive
         self.formal_rows = formal_ledger_rows(context.application.list_ledger_evaluations())
-        self.setWindowTitle("企业对标台账")
+        self.setWindowTitle("企业汇总台账")
         self.resize(min(1200, self.screen().availableGeometry().width() - 32), min(700, self.screen().availableGeometry().height() - 64))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
         layout.setSpacing(10)
-        heading = QLabel("企业评价汇总")
+        heading = QLabel("企业汇总台账")
         heading.setProperty("class", "sectionTitle")
         title_row = QHBoxLayout()
         title_row.addWidget(heading, 1)
@@ -117,6 +119,8 @@ class ManagementRecordsDialog(QDialog):
         title_row.addWidget(self.scope)
         layout.addLayout(title_row)
         self.count = QLabel()
+        self.count.setTextFormat(Qt.TextFormat.PlainText)
+        self.count.setWordWrap(True)
         layout.addWidget(self.count)
         self.search = QLineEdit()
         self.search.setPlaceholderText("按企业、标准或结果筛选")
@@ -135,6 +139,7 @@ class ManagementRecordsDialog(QDialog):
         controls.addWidget(self.kind)
         layout.addLayout(controls)
         self.table = QTableView()
+        self.table.setAccessibleName("企业汇总明细")
         self.table_model = LedgerTableModel(self)
         self.filtered_model = LedgerFilter(self.table_model, self)
         self.table.setModel(self.filtered_model)
@@ -158,6 +163,9 @@ class ManagementRecordsDialog(QDialog):
         self.view_button.setEnabled(False)
         self.view_button.clicked.connect(self.open_selected)
         self.table.doubleClicked.connect(lambda *_: self.open_selected())
+        enter = QShortcut(QKeySequence(Qt.Key.Key_Return), self.table)
+        enter.setContext(Qt.ShortcutContext.WidgetShortcut)
+        enter.activated.connect(self.open_selected)
         self.table.selectionModel().selectionChanged.connect(self._update_view_button)
         self.export_button = QPushButton("导出当前汇总及 Word 报告")
         self.export_button.setToolTip("批量归档的试算报告包含保存时的软件追溯信息。")
@@ -184,6 +192,7 @@ class ManagementRecordsDialog(QDialog):
 
     def _refresh_scope(self, *_args):
         self.batch_mode = self.scope.currentData() == "batch"
+        self.kind.setItemText(0, "全部任务" if self.batch_mode else "所有记录")
         display_rows = batch_ledger_rows(self.roster, self.all_records) if self.batch_mode else self.all_records
         self.table_model.replace_rows(display_rows)
         years = set()
@@ -216,12 +225,14 @@ class ManagementRecordsDialog(QDialog):
         self.coverage = batch_coverage(self.roster, self.all_records, self.visible_rows) if self.batch_mode else None
         if self.coverage:
             done = self.coverage.tasks - self.coverage.missing
+            excluded = len(self.coverage.gaps) - self.coverage.missing
             self.count.setText(f"{self.roster.name}　·　名单 {self.coverage.companies} 家，已办理 {done}/{self.coverage.tasks} 项"
-                               f"　·　当前选入正式 {formal} 项、仅试算 {trial} 项")
+                               f"　·　未取得本批记录 {self.coverage.missing} 项\n"
+                               f"当前选入 {self.coverage.selected_companies} 家（正式 {formal} 项、仅试算 {trial} 项）"
+                               f"　·　筛选排除 {excluded} 项")
         else:
             enterprises = {row.organization.strip() for row in self.visible_rows if row.organization.strip()}
-            self.count.setText(f"历史记录　·　{len(enterprises)} 个具名对象　·　正式 {formal} 条 / 仅试算 {trial} 条")
-        self.export_button.setText(f"导出当前 {len(self.visible_rows)} 条（汇总表与 Word）")
+            self.count.setText(f"历史记录　·　{len(enterprises)} 个已填写名称的企业或对象　·　正式 {formal} 条 / 仅试算 {trial} 条")
         self.export_button.setEnabled(bool(self.visible_rows))
         self._update_view_button()
 
@@ -256,6 +267,14 @@ class ManagementRecordsDialog(QDialog):
         if not row.key:
             return
         if row.kind == "正式记录":
+            if self.batch_mode:
+                task = next((task for task in self.roster.rows
+                             if task.state == "已完成"
+                             and task.organization.strip() == row.organization.strip()
+                             and (task.record_kind, task.record_key) == (row.kind, row.key)), None)
+                if task is not None:
+                    self.batch_result_requested.emit(task.id)
+                    return
             owner = self.parentWidget()
             dialogs = [self]
             while owner is not None and not hasattr(owner, "view_record"):
@@ -269,7 +288,7 @@ class ManagementRecordsDialog(QDialog):
             return
         try:
             record = read_trial(row)
-            ResultDialog(record, self.context.word_report_writer, self).exec()
+            ResultDialog(record, self.context.application, self).exec()
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "试算记录读取失败", str(exc))
 
@@ -280,7 +299,7 @@ class ManagementRecordsDialog(QDialog):
         box.setText(self.coverage.summary)
         box.setInformativeText("汇总表将附缺项清单，每份 Word 将注明本次覆盖范围。")
         back = box.addButton("返回补录", QMessageBox.ButtonRole.ActionRole)
-        proceed = box.addButton(f"仅导出选入的 {self.coverage.selected_companies} 家", QMessageBox.ButtonRole.AcceptRole)
+        proceed = box.addButton("仅导出选入记录", QMessageBox.ButtonRole.AcceptRole)
         cancel = box.addButton("取消", QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(cancel)
         box.setEscapeButton(cancel)
@@ -296,7 +315,7 @@ class ManagementRecordsDialog(QDialog):
         if self.coverage and self.coverage.gaps and not self.confirm_partial():
             return
         suggested = self.coverage.suggested_filename() if self.coverage else "企业能耗对标_历史记录.zip"
-        name, _ = QFileDialog.getSaveFileName(self, "导出台账与报告", suggested, "压缩包 (*.zip)")
+        name, _ = QFileDialog.getSaveFileName(self, "导出企业汇总台账与报告", suggested, "压缩包 (*.zip)")
         if not name:
             return
         target = Path(name)

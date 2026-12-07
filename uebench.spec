@@ -25,6 +25,8 @@ datas = [
     (str(migrations_dir / "script.py.mako"), "migrations"),
     (str(resources_dir), "uebench/resources"),
     (str(project_root / STANDARD_PACKAGE_RELATIVE_PATH), "uebench/resources"),
+    (str(project_root / "docs" / "用户手册.md"), "文档"),
+    (str(project_root / "docs" / "安装与快速开始.md"), "文档"),
 ]
 datas.extend((str(path), "migrations/versions")
              for path in sorted((migrations_dir / "versions").glob("*.py")))
@@ -32,7 +34,8 @@ datas.extend((str(path), "migrations/versions")
 import json
 bundled = set(json.loads((project_root / "data/delivery-scope.json").read_bytes())["bundled_definition_ids"])
 datas.extend((str(path), "uebench/resources/quota_previews")
-             for path in sorted((project_root / "data/definitions").glob("*.json")) if path.stem not in bundled)
+             for path in sorted((project_root / "data/definitions").glob("*.json"))
+             if path.stem not in bundled or path.stem == "gb-29435-2025")
 
 a = Analysis(
     [str(project_root / "run_uebench.py")],

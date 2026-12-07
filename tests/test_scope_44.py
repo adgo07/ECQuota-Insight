@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from uebench.domain.models import StandardDefinition
+ARCHIVE = Path(__file__).resolve().parents[1] / "standards/development/scope-47-confirmation"
 
 
 EXPECTED_47 = {
@@ -19,12 +19,9 @@ EXPECTED_47 = {
 }
 
 
-def test_scope_is_exactly_user_confirmed_47() -> None:
-    scope = json.loads(Path("data/scope-44.json").read_text(encoding="utf-8"))
-    catalog = json.loads(Path("data/catalog.json").read_text(encoding="utf-8"))
-    definitions = [StandardDefinition.model_validate_json(path.read_text(encoding="utf-8")) for path in Path("data/definitions").glob("*.json")]
-    definitions = [item for item in definitions if item.number in set(scope["standards"])]
+def test_archived_scope_and_catalog_match_the_user_confirmed_47() -> None:
+    scope = json.loads((ARCHIVE / "scope-44.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ARCHIVE / "catalog.json").read_text(encoding="utf-8"))
     assert set(scope["standards"]) == EXPECTED_47
     assert {item["number"] for item in catalog["standards"]} == EXPECTED_47
-    assert {item.number for item in definitions} == EXPECTED_47 - {"GB 47834-2026"}
     assert len(catalog["standards"]) == 47

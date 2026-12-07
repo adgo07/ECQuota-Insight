@@ -76,7 +76,7 @@ from uebench.infrastructure.packages import (
 from uebench.infrastructure.paths import AppPaths
 from uebench.infrastructure.repositories import AuditRepository, SqlStandardRepository
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 try:  # 测试目录既可能是普通目录，也可能被当作包
     from _legacy_assets import (
@@ -708,6 +708,8 @@ def test_business_data_survives_the_upgrade_and_cleanup(tmp_path: Path) -> None:
             inputs={GB29446_DIRECT_INPUT_KEY: InputValue(value="5.0", unit="kW·h/t")},
             organization_name="升级清理回归企业",
         )
+        outcome = context.application.reconcile_standard_library(BUNDLED_PACKAGE.parent)
+        assert outcome is not None and outcome.succeeded
         evaluation = context.application.evaluate(request)
         loaded = context.application.get_evaluation(evaluation.evaluation_id)
         assert loaded is not None
@@ -742,12 +744,8 @@ def test_undeletable_legacy_pdf_never_blocks_install_startup_or_evaluation(
     * 但**绝不写成功审计**，被占用的 PDF 逐字节留在原位；
     * 本次安装的安全备份只含数据库 —— 删不掉的 PDF 不可能进入备份。
     """
-    from uebench.application.package_reconciliation import (
-        PackageReconciliationService,
-        ReconciliationAction,
-    )
+    from uebench.application.package_reconciliation import ReconciliationAction
     from uebench.bootstrap import create_context
-    from uebench.infrastructure.packages import _data_version_key
 
     require_bundled_package()
     context = create_context(tmp_path / "appdata", public_key_path=PUBLIC_KEY)
@@ -809,7 +807,16 @@ def test_undeletable_legacy_pdf_never_blocks_install_startup_or_evaluation(
         assert len(new_backups) == 1
         members = archive_names(context.paths.backups / next(iter(new_backups)))
         assert sorted(members) == ["manifest.json", "uebench.sqlite3"], members
-        # 5) 正式评价与保存照常（清理失败不得阻断业务）。
+        # 5) 启动对账照常（内置包已安装 → NOOP），清理再次重试。
+        attempts_before_reconcile = len(attempts)
+        outcome = context.application.reconcile_standard_library(BUNDLED_PACKAGE.parent)
+        assert outcome.action is ReconciliationAction.NOOP
+        assert len(attempts) == attempts_before_reconcile + (
+            StandardPackageService.LEGACY_CLEANUP_ATTEMPTS
+        ), attempts
+        assert audit_rows(audit, AUDIT_LEGACY_SOURCES_REMOVED) == []
+        assert locked_pdf.is_file() and locked_pdf.read_bytes() == locked_bytes
+        # 6) 正式评价与保存照常（清理失败不得阻断业务）。
         request = EvaluationRequest(
             evaluation_date=date(2026, 9, 26),
             standard_id=GB29446_ID,
@@ -822,19 +829,6 @@ def test_undeletable_legacy_pdf_never_blocks_install_startup_or_evaluation(
         evaluation = context.application.evaluate(request)
         loaded = context.application.get_evaluation(evaluation.evaluation_id)
         assert loaded is not None
-        assert context.application.count_evaluations() == 1
-        # 6) 下一次启动/对账同样不被阻断：决策照常（内置包已安装 → NOOP），清理再次重试。
-        attempts_before_reconcile = len(attempts)
-        outcome = PackageReconciliationService(
-            context.package_service, data_version_key=_data_version_key
-        ).reconcile(BUNDLED_PACKAGE.parent)
-        assert outcome.action is ReconciliationAction.NOOP
-        assert len(attempts) == attempts_before_reconcile + (
-            StandardPackageService.LEGACY_CLEANUP_ATTEMPTS
-        ), attempts
-        assert audit_rows(audit, AUDIT_LEGACY_SOURCES_REMOVED) == []
-        assert locked_pdf.is_file() and locked_pdf.read_bytes() == locked_bytes
-        # 业务数据在整条路径上都没有被改动。
         assert context.application.count_evaluations() == 1
         assert context.application.get_evaluation(evaluation.evaluation_id) is not None
 

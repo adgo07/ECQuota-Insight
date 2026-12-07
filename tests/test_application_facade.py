@@ -6,7 +6,7 @@ from unittest.mock import Mock
 from uebench.application.facade import ApplicationFacade
 from uebench.domain.models import StandardSelectionMode
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 
 def _facade(*, package=None):

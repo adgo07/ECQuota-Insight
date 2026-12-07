@@ -126,7 +126,7 @@ def test_formal_flow_uses_coke_operations_and_blocks_unapproved_trials(monkeypat
     service = EvaluationService(SimpleNamespace(get_for_evaluation=resolve), SimpleNamespace(save=save))
 
     for trial_id in ("gb-21252-2023", "gb-30185-2025"):
-        with pytest.raises(ValueError, match="不能用该标准形成正式评价记录"):
+        with pytest.raises(ValueError, match="不能用该标准形成正式对标记录"):
             service.evaluate(request.model_copy(update={"standard_id": trial_id}))
     resolve.assert_not_called()
     save.assert_not_called()

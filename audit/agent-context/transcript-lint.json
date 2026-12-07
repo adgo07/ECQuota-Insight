@@ -1,0 +1,143 @@
+{
+  "k31": [
+    {
+      "code": "ungrounded-replacement",
+      "turn": 1,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    },
+    {
+      "code": "ungrounded-replacement",
+      "turn": 2,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    },
+    {
+      "code": "ungrounded-replacement",
+      "turn": 3,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    }
+  ],
+  "m47": [
+    {
+      "code": "ungrounded-replacement",
+      "turn": 1,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    },
+    {
+      "code": "ungrounded-replacement",
+      "turn": 2,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    },
+    {
+      "code": "ungrounded-replacement",
+      "turn": 3,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    }
+  ],
+  "r59": [
+    {
+      "code": "repeat-read",
+      "turn": 2,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 3,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 4,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 5,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 6,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 7,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 8,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "返回的全部行此前已读取",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 9,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "重复请求未返回新原文",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 10,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "重复请求未返回新原文",
+      "edit": null
+    },
+    {
+      "code": "repeat-read",
+      "turn": 11,
+      "path": "src/uebench/application/batch_roster.py",
+      "detail": "重复请求未返回新原文",
+      "edit": null
+    }
+  ],
+  "v83": [
+    {
+      "code": "ungrounded-replacement",
+      "turn": 1,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    },
+    {
+      "code": "ungrounded-replacement",
+      "turn": 2,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    },
+    {
+      "code": "ungrounded-replacement",
+      "turn": 3,
+      "path": "src/uebench/application/batch_inputs.py",
+      "detail": "此前返回的连续原文中找不到 old",
+      "edit": 1
+    }
+  ]
+}

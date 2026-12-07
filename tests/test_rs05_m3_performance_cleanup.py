@@ -25,6 +25,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from uebench.application.facade import ApplicationFacade
 from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import RECORD_CORRUPTED_LABEL, PublicationStatus, StandardDefinition
 from uebench.ui.main_window import MainWindow
 from .test_gb29446 import _request
@@ -36,11 +37,6 @@ GB29446_ID = "gb-29446-2019"
 #: 标准库规模保持小而可读。断言写的是"解析了几个标准"，不是任何和机器负载相关的
 #: 绝对秒数。
 LIBRARY_SIZE = 6
-
-
-@pytest.fixture(scope="module")
-def qt_app():
-    return QApplication.instance() or QApplication([])
 
 
 def gb29446_definition() -> StandardDefinition:
@@ -119,7 +115,7 @@ def count_parses(parse_counter, action):
 
 @pytest.fixture
 def context(tmp_path):
-    ctx = create_context(tmp_path / "appdata")
+    ctx = create_isolated_context(tmp_path / "appdata")
     install_library(ctx)
     try:
         yield ctx
@@ -147,7 +143,7 @@ def window(qt_app, context, record_calls, monkeypatch):
     monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: None)
     monkeypatch.setattr(QMessageBox, "critical", lambda *args, **kwargs: pytest.fail(str(args)))
     save_one_record(context)
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     try:
         yield win
     finally:
@@ -238,7 +234,7 @@ def test_get_standard_falls_back_to_the_catalogue_without_installing_it(tmp_path
 
 def test_bundled_catalogue_skips_installed_definition_but_can_fall_back(context, monkeypatch):
     catalogue_dir = ROOT / "src" / "uebench" / "resources" / "catalogue"
-    path = catalogue_dir / "gb-29435-2025.json"
+    path = ROOT / "data" / "definitions" / "gb-29435-2025.json"
     installed = StandardDefinition.model_validate_json(path.read_bytes())
     context.standards.install(installed)
     facade = ApplicationFacade(
@@ -279,7 +275,7 @@ def test_bundled_catalogue_skips_installed_definition_but_can_fall_back(context,
 def test_refresh_all_keeps_its_existing_results(context, qt_app):
     """刷新后标准库计数、评价选择和新建入口可用。"""
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         window.refresh_all()
         assert window.standard_table.rowCount() == LIBRARY_SIZE
@@ -301,7 +297,7 @@ def test_refresh_still_filters_current_standards_by_effective_date(context, qt_a
         effective_date="2099-01-01",
     )
     context.standards.install(future)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         assert window.standard_table.rowCount() == LIBRARY_SIZE + 1
         window.standard_status_filter.setCurrentText("当前有效")
@@ -321,7 +317,7 @@ def test_refresh_still_filters_current_standards_by_effective_date(context, qt_a
 def test_construction_and_refresh_all_never_read_the_hidden_records_page(
     tmp_path, qt_app, monkeypatch
 ):
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     install_library(context)
     save_one_record(context)
     calls: list[int] = []
@@ -332,7 +328,7 @@ def test_construction_and_refresh_all_never_read_the_hidden_records_page(
         return original(limit)
 
     monkeypatch.setattr(context.application, "list_recent_evaluations", spy)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         assert 200 not in calls, "构造窗口不得读取隐藏的记录页"
         assert 6 in calls, "首页的最近 6 条必须照旧加载"
@@ -362,7 +358,7 @@ def test_records_page_loads_on_first_entry_and_is_not_read_again_when_clean(
 def test_records_page_stays_retryable_when_the_first_load_fails(tmp_path, qt_app, monkeypatch):
     """首次加载失败不得把页面错标为已加载/干净：再次进入必须重新读取并成功。"""
 
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     install_library(context)
     save_one_record(context)
     calls: list[int] = []
@@ -375,7 +371,7 @@ def test_records_page_stays_retryable_when_the_first_load_fails(tmp_path, qt_app
             raise RuntimeError("临时读取失败")
         return original(**kwargs)
     monkeypatch.setattr(context.application, "query_evaluations", flaky)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         try:
             window.navigate("records")

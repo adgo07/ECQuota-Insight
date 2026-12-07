@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import zipfile
 from datetime import date
@@ -227,6 +228,17 @@ def _execute_vector(vector: dict) -> None:
         assert result.numeric_profile_id == vector["effective_profile"]
         return
     raise AssertionError(f"Frozen vector has no executor: {case_id}")
+
+
+def test_executed_schema_matches_locked_frozen_conformance() -> None:
+    lock = json.loads((ROOT / "platform-lock.json").read_bytes())
+    # 摘要来自锁定提交的 JSON 结构，仓内副本的缩进或换行可不同。
+    assert lock["commit_sha"] == "ee5feb0cc34dbd99790500fadd0c4c932e202a20"
+    assert lock["numeric_conformance"]["schema_path"] == "conformance/common/numeric/conformance_vector_v1.schema.json"
+    canonical = json.dumps(SCHEMA, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    assert hashlib.sha256(canonical).hexdigest() == (
+        "5604e2642612f35e0c0ca09d189d43b3175147178993d1efc2ae4edf79d8b0d6"
+    )
 
 
 def test_frozen_vector_schema_is_exactly_executable() -> None:

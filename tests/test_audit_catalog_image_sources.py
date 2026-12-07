@@ -9,6 +9,7 @@ import pytest
 from uebench.application.evaluation_support import supports_formal_evaluation
 from uebench.application.industry_benchmark import evaluate_metric, load_rules
 from uebench.domain.engine import EvaluationEngine, EvaluationValidationError
+from uebench.domain.grading import grade_value
 from uebench.domain.models import (
     ComparisonDirection, EvaluationRequest, Grade, InputMode, InputValue, LifecycleStatus,
     PublicationStatus, StandardDefinition, StandardSelectionMode,
@@ -95,7 +96,7 @@ def test_catalog_source_limit_boundary_and_evaluation_isolation(
             # The direct domain evaluator rejects drafts. Isolate the table comparison.
             with pytest.raises(EvaluationValidationError, match="published"):
                 engine.evaluate(definition, request)
-            assert engine._grade(value, thresholds, indicator.comparison) is expected
+            assert grade_value(value, thresholds, indicator.comparison) is expected
         else:
             result = engine.evaluate(definition, request).results[0]
             assert result.grade is expected

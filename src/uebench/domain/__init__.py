@@ -1,6 +1,8 @@
 """Domain models and deterministic rule evaluation."""
 
-from .engine import EvaluationEngine, EvaluationValidationError
+from .engine import EvaluationEngine
+from .evaluation_context import EvaluationValidationError
+from .grading import grade_value
 from .models import (
     AuditEntry,
     ComparisonDirection,
@@ -28,6 +30,7 @@ __all__ = [
     "EvaluationValidationError",
     "GRADE_LABELS",
     "Grade",
+    "grade_value",
     "IndicatorDefinition",
     "IndicatorResult",
     "InputMode",

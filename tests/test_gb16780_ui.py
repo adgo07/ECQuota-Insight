@@ -16,7 +16,7 @@ def window(cement_context, monkeypatch):
     app = QApplication.instance() or QApplication([])
     for name in ("information", "warning", "critical"):
         monkeypatch.setattr(QMessageBox, name, lambda *args: None)
-    widget = MainWindow(cement_context)
+    widget = MainWindow(cement_context.desktop)
     form = widget.evaluation_editor("gb-16780-2021").form
     form.load(request())
     form.organization.setText("合成水泥企业")
@@ -48,15 +48,15 @@ def test_four_deductions_blank_placeholder_and_decimal_text_are_preserved(window
     assert all(key not in collected.inputs for key in DEDUCTIONS)
 
 
-def test_saved_once_double_signal_no_second_save_and_edit_invalidates(window):
+def test_saved_once_double_signal_no_second_save_and_edit_invalidates(window, cement_context):
     window.calculate_evaluation()
     rid = window.last_result_id
-    assert rid and state(window.context) == (1, 1)
+    assert rid and state(cement_context) == (1, 1)
     cement_editor = window.evaluation_editor("gb-16780-2021")
     assert cement_editor.view_record.isEnabled() and cement_editor.export_word.isEnabled()
     assert not window.calculate_button.isEnabled()
     window.calculate_evaluation()
-    assert window.last_result_id == rid and state(window.context) == (1, 1)
+    assert window.last_result_id == rid and state(cement_context) == (1, 1)
     cement_editor.form.lines[0].fields["cement.production_t"].setText("2001")
     assert window.last_result_id is None
     assert window.calculate_button.isEnabled()
@@ -64,18 +64,18 @@ def test_saved_once_double_signal_no_second_save_and_edit_invalidates(window):
     assert "数据已修改" in cement_editor.notice.text()
 
 
-def test_partial_preview_keeps_complete_indicators_and_no_record(window):
+def test_partial_preview_keeps_complete_indicators_and_no_record(window, cement_context):
     cement_editor = window.evaluation_editor("gb-16780-2021")
     cement_editor.form.lines[0].fuels.table.item(0, 1).setText("")
     window.calculate_evaluation()
-    assert state(window.context) == (0, 0) and window.last_result_id is None
+    assert state(cement_context) == (0, 0) and window.last_result_id is None
     assert "部分预览" in cement_editor.notice.text()
     text = cement_editor.results.toPlainText()
     assert "57.00" in text and "34.00" in text
     assert not cement_editor.view_record.isEnabled() and not cement_editor.export_word.isEnabled()
 
 
-def test_mode_switch_does_not_submit_hidden_kiln_data(window):
+def test_mode_switch_does_not_submit_hidden_kiln_data(window, cement_context):
     cement_editor = window.evaluation_editor("gb-16780-2021")
     line = cement_editor.form.lines[0]
     line.mode.setCurrentIndex(line.mode.findData("purchased_clinker_grinding"))
@@ -83,20 +83,20 @@ def test_mode_switch_does_not_submit_hidden_kiln_data(window):
     assert set(collected.inputs) == {"cement.production_t", "cement.preparation_electricity_kwh"}
     assert not collected.fuels
     window.calculate_evaluation()
-    assert state(window.context) == (1, 1)
+    assert state(cement_context) == (1, 1)
     result_text = cement_editor.results.toPlainText()
     assert "不适用 4 项" in result_text
     assert result_text.splitlines().count("不适用") == 4
 
 
-def test_readonly_saved_record_two_tabs_and_no_engine(window, monkeypatch):
+def test_readonly_saved_record_two_tabs_and_no_engine(window, monkeypatch, cement_context):
     window.calculate_evaluation()
     rid = window.last_result_id
 
     def forbidden(*args, **kwargs):
         raise AssertionError("历史展示不能重算")
 
-    monkeypatch.setattr(window.context.evaluation_service.engine, "evaluate", forbidden)
+    monkeypatch.setattr(cement_context.evaluation_service.engine, "evaluate", forbidden)
     window.view_record(rid)
     detail = window.record_detail_page
     assert detail.tabs.count() == 2
@@ -106,8 +106,12 @@ def test_readonly_saved_record_two_tabs_and_no_engine(window, monkeypatch):
     assert "93.33" in detail.result_content.toPlainText()
     assert "93.32515" in detail.input_content.toPlainText()
     assert "海拔修正系数K" in detail.input_content.toPlainText()
+    assert "Issue001" not in detail.input_content.toPlainText()
+    assert "Issue003" not in detail.input_content.toPlainText()
     assert detail.export_button.isEnabled()
-    assert state(window.context) == (1, 1)
+    assert detail.source_button.text() == "查看标准原文"
+    assert detail.source_button.toolTip() == "国家标准全文公开系统"
+    assert state(cement_context) == (1, 1)
 
 
 def test_shared_form_collects_selected_participants_and_raw_fuel(window):
@@ -171,7 +175,7 @@ def test_removing_populated_line_preserves_data_until_confirmed(monkeypatch):
     app.processEvents()
 
 
-def test_missing_preprocessing_inputs_list_and_focus_then_save(window):
+def test_missing_preprocessing_inputs_list_and_focus_then_save(window, cement_context):
     editor = window.evaluation_editor("gb-16780-2021")
     line = editor.form.lines[0]
     keys = ("cement.additives_preprocessing_kwh", "cement.gypsum_preprocessing_kwh")
@@ -185,8 +189,8 @@ def test_missing_preprocessing_inputs_list_and_focus_then_save(window):
     QApplication.processEvents()
     assert editor.issue_list.topLevelItemCount() == 2
     assert all("水泥生产" in editor.issue_list.topLevelItem(i).text(0) for i in range(2))
-    assert "不能作为结论" in editor.notice.text()
-    assert state(window.context) == (0, 0)
+    assert "不能作为正式评价结论" in editor.notice.text()
+    assert state(cement_context) == (0, 0)
     for key in reversed(keys):
         field = line.fields[key]
         row = next(editor.issue_list.topLevelItem(i) for i in range(editor.issue_list.topLevelItemCount())
@@ -199,10 +203,10 @@ def test_missing_preprocessing_inputs_list_and_focus_then_save(window):
         field.setText(original[keys.index(key)])
     assert editor.issue_list.isHidden()
     window.calculate_evaluation()
-    assert state(window.context) == (1, 1) and editor.view_record.isEnabled()
+    assert state(cement_context) == (1, 1) and editor.view_record.isEnabled()
 
 
-def test_empty_cement_page_then_complete_inventory(window):
+def test_empty_cement_page_then_complete_inventory(window, cement_context):
     editor = window.evaluation_editor("gb-16780-2021")
     editor.activate(window.current_standard)
     assert "数据已修改" not in editor.notice.text() and editor.results.isHidden()
@@ -221,4 +225,4 @@ def test_empty_cement_page_then_complete_inventory(window):
     line.fields["site.altitude_m"].setText("1501")
     assert any("大气压" in editor.issue_list.topLevelItem(i).text(1)
                for i in range(editor.issue_list.topLevelItemCount()))
-    assert state(window.context) == (0, 0)
+    assert state(cement_context) == (0, 0)

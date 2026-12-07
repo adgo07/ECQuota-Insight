@@ -1,0 +1,45 @@
+{
+  "scope": "post_hoc_unscored",
+  "samples": [
+    {
+      "transcript": "4807ee6ce990.transcript.json",
+      "finish_reason": "length",
+      "max_tokens": 128,
+      "completion_tokens": 128,
+      "at_token_limit": true,
+      "json_error": "Unterminated string starting at",
+      "trailing_identical_replace_calls": 16,
+      "repeated_replacement_truncation": true
+    },
+    {
+      "transcript": "ad48df736c2e.transcript.json",
+      "finish_reason": "length",
+      "max_tokens": 128,
+      "completion_tokens": 128,
+      "at_token_limit": true,
+      "json_error": "Unterminated string starting at",
+      "trailing_identical_replace_calls": 16,
+      "repeated_replacement_truncation": true
+    },
+    {
+      "transcript": "c6718204f7bb.transcript.json",
+      "finish_reason": "length",
+      "max_tokens": 128,
+      "completion_tokens": 128,
+      "at_token_limit": true,
+      "json_error": "Unterminated string starting at",
+      "trailing_identical_replace_calls": 16,
+      "repeated_replacement_truncation": true
+    },
+    {
+      "transcript": "cf49eb834283.transcript.json",
+      "finish_reason": "length",
+      "max_tokens": 128,
+      "completion_tokens": 128,
+      "at_token_limit": true,
+      "json_error": "Unterminated string starting at",
+      "trailing_identical_replace_calls": 16,
+      "repeated_replacement_truncation": true
+    }
+  ]
+}

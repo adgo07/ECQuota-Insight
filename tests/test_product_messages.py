@@ -10,13 +10,13 @@ from zipfile import BadZipFile, ZipFile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 from sqlalchemy import text
 
 from uebench.application.backup_errors import BackupValidationError, RestoreSafetyError
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.ui.main_window import MainWindow, _restore_failure_message
 from uebench.ui.message_box_text import install_chinese_message_box_buttons
 from .test_gb29446_record_lifecycle import request_r2, standard_r2
@@ -99,6 +99,46 @@ def test_real_notice_and_error_buttons_are_chinese(app, kind, title):
     assert result == QMessageBox.StandardButton.Ok
 
 
+@pytest.mark.parametrize("action,expected", [
+    ("return", QMessageBox.StandardButton.Cancel),
+    ("escape", QMessageBox.StandardButton.Cancel),
+    ("close", QMessageBox.StandardButton.Cancel),
+    ("mouse_discard", QMessageBox.StandardButton.Discard),
+])
+def test_real_unsaved_work_confirmation_keeps_discard_and_cancel_buttons(app, action, expected):
+    errors = []
+
+    def respond(box):
+        discard = box.button(QMessageBox.StandardButton.Discard)
+        cancel = box.button(QMessageBox.StandardButton.Cancel)
+        assert discard.text() == "放弃更改" and cancel.text() == "取消"
+        assert box.defaultButton() is cancel
+        assert box.buttonRole(discard) == QMessageBox.ButtonRole.DestructiveRole
+        if action == "return":
+            QTest.keyClick(box, Qt.Key.Key_Return)
+        elif action == "escape":
+            QTest.keyClick(box, Qt.Key.Key_Escape)
+        elif action == "close":
+            box.close()
+        else:
+            QTest.mouseClick(discard, Qt.MouseButton.LeftButton)
+
+    interact_with_modal(respond, errors)
+    result = QMessageBox.question(
+        None, "放弃当前填写", "关闭后会丢弃未保存的更改。是否继续？",
+        QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+        QMessageBox.StandardButton.Cancel,
+    )
+    assert not errors, errors
+    assert result == expected
+
+
+def test_chinese_button_translator_leaves_unmatched_qt_text_visible(app):
+    box = QMessageBox()
+    assert box.addButton(QMessageBox.StandardButton.Save).text() == "Save"
+    assert QCoreApplication.translate("UnrelatedContext", "Save") == "Save"
+
+
 @pytest.mark.parametrize("exception,expected", [
     (BadZipFile("File is not a zip file"), "备份无效"),
     (BackupValidationError("备份文件哈希错误：private-path"), "备份无效"),
@@ -126,12 +166,12 @@ def test_restore_safety_error_keeps_the_actual_rollback_instructions():
 
 @pytest.fixture
 def window_context(tmp_path, app):
-    context = create_context(tmp_path / "独立 合成数据")
+    context = create_isolated_context(tmp_path / "独立 合成数据")
     standard = standard_r2()
     context.standards.install(standard)
     for electricity in ("560", "600"):
         context.application.evaluate(request_r2(standard, electricity))
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         yield window, context, standard
     finally:

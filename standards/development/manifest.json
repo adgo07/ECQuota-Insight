@@ -3,11 +3,5 @@
   "canonical_definition_source": "data/definitions",
   "delivery_scope_file": "data/delivery-scope.json",
   "legacy_scopes": ["scope-63", "scope-65"],
-  "canonical_reason": "原16项候选已原样迁入data并保持draft；旧范围仅供历史对照，随包和正式评价另由显式清单选择。",
-  "formal_publish_requires": [
-    "reviewed_confirmation_workbook",
-    "published_status",
-    "source_page_or_clause",
-    "automated_boundary_tests"
-  ]
+  "canonical_reason": "原16项候选已原样迁入data并保持draft；旧范围仅供历史对照，随包和正式评价另由显式清单选择。"
 }

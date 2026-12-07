@@ -51,12 +51,19 @@ def test_windows_validation_uses_the_same_dependency_lock() -> None:
 
 
 
-def test_candidate_upload_contains_the_user_manual() -> None:
+def test_candidate_upload_contains_user_and_acceptance_documents() -> None:
     workflow = (ROOT / ".github/workflows/windows-release-candidate.yml").read_text(encoding="utf-8")
     _, title, remaining = workflow.partition("- name: Upload Candidate artifacts")
     assert title
     upload_step = remaining.split("\n      - name: ", 1)[0]
-    assert "dist/candidate/用户手册.md" in {line.strip() for line in upload_step.splitlines()}
+    uploaded = {line.strip() for line in upload_step.splitlines()}
+    assert {
+        "dist/candidate/安装与快速开始.md",
+        "dist/candidate/用户手册.md",
+        "dist/candidate/验收助手.cmd",
+        "dist/candidate/验收助手.ps1",
+        "dist/candidate/交付清单-${{ steps.version.outputs.version }}.md",
+    } <= uploaded
 
 
 def test_existing_builder_has_separate_formal_and_candidate_identity_paths() -> None:

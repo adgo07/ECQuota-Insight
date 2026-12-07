@@ -30,7 +30,7 @@ from uebench.infrastructure.repositories import (
     SqlStandardRepository,
 )
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 from .test_migration_backup import migrations_config, revision_of
 
 

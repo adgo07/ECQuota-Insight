@@ -4,8 +4,9 @@ from dataclasses import dataclass
 import hashlib
 import json
 
+from .coke_reference import verified_flow_reference_payload
+
 SOURCE_SHA256 = "00fcc51c02c6d73d39bcab3103227fca2ee93841abce45d1576edaeba25595a0"
-PARAMETER_VERSION = "gb21342-rule-parameters-v1"
 ASSESSMENT_CALCULATOR_VERSION = "gb21342-assessment-parameterized-v2"
 ASSESSMENT_RULE_REVISION = "gb21342-table1-table2-parameterized-v2"
 ASSESSMENT_NUMERIC_BEHAVIOR_VERSION = "gb21342-highest-grade-full-value-v1"
@@ -31,7 +32,6 @@ _ASSESSMENT = {
 
 
 def verified_rule_payload():
-    from .coke_flows import verified_flow_reference_payload
     # 固定v1身份；升级须追加新的版本解析器，不得回写本版本的参数或身份。
     return {"version": "gb21342-rule-parameters-v1", "source_sha256": "00fcc51c02c6d73d39bcab3103227fca2ee93841abce45d1576edaeba25595a0",
             "calculator_version": "gb21342-assessment-parameterized-v2",

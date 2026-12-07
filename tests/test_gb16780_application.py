@@ -12,6 +12,7 @@ from uebench.application.reporting import CementReportView
 from uebench.bootstrap import create_context
 from uebench.domain.models import Grade, InputMode, StandardDefinition
 from uebench.domain.models import CementSharedEnergy, InputValue
+from .support.numeric_trace import assert_formal_numeric_trace
 from .test_gb16780_core import golden_request, IDS, put
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,8 @@ def test_complete_not_qualified_is_saved_once_with_all_lines_and_snapshots(cemen
     assert state(cement_context) == (1, 1)
     assert any(item.grade is Grade.NOT_QUALIFIED for item in result.results)
     loaded = cement_context.application.get_evaluation(result.evaluation_id)
+    assert loaded is not None
+    assert_formal_numeric_trace(result, loaded[1], loaded[2])
     assert len(loaded[1].results) == 5 and loaded[1].results[0].line_id == "kiln-1"
     assert loaded[1].results[0].display_values["K"] == 1
 
@@ -58,7 +61,7 @@ def test_incomplete_exception_survives_facade_with_preview_and_no_save_audit(cem
     assert state(cement_context) == (0, 0)
     assert next(i for i in preview.results if i.indicator_id == IDS[2]).grade is Grade.LEVEL_2
     assert next(i for i in preview.results if i.indicator_id == IDS[4]).grade is Grade.LEVEL_3
-    assert "未生成记录" in str(caught.value)
+    assert "未生成对标记录，不能作为正式评价结论" in str(caught.value)
     # preview显式入口也永不保存，仍保留同样的局部结果。
     again = cement_context.application.preview_evaluation(value)
     assert [(i.actual_value, i.grade) for i in again.results] == [(i.actual_value, i.grade) for i in preview.results]
@@ -156,7 +159,9 @@ def test_report_view_and_word_are_snapshot_only_after_current_rule_change(cement
     doc = Document(path)
     content = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for row in t.rows for c in row.cells])
     assert "93.33" in content and "93.32515" not in content and "不可用于历史报告" not in content
-    assert "Issue001" not in content and "Issue003" not in content and "2019(C.7)不用于" in content
+    assert "Issue001" not in content and "Issue003" not in content
+    assert "2019年征求意见稿附录C.1式（C.1）和C.2式（C.3）" in content
+    assert "水泥综合能耗按2021版式（8）计算" in content
     assert "附录　计算明细" in content and "报告编号" in content
     assert result.evaluation_id in content and "数据截止日期" in content
     assert "P_shx" not in content or "生产水泥" in content

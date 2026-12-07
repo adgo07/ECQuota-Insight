@@ -6,17 +6,37 @@ import io
 import os
 import re
 import sys
+from collections.abc import Callable, Iterable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, TypeGuard
 from uuid import uuid4
 
-from openpyxl import load_workbook
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .batch_inputs import NUMERIC_HEADERS, read_form_inputs
+from .batch_inputs import NUMERIC_HEADERS, RosterCell, read_form_inputs
+
+if TYPE_CHECKING:
+    from .management_records import LedgerRow
+
+
+RosterSheet = tuple[str, Iterable[tuple[RosterCell, ...]]]
+RosterWorkbookReader = Callable[[Path], AbstractContextManager[Iterable[RosterSheet]]]
+
+
+class RosterImportError(ValueError):
+    """无法读取导入名单。"""
+
+
+def record_matches_organization(record: LedgerRow | None, organization: str) -> TypeGuard[LedgerRow]:
+    return (
+        record is not None
+        and record.organization.strip() == organization
+        and not record.result.startswith("记录损坏")
+    )
 
 
 class BatchTask(BaseModel):
@@ -66,7 +86,19 @@ class ImportFeedback:
     ignored_columns: list[str] = field(default_factory=list)
 
     def summary(self):
-        return f"新增 {self.added} 项，重复 {len(self.duplicates)} 行，异常 {len(self.invalid)} 行，去除首尾空格 {len(self.trimmed)} 行；预填 {len(self.accepted_inputs)} 格，跳过 {len(self.skipped_inputs)} 格，忽略 {len(self.ignored_columns)} 列"
+        parts = [f"新增 {self.added} 项"]
+        if self.accepted_inputs:
+            parts.append(f"预填 {len(self.accepted_inputs)} 格")
+        if self.duplicates:
+            parts.append(f"重复 {len(self.duplicates)} 行")
+        if self.invalid:
+            parts.append(f"需修正 {len(self.invalid)} 行")
+        if self.skipped_inputs:
+            parts.append(f"{len(self.skipped_inputs)} 格业务数值待核对")
+        summary = "，".join(parts) + "。"
+        if self.skipped_inputs:
+            summary += "请查看导入明细，缺少的业务数值可在办理时补录。"
+        return summary
 
     def details(self):
         parts = []
@@ -74,8 +106,8 @@ class ImportFeedback:
                              ("已预填字段", self.accepted_inputs), ("跳过的字段", self.skipped_inputs),
                              ("忽略的列", self.ignored_columns), ("未含名单表头的工作表", self.ignored_sheets)):
             if items:
-                parts.append(title + "：" + "、".join(items))
-        return "\n".join(parts)
+                parts.append(f"{title}（{len(items)}）\n" + "\n".join(items))
+        return "\n\n".join(parts)
 
 
 _HEADERS = {
@@ -86,6 +118,23 @@ _HEADERS = {
     "统计年度": "year", "统计年份": "year", "年度": "year", "年份": "year",
     "统计期": "period", "统计期间": "period", "期间": "period", "核算周期": "period",
 }
+
+
+def _csv_rows(text, *, delimiter=","):
+    try:
+        yield from csv.reader(io.StringIO(text), delimiter=delimiter)
+    except csv.Error as exc:
+        raise RosterImportError("无法读取企业名单，请检查分列格式及单元格长度。") from exc
+
+
+def _read_csv_text(path: Path) -> str:
+    try:
+        return path.read_text("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            return path.read_text("gb18030")
+        except UnicodeDecodeError as exc:
+            raise RosterImportError("无法识别 CSV 名单编码，请另存为 UTF-8 后重试。") from exc
 
 
 def _number_key(value):
@@ -114,7 +163,8 @@ def resolve_standard(hint, product, industry, standards):
 
 
 def _column_map(cells, info):
-    names = [str(value).strip() if value is not None else "" for value in cells]
+    values = (cell.value if isinstance(cell, RosterCell) else cell for cell in cells)
+    names = [str(value).strip() if value is not None else "" for value in values]
     mapping = {ix: _HEADERS.get(name, name) for ix, name in enumerate(names) if name in _HEADERS or name in NUMERIC_HEADERS}
     if "organization" in mapping.values():
         for ix, name in enumerate(names):
@@ -158,8 +208,8 @@ def _identity_fields(values, pos, info):
     for key, cell in values.items():
         if key in NUMERIC_HEADERS:
             continue
-        if hasattr(cell, "data_type"):
-            if cell.data_type in ("f", "e"):
+        if isinstance(cell, RosterCell):
+            if cell.kind in {"formula", "error"}:
                 raise ValueError("名单字段含公式或错误单元格")
             cell = cell.value
         if key != "year" and cell is not None and not isinstance(cell, str):
@@ -205,8 +255,9 @@ def _period_fields(year, period, default_year, default_period):
 
 
 class BatchRoster:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, workbook_reader: RosterWorkbookReader | None = None):
         self.path = Path(path)
+        self._workbook_reader = workbook_reader
         self.reload()
 
     def reload(self):
@@ -286,10 +337,10 @@ class BatchRoster:
                 return row
         raise ValueError("任务已移除，请刷新名单。")
 
-    def _update(self, task_id, **changes):
-        row = self.get(task_id).model_copy(update=changes)
-        self._write(rows=[row if item.id == task_id else item for item in self.rows])
-        return row
+    def _update(self, row: BatchTask, **changes):
+        updated = row.model_copy(update=changes)
+        self._write(rows=[updated if item.id == row.id else item for item in self.rows])
+        return updated
 
     def reconcile_records(self, records):
         """核实整个资料库内的已绑定记录。保留失效引用，原记录恢复后可再次辨认。"""
@@ -300,7 +351,7 @@ class BatchRoster:
             if not task.record_key:
                 continue
             record = lookup.get((task.record_kind, task.record_key))
-            if record and record.organization.strip() == task.organization and not record.result.startswith("记录损坏"):
+            if record_matches_organization(record, task.organization):
                 state, reason, result = "已完成", "", task.result or record.result
             else:
                 state, reason, result = "缺项", "原记录已移除或无法核验，请恢复原记录或重新办理", ""
@@ -314,18 +365,22 @@ class BatchRoster:
         row = self.get(task_id)
         if row.state == "已完成" or not standard_id:
             raise ValueError("已完成任务的标准不能改动。")
-        return self._update(task_id, standard_id=standard_id, state="未开始", reason="", record_key="", record_kind="", result="")
+        return self._restart(row, standard_id, "未开始")
 
     def start(self, task_id, standard_id):
         row = self.get(task_id)
         if row.state == "已完成" or not standard_id:
             raise ValueError("请选择未完成的任务和适用标准。")
-        return self._update(task_id, standard_id=standard_id, state="进行中", reason="", record_key="", record_kind="", result="")
+        return self._restart(row, standard_id, "进行中")
+
+    def _restart(self, row, standard_id, state):
+        return self._update(row, standard_id=standard_id, state=state, reason="", record_key="", record_kind="", result="")
 
     def missing(self, task_id, reason):
-        if self.get(task_id).state == "已完成":
+        row = self.get(task_id)
+        if row.state == "已完成":
             raise ValueError("已绑定结果的任务不能改为缺项。")
-        return self._update(task_id, state="缺项", reason=reason or "请补全评价资料")
+        return self._update(row, state="缺项", reason=reason or "请补全评价资料")
 
     def complete(self, task_id, record_kind, record_key, result):
         row = self.get(task_id)
@@ -335,7 +390,7 @@ class BatchRoster:
             raise ValueError("未取得已保存的正式或试算记录。")
         if row.record_key or any((r.record_kind, r.record_key) == (record_kind, record_key) for r in self.rows):
             raise ValueError("此任务或记录已绑定，请检查批次。")
-        return self._update(task_id, state="已完成", reason="", record_kind=record_kind,
+        return self._update(row, state="已完成", reason="", record_kind=record_kind,
                             record_key=record_key, result=result)
 
     def _add(self, source, info, standards, *, from_file=False):
@@ -374,40 +429,19 @@ class BatchRoster:
 
     def import_text(self, text, standards):
         info = ImportFeedback()
-        rows = csv.reader(io.StringIO(text), delimiter="\t")
+        rows = _csv_rows(text, delimiter="\t")
         return self._add(_table_rows(rows, info, allow_plain=True), info, standards)
 
     def import_file(self, path, standards):
         path = Path(path)
         info = ImportFeedback()
         if path.suffix.lower() == ".csv":
-            try:
-                text = path.read_text("utf-8-sig")
-            except UnicodeDecodeError:
-                text = path.read_text("gb18030")
-            rows = csv.reader(io.StringIO(text))
+            rows = _csv_rows(_read_csv_text(path))
             return self._add(_table_rows(rows, info, sheet=path.name), info, standards, from_file=True)
         if path.suffix.lower() != ".xlsx":
             raise ValueError("请选择 .xlsx 或 .csv 名单。")
-        book = load_workbook(path, read_only=True, data_only=False)
-        try:
-            def entries():
-                for sheet in book:
-                    if sheet.sheet_state != "visible":
-                        continue
-                    # 表头识别只取文本；数据行保留单元格类型，以便拒绝身份字段中的公式。
-                    iterator = iter(sheet.rows)
-                    for number, cells in enumerate(iterator, 1):
-                        mapping = _column_map([c.value for c in cells], info)
-                        if "organization" in mapping.values():
-                            break
-                    else:
-                        info.ignored_sheets.append(sheet.title)
-                        continue
-                    if len(mapping) != len(set(mapping.values())):
-                        raise ValueError(f"{sheet.title} 第 {number} 行有重复的名单列，请核对表头。")
-                    for number, cells in enumerate(iterator, number+1):
-                        yield f"{sheet.title} 第 {number} 行", {key: cells[i] if i < len(cells) else "" for i, key in mapping.items()}
-            return self._add(entries(), info, standards, from_file=True)
-        finally:
-            book.close()
+        if self._workbook_reader is None:
+            raise RosterImportError("当前未配置 Excel 名单读取功能。可以另存为 CSV 后导入。")
+        with self._workbook_reader(path) as sheets:
+            entries = (entry for title, rows in sheets for entry in _table_rows(rows, info, sheet=title))
+            return self._add(entries, info, standards, from_file=True)

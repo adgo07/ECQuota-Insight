@@ -75,7 +75,9 @@ def calculate_record(request: EvaluationRequest, snapshot: StandardDefinition) -
 def _validate_record(request, result, snapshot):
     if result.results[0].grade not in coke_records.COMPLETE_GRADES:
         raise coke_records.IncompleteCokeEvaluationError(
-            "焦炭结果尚未完整判级，未生成记录", preview_result=result, rule_snapshot=snapshot
+            "预览完成，暂未形成可保存的等级，尚未生成对标记录。",
+            preview_result=result,
+            rule_snapshot=snapshot,
         )
     coke_records.require_complete(request, result, snapshot)
 

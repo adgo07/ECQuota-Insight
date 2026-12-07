@@ -5,6 +5,8 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EnergyLine, EvaluationRequest, InputMode, InputValue, ProductionLine, PublicationStatus, StandardDefinition
 
@@ -12,35 +14,34 @@ from uebench.domain.models import EnergyLine, EvaluationRequest, InputMode, Inpu
 ROOT = Path(__file__).resolve().parents[1] / "standards" / "development" / "scope-65"
 
 
-def _definitions() -> list[StandardDefinition]:
-    return [
+@pytest.fixture(scope="module")
+def archived_definitions() -> tuple[StandardDefinition, ...]:
+    return tuple(
         StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
         for path in sorted((ROOT / "definitions").glob("*.json"))
-    ]
+    )
 
 
-def test_next_scope_has_65_unique_standards_and_expected_replacement() -> None:
+def test_next_scope_has_65_unique_standards_and_expected_replacement(archived_definitions) -> None:
     scope = json.loads((ROOT / "scope-65.json").read_text(encoding="utf-8"))
-    definitions = _definitions()
-    numbers = {definition.number for definition in definitions}
+    numbers = {definition.number for definition in archived_definitions}
     assert len(scope["standards"]) == 65
     assert numbers == set(scope["standards"])
     assert "GB 29447-2022" not in numbers
     assert {"GB 29447-2026", "GB 47834-2026", "GB 47835-2026"} <= numbers
 
 
-def test_next_scope_published_and_draft_counts_are_explicit() -> None:
-    definitions = _definitions()
-    statuses = {definition.publication_status for definition in definitions}
+def test_next_scope_published_and_draft_counts_are_explicit(archived_definitions) -> None:
+    statuses = {definition.publication_status for definition in archived_definitions}
     assert statuses == {PublicationStatus.PUBLISHED, PublicationStatus.DRAFT}
-    assert sum(definition.publication_status is PublicationStatus.PUBLISHED for definition in definitions) == 46
-    assert sum(definition.publication_status is PublicationStatus.DRAFT for definition in definitions) == 19
-    assert all(definition.products for definition in definitions)
-    assert all(product.indicators for definition in definitions for product in definition.products)
+    assert sum(definition.publication_status is PublicationStatus.PUBLISHED for definition in archived_definitions) == 46
+    assert sum(definition.publication_status is PublicationStatus.DRAFT for definition in archived_definitions) == 19
+    assert all(definition.products for definition in archived_definitions)
+    assert all(product.indicators for definition in archived_definitions for product in definition.products)
 
 
-def test_next_scope_draft_rules_keep_source_citations() -> None:
-    for definition in _definitions():
+def test_next_scope_draft_rules_keep_source_citations(archived_definitions) -> None:
+    for definition in archived_definitions:
         for product in definition.products:
             for indicator in product.indicators:
                 assert indicator.source_references
@@ -48,8 +49,8 @@ def test_next_scope_draft_rules_keep_source_citations() -> None:
                 assert all(reference.page >= 1 for reference in indicator.source_references)
 
 
-def test_gb21345_product_and_indicator_names_follow_confirmation_convention() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 21345-2024")
+def test_gb21345_product_and_indicator_names_follow_confirmation_convention(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 21345-2024")
     product = definition.products[0]
     indicator = product.indicators[0]
     assert product.name == "电炉法黄磷"
@@ -57,8 +58,8 @@ def test_gb21345_product_and_indicator_names_follow_confirmation_convention() ->
     assert {reference.page for reference in indicator.source_references} >= {6, 8, 9}
 
 
-def test_gb21345_refined_detail_formula_uses_standard_categories_and_formula() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 21345-2024")
+def test_gb21345_refined_detail_formula_uses_standard_categories_and_formula(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 21345-2024")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     product = standard.products[0]
     indicator = product.indicators[0]
@@ -98,8 +99,8 @@ def test_gb21345_refined_detail_formula_uses_standard_categories_and_formula() -
     assert any(step.operation == "divide" and step.unit == "kgce/t" for step in result.calculation_trace)
 
 
-def test_gb21345_formula9_and_formula10_derive_product_output() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 21345-2024")
+def test_gb21345_formula9_and_formula10_derive_product_output(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 21345-2024")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     product = standard.products[0]
     indicator = product.indicators[0]
@@ -138,8 +139,8 @@ def test_gb21345_formula9_and_formula10_derive_product_output() -> None:
     assert any(step.label == "泥磷制其他化学品折合黄磷量 PPH（公式10）" for step in result.calculation_trace)
 
 
-def test_gb29441_refined_levels_and_detail_formula() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 29441-2012")
+def test_gb29441_refined_levels_and_detail_formula(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 29441-2012")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     product = standard.products[0]
     indicator = product.indicators[0]
@@ -167,8 +168,8 @@ def test_gb29441_refined_levels_and_detail_formula() -> None:
     assert result.grade.value == "NOT_QUALIFIED"
 
 
-def test_gb29437_refined_process_rows_keep_distinct_thresholds() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 29437-2012")
+def test_gb29437_refined_process_rows_keep_distinct_thresholds(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 29437-2012")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert [product.name for product in standard.products] == [
         "羰基法（年产20万t及以上醋酸）",
@@ -184,8 +185,8 @@ def test_gb29437_refined_process_rows_keep_distinct_thresholds() -> None:
     assert thresholds == [["106", "124", "176"], ["418", "418", "500"], ["429", "429", "505"], ["300", "300", "429"]]
 
 
-def test_gb30182_refined_comprehensive_and_electricity_indicators() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 30182-2013")
+def test_gb30182_refined_comprehensive_and_electricity_indicators(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 30182-2013")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     product = standard.products[0]
     assert len(product.indicators) == 2
@@ -216,8 +217,8 @@ def test_gb30182_refined_comprehensive_and_electricity_indicators() -> None:
     assert detail_results[1].actual_value == Decimal("800")
 
 
-def test_gb29450_refined_fine_yarn_uses_formula_3_output_equivalent() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 29450-2012")
+def test_gb29450_refined_fine_yarn_uses_formula_3_output_equivalent(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 29450-2012")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     fine_product = standard.products[0]
     assert fine_product.name.startswith("池窑法E玻璃纤维纱")
@@ -242,8 +243,8 @@ def test_gb29450_refined_fine_yarn_uses_formula_3_output_equivalent() -> None:
     assert any("Gyz9" in step.label for step in result.calculation_trace)
 
 
-def test_gb36890_refined_temperature_and_firing_rows() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 36890-2018")
+def test_gb36890_refined_temperature_and_firing_rows(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 36890-2018")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert len(standard.products) == 5
     assert [product.indicators[0].thresholds.level_3.value for product in standard.products] == [
@@ -266,8 +267,8 @@ def test_gb36890_refined_temperature_and_firing_rows() -> None:
     assert result.grade.value == "LEVEL_3"
 
 
-def test_gb40878_refined_process_rows() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 40878-2021")
+def test_gb40878_refined_process_rows(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 40878-2021")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert [product.name for product in standard.products] == [
         "以淀粉为原料发酵法", "以淀粉为原料酶法", "以葡萄糖为原料催化氧化法",
@@ -290,8 +291,8 @@ def test_gb40878_refined_process_rows() -> None:
     assert result.grade.value == "LEVEL_2"
 
 
-def test_gb36887_refined_synthetic_leather_and_dmf_rows() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 36887-2018")
+def test_gb36887_refined_synthetic_leather_and_dmf_rows(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 36887-2018")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert len(standard.products) == 6
     assert standard.products[-1].name == "DMF回收"
@@ -313,8 +314,8 @@ def test_gb36887_refined_synthetic_leather_and_dmf_rows() -> None:
     assert result.grade.value == "LEVEL_1"
 
 
-def test_gb40877_refined_fiber_temperature_and_forming_rows() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 40877-2021")
+def test_gb40877_refined_fiber_temperature_and_forming_rows(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 40877-2021")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert len(standard.products) == 5
     assert [product.indicators[0].thresholds.level_3.value for product in standard.products] == [
@@ -337,8 +338,8 @@ def test_gb40877_refined_fiber_temperature_and_forming_rows() -> None:
     assert result.grade.value == "LEVEL_3"
 
 
-def test_gb32044_refined_sugar_process_rows() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 32044-2015")
+def test_gb32044_refined_sugar_process_rows(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 32044-2015")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert [product.name for product in standard.products] == ["甘蔗制糖", "甜菜制糖", "炼糖"]
     assert [product.indicators[0].thresholds.level_1.value for product in standard.products] == ["225", "318", "200"]
@@ -359,8 +360,8 @@ def test_gb32044_refined_sugar_process_rows() -> None:
     assert result.grade.value == "LEVEL_1"
 
 
-def test_gb29435_refined_rare_earth_rows_and_tce_conversion() -> None:
-    definition = next(item for item in _definitions() if item.number == "GB 29435-2012")
+def test_gb29435_refined_rare_earth_rows_and_tce_conversion(archived_definitions) -> None:
+    definition = next(item for item in archived_definitions if item.number == "GB 29435-2012")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     assert len(standard.products) == 31
     assert standard.products[0].name == "氧化镧"
@@ -384,7 +385,7 @@ def test_gb29435_refined_rare_earth_rows_and_tce_conversion() -> None:
     assert result.grade.value == "LEVEL_1"
 
 
-def test_remaining_table_driven_rows_are_named_and_calculable() -> None:
+def test_remaining_table_driven_rows_are_named_and_calculable(archived_definitions) -> None:
     expected = {
         "GB 30185-2025": (7, "kgce/10^4m2", "铝塑复合板—热压复合装饰板", "2400"),
         "GB 30530-2024": (1, "kgce/t", "二甲基硅氧烷（水解物、环体和线性体）", "650"),
@@ -393,7 +394,7 @@ def test_remaining_table_driven_rows_are_named_and_calculable() -> None:
         "GB 45246-2025": (6, "kgce/m3", "中密度纤维板", "118"),
     }
     for number, (count, unit, first_name, first_level) in expected.items():
-        definition = next(item for item in _definitions() if item.number == number)
+        definition = next(item for item in archived_definitions if item.number == number)
         standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
         assert len(standard.products) == count
         assert standard.products[0].name == first_name
@@ -418,14 +419,14 @@ def test_remaining_table_driven_rows_are_named_and_calculable() -> None:
         assert result.grade.value == "LEVEL_1"
 
 
-def test_complex_draft_rows_block_unreviewed_detail_formulas() -> None:
+def test_complex_draft_rows_block_unreviewed_detail_formulas(archived_definitions) -> None:
     expected = {
         "GB 29145-2023": (6, "钨精矿—黑钨"),
         "GB 31823-2021": (3, "集装箱码头"),
         "GB 32032-2024": (16, "金矿开采—露天开采"),
     }
     for number, (count, first_name) in expected.items():
-        definition = next(item for item in _definitions() if item.number == number)
+        definition = next(item for item in archived_definitions if item.number == number)
         assert len(definition.products) == count
         assert definition.products[0].name == first_name
         assert all(indicator.detail_formula is None

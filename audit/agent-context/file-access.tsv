@@ -1,0 +1,1173 @@
+path	baseline_blob_oid	role	scan_mode	text_lines	available_in_A	available_in_C	active_reads	root_injections	common_source_injections	find_hits	list_hits
+.gitattributes	3568fd321c98fd47f144dfa82190494f0be03476	EXECUTABLE_POLICY	LEXICAL_SCREEN	6	1	1	-	-	-	-	-
+.github/actions/install-locked-python/action.yml	811c8a44fb9d491922ccb720653eb5752ee72a05	EXECUTABLE_POLICY	LEXICAL_SCREEN	12	1	1	-	-	-	-	-
+.github/workflows/numeric-v1-adoption.yml	1e2a205c5e50623d8fa3b5d561d61fd4ef7027c2	EXECUTABLE_POLICY	LEXICAL_SCREEN	112	1	1	-	-	-	-	-
+.github/workflows/pull-request-gate.yml	d84d3fa4b9e74cca9c00251b098e28947ba8f7ca	EXECUTABLE_POLICY	LEXICAL_SCREEN	64	1	1	-	-	-	-	-
+.github/workflows/qzc-n01-a.yml	221b78da383f884d95d9252b519a3d8374e399b4	EXECUTABLE_POLICY	LEXICAL_SCREEN	69	1	1	-	-	-	-	-
+.github/workflows/windows-formal-release.yml	0ecdab29cf68d02804669ac303b8da98565db629	EXECUTABLE_POLICY	LEXICAL_SCREEN	189	1	1	-	-	-	-	-
+.github/workflows/windows-release-candidate.yml	75481f3efd8cb7f486d87b02a35bdfe86456a8fb	EXECUTABLE_POLICY	LEXICAL_SCREEN	314	1	1	-	-	-	-	-
+.gitignore	f4d3741a5200957e3550bfe19dd5671e69242bc0	EXECUTABLE_POLICY	LEXICAL_SCREEN	43	1	1	-	-	-	-	-
+AGENTS.md	96c726dd0cdbdb8c5626d37d3c803ec934b5d6b6	AGENT_ENTRY	LEXICAL_SCREEN	389	1	1	-	k31=1,m47=1,r59=1,supp-k31=1,supp-m47=1,supp-r59=1,supp-v83=1,v83=1	-	-	-
+HANDOFF.md	eda1f07f0eaa36f3adc2894f30f748cd650c8291	MIXED_GOVERNANCE	LEXICAL_SCREEN	251	1	0	-	-	-	-	-
+PLATFORM_BASELINE.md	b1b1adf823bac85ba989d4437147947127cf08aa	DEVELOPMENT_NORM	LEXICAL_SCREEN	131	1	0	-	-	-	-	-
+README.md	feba055c41ccad6adbc7569ce9afb8df8593bfb1	MIXED_GOVERNANCE	LEXICAL_SCREEN	96	1	0	-	-	-	-	-
+STANDARD_ISSUES_REGISTER.md	4e900ee89f2f328cb4b1b04b50982c931dfe8c71	MIXED_GOVERNANCE	LEXICAL_SCREEN	993	1	0	-	-	-	-	-
+TASK_STATE.md	641797e390353f199407a4d3e17c7100195abf58	MIXED_GOVERNANCE	LEXICAL_SCREEN	328	1	0	-	-	-	-	-
+alembic.ini	7fe95808efecd2191a93f2134774266b664acc44	EXECUTABLE_POLICY	LEXICAL_SCREEN	36	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21252-2023.json	ce37c90c6eeb5c2f7cb3ea3b8c6770f09a24c6a6	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	189	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21256-2025.json	9ffce2209efbc5f471a2e7161310712dcd3fc2fa	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	99	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21257-2024.json	e163f34b04d1a710f883a63bff32e44e9bf88573	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	215	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21258-2024.json	44dd9fbfb758f5340fd19188c4c7dc16c3cd9404	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	632	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21340-2019.json	5a8d6501a418fb6e46a3b68d28ebad808c4b4228	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	618	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21341-2022.json	a1d98e566f861366cf1f692e044dab8d30cf32fb	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	268	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21343-2023.json	b61587176f523f73dbb83fc468cbfdddc9693e79	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	165	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21344-2023.json	f42b74cc2eef2b8db13c095d4642d90592b30e42	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	241	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21345-2024.json	0c9025dd358dc1c63f4b9ddaa978f266f3be88b7	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21346-2022.json	1611d8d3773f1d51192ff71490b84cae43fc8e99	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	119	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21347-2023.json	85b53b2cc18ba078b61cbb0865129ae85393c402	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	59	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21350-2023.json	cb0869e633def4f5a1b273df9b37b0e9c5747980	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1411	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21351-2023.json	941bc006d4a7aa4f26b951b9fae3905099d3b9d4	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	3747	1	1	-	-	-	-	-
+data/definitions/candidates/gb-21370-2017.json	ae6a009d96c82f34f9a7e1837fa029e127e18d44	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	266	1	1	-	-	-	-	-
+data/definitions/candidates/gb-25323-2023.json	2bf9a36138e436c32aa1ba303ce39ee9c2e0efda	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	839	1	1	-	-	-	-	-
+data/definitions/candidates/gb-25324-2022.json	6480c74aac859c3b1125f8d793fe1efaf0a7b51a	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	371	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29140-2024.json	5adb27efcf17726b36f0baf33035ac801a96c07f	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	137	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29141-2012.json	845ce974d13adbd4d43d11eb92198aa934ffb8d8	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	565	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29141-2024.json	31479b8b4e510e9919bf2415007928b9ca37f0a3	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	356	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29145-2023.json	31cd37b900e3e559ccd28c905363d2220e557b14	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	85	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29435-2012.json	3a025761c3cd92563ebff2701cd6a3fe3f543e4a	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1309	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29435-2025.json	93163c27f92627169aefed43945e80c282fb6f67	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	813	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29436-2023.json	4e49da90974594cac29bb5893efd2146ce129c11	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	137	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29438-2012.json	f2a73c40a8187c2185dad15d68ce1110d2b4bc42	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	49	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29445-2025.json	52083a6e38f3266c31accc2c322d8f40e0558646	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	33	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29447-2022.json	db2580b34aae5b9499e3fc520cc63175ca8a5d0b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	72	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29447-2026.json	07222945b3538e42e5d67b2686d045ea1f55fffc	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	85	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29448-2022.json	7f315b30f81d18d28065ee95181df4c3a841bc8e	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	85	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29449-2024.json	cd23d48df6f3996d883c54d68f3faeb940614a04	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	87	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29450-2012.json	a757102f11ae758814ad8649b0cdab948bd10ef2	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	203	1	1	-	-	-	-	-
+data/definitions/candidates/gb-29995-2024.json	6d86c1dd8426919e99a514220e805d7b677f5265	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	125	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30180-2024.json	54e1c6e27dacc8cc740f08ad390a8b25e6ec631b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	98	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30182-2013.json	c1ffd0ec373cc929a6713f389e3270541df3ba52	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	97	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30183-2013.json	2b13ad396ce5da03784dd075f7179c012dd32472	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	97	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30184-2013.json	fd6ea662d4db7bdd81e4d77e2bfd8b1144c981d5	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	133	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30185-2025.json	f71e97250e3d732ae191f4b667c02e5c44cd2187	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	98	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30251-2024.json	33315f9bad56f778b33a9a4ea0a01d3742597d33	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	190	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30526-2019.json	0053e365d63711ea1ac49df2047cb45b3847a13d	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	98	1	1	-	-	-	-	-
+data/definitions/candidates/gb-30530-2024.json	8eb6215116d9bd72d56ddc81908140a54e0a95dd	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+data/definitions/candidates/gb-31335-2024.json	27b33b49fe8f9ae05a623aaf6bf77d964d8fc76e	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	124	1	1	-	-	-	-	-
+data/definitions/candidates/gb-31823-2021.json	b091dceb9f8e2ac2b80082ea0ac488f67d83fb26	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	72	1	1	-	-	-	-	-
+data/definitions/candidates/gb-31825-2024.json	0d1ec5a4464eb418e031a9cbb6865b6f9c074f64	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	501	1	1	-	-	-	-	-
+data/definitions/candidates/gb-31830-2024.json	ee13e79d691261f541e6ac8f9da640e7533589a6	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	33	1	1	-	-	-	-	-
+data/definitions/candidates/gb-32032-2024.json	92f9e9fac773c6d1d828464b62d3637061c6df99	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	343	1	1	-	-	-	-	-
+data/definitions/candidates/gb-32044-2015.json	3065fecfdc8af6a8729e84ef29a4e690ed62410f	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	133	1	1	-	-	-	-	-
+data/definitions/candidates/gb-32047-2025.json	8ada6a0948cf02ce8d1d722cb7195b068ba03959	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+data/definitions/candidates/gb-32051-2024.json	d8f466c705d6ba0a4d40568fe7e28a44c92aee68	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	85	1	1	-	-	-	-	-
+data/definitions/candidates/gb-33654-2017.json	72177e425308e4cb098e92dc1c48a7e5bc67cab4	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+data/definitions/candidates/gb-36887-2018.json	00fec3835c999ba02dc438324906db315a12ecdd	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	150	1	1	-	-	-	-	-
+data/definitions/candidates/gb-36888-2018.json	aad7af1c844f25da9ce07c08daaebb1b7b0f92b7	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	35	1	1	-	-	-	-	-
+data/definitions/candidates/gb-36889-2025.json	875147b01e87035f0f4c75fe3343036dd023b062	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	631	1	1	-	-	-	-	-
+data/definitions/candidates/gb-36890-2018.json	7e4f74796de576ace7347ae681fe8bca96e1b99d	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	85	1	1	-	-	-	-	-
+data/definitions/candidates/gb-36891-2018.json	9b2b4a1e577fc190899556f523ccc5ed11063922	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	33	1	1	-	-	-	-	-
+data/definitions/candidates/gb-36892-2018.json	c414640bd9a765e5a3e2aaadd2f1005848eeb888	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	72	1	1	-	-	-	-	-
+data/definitions/candidates/gb-38263-2019.json	62ea97a0b2bec403a042539392ac67c64e292c91	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	98	1	1	-	-	-	-	-
+data/definitions/candidates/gb-40877-2021.json	1a554e7ba0d5b0b46e39a1e2b89e67733e717995	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	72	1	1	-	-	-	-	-
+data/definitions/candidates/gb-40878-2021.json	d854798d2fae8b0db806bbc4ad1242f22dca1d4b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	46	1	1	-	-	-	-	-
+data/definitions/candidates/gb-45246-2025.json	5113cdf1626473ff26819beecf857e7203c3be94	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	85	1	1	-	-	-	-	-
+data/definitions/candidates/gb-45247-2025.json	116f25677f283189f287b388b62b7fed45cd2f99	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	452	1	1	-	-	-	-	-
+data/definitions/candidates/gb-45549-2025.json	c26a679e2e1a9a9ddabddcf3daa607b2287198b5	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	98	1	1	-	-	-	-	-
+data/definitions/candidates/gb-46029-2025.json	f936f44099d2a5dc3b8f3b6d95db5624689aa426	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	33	1	1	-	-	-	-	-
+data/definitions/candidates/gb-47835-2026.json	c807fefa14f78087d550468250727ced2718ee3d	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	33	1	1	-	-	-	-	-
+data/definitions/gb-16780-2021.json	dea7496164200df2d5d3afaceac2f1fde7031899	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1598	1	1	-	-	-	-	-
+data/definitions/gb-21252-2023.json	560fe401eb6aa755eb49bb1bbcff37834336d795	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2042	1	1	-	-	-	-	-
+data/definitions/gb-21256-2025.json	7883e94f07ad1111c9c3c5cd3817947ca247bc0d	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	5017	1	1	-	-	-	-	-
+data/definitions/gb-21257-2024.json	aea257be6d0021e82a87e55e2a3e4ff64726b480	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2097	1	1	-	-	-	-	-
+data/definitions/gb-21258-2024.json	df0bb7b7eb2ce486f81caaa6b499623ad8c73430	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	3827	1	1	-	-	-	-	-
+data/definitions/gb-21340-2019.json	e15cca5f5970cbcc0cdd33f7748decee35f995ca	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	7907	1	1	-	-	-	-	-
+data/definitions/gb-21341-2022.json	91a394bde21c5005bf0baa97f7416094f480bfd4	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	4879	1	1	-	-	-	-	-
+data/definitions/gb-21342-2025.json	234d0076637b0227c7795ce7417395676fb76836	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	10566	1	1	-	-	-	-	-
+data/definitions/gb-21343-2023.json	b058ee0e6b2f89b3b66de6a7118501371ba7e56e	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2097	1	1	-	-	-	-	-
+data/definitions/gb-21344-2023.json	7ec2969e60e603260cc76d275e7fcc0c46860e3b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	3135	1	1	-	-	-	-	-
+data/definitions/gb-21345-2024.json	dbff71c6413fb1f7d0a127b054add8c71a763509	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1207	1	1	-	-	-	-	-
+data/definitions/gb-21346-2022.json	cedba122348259aef727bbc8e26f1b9aecd7b31b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1037	1	1	-	-	-	-	-
+data/definitions/gb-21347-2023.json	db830c3afc3a3702dc4da088e3958c13987afbdf	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	713	1	1	-	-	-	-	-
+data/definitions/gb-21350-2023.json	fda0a10eeca9d0761eee1fb067506ea89d474106	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	28473	1	1	-	-	-	-	-
+data/definitions/gb-21351-2023.json	c6c73cb89ddb212683c0bedd61dc31ccbd71ee7b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	20709	1	1	-	-	-	-	-
+data/definitions/gb-21370-2017.json	2aeed35ead7ffca75c8c5a6141322ba3bed48f3c	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	3308	1	1	-	-	-	-	-
+data/definitions/gb-25323-2023.json	f07df999554e3ff961b2eef25723a790a33434d6	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	10228	1	1	-	-	-	-	-
+data/definitions/gb-25324-2022.json	3afdafd5437ea0438708bee29971553aadd6c214	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1935	1	1	-	-	-	-	-
+data/definitions/gb-29140-2024.json	3fa9a4685b43338356e54a4fe1a146263ba00441	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1589	1	1	-	-	-	-	-
+data/definitions/gb-29141-2012.json	c95a4467e61bd728acf1237432c90cbcc45d2c2c	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2101	1	1	-	-	-	-	-
+data/definitions/gb-29141-2024.json	15fdbd17117d80089a7cfddfa91c6c63d2bcd912	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	4923	1	1	-	-	-	-	-
+data/definitions/gb-29145-2023.json	80139d2f7f98a19252960a207cdfceb5bc3407a9	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2834	1	1	-	-	-	-	-
+data/definitions/gb-29435-2025.json	e4b090c9d211b7a72ce0c256d70aa70d60f35008	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	16647	1	1	-	-	-	-	-
+data/definitions/gb-29436-2023.json	69a7e336f2d62ad834d234d44706c9e4b25f2e7a	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1217	1	1	-	-	-	-	-
+data/definitions/gb-29438-2012.json	b0792fea265be5fecd67dde5821102d61b5d5c8a	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	194	1	1	-	-	-	-	-
+data/definitions/gb-29445-2025.json	3fbf0606ab953cdb9e610f53a9c7e049c6baeb13	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	713	1	1	-	-	-	-	-
+data/definitions/gb-29446-2019.json	12807f7c9780db5fc03ca814c05494adbb0e8c94	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1301	1	1	-	-	-	-	-
+data/definitions/gb-29447-2026.json	f7c417fc47434ee7fbe4a9ad3437ddf994fee821	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1055	1	1	-	-	-	-	-
+data/definitions/gb-29448-2022.json	970fad6c5f52b9c00b8d5c9bb2cbb1693ebaf002	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	713	1	1	-	-	-	-	-
+data/definitions/gb-29449-2024.json	e4e4d432832b1d2ef299394abcc1e353c7b75ea1	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1022	1	1	-	-	-	-	-
+data/definitions/gb-29450-2012.json	2aad8e8656ce21514cbb2474b251baf889d3bb54	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1463	1	1	-	-	-	-	-
+data/definitions/gb-29995-2024.json	cbb1bb48753fe1ae2bdd5168d829c8a9fceee6e6	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1619	1	1	-	-	-	-	-
+data/definitions/gb-30180-2024.json	c051df82bf8fe8daef20ae61d93ca18373222e9a	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1232	1	1	-	-	-	-	-
+data/definitions/gb-30182-2013.json	e5738e43cef793a41af1a13ceb2778ddc8c5120b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	401	1	1	-	-	-	-	-
+data/definitions/gb-30183-2013.json	95c6a527f9a3a8bb81fb80cc6880336609d8151f	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+data/definitions/gb-30184-2013.json	c9538c032b55a78511189936e5c5f361f47c72ea	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+data/definitions/gb-30185-2025.json	9c1d5fd0a56adedf55d6fe62338937a60a18df70	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1866	1	1	-	-	-	-	-
+data/definitions/gb-30251-2024.json	0ca7e88e70398f9b132f9ae65f37fc9d168f2e03	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2400	1	1	-	-	-	-	-
+data/definitions/gb-30526-2019.json	21351c37f69191a092b8fe7fb06a3c89c9137d7f	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1234	1	1	-	-	-	-	-
+data/definitions/gb-30530-2024.json	85c97cbbd1a32a5bd3d5936f67cfa941d4760cfa	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	450	1	1	-	-	-	-	-
+data/definitions/gb-31335-2024.json	304ccad27486d82faa2102286953c92cb9dbf565	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1827	1	1	-	-	-	-	-
+data/definitions/gb-31823-2021.json	a81f680978bc3428f53baaeabfc3717d3047b984	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2012	1	1	-	-	-	-	-
+data/definitions/gb-31825-2024.json	44ace8884b2c4181dd6c3a304f6a83abbf0455ad	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	8619	1	1	-	-	-	-	-
+data/definitions/gb-31830-2024.json	7d86f24b0e94566491dc6fe96999ff762c42fce4	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	435	1	1	-	-	-	-	-
+data/definitions/gb-32032-2024.json	5c005d3f5f7ad03f49f7cf96174456e085bd3f8b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2113	1	1	-	-	-	-	-
+data/definitions/gb-32044-2015.json	cb0bce31aeb1bbad3a626db03d5b17f37851abd9	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	569	1	1	-	-	-	-	-
+data/definitions/gb-32047-2025.json	3f021736bc0ae5fc5554094a8a80d3fc80f36c76	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	194	1	1	-	-	-	-	-
+data/definitions/gb-32051-2024.json	334e37c68db1cb87d325f5d164b161c4f68f3d25	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1073	1	1	-	-	-	-	-
+data/definitions/gb-33654-2017.json	dadd98f68798a1ef94ee6eb32d2241e27e45bb33	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	194	1	1	-	-	-	-	-
+data/definitions/gb-36887-2018.json	32435731b8d2569d4e826bf58a81ec1573355395	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1067	1	1	-	-	-	-	-
+data/definitions/gb-36888-2018.json	c6e523fd16c0139d3115640737007560f9faff89	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+data/definitions/gb-36889-2025.json	e4cb3b15f496044a8e03decd5b4708c26e508257	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	8373	1	1	-	-	-	-	-
+data/definitions/gb-36890-2018.json	d0b9826aaec8485464220bd0654f0b1d8966db58	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1067	1	1	-	-	-	-	-
+data/definitions/gb-36891-2018.json	bb893aa73d18baed3645f3fcd5be39cf8848dc1b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+data/definitions/gb-36892-2018.json	0c5ba220d47cd1778e8313db4b1c29a11e5658d9	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	886	1	1	-	-	-	-	-
+data/definitions/gb-38263-2019.json	6fd93b51ce9af9ca327dddb00fc20e5604fc7309	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1232	1	1	-	-	-	-	-
+data/definitions/gb-40877-2021.json	0e27611303922ccda417f49642f386ed38fe15d0	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1242	1	1	-	-	-	-	-
+data/definitions/gb-40878-2021.json	47f62cc8a56fe6b3b0c7989ee9fe5f4c3803a39b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	542	1	1	-	-	-	-	-
+data/definitions/gb-45246-2025.json	aeb4d570c3c17d899cdacfc1b2c5f5b77f004a8b	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1073	1	1	-	-	-	-	-
+data/definitions/gb-45247-2025.json	bd42817913da9bc50455c5bbf7c21197fbaf76fb	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	2301	1	1	-	-	-	-	-
+data/definitions/gb-45549-2025.json	7b7f26fbe8a2237bfee91f2380f9e6423dce8d9e	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	1232	1	1	-	-	-	-	-
+data/definitions/gb-46029-2025.json	04b2e8c7e9ed45fe791453184e67b9066635b23e	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+data/definitions/gb-47835-2026.json	556c0c309f9cbd9f2395705a8254e4ab9bab0fc7	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	369	1	1	-	-	-	-	-
+data/delivery-scope.json	64c648cfca23762fdba27fcef5ae8e06b8b48b63	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	19	1	1	-	-	-	-	-
+data/standard-replacements.json	50bfe000849045414fdeef9b0c07b4911ecc3679	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	63	1	1	-	-	-	-	-
+docs/audits/UI_CURRENT_STATE_AUDIT.md	f0d7329f229f3c11a0b1eb5e4beba8b2ed13e38f	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	224	1	0	-	-	-	-	-
+docs/golden/GB16780_GOLDEN_CANDIDATES_V1.md	e6badd3df065ec5824a78192d2852645806394a6	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	17	1	0	-	-	-	-	-
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md	34cf70bf4e8d30e797d9b6652228573a4e3c4c98	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	105	1	0	-	-	-	-	-
+docs/golden/GB21342_CORE_INDEPENDENT_GOLDEN_CANDIDATES_20261112.md	17c3d69259861ac148a23fe956238889b55500fc	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	72	1	0	-	-	-	-	-
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md	30ceac2b9d0170d142d2f9f6c2a11a04f837aeca	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	369	1	0	-	-	-	-	-
+docs/governance/62版试算表单逐项核查.md	cb6270db5e3f64620397fbb720fef2c833047f46	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	95	1	0	-	-	-	-	-
+docs/governance/CORE_DLL_DEDUP_EXECUTION_REPORT_20261006.md	a5055be8520de3edc32097943c124c951c597863	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	101	1	0	-	-	-	-	-
+docs/governance/GB16780_CLINKER_RATIO_20261112.md	242548fed4d5bff6d0e7698217469d6d6a8702c1	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	107	1	0	-	-	-	-	-
+docs/governance/GB16780_CONSOLIDATION_20261111.md	532a3fc2669e9131440925c55e4f8efa3cd81407	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	40	1	0	-	-	-	-	-
+docs/governance/GB16780_SOURCE_REGRESSION_20261111.md	583b40391670ba6e7bf5cc6ed17d4d4d84392054	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	48	1	0	-	-	-	-	-
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md	d253a9e05aed6e267107684828e6fbafa7cf1c40	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	188	1	0	-	-	-	-	-
+docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md	169ef1bf65dd821cef35b599f3d88ade93e6edff	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	44	1	0	-	-	-	-	-
+docs/governance/GB16780_STAGE_C_PRODUCT_REPORT_20261111.md	c5022d51fdc478b95df790bc27a5def039ff1e91	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	47	1	0	-	-	-	-	-
+docs/governance/GB16780_STAGE_D_ACCEPTANCE.md	33689a0efa1f34b038186362dac5f6b547eeae97	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	62	1	0	-	-	-	-	-
+docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md	9a57251e4ac6c6b7f6b9c4684b90655e914089d3	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	46	1	0	-	-	-	-	-
+docs/governance/GB21342_ASSESSMENT_INDEPENDENT_ACCEPTANCE_20261112.md	247ea11690497a4ab584ac40bf50dc999d908118	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	63	1	0	-	-	-	-	-
+docs/governance/GB21342_CORE_INDEPENDENT_ACCEPTANCE_20261112.md	f63d7656f39ba0a0a05857c2b421841ee8d2a548	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	38	1	0	-	-	-	-	-
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md	8997ea245d9ec8fb19cf1c0edf296aa6515288ce	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	199	1	0	-	-	-	-	-
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md	8df7200b5325fb2ab6c45fd90f527d40b7a00644	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	231	1	0	-	-	-	-	-
+docs/governance/GB21342_STAGE_C_ASSESSMENT_REPORT_20261112.md	2a6fd69b8c490212e87f07ce27c53b9d903ed737	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md	8a23d210de482fcea449897601217079ee01ea2c	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	43	1	0	-	-	-	-	-
+docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md	3d540bbc87b1a36d4a112e103dc92ce76aa180fd	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	81	1	0	-	-	-	-	-
+docs/governance/NUMERIC_V1_ADOPTION_REPORT.md	2649405287a0e5d14ef655d4ffcb808d3aa2db1d	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	332	1	0	-	-	-	-	-
+docs/governance/PACKAGING_SLIMMING_EXECUTION_REPORT_20261006.md	b5349bbbc6334840fcdd7890694f0c31099f8237	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	92	1	0	-	-	-	-	-
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md	f6db11ecd4813ed4d7c7c645f030585715f2afd3	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	99	1	0	-	-	-	-	-
+docs/governance/PLATFORM_ADOPTION_REPORT.md	8f60a42a1f296f2c4f06f881ae58b875cadc3d44	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	84	1	0	-	-	-	-	-
+docs/governance/RS03_EXECUTION_REPORT.md	b434054e005179e88515d92dbec8a93f26a48442	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	484	1	0	-	-	-	-	-
+docs/governance/RS05_EXECUTION_REPORT.md	0088181f703e20eb4b6edc0269c7ce5929c7734d	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	1254	1	0	-	-	-	-	-
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md	df884f7c5bd1cd50261d3fadb31cdfb32492f6cf	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	532	1	0	-	-	-	-	-
+docs/governance/STANDARD_MAPPING_BATCH11_REPORT.md	721633729a4596110db6fee69543af0fef6a9513	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	48	1	0	-	-	-	-	-
+docs/governance/STANDARD_MAPPING_LAYOUT_REPORT.md	aff4228e730959f7e70e0a42a979dc650ae07aa5	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	39	1	0	-	-	-	-	-
+docs/governance/detail-audit/README.md	b5dc7ca09416c5aabc0733e95ca5d6661691a657	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	31	1	0	-	-	-	-	-
+docs/governance/detail-audit/chem.md	a160a38cac987f1acaaf091384e8810dca97e303	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	55	1	0	-	-	-	-	-
+docs/governance/detail-audit/materials.md	99b81969692b05c4d8faa69b5808b2add4bf4b8f	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	62	1	0	-	-	-	-	-
+docs/governance/detail-audit/metals.md	a1733b64ec459faa9d663638391624165e4a8808	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	47	1	0	-	-	-	-	-
+docs/governance/evidence/GB21342_265f215_DELIVERY_ACCEPTANCE_SUMMARY.json	32404d364fd2c0175201531825b930805feada0a	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	198	1	1	-	-	-	-	-
+docs/governance/evidence/GB21342_COMPLETE_APPLICATION_DELIVERY_20261118.json	9d134d27e7809fc138718fbcca92de76c6292b52	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	184	1	1	-	-	-	-	-
+docs/governance/evidence/GB21342_PR41_REWORK_TEST_SUMMARY.json	e184017c93a0da933d6fa74caa9cc6923c9f8e56	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	36	1	1	-	-	-	-	-
+docs/governance/evidence/GB21342_PREVIEW_116fd0c_SUMMARY.json	29714f80966921c66d00fcd16e604d7a64f8d372	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	28	1	1	-	-	-	-	-
+docs/governance/evidence/RS05_20261020_legacy_upgrade_summary.json	fd7b8e2233da8c3250ed9a3de39371a0f7dc389c	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	57	1	1	-	-	-	-	-
+docs/governance/evidence/rs05-acceptance-kit-20261021/README.md	901db7de1a02ac2cbec36d2d2c14b422a1131511	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	55	1	0	-	-	-	-	-
+docs/governance/evidence/rs05-acceptance-kit-20261021/Verify-Files.ps1	67366ff183380ebe152561670de0d90a2108a8c3	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	54	1	1	-	-	-	-	-
+docs/governance/evidence/rs05-acceptance-kit-20261021/manifest.json	02c3057cc0f2a4ed8eab71ceee682fa9a1a3c308	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	39	1	1	-	-	-	-	-
+docs/governance/全范围能耗限额接入验收.md	de3fbd95c65a5abc544027ef0807edf1fc4045d2	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	81	1	0	-	-	-	-	-
+docs/governance/宁夏产业15项验收.md	c059b470be0f8b1d293c5ee71c6753ae02d151f1	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	62	1	0	-	-	-	-	-
+docs/governance/宁夏产业第二批15项验收.md	6b9953c307918dad001f5400f36347a2a34a2d98	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	60	1	0	-	-	-	-	-
+docs/governance/指标试算输入与用例清单.md	73c2eb362e75c3b4c8a708a4076110d378d3f747	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	113	1	0	-	-	-	-	-
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md	f3908535db437597ce38d46766087bd9d754b754	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	100	1	0	-	-	-	-	-
+docs/governance/映射驱动单源规则与同源报告_V3_验收记录_20261018.md	b4dc755cbce579a19e3efd0840fe2fa68977641a	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	96	1	0	-	-	-	-	-
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md	485d6efbb38f5c65fadd9238c157260af8d2cf6b	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	168	1	0	-	-	-	-	-
+docs/governance/标准映射证据承接_20261128.md	109e2f81e200ee2599f25ea9fbfa904ab9318006	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	31	1	0	-	-	-	-	-
+docs/governance/跨标准原文回归与软件复核.md	70543918b6a453e123cc68be8c4ada81d2f57a30	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	44	1	0	-	-	-	-	-
+docs/governance/逐项原文回归索引.md	0799fa4431f89dc1df5f2578f94c56b4564ce433	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	110	1	0	-	-	-	-	-
+docs/governance/首批标准模块接入与核验.md	7f184757973a86527116d5b50eb69d151148f3dc	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	22	1	0	-	-	-	-	-
+docs/history/legacy/HANDOFF_LEGACY_2026-09.md	792a6a3c3234195f5a9979b64b97157e08f25beb	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	294	1	0	-	-	-	-	-
+docs/history/legacy/交付清单.md	971d1c867dcc80430420aebf1e1c828ab2a25622	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	51	1	0	-	-	-	-	-
+docs/history/legacy/交接清单-2026-08-31.md	0685a62d33c9a4b1e716eb1fd588ad5fb708ab75	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	93	1	0	-	-	-	-	-
+docs/history/legacy/安装发布说明.md	516f635f8aa721eb097e66d74476787c7d710c82	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	72	1	0	-	-	-	-	-
+docs/history/legacy/宏观结构审计-20260905.md	a37990cb4d00220c10eff8955b496a6bec347d6f	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	45	1	0	-	-	-	-	-
+docs/history/legacy/开发基线待复核清单-20260905.md	eb29e3948cf24cff919ba0669e1e48d2fb523b8b	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	46	1	0	-	-	-	-	-
+docs/history/legacy/非程序员验收与AI开发教程.md	b81c6ecf3f518f23e315ae0c0d8844cb7c83347b	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	190	1	0	-	-	-	-	-
+docs/history/numeric/QZC_N01_A_EXECUTION_REPORT.md	26cf00eb46fd06163d99e47cecbbc224df6c5b2c	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	350	1	0	-	-	-	-	-
+docs/history/numeric/QZC_N01_A_LOCAL_DESIGN.md	bcd55203d7199e779bccb40c372558a77719e288	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	1185	1	0	-	-	-	-	-
+docs/ui/UI_FAMILY_IMPLEMENTATION_20261028.md	de95d4f05c4f4cf59e3cf190de18238c21a76f56	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	63	1	0	-	-	-	-	-
+docs/ui/UI_IMPLEMENTATION_STATUS.md	fd8656196c6340ad236a16d26321bc6c425499a3	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	390	1	0	-	-	-	-	-
+docs/ui/assets/qingzhou_logo.png	5ebf6816ccbd8330e0def36ed42b9109534ecf50	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/README.md	29c30c0076f99e9030dd67a66263351c7b310099	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	39	1	0	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-100/01-home.png	fbeada2536e0efd6309d6a72ca2b383e96b9746c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-100/02-coal-result.png	890c26a17c9935dfbdf3ac10c11a5a3d6ff41881	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-100/03-cement-missing.png	82432665237036fa8215ab050007aa864f727e2c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-100/04-cement-result.png	b8e8c2aefc8753e741593175e1c818f2e7220bec	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-100/05-cement-history.png	d0f7e0d4eb439972f6ffa5b11cdd9c055bf3a37e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-125/01-home.png	c37721e67a3680af3dffe9ac835676b4a9f2e33d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-125/02-coal-result.png	c32f267d1971780b61d80a24bf905e1e0b36d240	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-125/03-cement-missing.png	1cf33da3003911df24879f78c16364d58ae3263c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-125/04-cement-result.png	3f346ac53ac66536644cc1c90fb0eb294a133e00	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/after-125/05-cement-history.png	3b91196d86c15fc8ec3508cc5b69ec86e0a9e18d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p1-01-home-import-disabled.png	df2afd3dfcfd75533dc7b930c05ad28b12e3f01a	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p1-03-ledger-30-missing.png	2ec8f96e500fc9749b0b601a4f98d1eb771180ad	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p1-05-standards-no-company-context.png	26f500c3304b4c2fcb52e608661bacd4077ccbf9	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p1-07-evaluation-default-year-2026.png	010beb2c81f26d82d47347be0d462bd96b4a1d82	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p2-01-coal-result-no-limits.png	1ded16e2b13218802ced28518a144306d505ecfc	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p2-04-cement-result-28-digit-limits.png	6787ab60cca779d68ff949195c4cb9668fa6da96	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p3-01-ledger-1-of-30.png	60f147c7147a38614cba609cfac6fb2a4a1d4827	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/p3-02-export-done-1-record.png	aadb6309042a1fbaf82f0397d74daf0dcb27ade7	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/x1-cement-partial-preview.png	85bbd7939c8adabd98e55475b6d9b50b2225ed60	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/x2-cement-empty-result-default-copy.png	ab5da6582b2457ca7afadadb79a420713a29f18e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/before/x4-coke-form-different-layout.png	f26e86d0c0cced00ed145ecbb597d1a6cffcc5d2	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/empty-1.25.png	ebd7d0f91b4a5f24218132c52694fc028d18fc74	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/empty-1.png	007f34ffc7f134df15f8a9b26db5c99db1d1647a	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/missing-field-1.25.png	021b3eb05feb9890632542c552d9aa0f1beccf89	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/missing-field-1.png	3e244e1e4446545751a5c83115ee3bbbed6882e7	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/partial-1.25.png	f0b357350ad603f6d23e04f0d74db72d30ce8e6d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/partial-1.png	ed56321810097e175a3ff87a05006779d1cb5b38	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/wps-page1.png	9812dec41090f86b1206da713706049bbf6e7eb9	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/cement/wps-report.pdf	1fc8f7d1828af40a9798544ec90a3717068a0c3d	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/full-run/30家脱敏验收_2025_30家_选入30项（全部任务）.zip	ad5c831eea8b56a9291db767189775043c5c779f	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/full-run/README.md	8e653a45ea99486cb450f89143c0f6704d870c59	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	16	1	0	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/full-run/企业年度产量与综合能耗（脱敏样例）.xlsx	f78f83882ef30c457f19b0c8c8ff79e11c22e057	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/full-run/验收输入与结果.json	27dc84841470aba2c556bc2ff9d3b22710e7b3ef	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	2575	1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/partial-export/01-ledger.png	e9284744bd71fa3a48e26d59f5aa49eddda55187	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/partial-export/02-confirm-partial.png	d9e9bb4a8c8b075fcf7bd93590ca23077ac18d03	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/partial-export/03-exported.png	9233c7a0755668bbacc11448ed9d738b31042067	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/partial-export/04-wps-range.png	0b618738cce87814e8cbde5a014b3a250392e040	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/partial-export/05-wps-gaps.png	2c3d61f5d8b547748392c8e1c49b7dbd6be095a3	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/partial-export/2025年企业能耗评价_2025_30家_选入1项（部分）.zip	5a23697b8961b2b5e8059022a7dabc4ad1df89a1	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-2/01-home.png	fbeada2536e0efd6309d6a72ca2b383e96b9746c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-2/02-imported-roster.png	a7d551b3789887bd3fb4734d8170f316d02de049	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-2/03-enterprise-form.png	5f2be8c7fd17404794da705bb82e93ea0f582255	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-2/04-next-enterprise.png	dad99ff6d9e2fc92ecfc1e0d3a412d1d4c3f6c8f	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-3/01-home.png	fbeada2536e0efd6309d6a72ca2b383e96b9746c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-3/02-imported-roster.png	82a1f5e3fcae1e13af843b29a758c92c79540048	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-3/03-enterprise-form.png	b61ba2ec42e98202f4655173f8eb8d147bdc6ce3	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-3/04-next-enterprise.png	ff6c24854e3aabd314b248ed15dc7f2fed7954b2	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4-125/01-home.png	1468a56c5fde6aa70b55165e5f0a5630fc2cb860	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4-125/02-imported-roster.png	7ce8d504f2c6a06dccb7670d141f97eace4c8da4	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4-125/03-enterprise-form.png	d516e79072a40b80fcad8501d95835091d19971e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4-125/04-next-enterprise.png	ac5e721a01b533d523db87a359d989e13f07a254	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4/01-home.png	f4a9a39961aac05f1feac908b808b7d10130d8e4	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4/02-imported-roster.png	ebb5bb29d188b7b0093ae102237af4a6f4b80d44	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4/03-enterprise-form.png	789bc3d77ac7f0daf5f55cfccd486b9bb09d7861	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/batch-workbench/round-4/04-next-enterprise.png	322009713f7252559b27860e4c253e52c31546bf	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/README.md	b2bceb88936fe874ad6919e6b6a482aac6297346	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	46	1	0	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r1/1.png	c3bdc8c23ca7354e8a154d2f02920e7365799d66	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r1/2.png	f97e23f6412981053583eda6075e11366659c768	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r1/3.png	9e299e1d3c2f14dd1d6f0e111a91a6aecbace187	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r1/4.png	52d04696305d4982eb64baba3c961e1dcdf5910d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r1/results.json	016aeb8cae84f1e401aa410f15ad931560812914	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	457	1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r2/1.png	940a11cf57dce1ea3f1546a4e6d3d3a1ab9c82fa	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r2/2.png	f97e23f6412981053583eda6075e11366659c768	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r2/3.png	7296707bbfcd195cd5437b371ef434b9efddad47	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r2/4.png	a7c26fb3451447cf1c985fb65d97bfff9041aa23	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r2/results.json	016aeb8cae84f1e401aa410f15ad931560812914	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	457	1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r3/1.png	c63aafa2657b72d6329dc36a6e6efcd81570bb89	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r3/2.png	ef702abcac542e6c78459b95b4bab4b49600d12d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r3/3.png	19ab46d569c2682a9f9df88cd761148708f7b72e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r3/4.png	9de0e0cd8eb7b1670c33f1544e248edeb807cdd1	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r3/results.json	016aeb8cae84f1e401aa410f15ad931560812914	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	457	1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r4/1.png	df2afd3dfcfd75533dc7b930c05ad28b12e3f01a	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r4/2.png	370f29e69df5df71305d033842626a2fa58ceb48	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r4/3.png	f73338641e60dc71e24c47fa31fe1b5aa8474ffe	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r4/4.png	acd5edc129cdd288b731e0cb2a3d4e1ccc3b3e0a	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/r4/results.json	016aeb8cae84f1e401aa410f15ad931560812914	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	457	1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/sample-summary.xlsx	b49e572f4fb0e89a9c6a522730808aea0c45b37a	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/enterprise-review/verified-records.png	7b817d0011ca58b2176b969f22a465da929ed661	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/capture-environment.json	29bedf5bd88da2cf8c7afd12074e824ecf90a7cd	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	66	1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/detail-cement-1440.png	00b6cd170d23f235662c25901e3c1f5e0a5240af	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/detail-coal-1440.png	41a6d9e0fcb417186d194cf31dd4ce58c3a0aa5e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/detail-other-1440.png	bb893c98ddfa045ebc366af562b7feecfd06a0e3	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/form-1180.png	e3e3bc2499412d3e015f2c39d8dbd858ca9d5255	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/form-1440.png	fac1c724aa377e3a55a1148a67157a45f0270231	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/home-1440.png	7b25231af58594f95248f750550e43dc0e5a616c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/home-record-1180.png	c4af9fa4966d0d29345c477e454b6fb1ec873cbb	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/result-1180.png	8e789b647dfd64193e82a2b66c7caf776b7b8e21	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/result-1440.png	dfd43160b41ac36d13fc3aabdd5703e79887abd3	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase1/standards-1440.png	7c1e84ea7c019b7745279fbfae667d5a754de26b	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/capture-environment.json	fd928ea20caa09b23cec07a348e74b5ce42d8383	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	80	1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/home-900.png	e802d1ca56567fec2182c824188af19461e2254f	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native-environment.json	30f0bd3dd70163bc8bf081ab9a0ee03a91470247	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	100	1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/form-bottom.jpg	7bc8e207129ec77828860cc90a59acdea372f8d7	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/form.jpg	7b3add32abcb99fd411fc27709e269bb5bb696f0	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/home.jpg	bed040877f2c61f364182cef2363374c20cdf27d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/observation.json	9d2404f8b2ee906cdebcf76770fe51557510f379	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	67	1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/record-inputs.jpg	f35aca81c8a1b38342ab2a9bb3d267a908d39228	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/record-result.jpg	a9c06de8965cfd559d2172dba7287282bc9a0c49	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/records-search.jpg	3708730349d6eaa0edfaa5365bef62cf8ac93a26	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/records.jpg	750d223770c9ff65ce14098f9d941511c335cedb	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/settings-advanced.jpg	243511a10a662bc474a57bc162594d317854dc9d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/native150/settings.jpg	e7c96ac46dc4b1a7d8e598db8be4e051729189bb	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/record-900.png	853685dca1f5c663adc49fe3b0430fddf6018019	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/record-inputs-1440.png	477061c5f6a7f97d5900f4716f1488fdc5fdceb2	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/record-result-1440.png	e9ff809d2bab3bab7c3ab85775cd1289397cf9ae	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/records-1440.png	d1b71e8e9e6da0f79490c66f173bfbac5c3e81eb	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/records-900.png	0d2b2a7a6ae7ffe931e1ffb65460d176fb70ed20	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/records-last-page-1440.png	e9a96e0ea6d4604f4c877ccdd249c87b28450f37	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/settings-1440.png	4eb536dd689116f74aa8ae159c4d5b75675a19db	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/settings-900.png	36f97e4ff54ea54afa09a0269ac184b405568c94	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/phase2/settings-advanced-1440.png	a34d658506bbcf5c7ab35bd6fcbff40be9fdfe1d	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/capture-environment.json	377ebda759a909fe39716d086760ab7c769300b6	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	119	1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/home-900.png	e802d1ca56567fec2182c824188af19461e2254f	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/incomplete-detail-1440.png	9ccb2968470d8c86cfd27693464c3187e2b1ddb4	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/incomplete-list-1440.png	b23242b68124113ac94d188b7c395536494c1e4e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/not-applicable-detail-1440.png	779d222271f58d4a096b5a1ce9ffc6a1d42c0bf2	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/not-applicable-list-1440.png	296e396cd7940c161defeff7c7229aca99d87da0	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/record-900.png	853685dca1f5c663adc49fe3b0430fddf6018019	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/record-inputs-1440.png	477061c5f6a7f97d5900f4716f1488fdc5fdceb2	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/record-result-1440.png	e9ff809d2bab3bab7c3ab85775cd1289397cf9ae	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/records-1440.png	f17d21afad52a7caf25f57ce6efe1d6dd4a72164	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/records-900.png	390ace21f2f8c960dd02ab1997cad41bb810b6f5	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/records-last-page-1440.png	8b6bd40292949b284e929601b69149b748c1704c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/records-long-names-1440.png	9b4700dccf8ea34733c41f4c425ee72fff6d5ad0	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/settings-1440.png	d9fc2e42a00cae2748dcc9a8ef4383bfa4aff293	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/settings-900.png	28eb5d117060833248b45a7b6de5141a88f95c6e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/settings-advanced-1440.png	3334f4e8977dc07faf17858b06bd1a538822d760	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/success-result-1440.png	dfd43160b41ac36d13fc3aabdd5703e79887abd3	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-rework/success-result-900.png	7f8dbee11fbc964e4d7ae507c35f41d40c789592	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/browser-request-observation.json	9ceb33fbbd831d43f8367796bd872d1386e00ea4	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	25	1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/capture-environment.json	5781bc6c7e715dfd6ed3b97ddf11fe01da0c5410	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	99	1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/long-text-capture-environment.json	931a6458d223ea7252aa2f8ad1ed0e017ea2f1bf	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	49	1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/keyboard-process.jpg	ed7e6ef8c3b6ca47d67c5b0cb8ef0f0bdc7c217a	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/observation.json	13526453f8d4e72f688a495ee6fba2595b18e6b0	DESIGN_OR_EVIDENCE_MIXED	STRUCTURED_OR_RESOURCE	130	1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/radio-coking-return.jpg	622aeacc7aec05b793467667c13c701666cfb3ca	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/radio-coking.jpg	0070fce996185cf6f40c363d05af09c6d8629640	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/radio-thermal.jpg	04972eccf9593b827ada36698ef212a05ff964c7	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/records-default.jpg	1146f092ac15b56912b43f67206ad529ba0ebfb6	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/settings-advanced.jpg	7c580877bf7aa04173961a5f7fd7610cbb7b43b7	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/settings-default.jpg	a8d40af0c382e408927c38ccb5c097b79dbc4131	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/standards-default.jpg	983989ef2416eb1a243982921059d60ffb369174	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/wheel-focused-process-stable.jpg	5d365a14c297ae742410af0ee9df14adc00a4ff2	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/native150/wheel-page-scroll.jpg	4ad6bf09a07be495dee4a64fe9f4881a7692dbc1	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/radio-coking-1256.png	4758ea586fc67fb7b3b2d4178d50bbc0c1011e5c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/radio-coking-return-1256.png	4758ea586fc67fb7b3b2d4178d50bbc0c1011e5c	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/radio-thermal-1256.png	04098c0408f001660fe546145983d18609104e09	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-1180.png	54a74f3c2e76f6baf5adb74a3653507c674f2f59	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-1256.png	67e2eb94caa68c273fd4b3a21c940dcf48991332	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-1440.png	a67fe05fd2fc4ddc07270590a3779528a11d7a1e	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-900.png	3728e445ffef6c4cfb6055323cc0ff99c867fe97	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-long-1180.png	7b36c974b7760d9006c7db4c98ee504142f034f7	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-long-1256.png	f8d50808efd59a59966421c1c3b7f0ffb637b58a	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/records-long-1440.png	5a9f7af83e053333565457b7f0dd1a2bd178c5e1	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/settings-1256.png	653a779f62826d3a055cef659124ce9591587e85	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/settings-advanced-1256.png	0515e126ffe90b97e19029991a2660044a05bfd4	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/standards-1180.png	8868a286ee13115053dc0cb0b6d5768e507a6a1b	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/standards-1256.png	8922b38bd1135886f74cb4096e012c77a06c3aa9	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/standards-1440.png	d235af5d9505256abf40f23feda1145f82e974ed	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/screenshots/pr33-round2/standards-900.png	210ad6d883e21319400e12decbfb748d2078c15f	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.html	ab04db80bded37e792d6b90f0bc010c691fab6cb	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	670	1	0	-	-	-	-	-
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md	336b104cab145fd1d2c1eca2d1111babfcc0e873	DESIGN_OR_EVIDENCE_MIXED	LEXICAL_SCREEN	312	1	0	-	-	-	-	-
+docs/交付清单-0.2.0.md	b249738f28a5890c243b0bc68aac339e78e68a93	HUMAN_GUIDE	LEXICAL_SCREEN	34	1	0	-	-	-	-	-
+docs/仓库使用说明.md	2bbe248e541e5934d17b8d5bc326b7e775a3b5d3	MIXED_GOVERNANCE	LEXICAL_SCREEN	103	1	0	-	-	-	-	-
+docs/安装与发布说明-0.2.0.md	376cd60c8a268896090114524dc0b61ec328c139	HUMAN_GUIDE	LEXICAL_SCREEN	28	1	0	-	-	-	-	-
+docs/安装与快速开始.md	656a036e29a626912ce0279228caf9e65cd29ea5	HUMAN_GUIDE	LEXICAL_SCREEN	33	1	0	-	-	-	-	-
+docs/用户手册.md	55188266de5585cfb85107d6adf0b7fdf84d827d	HUMAN_GUIDE	LEXICAL_SCREEN	110	1	0	-	-	-	-	-
+docs/统一判定规范.md	a2469ef80c9523ab276b377779dc815fb95a0705	DEVELOPMENT_NORM	LEXICAL_SCREEN	266	1	0	-	-	-	-	-
+docs/验收记录.md	8315e78814697d326bf7c9ecd67462e32fd595bd	HISTORICAL_EVIDENCE	LEXICAL_SCREEN	227	1	0	-	-	-	-	-
+knowledge/README.md	b7eb4eb1228b3cc8bfe1d22667f54e722bd02b1b	DEVELOPMENT_NORM	LEXICAL_SCREEN	57	1	0	-	-	-	-	-
+migrations/env.py	018462df2bd4e47ec2ff2844ba9792b078380207	IMPLEMENTATION	LEXICAL_SCREEN	39	1	1	-	-	-	-	-
+migrations/script.py.mako	590f5b3a64efc164b96485474d683e5aa3b684b5	IMPLEMENTATION	LEXICAL_SCREEN	24	1	1	-	-	-	-	-
+migrations/versions/0001_initial.py	675ba7bcc9422761d200c12effb6fd530ae8c586	IMPLEMENTATION	LEXICAL_SCREEN	94	1	1	-	-	-	-	-
+migrations/versions/0002_standard_lifecycle.py	e298a88944d0fd8b3f411742fd5a00a842665fa5	IMPLEMENTATION	LEXICAL_SCREEN	20	1	1	-	-	-	-	-
+migrations/versions/0003_standard_version_identity.py	e13646ac7fdacea1158ae2902e91a9304d0e8859	IMPLEMENTATION	LEXICAL_SCREEN	51	1	1	-	-	-	-	-
+packaging/ChineseSimplified.isl	30d997321197c7c96d8e111e9ddd6c0ca8da5f09	EXECUTABLE_POLICY	LEXICAL_SCREEN	417	1	1	-	-	-	-	-
+packaging/installer.iss	b2f633cb7f6c63dd17b514a9615fc577b36a1335	EXECUTABLE_POLICY	LEXICAL_SCREEN	88	1	1	-	-	-	-	-
+packaging/pyi_rth_uebench.py	78cdb959b3936b6e86d6c0b24829adbc1c8d4607	EXECUTABLE_POLICY	LEXICAL_SCREEN	22	1	1	-	-	-	-	-
+packaging/version.iss	6686956a8b2d13511619153de07973bd190e6831	EXECUTABLE_POLICY	LEXICAL_SCREEN	2	1	1	-	-	-	-	-
+packaging/version_info.txt	b1ff0230aac156f5184cfa248e7465d054a41a31	EXECUTABLE_POLICY	LEXICAL_SCREEN	29	1	1	-	-	-	-	-
+platform-lock.json	a0bd89c5e96ce0fe80de15beb095853a3385a9ce	PLATFORM_TRUTH	STRUCTURED_OR_RESOURCE	56	1	1	-	-	-	-	-
+preview-enterprise.cmd	7ff15040996afbb066982fab3183739fa59bd827	EXECUTABLE_POLICY	LEXICAL_SCREEN	9	1	1	-	-	-	-	-
+pyproject.toml	f096c4f8c6d348ebfaf2a456f5e820b7b3a93880	EXECUTABLE_POLICY	LEXICAL_SCREEN	75	1	1	-	-	-	-	-
+release/standard-packages/LEGACY-REFERENCE.json	4f30eefded61e5f9ed38fa83af97e800f5146813	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	32	1	1	-	-	-	-	-
+release/standard-packages/PIN.json	6a780e9730b934d265393409d8afb969c39b330c	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	158	1	1	-	-	-	-	-
+release/standard-packages/initial-standard-package-published.uebench	ea55edd4eaf8db93cf5895d094d380660c47cb83	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+requirements.lock	0ed0d90b09c848bb60241d22b62d026af6cc71fc	EXECUTABLE_POLICY	LEXICAL_SCREEN	48	1	1	-	-	-	-	-
+run_uebench.py	d58ea3c07f60d9d577582293569d19d95b97806c	IMPLEMENTATION	LEXICAL_SCREEN	5	1	1	-	-	-	-	-
+scripts/build_candidate.ps1	0465f0e4540bb864a94a2c7953c4f9686c5af217	EXECUTABLE_POLICY	LEXICAL_SCREEN	447	1	1	-	-	-	-	-
+scripts/验收助手.cmd	0a436b49ab367c4602d88c90d2aabad26b3b54b7	EXECUTABLE_POLICY	LEXICAL_SCREEN	10	1	1	-	-	-	-	-
+scripts/验收助手.ps1	9981ef09cd24a761e04184f76f8b8da4b8939777	EXECUTABLE_POLICY	LEXICAL_SCREEN	201	1	1	-	-	-	-	-
+src/uebench/__init__.py	06a10f03e16dd2ee3a1d198e2e9908633d2b6617	IMPLEMENTATION	LEXICAL_SCREEN	11	1	1	-	-	-	-	-
+src/uebench/_version.py	2b172827902e7e59e38c7cd6bbac0299fa9850ce	IMPLEMENTATION	LEXICAL_SCREEN	10	1	1	-	-	-	-	-
+src/uebench/application/__init__.py	1add9aeb77d0a35dbdf30d99ddebe87cc61b6836	IMPLEMENTATION	LEXICAL_SCREEN	2	1	1	-	-	-	-	-
+src/uebench/application/backup_errors.py	1af689ceb1041f687e08027bb079340e514492d6	IMPLEMENTATION	LEXICAL_SCREEN	9	1	1	-	-	-	-	-
+src/uebench/application/batch_export.py	8a498aa7717b31dad54eb52904dab1cd3221c88b	IMPLEMENTATION	LEXICAL_SCREEN	111	1	1	-	-	-	-	-
+src/uebench/application/batch_inputs.py	526bb7907025a7a4c2a3091410b57243bf2aca21	IMPLEMENTATION	LEXICAL_SCREEN	87	1	1	-	-	supp-k31=1,supp-m47=1,supp-r59=1,supp-v83=1	-	-
+src/uebench/application/batch_roster.py	d33b5d6f538075c1706c8e65fda31b6d09f2cc7e	IMPLEMENTATION	LEXICAL_SCREEN	447	1	1	r59=8	-	-	-	-
+src/uebench/application/benchmark_display.py	a2a48c2110c2b6855a56120fe7392ae5fcecbff1	IMPLEMENTATION	LEXICAL_SCREEN	60	1	1	-	-	-	-	-
+src/uebench/application/build_identity.py	6e6e8354ab2bf4b4fbe5b1ab4649384a0c445ee2	IMPLEMENTATION	LEXICAL_SCREEN	349	1	1	-	-	-	-	-
+src/uebench/application/cement_reporting.py	69b7cb3f9cc18a8c8e8ccb99c25c5486405e596e	IMPLEMENTATION	LEXICAL_SCREEN	248	1	1	-	-	-	-	-
+src/uebench/application/cement_trial.py	9909d1144e235532eff7e2c319963ca567d92aa8	IMPLEMENTATION	LEXICAL_SCREEN	9	1	1	-	-	-	-	-
+src/uebench/application/coke_records.py	860b8add35e053bc92d455108f7c320573031371	IMPLEMENTATION	LEXICAL_SCREEN	220	1	1	-	-	-	-	-
+src/uebench/application/coke_reporting.py	df01ad447606fcd1542c5e871136ad5a567ca0fe	IMPLEMENTATION	LEXICAL_SCREEN	150	1	1	-	-	-	-	-
+src/uebench/application/desktop_services.py	6269b42d67d650fef99dbab9c0f5b8cb6793cf9a	IMPLEMENTATION	LEXICAL_SCREEN	29	1	1	-	-	-	-	-
+src/uebench/application/evaluation_support.py	3b39daff443a634c29d5f71aa277d15b0198ec12	IMPLEMENTATION	LEXICAL_SCREEN	158	1	1	-	-	-	-	-
+src/uebench/application/facade.py	02c60cafbeca70511d66884ac06ea950e296be9c	IMPLEMENTATION	LEXICAL_SCREEN	475	1	1	-	-	-	-	-
+src/uebench/application/gb16780.py	cffab6c7c4723b4ffcf3cd2f7fc4ec46cdfc7ca0	IMPLEMENTATION	LEXICAL_SCREEN	135	1	1	-	-	-	-	-
+src/uebench/application/gb21342.py	c33bdc72fd5836b721c4fe5eb05fb69c645e7585	IMPLEMENTATION	LEXICAL_SCREEN	6	1	1	-	-	-	-	-
+src/uebench/application/gb29446.py	57865f68c2435b0c055d0687bb2e104ca8baee1d	IMPLEMENTATION	LEXICAL_SCREEN	164	1	1	-	-	-	-	-
+src/uebench/application/industry_benchmark.py	c6c30c4466aad9fd9e02b1663fafa3cdadeb0dd1	IMPLEMENTATION	LEXICAL_SCREEN	420	1	1	-	-	-	-	-
+src/uebench/application/industry_display.py	f8304e765357e149560a495d32b4aa48e4382e55	IMPLEMENTATION	LEXICAL_SCREEN	69	1	1	-	-	-	-	-
+src/uebench/application/management_records.py	878d57faacb5222b84ce5d76facaa93e07d2c887	IMPLEMENTATION	LEXICAL_SCREEN	228	1	1	-	-	-	-	-
+src/uebench/application/official_sources.py	c37939d9d08c3065e0e270a9eed5ade0736b2b09	IMPLEMENTATION	LEXICAL_SCREEN	193	1	1	-	-	-	-	-
+src/uebench/application/package_reconciliation.py	4aded4d637b13f3ae0a806d342602128a8d29ec4	IMPLEMENTATION	LEXICAL_SCREEN	701	1	1	-	-	-	-	-
+src/uebench/application/package_updates.py	3168050f0de308365aa98e01232c995ad542c856	IMPLEMENTATION	LEXICAL_SCREEN	63	1	1	-	-	-	-	-
+src/uebench/application/ports.py	6ec2b1afb2074ea29ff7b62148c262820224322c	IMPLEMENTATION	LEXICAL_SCREEN	193	1	1	-	-	-	-	-
+src/uebench/application/product_scope.py	351c3b9ddfacea64af0f82a5855e86e97682024c	IMPLEMENTATION	LEXICAL_SCREEN	71	1	1	-	-	-	-	-
+src/uebench/application/record_query.py	48b74eda2b86292b98f676a8d8fbb57eb4a73082	IMPLEMENTATION	LEXICAL_SCREEN	48	1	1	-	-	-	-	-
+src/uebench/application/remaining_standards.py	341ac08c15c35a39e535046a7936fc8c288462d0	IMPLEMENTATION	LEXICAL_SCREEN	3	1	1	-	-	-	-	-
+src/uebench/application/reporting.py	87e3fc7d87a46a0aa6355bd1d690c9df712d4476	IMPLEMENTATION	LEXICAL_SCREEN	439	1	1	-	-	-	-	-
+src/uebench/application/scientific_symbols.py	9c34902aa9a29492500d3954fe8c3cf630b0139a	IMPLEMENTATION	LEXICAL_SCREEN	40	1	1	-	-	-	-	-
+src/uebench/application/self_check.py	0327d7c6e12e69477024dfae686586b89def6873	IMPLEMENTATION	LEXICAL_SCREEN	1168	1	1	-	-	-	-	-
+src/uebench/application/services.py	c607de07ce5b9732e57a43b93b43005d78272bbf	IMPLEMENTATION	LEXICAL_SCREEN	222	1	1	-	-	-	-	-
+src/uebench/application/standard_modules/__init__.py	53a4d71217bb9eaff50df76d7da16f801c1f5b8f	IMPLEMENTATION	LEXICAL_SCREEN	32	1	1	-	-	-	-	-
+src/uebench/application/standard_modules/gb16780.py	d117e84b2e7d0f07dad4b541fd347b0b78875c79	IMPLEMENTATION	LEXICAL_SCREEN	82	1	1	-	-	-	-	-
+src/uebench/application/standard_modules/gb21342.py	daca9363f6f5a830b807b78e341d0252408d8e02	IMPLEMENTATION	LEXICAL_SCREEN	102	1	1	-	-	-	-	-
+src/uebench/application/standard_modules/gb30185.py	3e066f8e8f424e57ddf2e2c2871fa928c65b575c	IMPLEMENTATION	LEXICAL_SCREEN	26	1	1	-	-	-	-	-
+src/uebench/application/standard_record_operations.py	cedb90f331ef2f4354979ddd10d64b63d6fa02be	IMPLEMENTATION	LEXICAL_SCREEN	25	1	1	-	-	-	-	-
+src/uebench/application/trial_provenance.py	bdb308df038bf86a0cf0a19b4fc0f956ce51baa5	IMPLEMENTATION	LEXICAL_SCREEN	101	1	1	-	-	-	-	-
+src/uebench/bootstrap.py	baabded14760856c3cf24ab71d72dee977b5c972	IMPLEMENTATION	LEXICAL_SCREEN	172	1	1	-	-	-	-	-
+src/uebench/bundled_resources.py	f0941eeadadee77f1503129a2f64aabc980480b5	IMPLEMENTATION	LEXICAL_SCREEN	83	1	1	-	-	-	-	-
+src/uebench/domain/__init__.py	6aba4e10cd9be2707aea8f3952e9a29163e159f9	IMPLEMENTATION	LEXICAL_SCREEN	42	1	1	-	-	-	-	-
+src/uebench/domain/basic_parameters.py	71f13e900be2be49068897188f45c5eabb0742bd	IMPLEMENTATION	LEXICAL_SCREEN	270	1	1	-	-	-	-	-
+src/uebench/domain/cement_history.py	7d32eff4f4e17363c7158596591213cf22dc6500	IMPLEMENTATION	LEXICAL_SCREEN	87	1	1	-	-	-	-	-
+src/uebench/domain/coal_history.py	d1a1c70ad602ba33913c1be8ec7ff3f98d22528f	IMPLEMENTATION	LEXICAL_SCREEN	26	1	1	-	-	-	-	-
+src/uebench/domain/coke_flows.py	cfbdd123fbce37299d3d9b6f890c2ed197371856	IMPLEMENTATION	LEXICAL_SCREEN	182	1	1	-	-	-	-	-
+src/uebench/domain/coke_reference.py	f138d96042764ed6f6027647a1451a60e1b2ea8a	IMPLEMENTATION	LEXICAL_SCREEN	165	1	1	-	-	-	-	-
+src/uebench/domain/coke_rules.py	80e595fb6b09778bed2b305eebe3e76c28a4d974	IMPLEMENTATION	LEXICAL_SCREEN	84	1	1	-	-	-	-	-
+src/uebench/domain/engine.py	7816d0f573196cf62d0e92db5257a8e95439ce2a	IMPLEMENTATION	LEXICAL_SCREEN	729	1	1	-	-	-	-	-
+src/uebench/domain/evaluation_context.py	15a084f5e1d8fd57ee9d9335596aced29e7fd04b	IMPLEMENTATION	LEXICAL_SCREEN	34	1	1	-	-	-	-	-
+src/uebench/domain/gb16780.py	0a9febe708193415283e27869470e5ba82136bfc	IMPLEMENTATION	LEXICAL_SCREEN	454	1	1	-	-	-	-	-
+src/uebench/domain/gb21342.py	94dd304f9ffb59b70fa1c60542aced8c0ed4cd15	IMPLEMENTATION	LEXICAL_SCREEN	415	1	1	-	-	-	-	-
+src/uebench/domain/gb30185.py	d9f40b1a7b1fdb6f7bfbb7910b46e93a2ecf304e	IMPLEMENTATION	LEXICAL_SCREEN	53	1	1	-	-	-	-	-
+src/uebench/domain/gold_basic_inputs.py	8ca1c50a0d51dc9c0cfbcd6af756681887a5ba63	IMPLEMENTATION	LEXICAL_SCREEN	141	1	1	-	-	-	-	-
+src/uebench/domain/grading.py	bef309f75b7a580f696ee7a5d2ff2f2e8b9d49df	IMPLEMENTATION	LEXICAL_SCREEN	57	1	1	-	-	-	-	-
+src/uebench/domain/industry_basic_recipes.py	9b803c7535fd091bc159f273e8e8886acad00837	IMPLEMENTATION	LEXICAL_SCREEN	358	1	1	-	-	-	-	-
+src/uebench/domain/industry_energy_units.py	6acc8627b08d3b4b10446c60c81afba9b718fbca	IMPLEMENTATION	LEXICAL_SCREEN	99	1	1	-	-	-	-	-
+src/uebench/domain/models.py	60049a58042bf19a53544c4972a2c8f748c7b269	IMPLEMENTATION	LEXICAL_SCREEN	628	1	1	-	-	-	-	-
+src/uebench/domain/numeric.py	f1ea74ea02f0cd292d7880464617049008ca3004	IMPLEMENTATION	LEXICAL_SCREEN	45	1	1	-	-	-	-	-
+src/uebench/domain/nx15/__init__.py	13a1fda3e19c79380a4ee18338ad1adec3c5dbbd	IMPLEMENTATION	LEXICAL_SCREEN	1	1	1	-	-	-	-	-
+src/uebench/domain/nx15/coal.py	2c10d22baa625fc636a04808fc2c64fca4da11e8	IMPLEMENTATION	LEXICAL_SCREEN	392	1	1	-	-	-	-	-
+src/uebench/domain/nx15/construction_products.py	b48614dafd1b55ca7d46ec96e40ee2b39b330a83	IMPLEMENTATION	LEXICAL_SCREEN	448	1	1	-	-	-	-	-
+src/uebench/domain/nx15/materials.py	0416bc7427fd895774d8b7f9fcb2e7dbe7d54c2e	IMPLEMENTATION	LEXICAL_SCREEN	216	1	1	-	-	-	-	-
+src/uebench/domain/nx15/metals.py	bb8c4b6cc6221eee7052a374bf1249f2b84fdf02	IMPLEMENTATION	LEXICAL_SCREEN	376	1	1	-	-	-	-	-
+src/uebench/domain/nx15/power_metals.py	0d7f045e7b81d07b4d454b7497d43e81ed09bb41	IMPLEMENTATION	LEXICAL_SCREEN	742	1	1	-	-	-	-	-
+src/uebench/domain/nx15/process_chemistry.py	3bec9311e2e4eeb4e7893c3913f32519e64f2798	IMPLEMENTATION	LEXICAL_SCREEN	285	1	1	-	-	-	-	-
+src/uebench/domain/nx15/registry.py	6f18bd82c9ced7044aca7c90cb11be5f35bb197e	IMPLEMENTATION	LEXICAL_SCREEN	61	1	1	-	-	-	-	-
+src/uebench/domain/nx15/remaining_chemical.py	711b98c6a2e5e9345a289e0ee7cee288149aa9db	IMPLEMENTATION	LEXICAL_SCREEN	482	1	1	-	-	-	-	-
+src/uebench/domain/nx15/remaining_metals.py	71a0ee923d4dfdb7b8c88f847bbee516536f5420	IMPLEMENTATION	LEXICAL_SCREEN	366	1	1	-	-	-	-	-
+src/uebench/domain/nx15/remaining_products.py	e0edcffec5182d5b6ae389d14b4430bc74ae2010	IMPLEMENTATION	LEXICAL_SCREEN	379	1	1	-	-	-	-	-
+src/uebench/domain/nx15/reporting_period.py	015d89c789a96589d5b217ff5aa8b2f394afdd51	IMPLEMENTATION	LEXICAL_SCREEN	60	1	1	-	-	-	-	-
+src/uebench/domain/nx15/terminal.py	6ac6b661900a5aa75f60477a3f3281ddb481538b	IMPLEMENTATION	LEXICAL_SCREEN	139	1	1	-	-	-	-	-
+src/uebench/domain/nx15/validation.py	6d080a3c2669e381752c926dfb395115e6d031ee	IMPLEMENTATION	LEXICAL_SCREEN	9	1	1	-	-	-	-	-
+src/uebench/domain/refinery_basic_inputs.py	44ce66e3f912a80157acf4b54248531d0a338a53	IMPLEMENTATION	LEXICAL_SCREEN	144	1	1	-	-	-	-	-
+src/uebench/domain/standard_calculations.py	aa841a71a0f35aa07ea0e7f5f4ecda0921d59d23	IMPLEMENTATION	LEXICAL_SCREEN	38	1	1	-	-	-	-	-
+src/uebench/domain/trial_basic_inputs.py	e7a90c7a55d6a4f01a07e112c92a4bea70d6a318	IMPLEMENTATION	LEXICAL_SCREEN	156	1	1	-	-	-	-	-
+src/uebench/infrastructure/__init__.py	d54896abea47fc46eea003c9004ddff9a48fbc93	IMPLEMENTATION	LEXICAL_SCREEN	2	1	1	-	-	-	-	-
+src/uebench/infrastructure/archives.py	e54fa651182327d8036f6e4c4b793f8e8ca4c7de	IMPLEMENTATION	LEXICAL_SCREEN	43	1	1	-	-	-	-	-
+src/uebench/infrastructure/backup.py	4c5eceb27307f8a2fecc949172e0e3b2cc9ab7bb	IMPLEMENTATION	LEXICAL_SCREEN	769	1	1	-	-	-	-	-
+src/uebench/infrastructure/backup_paths.py	6bc27250646a7a4af92c519dc61229f612b7adb6	IMPLEMENTATION	LEXICAL_SCREEN	125	1	1	-	-	-	-	-
+src/uebench/infrastructure/batch_workbook.py	626e77fa4344d5f56bd372866e2def26619eb8ea	IMPLEMENTATION	LEXICAL_SCREEN	40	1	1	-	-	-	-	-
+src/uebench/infrastructure/database.py	5765f90e63895fd4f615f8f6336853638a1bab40	IMPLEMENTATION	LEXICAL_SCREEN	327	1	1	-	-	-	-	-
+src/uebench/infrastructure/excel.py	832b63d8d34b98e34f5d5ea786d5ba6a755ef460	IMPLEMENTATION	LEXICAL_SCREEN	1372	1	1	-	-	-	-	-
+src/uebench/infrastructure/excel_template.py	ec425fb0906c6887e7a2788d706399033dd9ef2f	IMPLEMENTATION	LEXICAL_SCREEN	383	1	1	-	-	-	-	-
+src/uebench/infrastructure/logging.py	bf464a33068962479a5bb299a164e64428991e76	IMPLEMENTATION	LEXICAL_SCREEN	36	1	1	-	-	-	-	-
+src/uebench/infrastructure/management_records.py	98dbad190ff4e44e3563615471446125c8036656	IMPLEMENTATION	LEXICAL_SCREEN	118	1	1	-	-	-	-	-
+src/uebench/infrastructure/packages.py	c5013a6b934f9b0c313b0e07b886999f9afa6f55	IMPLEMENTATION	LEXICAL_SCREEN	1185	1	1	-	-	-	-	-
+src/uebench/infrastructure/paths.py	6e1e0bdd197fca93d62dc2232f383a21cf3c1ec4	IMPLEMENTATION	LEXICAL_SCREEN	45	1	1	-	-	-	-	-
+src/uebench/infrastructure/repositories.py	b8d90744da2930d64d350c35395e1ba70a6dd059	IMPLEMENTATION	LEXICAL_SCREEN	522	1	1	-	-	-	-	-
+src/uebench/infrastructure/sectioned_word_report.py	ceadf7f5f82b8c624030ad9c123172247348b096	IMPLEMENTATION	LEXICAL_SCREEN	159	1	1	-	-	-	-	-
+src/uebench/infrastructure/sources.py	a6ad40a18b07d2e97feedea8bf2146ecb98398bf	IMPLEMENTATION	LEXICAL_SCREEN	35	1	1	-	-	-	-	-
+src/uebench/infrastructure/word_document.py	184a11bd1d9e85bbc5899f4c15435c6f9a9002df	IMPLEMENTATION	LEXICAL_SCREEN	37	1	1	-	-	-	-	-
+src/uebench/infrastructure/word_report.py	8fcaede6ba7af7c60adce4e0678d87f48f7d442f	IMPLEMENTATION	LEXICAL_SCREEN	308	1	1	-	-	-	-	-
+src/uebench/main.py	4a479859f02ffbdf8dc4da15a7bf8c5e92f5d973	IMPLEMENTATION	LEXICAL_SCREEN	240	1	1	-	-	-	-	-
+src/uebench/resources/branding/ASSET_SOURCES.md	8ff8e418fccb3e85dced1f97e8ee466b0f774755	SUPPORT_PROSE	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+src/uebench/resources/branding/qingzhou_logo.png	5ebf6816ccbd8330e0def36ed42b9109534ecf50	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+src/uebench/resources/edition_catalogue/gb-29435-2012.json	5f2642e3494e3b5147a64ca2e27b7878b40a6ce5	OTHER	STRUCTURED_OR_RESOURCE	16	1	1	-	-	-	-	-
+src/uebench/resources/edition_catalogue/gb-29447-2022.json	7e656cd816ade9890cda7179681288aeeeddb9ff	OTHER	STRUCTURED_OR_RESOURCE	16	1	1	-	-	-	-	-
+src/uebench/resources/icons/README.md	7646a7e1197ea7c29da98835a0cbb2545cb79082	SUPPORT_PROSE	LEXICAL_SCREEN	12	1	0	-	-	-	-	-
+src/uebench/resources/icons/back.svg	199982cd3f7e2c68e588371e6816e5dfc94fabcb	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/chevron-down-disabled.svg	751b5f578f8cbc3f227671114020a816c2b8e20e	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/chevron-down.svg	45aa2c8955f3c0313a5d10a92284bc6f86811ede	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/excel.svg	9a9d26573fb10b7fd1a6dc4e6bd27544174fa63c	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/factors.svg	39dbeccea92a0b260db6cf84faebd63c691f20dc	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/home.svg	54b673164b5910edf9354fbc43ed18644d786039	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/new.svg	6f3c6a51e28ee91ef5706b762f61a2686927d9f1	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/radio-off-disabled.svg	71bf4697cb7ec25d5af733c6b978d40e1f6e9b9c	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/radio-off.svg	23d6260d045f46bda24132a3b1288e015c9fa061	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/radio-on-disabled.svg	5eda0f034be18e466f22c4c9c39b75f0fa4a9f0b	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/radio-on.svg	b53782bd677308591ecce445dbcfabb6cba5fbc3	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/records.svg	e51f44928368305cecd986d4468b9a8ef903da68	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/settings.svg	e09498f31208e976c9df4841049eb4628d486e1e	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/standards-white.svg	4c81bfc535f28a989be62fa5e15a61480b9b4de3	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/icons/standards.svg	4341f37e7c1ede46766a85aa07a08bfdfe4160fd	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+src/uebench/resources/uebench.ico	5c61d94b0c3354ef701b038612b1d68b946ce0c6	IMAGE	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+src/uebench/resources/update_public_key.pem	fc7b9585db151d24986242a0836e4fb6ecd09f5c	RUNTIME_RESOURCE	STRUCTURED_OR_RESOURCE	3	1	1	-	-	-	-	-
+src/uebench/ui/__init__.py	2e318fc7ad30dc1a661255241056c27a1e57182c	IMPLEMENTATION	LEXICAL_SCREEN	2	1	1	-	-	-	-	-
+src/uebench/ui/basic_parameters.py	717f895d83e5d0ad539cc1b977f271bf4c578961	IMPLEMENTATION	LEXICAL_SCREEN	447	1	1	-	-	-	-	-
+src/uebench/ui/batch_entry.py	192d1bd87454b5640881de341762d361d2ae57f2	IMPLEMENTATION	LEXICAL_SCREEN	209	1	1	-	-	-	-	-
+src/uebench/ui/batch_workbench.py	697e6b23dd2b96f380f6a6a3e4995b67570478ca	IMPLEMENTATION	LEXICAL_SCREEN	373	1	1	-	-	-	-	-
+src/uebench/ui/brand.py	ba3610a446a00e30a9a84a71d835ef49c8c12b8c	IMPLEMENTATION	LEXICAL_SCREEN	33	1	1	-	-	-	-	-
+src/uebench/ui/cement_desktop.py	c1ccad5814d834237a842674068a320616864245	IMPLEMENTATION	LEXICAL_SCREEN	190	1	1	-	-	-	-	-
+src/uebench/ui/cement_presentation.py	7150afb713072be4b5142605bb38159ca2fa4faf	IMPLEMENTATION	LEXICAL_SCREEN	35	1	1	-	-	-	-	-
+src/uebench/ui/cement_trial.py	508daedeceb4f120401aee1ac56e143214037fab	IMPLEMENTATION	LEXICAL_SCREEN	36	1	1	-	-	-	-	-
+src/uebench/ui/coal_desktop.py	68e546aac68c87c434ef9e7b3329e24ccdcd2012	IMPLEMENTATION	LEXICAL_SCREEN	897	1	1	-	-	-	-	-
+src/uebench/ui/coke_desktop.py	a4295d1e34c3a7ca356d7367815e4f1451279822	IMPLEMENTATION	LEXICAL_SCREEN	127	1	1	-	-	-	-	-
+src/uebench/ui/coke_flows_form.py	30669393509b648b76f561f23ebbb078bea4ae84	IMPLEMENTATION	LEXICAL_SCREEN	350	1	1	-	-	-	-	-
+src/uebench/ui/coke_preview.py	a3d9d2ae5a18526ea25d66649666d70be2714e4d	IMPLEMENTATION	LEXICAL_SCREEN	329	1	1	-	-	-	-	-
+src/uebench/ui/design_tokens.py	334113b843d50ef8b7e1a9a1c8fa2d72bf1eda11	IMPLEMENTATION	LEXICAL_SCREEN	97	1	1	-	-	-	-	-
+src/uebench/ui/evaluation_controller.py	b9550e15ce8009c0ff76208c0c152b5490dfa04b	IMPLEMENTATION	LEXICAL_SCREEN	836	1	1	-	-	-	-	-
+src/uebench/ui/evaluation_page.py	bf83ba8d402134376b4e394501984379bd525bc4	IMPLEMENTATION	LEXICAL_SCREEN	220	1	1	-	-	-	-	-
+src/uebench/ui/external_browser.py	76b5405ac87cf0f42ffcb4a8da49e106837e0f1a	IMPLEMENTATION	LEXICAL_SCREEN	48	1	1	-	-	-	-	-
+src/uebench/ui/gb16780_form.py	abdbcdf907ba38779c6b515819f72c917f1554ff	IMPLEMENTATION	LEXICAL_SCREEN	597	1	1	-	-	-	-	-
+src/uebench/ui/gb21342_form.py	c6a333ca9097372af99aabf6c251d0f69f9cb425	IMPLEMENTATION	LEXICAL_SCREEN	142	1	1	-	-	-	-	-
+src/uebench/ui/industry_benchmark.py	af37a5089bb274990d920098ab8f492f13d7dd5f	IMPLEMENTATION	LEXICAL_SCREEN	824	1	1	-	-	-	-	-
+src/uebench/ui/industry_share_inputs.py	9bb7b3ada9c7251223f6bde177df82a39628481c	IMPLEMENTATION	LEXICAL_SCREEN	76	1	1	-	-	-	-	-
+src/uebench/ui/local_time.py	0deedb50e53c5d40dae43b12c32ae4928517298b	IMPLEMENTATION	LEXICAL_SCREEN	67	1	1	-	-	-	-	-
+src/uebench/ui/main_window.py	4839a21abdb951b21c0152690d4c93a8033a3b29	IMPLEMENTATION	LEXICAL_SCREEN	1763	1	1	-	-	-	-	-
+src/uebench/ui/management_records.py	9b54c48877a90325f6e492b95d5f797121716c82	IMPLEMENTATION	LEXICAL_SCREEN	347	1	1	-	-	-	-	-
+src/uebench/ui/message_box.py	03dd8a1e559ab4bc37ea5a147fa036acf43d3189	IMPLEMENTATION	LEXICAL_SCREEN	46	1	1	-	-	-	-	-
+src/uebench/ui/message_box_text.py	e82fa540ab638353ab10437f6868ab5564b68bdd	IMPLEMENTATION	LEXICAL_SCREEN	29	1	1	-	-	-	-	-
+src/uebench/ui/numeric_feedback.py	9733cc0d5ab80f6da4700951f50508fa9c040f69	IMPLEMENTATION	LEXICAL_SCREEN	241	1	1	-	-	-	-	-
+src/uebench/ui/official_source_dialog.py	59fe7e8ae16ac7c852a9d3970dc3a6bf68fa3181	IMPLEMENTATION	LEXICAL_SCREEN	27	1	1	-	-	-	-	-
+src/uebench/ui/page_widgets.py	9bab1250f4434d36f2a1fbf109d18030b4ce8f15	IMPLEMENTATION	LEXICAL_SCREEN	65	1	1	-	-	-	-	-
+src/uebench/ui/presentation.py	42f6d76c2faced46db34cb4d96d6ef50fd4cb8f7	IMPLEMENTATION	LEXICAL_SCREEN	76	1	1	-	-	-	-	-
+src/uebench/ui/record_detail.py	a20f1e1a6038340dc46698baaf08aa747b174283	IMPLEMENTATION	LEXICAL_SCREEN	106	1	1	-	-	-	-	-
+src/uebench/ui/record_presentation.py	41de5274799fbda7669c6f6621fe40628c5bbf22	IMPLEMENTATION	LEXICAL_SCREEN	54	1	1	-	-	-	-	-
+src/uebench/ui/record_table.py	55359e14d575debc4710f4a9afabc160cc563a54	IMPLEMENTATION	LEXICAL_SCREEN	87	1	1	-	-	-	-	-
+src/uebench/ui/responsive_fields.py	5553c34db0055af0472f350fa37e54b405976032	IMPLEMENTATION	LEXICAL_SCREEN	57	1	1	-	-	-	-	-
+src/uebench/ui/responsive_page.py	e475357b00254d2f9c1fc335362c74387e7f0bd7	IMPLEMENTATION	LEXICAL_SCREEN	10	1	1	-	-	-	-	-
+src/uebench/ui/result_checks.py	f4fe9bcb7a69fa60e6d778e8d361338a010650b7	IMPLEMENTATION	LEXICAL_SCREEN	46	1	1	-	-	-	-	-
+src/uebench/ui/sectioned_report.py	cd34de91142dfe19e56ed0c38438ebfff3768f6d	IMPLEMENTATION	LEXICAL_SCREEN	65	1	1	-	-	-	-	-
+src/uebench/ui/settings_page.py	184cb95d850e18594688fb38e981d94cbd6d4ae1	IMPLEMENTATION	LEXICAL_SCREEN	187	1	1	-	-	-	-	-
+src/uebench/ui/standard_editors.py	a2bc449f70cdb007d711c28d3406ab06aa8ad4bd	IMPLEMENTATION	LEXICAL_SCREEN	91	1	1	-	-	-	-	-
+src/uebench/ui/standard_ui.py	0f371190e7a905bf6b0c7028e68178d21457fb77	IMPLEMENTATION	LEXICAL_SCREEN	63	1	1	-	-	-	-	-
+src/uebench/ui/task_card.py	f5f271399323d92732650de4664aba4533b92317	IMPLEMENTATION	LEXICAL_SCREEN	75	1	1	-	-	-	-	-
+src/uebench/ui/wheel_safe_combo.py	63939636237d05e9960e4aa6e021f311c3753818	IMPLEMENTATION	LEXICAL_SCREEN	25	1	1	-	-	-	-	-
+src/uebench/ui/window_placement.py	6f92c583b351e525c04710e4184d3ffcda029f96	IMPLEMENTATION	LEXICAL_SCREEN	70	1	1	-	-	-	-	-
+standards/development/GB16780-2021/.gitattributes	9d8a63bd33f3cc19fc5e78fc639cce2c18a3664e	MIXED_GOVERNANCE	LEXICAL_SCREEN	1	1	1	-	-	-	-	-
+standards/development/GB16780-2021/README.md	2edeed9a7fba3bae60b907352478a33854c0f4b4	MIXED_GOVERNANCE	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/development/README.md	04d27dc3a09f6e9af0437eaa944b0a7cb85a98ba	MIXED_GOVERNANCE	LEXICAL_SCREEN	17	1	0	-	-	-	-	-
+standards/development/library-index.json	0cbf672f2c3020ee51f171b87ae2d71bd64af557	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	841	1	1	-	-	-	-	-
+standards/development/manifest.json	6ea7d9dddc2a360cb76248218abc4484c4ad4835	DOMAIN_DATA_OR_INDEX	STRUCTURED_OR_RESOURCE	13	1	1	-	-	-	-	-
+standards/development/scope-47-confirmation/README.md	50807fa7d0eb4095acfe4fc6c366ab2816101630	HISTORICAL_SNAPSHOT	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/development/scope-47-confirmation/catalog.json	1aec6a027d8facf5d6ff9d9143853a5e54a302a4	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	798	1	1	-	-	-	-	-
+standards/development/scope-47-confirmation/indicator-name-overrides.json	552debca0015e24820093ecfc7ff0a11f4b44baf	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2817	1	1	-	-	-	-	-
+standards/development/scope-47-confirmation/scope-44.json	c645f88555ccb7cc571c88ec07022fa54c361c0c	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	53	1	1	-	-	-	-	-
+standards/development/scope-63/README.md	d548947af058e1a88c9c746723f26b8c65fd039a	HISTORICAL_SNAPSHOT	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/development/scope-63/catalog.json	6f66291a1c7279ea6fbd4ed687de63ec6f75f2c8	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	899	1	1	-	-	-	-	-
+standards/development/scope-63/corrections/catalog-corrections.json	ddbe5b232de29f1717a9b0d5639bc8895b2eac63	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	225	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-16780-2021.json	7cac1312e16ba647223d60a96318c85d1a6652fc	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1783	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21252-2023.json	460d0fe1d364affdd99a55a046d7c0ca1ab36b0f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2042	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21256-2025.json	0395bfb98023fdc3ad1b74c75315830102834db7	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	5017	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21257-2024.json	60292959f2fdce64fc687e1ffe84d51c4225c5f5	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2097	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21258-2024.json	f2648ad9b635ff5f2619b375c1d56d1f8dcf4fc1	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	3827	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21340-2019.json	4fd4f0d0f0f73a7126b875a821a485127f0ccf89	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	7907	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21341-2022.json	1510ddcb8c3ee4470dc3529ea1e7af70c660a98a	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	4879	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21342-2025.json	e422d9ccdd3458a75ff03dab05da4c8e1e0d3ef5	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	9659	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21343-2023.json	7f7ac00985c755209f9fa43449dac2d1d4efd23f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2097	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21344-2023.json	ae5e6b4e100c29cb9117e9b34b34c6dd9530f7d6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	3135	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21345-2024.json	dbff71c6413fb1f7d0a127b054add8c71a763509	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1207	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21346-2022.json	707df16691e58fb51cdddbf448c8a9c2f09875ab	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1037	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21347-2023.json	3df9a1ecc3cd9d34fd31669468a4e88d8accee6b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	713	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21350-2023.json	259785d4989b9179df256347e995e25fae7081cb	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	28473	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21351-2023.json	d0f0987d87ba8d0bd7514453e76977477cf51106	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	20709	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-21370-2017.json	b35095eda1aff96d2db5bd6b06bd55c348dbd256	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	3308	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-25323-2023.json	c94b11bd3580e0e6332d56df61f9f2a152de0af4	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	10228	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-25324-2022.json	423925a6f759cacf4866ffb80d3b35bba2063796	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1935	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29140-2024.json	d36c5976ee2baa4dfadfecefbfb99d532bf95cc8	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1589	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29141-2024.json	707effc83e375a9b1c5363210294e1fbd638a600	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	4923	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29145-2023.json	80139d2f7f98a19252960a207cdfceb5bc3407a9	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2834	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29435-2025.json	e4b090c9d211b7a72ce0c256d70aa70d60f35008	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	16647	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29436-2023.json	4c7921d9cf539d4051b4ce110deaab2b1040ee1e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1217	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29438-2012.json	1517fda521dcc28d2b396f3bbba3b444acec971a	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	194	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29445-2025.json	9ba7bc797883d84ed224a35b6a6fd0385ce89a53	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	713	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29446-2019.json	19d572f5c667171973e2da00f6cf5d8c6ad54953	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1298	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29447-2026.json	a8030264a087e93aadbbf66d24576b069cf79e79	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1055	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29448-2022.json	ab5eb938c44e8567dc6eba6a05f119c213b2ccc0	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	713	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29449-2024.json	98cddc051543b864849d5d6978658d96935274c2	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1022	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29450-2012.json	2aad8e8656ce21514cbb2474b251baf889d3bb54	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1463	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-29995-2024.json	f6cc697afaf0fc728c09e49ce650bfbfd2d18549	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1619	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30180-2024.json	57d05fb6f392bb91cae19126d94b2a78bcfd09c4	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1232	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30182-2013.json	e5738e43cef793a41af1a13ceb2778ddc8c5120b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	401	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30183-2013.json	978f528965bce532343218bbe01d82d3978f7f3a	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30184-2013.json	c3a059299d3cb616c51488df53054d40f035822c	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30185-2025.json	9c1d5fd0a56adedf55d6fe62338937a60a18df70	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1866	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30251-2024.json	08e33ee826f697dfbec6249dd3cb22ceee46e022	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2400	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30526-2019.json	95cd670122b4507bb3d7d1d947e353886842bd8f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1234	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-30530-2024.json	85c97cbbd1a32a5bd3d5936f67cfa941d4760cfa	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	450	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-31335-2024.json	7b3c2063851152690f78a64d1aeda03e88b6f397	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1827	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-31823-2021.json	a81f680978bc3428f53baaeabfc3717d3047b984	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2012	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-31825-2024.json	0d98c3df077faef220849e640d9e90d6d01cb040	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	8619	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-31830-2024.json	7d86f24b0e94566491dc6fe96999ff762c42fce4	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	435	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-32032-2024.json	5c005d3f5f7ad03f49f7cf96174456e085bd3f8b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2113	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-32044-2015.json	cb0bce31aeb1bbad3a626db03d5b17f37851abd9	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	569	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-32047-2025.json	355620cfbe50927942b64ef66710c737f5428dd7	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	194	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-32051-2024.json	334e37c68db1cb87d325f5d164b161c4f68f3d25	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1073	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-33654-2017.json	48bc777418dfee4d6e1d5aa3b9519aeaaf6a435f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	194	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-36887-2018.json	ab73c3b2cb7b988beba2322bb0b6c6546eb657cf	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1067	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-36888-2018.json	b128afe58952af21504ad0538727934629d3cf02	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-36889-2025.json	472a654ea6b7757d8751c42ddc26e77e225311bb	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	8373	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-36890-2018.json	6626b6c0ecf442bfe55bf297652eaae0e72febd0	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	892	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-36891-2018.json	cdb364bafe89636333c26d6fe7d35f43b2109cf1	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-36892-2018.json	798f0a7b07e3dae9f9d8ce7091ff10221555d0e1	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	886	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-38263-2019.json	f8c32689c9e5a4bb7043831f48929ee5d2ce698f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1232	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-40877-2021.json	a5a28041dac3f86b5c98e064e0e2caa610451992	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	892	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-40878-2021.json	5ddfe4a971df902e3968e52151879aaff3c99568	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	542	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-45246-2025.json	aeb4d570c3c17d899cdacfc1b2c5f5b77f004a8b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1073	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-45247-2025.json	d16db56e289c8a1756ddac6033bb54b427a564e6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2301	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-45549-2025.json	804e467bf30001105cbb8e2f69a16cf0c5e2eeff	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1232	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-46029-2025.json	533a8a59fb68e09030727f5ea40d59d002ec9fa5	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	367	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-47834-2026.json	3cc41bfd4dbca8f83413d2b6e933397b94f7cb8c	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2789	1	1	-	-	-	-	-
+standards/development/scope-63/definitions/gb-47835-2026.json	d70afc8c2ed78779f305f581fa92aed6cb47c5c8	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	369	1	1	-	-	-	-	-
+standards/development/scope-63/first-batch-review.json	59cd8a86d59b035f8e588e053906e9ba41c1c32c	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	59	1	1	-	-	-	-	-
+standards/development/scope-63/retired-definitions/gb-29141-2012.json	ca8f96450bab3620d6c43eec5e9d9e00ad8941fd	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2093	1	1	-	-	-	-	-
+standards/development/scope-63/retired-definitions/gb-29435-2012.json	0579cebfc3a1ed6e73869a0670c135bb8405f675	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	8486	1	1	-	-	-	-	-
+standards/development/scope-63/retired-definitions/gb-29437-2012.json	9cc31f3cacb372f1d73825d7612f616ff1efb4ed	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	717	1	1	-	-	-	-	-
+standards/development/scope-63/retired-definitions/gb-29441-2012.json	ea75be34ea4a156596e0f873b3bef6803f91b53e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	193	1	1	-	-	-	-	-
+standards/development/scope-63/scope-44.json	438195dfe2a389c40e32578f1fd931891017f86e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	69	1	1	-	-	-	-	-
+standards/development/scope-63/scope-63.json	438195dfe2a389c40e32578f1fd931891017f86e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	69	1	1	-	-	-	-	-
+standards/development/scope-63/verification/first-batch-crosscheck.json	77a027932208b8d00d660136370764311d6677a6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	48	1	1	-	-	-	-	-
+standards/development/scope-63/verification/formal-scope-44-20260901.json	d65460cb0d3272789abfa21593334505ca096f0d	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	72	1	1	-	-	-	-	-
+standards/development/scope-63/verification/scope-63-verify-20260905.json	7bf498daa8a57853f1935cd12fdc912bc191b92a	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	98	1	1	-	-	-	-	-
+standards/development/scope-63/verification/snapshot-comparison.json	145c47816680dca053fecea37628ce8b01ca17c2	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	262	1	1	-	-	-	-	-
+standards/development/scope-65/README.md	e6da78a3d508e5a77a75e6079af72b24ebb41a3c	HISTORICAL_SNAPSHOT	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/development/scope-65/catalog.json	15ae0ab17dbc4f08de2896c598e536fc61f10715	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	920	1	1	-	-	-	-	-
+standards/development/scope-65/corrections/catalog-corrections.json	449eb5e5253dca8fc48ca882a28484ee65c59528	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	114	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-16780-2021.json	70f3b4f3a8f1e64d07ce67623a20d86e1368056f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1779	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21252-2023.json	afaad046fe794b12e2be0fa4f081c8f3d32c89a2	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2038	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21256-2025.json	e0502d9eddd05728064321b0452c4a3a11c3c30e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	5013	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21257-2024.json	c8a1b78031821e5a231521499b1c914d9cc7a6c7	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2093	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21258-2024.json	48a0c1fd93b95fa02a85eda723b210deaab156b0	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	3823	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21340-2019.json	8802a79260340e4754737196f531923de207c431	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	7903	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21341-2022.json	8db06ac46c78a684351c7c12a3105dd1f45180eb	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	4875	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21342-2025.json	ec91ec6781d8197a0264230968c2600a4a7f3691	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	9655	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21343-2023.json	56e7a668c0d03b224dc50a50451b18b19e3d6890	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2093	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21344-2023.json	0ac8da30a409da9ebec698717564210529862194	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	3131	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21345-2024.json	8d3516e107952c13c474e939c3acafb84440a202	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1204	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21346-2022.json	76a99282da20bc4b60b05512384427f7e928645c	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1033	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21347-2023.json	cd52edd03f15b69b9d0919a13f9cff942a4db4cd	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	709	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21350-2023.json	a1869cb7ea59d8ea676acdc81e2b5708f5f2613e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	28469	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21351-2023.json	b7cc2e7c083d20f46b21cf0d7b6b6805e1e5c4bc	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	20705	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-21370-2017.json	48e8b8937af455b43f3a43e57dfb4fa6c289ebf0	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	3304	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-25323-2023.json	3cff6bb09a4464c8b76b07b285766f08ec1597b0	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	10224	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-25324-2022.json	f45debf4d95cea3bd9972c8363ecbaef5598884a	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1931	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29140-2024.json	f0161cc1470cf3380af21afe1f7d31c673189370	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1585	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29141-2012.json	ca8f96450bab3620d6c43eec5e9d9e00ad8941fd	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2093	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29145-2023.json	108809cc92b627bb3d4fa553c743d938b6fe95a1	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	803	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29435-2012.json	c1133da1a8ddf966928b4b409a76e2827635c47f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	6527	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29436-2023.json	bc7e9cda744bf4b33639045bd6f1547747676a54	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1213	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29437-2012.json	9cc31f3cacb372f1d73825d7612f616ff1efb4ed	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	717	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29438-2012.json	4a0eea3612cefdc976a221bb5c2533d9320bb405	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	190	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29441-2012.json	ea75be34ea4a156596e0f873b3bef6803f91b53e	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	193	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29445-2025.json	0e01659b7664810dc7dc3e8c5a50d96f4d6c8daf	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	709	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29446-2019.json	f24df4f1c10ec00a0a782396147c85ca3b81c663	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	363	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29447-2026.json	5311c45f6f1765416a824e97eb806fc311162def	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1051	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29448-2022.json	5012ec87af3b984cbd717b76c87a37eaaa00534d	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	709	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29449-2024.json	81478078e85d26664e24bec1ad59d5f9d3fc2a59	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1018	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29450-2012.json	61097805446c944789bd2304b1404f5c348c4ea7	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	449	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-29995-2024.json	b9b49ede9e3f73cfb741ba7bf5bc1decf6a3c489	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1615	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30180-2024.json	91944a4399a4e1a1ba8dae507e1a4a6062a3f0d4	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1228	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30182-2013.json	c23d441ce87b068748aa75d9f87c71e74edae72d	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	361	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30183-2013.json	fa0adaaa7200fcb8c42e1fb4b7b7f896baae785b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	363	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30184-2013.json	84551898824162952ffc6cc67ca2e48198feee02	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	363	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30185-2025.json	e129a14dec65bceb42bee855a5c1ff266eb83bce	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1249	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30251-2024.json	d96bcd47c9247d5be9aa0163347df7de5dda08f6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2396	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30526-2019.json	9d5e8971cfff9b8a3362ffe3c184504e86e4f62b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1230	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-30530-2024.json	09279db235e2984074e469184cb2cd4d83ac029f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	193	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-31335-2024.json	cdbc6af707524782e79ce6c689918cb82dbfbbf9	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1823	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-31823-2021.json	a7387ede8bdbf57825c7f3de7ef1918bb9b4080f	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	410	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-31825-2024.json	ffa5160201de0e694802757d60b357026c1b6aec	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	8615	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-31830-2024.json	61d66fba27646c421e35fcb73678f3ae3658eb31	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	369	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-32032-2024.json	5c005d3f5f7ad03f49f7cf96174456e085bd3f8b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2113	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-32044-2015.json	cb0bce31aeb1bbad3a626db03d5b17f37851abd9	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	569	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-32047-2025.json	a443fe80706831ed502417304338c42a9eadcd11	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	190	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-32051-2024.json	334e37c68db1cb87d325f5d164b161c4f68f3d25	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1073	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-33654-2017.json	ba3808121218acd75b34e54a014d10855bec1a79	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	190	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-36887-2018.json	ab73c3b2cb7b988beba2322bb0b6c6546eb657cf	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1067	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-36888-2018.json	a88e3def2a923d04eb8601e0526d654819da2d23	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	363	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-36889-2025.json	5fe06ab88f0bc9571f6c3cc54cafb982b49f8fc6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	8369	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-36890-2018.json	6626b6c0ecf442bfe55bf297652eaae0e72febd0	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	892	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-36891-2018.json	33b142fe006c3aa4d8f77828a0ccb4689f249a85	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	363	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-36892-2018.json	0d10b7a69442b5e68f370d55e07cced59594e5de	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	882	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-38263-2019.json	028e412eadc266446046240006361f514d375ad6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1228	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-40877-2021.json	a5a28041dac3f86b5c98e064e0e2caa610451992	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	892	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-40878-2021.json	5ddfe4a971df902e3968e52151879aaff3c99568	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	542	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-45246-2025.json	aeb4d570c3c17d899cdacfc1b2c5f5b77f004a8b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1073	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-45247-2025.json	2f5f1d661a84dc8768b6f812e4ffbba7f1362b3b	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2297	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-45549-2025.json	b310dc78353ae8c7cb8c7963008492aafad8e971	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	1228	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-46029-2025.json	b237e2c6142bf6ee547b57423f45e1c8f24636bf	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	363	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-47834-2026.json	92bfaf734b0c4b075e583f18a713e65f66becde3	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	2785	1	1	-	-	-	-	-
+standards/development/scope-65/definitions/gb-47835-2026.json	8afa74001a9976eb10e709a1112cc7fd3dc8c4d7	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	365	1	1	-	-	-	-	-
+standards/development/scope-65/first-batch-review.json	59cd8a86d59b035f8e588e053906e9ba41c1c32c	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	59	1	1	-	-	-	-	-
+standards/development/scope-65/scope-44.json	a8659fe0eb045b7cc72477131343931f9a98c9c6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	71	1	1	-	-	-	-	-
+standards/development/scope-65/scope-65.json	a8659fe0eb045b7cc72477131343931f9a98c9c6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	71	1	1	-	-	-	-	-
+standards/development/scope-65/verification/first-batch-crosscheck.json	77a027932208b8d00d660136370764311d6677a6	HISTORICAL_SNAPSHOT	STRUCTURED_OR_RESOURCE	48	1	1	-	-	-	-	-
+standards/mappings/GB16780-2021/DECISIONS_NEEDED.md	c576880361a2e0e8388432a0df372bf78255fbd5	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	41	1	0	-	-	-	-	-
+standards/mappings/GB16780-2021/README.md	d604787767f8fc3c984eb9f6c0dfca951b9324f2	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	40	1	0	-	-	-	-	-
+standards/mappings/GB16780-2021/审核报告_20261011.md	ca3849ab9c0b59b6b1dee69152a19a78c4f38f5b	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	75	1	0	-	-	-	-	-
+standards/mappings/GB16780-2021/标准映射表_V1.1_修订稿.md	ef1a5d38da863220396356a91bc8e8cf557152a3	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	1036	1	0	-	-	-	-	-
+standards/mappings/GB16780-2021/标准映射表_V1.2_修订稿.md	feb0f766c876c9c9aee091cdd7010f33bd0bfeef	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	1112	1	0	-	-	-	-	-
+standards/mappings/GB16780-2021/标准映射表_用户原稿_V1_待复核.md	c10447759f8a94e721b9841ddd36fbf6181813f0	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	1223	1	0	-	-	-	-	-
+standards/mappings/GB21252-2023/Mapping.md	499394025b4e7b2192645f99e7112c51f211b646	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	44	1	0	-	-	-	-	-
+standards/mappings/GB21252-2023/README.md	2396a3680a030dd19904b7b24b4bd16734657320	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB21252-2023/cases.json	c2afd2cbc7be121b3abf19cd8121d5b8f6bf253d	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	1061	1	1	-	-	-	-	-
+standards/mappings/GB21256-2025/Mapping.md	e5cbcd07d8fa9afef85192aac0b4c416a3ad5075	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB21256-2025/README.md	4c50d8b9ade5df141bef91055c21dea5648885af	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB21256-2025/cases.json	91896a30acf05429e1cf311f0ebe6b7ee26848cf	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	101	1	1	-	-	-	-	-
+standards/mappings/GB21257-2024/Mapping.md	88ac19e55fdd32a8dcb67c7c7057e2440c39461b	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	43	1	0	-	-	-	-	-
+standards/mappings/GB21257-2024/README.md	e87a762c2e0147618977ddd89092a8e1d4c92604	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	19	1	0	-	-	-	-	-
+standards/mappings/GB21257-2024/cases.json	c1b940f6f70a8f746d32b1ec96890b5e8dd9c0ad	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	146	1	1	-	-	-	-	-
+standards/mappings/GB21257-2024/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB21257-2024/标准映射表_V1.0_草稿.md	94494b4ed19ce162c055acbc06751c9d832499ce	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	260	1	0	-	-	-	-	-
+standards/mappings/GB21257-2024/核验记录_20261013.md	fd9a936a57b32dea44859b02a3e00280de76d90f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	103	1	0	-	-	-	-	-
+standards/mappings/GB21258-2024/Mapping.md	c95073fe99fc30c52f59617e7c76a7e67b214787	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	26	1	0	-	-	-	-	-
+standards/mappings/GB21258-2024/README.md	8dfbd60e9f8dfc38a696db46c9b2be692c3c8c6e	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB21258-2024/cases.json	12b9d5ef97da76bfc8caafa0b0e11d4dda5e2ba5	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	619	1	1	-	-	-	-	-
+standards/mappings/GB21340-2019/Mapping.md	e269ab234b151a5613837f28a9a98161899871ea	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	78	1	0	-	-	-	-	-
+standards/mappings/GB21340-2019/README.md	3498ab2322b18701d3b34c12930854d8bee26c88	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB21340-2019/cases.json	3599ddd39706d21eff74543555b6e773373d432e	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	2485	1	1	-	-	-	-	-
+standards/mappings/GB21341-2022/Mapping.md	344355f278f04e9e1f3a337296cc1bdcd209078f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	44	1	0	-	-	-	-	-
+standards/mappings/GB21341-2022/README.md	39b28b38df616529e91439081fe06cce0fed9535	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	18	1	0	-	-	-	-	-
+standards/mappings/GB21341-2022/cases.json	4036c2c402b1000980035f575e7e1c1da5c8c61c	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	164	1	1	-	-	-	-	-
+standards/mappings/GB21341-2022/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB21341-2022/标准映射表_V1.0_草稿.md	832955782fb9bccfed992d3c39a6f3a5dd916a3e	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	234	1	0	-	-	-	-	-
+standards/mappings/GB21341-2022/核验记录_20261013.md	6efe3ed3ed958dc31562c4a648bc211c2b9b49b1	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	101	1	0	-	-	-	-	-
+standards/mappings/GB21342-2025/README.md	b5aee0af799c3dcf65a2b8dd3c12d2f52b1011b3	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	32	1	0	-	-	-	-	-
+standards/mappings/GB21342-2025/reviews/source_review_summary_20261112.json	7937bea2e65d8be49209d5661e7ff49ebcb6ca30	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	73	1	1	-	-	-	-	-
+standards/mappings/GB21342-2025/reviews/verify_pr23_source.py	1824255916badab514dd9cc6791e9f84e671f044	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	34	1	1	-	-	-	-	-
+standards/mappings/GB21342-2025/标准映射表_V1.0_草稿.md	999f4195a4718536524aaaf3abfc7527cdb11c6b	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	343	1	0	-	-	-	-	-
+standards/mappings/GB21342-2025/标准映射表_V1.1_审核稿.md	d92337341ec432cf3003b95361a574b5c65c89e5	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	366	1	0	-	-	-	-	-
+standards/mappings/GB21342-2025/核验记录_20261013.md	4c59a024be44b1e88b3b0241edfa940c28325e3a	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	100	1	0	-	-	-	-	-
+standards/mappings/GB21343-2023/Mapping.md	35f3d46ce6d080ddc855f183f82c9f9f3252b623	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	37	1	0	-	-	-	-	-
+standards/mappings/GB21343-2023/README.md	19c89bcb3a95526bfa7ae3142efdfd03f92ff6f6	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	18	1	0	-	-	-	-	-
+standards/mappings/GB21343-2023/cases.json	79ea5428a6092a64f12c37af4e5784dde7f9b08a	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	107	1	1	-	-	-	-	-
+standards/mappings/GB21343-2023/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB21343-2023/标准映射表_V1.0_草稿.md	d0816f81b53939fb0c37da122e37b5589f4c676e	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	338	1	0	-	-	-	-	-
+standards/mappings/GB21343-2023/核验记录_20261013.md	ed0380210dc79934ddf9e732f4aec126a0bbddfd	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	87	1	0	-	-	-	-	-
+standards/mappings/GB21344-2023/README.md	1ccc4e0154a62a2bdbfe8a43c01046d40a70714c	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB21344-2023/cases.json	09d349f1da7ca35a7d06c4c7ebeaf75962e44417	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	164	1	1	-	-	-	-	-
+standards/mappings/GB21344-2023/标准映射表_V1.0_草稿.md	850569812728e816b3e3e5910f85e0f2bf003bb4	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	57	1	0	-	-	-	-	-
+standards/mappings/GB21345-2024/Mapping.md	bbb425a41662add4698a96cf29c0f10dc3fba698	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	19	1	0	-	-	-	-	-
+standards/mappings/GB21345-2024/README.md	0e70ad88bc0c28ccb59e794e788527427ead8ecd	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB21345-2024/cases.json	764b6d3354f7ec9399b1aaf114b79a1e05fea7cb	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	6	1	1	-	-	-	-	-
+standards/mappings/GB21346-2022/Mapping.md	1cff6adf734ce268c67087f5e5d95337f730719e	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB21346-2022/README.md	c2275c20e0f4507a4b08e7b7780d6b92e149c44a	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB21346-2022/cases.json	e80acc07bfee2820ee59da9f13f95b91622b5106	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	47	1	1	-	-	-	-	-
+standards/mappings/GB21347-2023/Mapping.md	34c5f644eab9445d75327e1d7242c2d86e326c69	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	21	1	0	-	-	-	-	-
+standards/mappings/GB21347-2023/README.md	a16163cc635579b937239c1fcefa5b056e049f03	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB21347-2023/cases.json	3c488011cc83d40435d5522e3e8f06f623d4ff8f	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	32	1	1	-	-	-	-	-
+standards/mappings/GB21350-2023/Mapping.md	779b416d3a5aeb91c84f32136971dff05dbda4da	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB21350-2023/README.md	dab9798ba5d02b8e6c884136597262dbee06abc0	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB21350-2023/cases.json	ace3db2b312b73288ba481e48710d69fcc22b1b8	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	790	1	1	-	-	-	-	-
+standards/mappings/GB21351-2023/Mapping.md	10bda52f6140ce4af44d988660ecf5b625002a4d	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	40	1	0	-	-	-	-	-
+standards/mappings/GB21351-2023/README.md	8ee521bab861d2d1965660700359965d9184b246	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	19	1	0	-	-	-	-	-
+standards/mappings/GB21351-2023/cases.json	bcfef1aa475d24ffe026b1290dc83615699e94b0	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	143	1	1	-	-	-	-	-
+standards/mappings/GB21351-2023/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB21351-2023/标准映射表_V1.0_草稿.md	d948db3815beef93f77fbaef6f510cef02bce1db	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	427	1	0	-	-	-	-	-
+standards/mappings/GB21351-2023/核验记录_20261013.md	787fb5aefc6688ffd001b57f93a37d7033818f17	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	112	1	0	-	-	-	-	-
+standards/mappings/GB21370-2017/Mapping.md	2f7b6088f18477836331ccabf3ff1e99af437a07	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	20	1	0	-	-	-	-	-
+standards/mappings/GB21370-2017/README.md	dc36cb70fb62ccc40c26812bbcc943f6f75b7be7	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB21370-2017/cases.json	65e73074b220782aafec51ac77dd8d9de9d1cd7a	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	72	1	1	-	-	-	-	-
+standards/mappings/GB25323-2023/Mapping.md	4de3f9d61fd15d442a9322881cefea94c83ea713	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	88	1	0	-	-	-	-	-
+standards/mappings/GB25323-2023/README.md	4670b6402a5ce6be7742fbc05dcec1c279d8bbeb	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB25323-2023/cases.json	ee89c6760483ff9470afacb1f20611a706b17c9f	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	258	1	1	-	-	-	-	-
+standards/mappings/GB25324-2022/Mapping.md	935a80e0894d0a04c4191f582f34ad2ed6558920	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	25	1	0	-	-	-	-	-
+standards/mappings/GB25324-2022/README.md	be4d5ca99bba5ba4d1791d30761ddf0c4d5a17d6	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB25324-2022/cases.json	16f32c704096bc45fb6d591f54fb6449e5705d08	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	52	1	1	-	-	-	-	-
+standards/mappings/GB29140-2024/Mapping.md	7eee0e3eabc188ab36b9bc6bf2404a4f2b5e402b	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	34	1	0	-	-	-	-	-
+standards/mappings/GB29140-2024/README.md	db0f8a1e9bab3545808224adb930ba7beed6ac3f	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	13	1	0	-	-	-	-	-
+standards/mappings/GB29140-2024/cases.json	1b51f929e2fdef28125d1eb656332cbc141e02f7	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	92	1	1	-	-	-	-	-
+standards/mappings/GB29141-2012/README.md	23e410c8d4e4bc9be830dcddb92b8c568aca487d	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB29141-2012/cases.json	c742bfbf221ea058ee11af5d9b8be59c9f1799ab	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	110	1	1	-	-	-	-	-
+standards/mappings/GB29141-2012/标准映射表_V1.0_草稿.md	756bfec02d2cce1c76fd465153e905d8e0da086c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	73	1	0	-	-	-	-	-
+standards/mappings/GB29141-2024/README.md	618bbae21161bf55ce82e8054429dc3df029c0b1	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	19	1	0	-	-	-	-	-
+standards/mappings/GB29141-2024/cases.json	073a0e2c426dbe45164c2316095c7aca9a2870eb	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	221	1	1	-	-	-	-	-
+standards/mappings/GB29141-2024/候选试算映射.md	dd7ad603a55c231bcfe2fd5dd1263a0358ef6dc3	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	64	1	0	-	-	-	-	-
+standards/mappings/GB29141-2024/标准映射表_V1.0_草稿.md	04d2fee2dd93ae5ebce24c38bb5633bd7a8a97d7	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	194	1	0	-	-	-	-	-
+standards/mappings/GB29141-2024/核验记录_20261013.md	f62b15b14cf58e22290cd2d22944671c212dc760	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+standards/mappings/GB29145-2023/Mapping.md	5f25d1e178b2cb7d4d90a3f63ce6a714bdc8538c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB29145-2023/README.md	b659b7855e12bed22f101646efeb899c3311ba63	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB29145-2023/cases.json	9bfd32ae9bc24591e3756d160fc067c79d3aa671	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	26	1	1	-	-	-	-	-
+standards/mappings/GB29435-2012/Mapping.md	d7cfa15a0af383e5f6b7723525d2c68fccfd5e8a	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	113	1	0	-	-	-	-	-
+standards/mappings/GB29435-2012/README.md	af866da3b3d6b0f9f74704ff1d0c1863a44d94f8	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB29435-2012/cases.json	159b59ac8de19046ee8aa9b43941bf12769bec60	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	188	1	1	-	-	-	-	-
+standards/mappings/GB29435-2025/Mapping.md	f524309f2c3f1c1166ef5918c3727ddbe29ff311	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	82	1	0	-	-	-	-	-
+standards/mappings/GB29435-2025/README.md	3cec0037a63ee807af9b535c62f9fd90f288d830	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB29435-2025/cases.json	e2b5294c854fa3cab0980b115eb95bfd3128cf4a	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	246	1	1	-	-	-	-	-
+standards/mappings/GB29436-2023/Mapping.md	b3319736a8f9c8d083b107718865ac18800e88dd	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	44	1	0	-	-	-	-	-
+standards/mappings/GB29436-2023/README.md	ea7dea4f57dd744b9bf0e31fc41b9adcbe61b83f	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	11	1	0	-	-	-	-	-
+standards/mappings/GB29436-2023/cases.json	7600360253aa8c0551e9ee67a24c84b199b63b81	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	92	1	1	-	-	-	-	-
+standards/mappings/GB29436-2023/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB29436-2023/标准映射表_V1.0_草稿.md	af6d345a944e4e65bb7ce3bfd1c9133db91aa19c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	145	1	0	-	-	-	-	-
+standards/mappings/GB29436-2023/核验记录_20261013.md	c60d3b4e33e345eebfde645723b51eaa9b605d46	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+standards/mappings/GB29438-2012/Mapping.md	adf4abc864c256e9e7a748211072b311b6cbf422	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	25	1	0	-	-	-	-	-
+standards/mappings/GB29438-2012/README.md	b285afa7a9dfe7cf04d7d756777dacb1010beaf4	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	15	1	0	-	-	-	-	-
+standards/mappings/GB29438-2012/cases.json	fc1c761ed0f10e6a2917c01d678a686237f0746f	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	11	1	1	-	-	-	-	-
+standards/mappings/GB29438-2012/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB29438-2012/标准映射表_V1.0_草稿.md	deee851760a951c7e6de571f1a42e0cf0c5227e8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	156	1	0	-	-	-	-	-
+standards/mappings/GB29438-2012/核验记录_20261013.md	4f178f3e23da3030e052c8cca899792d8f7be452	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+standards/mappings/GB29445-2025/Mapping.md	bbc3260940fe0659d07e15a4ff20f8a921e31d2f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	44	1	0	-	-	-	-	-
+standards/mappings/GB29445-2025/README.md	b42a24d9d60f77b6846674bd576099ce37a95498	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	15	1	0	-	-	-	-	-
+standards/mappings/GB29445-2025/cases.json	e866cc78be0c474a6ad6a54368c5f160a2a30303	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+standards/mappings/GB29446-2019/README.md	95b1e504031eca66334e075da3ae979d95903bf0	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	43	1	0	-	-	-	-	-
+standards/mappings/GB29446-2019/标准映射表_2026-10-18_已批准.md	0a06baf5310a531905c8532694a68a5569807a6f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	562	1	0	-	-	-	-	-
+standards/mappings/GB29447-2022/Mapping.md	44eef1755dc563f2db85eef5852de113359db777	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	25	1	0	-	-	-	-	-
+standards/mappings/GB29447-2022/README.md	7ae31ea315412c26e923907188338eac3eb12de8	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB29447-2022/cases.json	88dc5c5d3e63735f621d0cef299a122f71307b41	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	22	1	1	-	-	-	-	-
+standards/mappings/GB29447-2026/Mapping.md	204d1a77b17ddcafe823b2250bcaf1dbf0d81371	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB29447-2026/README.md	dd145e5bd410517a6acb99db662e0f3d3cdb7981	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	17	1	0	-	-	-	-	-
+standards/mappings/GB29447-2026/cases.json	863e9145b826447750f795d048a5af2be0a1dd0e	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	26	1	1	-	-	-	-	-
+standards/mappings/GB29447-2026/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB29447-2026/标准映射表_V1.0_草稿.md	96aa1acf56dd58a8ed7e5adcff0589cad83b03f4	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	137	1	0	-	-	-	-	-
+standards/mappings/GB29447-2026/核验记录_20261013.md	278182991feaf5328541803f3807d85756a52d43	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	29	1	0	-	-	-	-	-
+standards/mappings/GB29448-2022/Mapping.md	86f42d845dd0e84f0040d4be11d377d065c7764f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB29448-2022/README.md	e5a5f6dc6179f3a08608b11692e6da08819f8fbe	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB29448-2022/cases.json	2ec8a1adc5e8829d198f098a128933b93117778b	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	26	1	1	-	-	-	-	-
+standards/mappings/GB29449-2024/Mapping.md	22ce7853409c6db34e2aff3c41515c4d96446e2f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	31	1	0	-	-	-	-	-
+standards/mappings/GB29449-2024/README.md	a3c442ad8997aa38cc27baecbe883722530d711b	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	13	1	0	-	-	-	-	-
+standards/mappings/GB29449-2024/cases.json	5ef8ab396ed92d6670a9fab11466f30b581102ee	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	50	1	1	-	-	-	-	-
+standards/mappings/GB29450-2012/Mapping.md	f71e6a11093f94c165a99dcc5ab9d00804bf9c5f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	38	1	0	-	-	-	-	-
+standards/mappings/GB29450-2012/README.md	1960085eb28dbcdc47ff91c42e8e50bc35ff2e8e	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB29450-2012/cases.json	4368799d31f56e17e257bcf8118aeed8ba78944b	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	44	1	1	-	-	-	-	-
+standards/mappings/GB29995-2024/Mapping.md	01cc803de4d679cff1ffeed990c82044c0840870	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	40	1	0	-	-	-	-	-
+standards/mappings/GB29995-2024/README.md	993567faf76c678f6c09a55c77549563ca202f1a	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	13	1	0	-	-	-	-	-
+standards/mappings/GB29995-2024/cases.json	cdfd12d5bbea82a3d6ea9b7d0c77c487d98024f0	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	83	1	1	-	-	-	-	-
+standards/mappings/GB29995-2024/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB29995-2024/标准映射表_V1.0_草稿.md	1b712af03047ceec55548d6113db017601d1713c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	151	1	0	-	-	-	-	-
+standards/mappings/GB29995-2024/核验记录_20261013.md	2a96aa6c91eddc9daedf4f3543fcef2e249e40d8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	33	1	0	-	-	-	-	-
+standards/mappings/GB30180-2024/Mapping.md	df281d6831af6d83df4f9303e541f61d841da511	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	38	1	0	-	-	-	-	-
+standards/mappings/GB30180-2024/README.md	412dd956e51efb9d168e4297d4582200f341aca8	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	15	1	0	-	-	-	-	-
+standards/mappings/GB30180-2024/cases.json	7f8360429635e035a9d62881ac76ac3ad09cf3c3	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	65	1	1	-	-	-	-	-
+standards/mappings/GB30180-2024/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB30180-2024/标准映射表_V1.0_草稿.md	ee891faeac42ea2de3078fe090a3994fb91fe9a8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	144	1	0	-	-	-	-	-
+standards/mappings/GB30180-2024/核验记录_20261013.md	33f41c68c49f846d6f19f6adbc44ae0f50152d4c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	33	1	0	-	-	-	-	-
+standards/mappings/GB30182-2013/Mapping.md	76cfa234d4dbb9e49ec62f06ca0aae985ff14bbe	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	30	1	0	-	-	-	-	-
+standards/mappings/GB30182-2013/README.md	14e99849827386adebbb57788483770bdb1b0e6e	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB30182-2013/cases.json	61c7779014525eceb494544864e81c43ac856851	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+standards/mappings/GB30183-2013/Mapping.md	9ded1d379576432a4ce4546a77276a6b46c65e0a	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	35	1	0	-	-	-	-	-
+standards/mappings/GB30183-2013/README.md	7cc8c81e9093e31b8d147d03093eb6955aefbcc7	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB30183-2013/cases.json	99bed839818cc9e5ec81b70a7f5c39360dc64a76	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	97	1	1	-	-	-	-	-
+standards/mappings/GB30184-2013/Mapping.md	d8cf8912201d5c8bf2e02c2d9f10a600b6ba4152	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	39	1	0	-	-	-	-	-
+standards/mappings/GB30184-2013/README.md	ddeef4e388256fe45b8f22a75673146d7bab19f4	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB30184-2013/cases.json	cdde3a3234d58f55adefde88813c027701a9d1a3	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	137	1	1	-	-	-	-	-
+standards/mappings/GB30185-2025/Mapping.md	51049971aa66178d07f0497252f8da8b813e8d07	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	31	1	0	-	-	-	-	-
+standards/mappings/GB30185-2025/README.md	0a9007fc7e0df601c3b2c0c013d3f7a13f987df3	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB30185-2025/cases.json	3cee36c514105fa90c97056d413d9ffda30f34bd	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	65	1	1	-	-	-	-	-
+standards/mappings/GB30251-2024/README.md	0c434d6abb273cab89ed6a3351c5312bdf0426c0	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	20	1	0	-	-	-	-	-
+standards/mappings/GB30251-2024/cases.json	445be486727b6ed155db28cd72176492f9f038e9	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	122	1	1	-	-	-	-	-
+standards/mappings/GB30251-2024/候选试算映射.md	ad0e1c5fcdb4c89733f033f09c17f6a197ba2002	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	52	1	0	-	-	-	-	-
+standards/mappings/GB30251-2024/标准映射表_V1.0_草稿.md	4dd22f242f7461ca2a045bafaa163efae06c1851	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	295	1	0	-	-	-	-	-
+standards/mappings/GB30251-2024/核验记录_20261013.md	00c7b45cd4bbaef359611fc73e48d2bd5d932408	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	33	1	0	-	-	-	-	-
+standards/mappings/GB30526-2019/Mapping.md	e3ee260e72ba41cb4ea7fe4519772a3db632476d	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	42	1	0	-	-	-	-	-
+standards/mappings/GB30526-2019/README.md	84f2787f389ad91538b61959fd01e5a109e5e4d4	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB30526-2019/cases.json	a3634e975780527079b8ded8e6986447be37265e	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	317	1	1	-	-	-	-	-
+standards/mappings/GB30530-2024/README.md	101bbe93c21acbc11d444858bd2b3e13ccfc7641	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB30530-2024/cases.json	79eb945a7f4b8e9bc5b4472ebce697990c02d960	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	11	1	1	-	-	-	-	-
+standards/mappings/GB30530-2024/标准映射表_V1.0_草稿.md	223a4a1aee692f5f3e23c4eedd4899a7380fc55c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	38	1	0	-	-	-	-	-
+standards/mappings/GB31335-2024/Mapping.md	5a735d9f1f05599a3337888748dd754d92955e07	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	22	1	0	-	-	-	-	-
+standards/mappings/GB31335-2024/README.md	e58ed882f5bca6b1b84ebaec115552066bab8e7d	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB31335-2024/cases.json	b360da0dc1244d313c93d3963148c7f2edf947b1	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	62	1	1	-	-	-	-	-
+standards/mappings/GB31823-2021/Mapping.md	7a0debc2db2101428f76d9ba8afc849a8071267c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	29	1	0	-	-	-	-	-
+standards/mappings/GB31823-2021/README.md	6c2c93954854f8dc8d3f7aeace430f094a592d96	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB31823-2021/cases.json	52ca17385c300bcba9d929262fc6add1249085a4	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	242	1	1	-	-	-	-	-
+standards/mappings/GB31825-2024/Mapping.md	f812f85843ccae9f9d4fbcabf27b9d4fff894e56	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	66	1	0	-	-	-	-	-
+standards/mappings/GB31825-2024/README.md	cde639b9371c3c9d6cd5f5df0c2a526089fbba89	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB31825-2024/cases.json	9d1dd6c37359581d07d7ea1dcd32af94c95bc692	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	344	1	1	-	-	-	-	-
+standards/mappings/GB31830-2024/README.md	b0e946089d27c073c22f123f541575bdaf643cb9	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB31830-2024/cases.json	ee2d9a2ece1e05c63d34fe68dd2952c61a68c742	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+standards/mappings/GB31830-2024/标准映射表_V1.0_草稿.md	0d6c95a8416378af55559aea08424117caa9d081	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	38	1	0	-	-	-	-	-
+standards/mappings/GB32032-2024/Mapping.md	a876864f80209f76cd79d05f366b94910afc639c	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+standards/mappings/GB32032-2024/README.md	40916e4c4997b1e9c36fb8ba27cd91e793dd03d9	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB32032-2024/cases.json	ed415e77022543b80994d23fe29c435900cdd3c0	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	66	1	1	-	-	-	-	-
+standards/mappings/GB32044-2015/Mapping.md	2482f3a23fc76679b2c6683dcfdb655b243be131	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	33	1	0	-	-	-	-	-
+standards/mappings/GB32044-2015/README.md	e07ee34791d9e9ec6f880f72af1d68fca0b55c5b	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB32044-2015/cases.json	14dbc748513825d6ede219f36683721df19d367d	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	29	1	1	-	-	-	-	-
+standards/mappings/GB32047-2025/Mapping.md	258ecce64c7ae7c31aa2fbef61ab019d90adb8c5	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	23	1	0	-	-	-	-	-
+standards/mappings/GB32047-2025/README.md	d7829143b5ab30d214cce2c47fd5ddb79cfaf30d	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB32047-2025/cases.json	2b4c2c4c118d00aacc8887461ff25d14970044a9	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	11	1	1	-	-	-	-	-
+standards/mappings/GB32051-2024/README.md	0888654535d087005ccc730802556f05cb4839a5	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB32051-2024/cases.json	eb2c7522ebb59aa51bb5df8629da5b5d501987fa	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	56	1	1	-	-	-	-	-
+standards/mappings/GB32051-2024/标准映射表_V1.0_草稿.md	3367b56036bce7905e7fa08f0d4ef7a618227171	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	43	1	0	-	-	-	-	-
+standards/mappings/GB33654-2017/Mapping.md	c1b394c6df283cb693d54c57ef5e7fc5717d6957	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	34	1	0	-	-	-	-	-
+standards/mappings/GB33654-2017/README.md	2c83d8a524819c3363f3e7d3ffcecd8cb214a226	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB33654-2017/cases.json	372bc5c6b8bc22af5e1d45f876d0f660744986c1	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	47	1	1	-	-	-	-	-
+standards/mappings/GB36887-2018/Mapping.md	fcbba3692e89d5e102d987c7da04007ba5086320	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	33	1	0	-	-	-	-	-
+standards/mappings/GB36887-2018/README.md	a8acf0ca9d560ccfe451b7e62049e509a62d3d40	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB36887-2018/cases.json	7be0460e32733ac022d82068b6f41de78c9d5e41	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	71	1	1	-	-	-	-	-
+standards/mappings/GB36888-2018/Mapping.md	73068ff601224d89abc815e22638e5204d6df106	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+standards/mappings/GB36888-2018/README.md	e0825e54e644ed85aec85b3e0fa13f3ff67c29e3	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB36888-2018/cases.json	7364163c49dda04ab159f69883087be5e490adb0	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	92	1	1	-	-	-	-	-
+standards/mappings/GB36889-2025/README.md	9845e6599e71554206f434dec6227dcc4d5d29e7	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB36889-2025/cases.json	dc7a7eb9c11b798f53443fec1bac12cb48cb9135	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	434	1	1	-	-	-	-	-
+standards/mappings/GB36889-2025/标准映射表_V1.0_草稿.md	2b7d57954c29473f40b1f2f04fd07ae9ebaa1022	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	86	1	0	-	-	-	-	-
+standards/mappings/GB36890-2018/Mapping.md	d2e494b8c5ab2f002f2a6515fa177d1ca3cedc2f	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	30	1	0	-	-	-	-	-
+standards/mappings/GB36890-2018/README.md	f50ab4c49ccac844775f3e56e13f3a34b1044f1f	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB36890-2018/cases.json	d6d3b68ca0cc868f6e1c71b51a72724d2042a1bd	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	56	1	1	-	-	-	-	-
+standards/mappings/GB36891-2018/Mapping.md	3a5228137e132463d033c110eacc0ab67996d1eb	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	30	1	0	-	-	-	-	-
+standards/mappings/GB36891-2018/README.md	d7a1017eaad322a9c941cfee2c5b259cbd991a2c	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB36891-2018/cases.json	64d78c1331606ac033dd4ed471bc796ed1e70214	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	92	1	1	-	-	-	-	-
+standards/mappings/GB36892-2018/Mapping.md	e3368373b5fec80211bd4bb9ddee61cc7d8cdd33	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	35	1	0	-	-	-	-	-
+standards/mappings/GB36892-2018/README.md	d44892c4b9f3c8a1b75c809c660e5e231f3442ed	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	9	1	0	-	-	-	-	-
+standards/mappings/GB36892-2018/cases.json	0157c5cc2646d6c75d1f076e6e672100ab6dbe5b	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	227	1	1	-	-	-	-	-
+standards/mappings/GB38263-2019/Mapping.md	4e8bbabe3a446f92fe16dc45ec268b16cdd57507	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	40	1	0	-	-	-	-	-
+standards/mappings/GB38263-2019/README.md	9e1b9e72c6545e8746e11aebf44e3cec87ee95ce	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	16	1	0	-	-	-	-	-
+standards/mappings/GB38263-2019/cases.json	0509ad896b8b8376c7bdf64ef8b4f40604d20f25	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	317	1	1	-	-	-	-	-
+standards/mappings/GB38263-2019/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB38263-2019/原文核验与交付记录.md	1e0de10606ab741acac278b1751cee16377283ee	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	24	1	0	-	-	-	-	-
+standards/mappings/GB38263-2019/标准映射表_V1.0_草稿.md	1faface0f4aca7fd5e7ec4e1f8589c9192ce0d66	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	115	1	0	-	-	-	-	-
+standards/mappings/GB40877-2021/Mapping.md	0b7fbd9cbad208aae5745cc662a11da8c0d396f3	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	27	1	0	-	-	-	-	-
+standards/mappings/GB40877-2021/README.md	102a4e55c2e5ecc1d23e3b58a40d7a36bb7a7a34	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB40877-2021/cases.json	8f02cfe4f615bfb26fd11fa0ffe7c18d99311a58	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	47	1	1	-	-	-	-	-
+standards/mappings/GB40878-2021/README.md	32770e9030442620f62f407ebc7bed894c380fd0	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	5	1	0	-	-	-	-	-
+standards/mappings/GB40878-2021/cases.json	e272ef415a36ecb44dddb6e2b83f3a1d2633203c	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	26	1	1	-	-	-	-	-
+standards/mappings/GB40878-2021/标准映射表_V1.0_草稿.md	9c4861b02b75150ff4a5abd93b1b7819d78c8397	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	39	1	0	-	-	-	-	-
+standards/mappings/GB45246-2025/Mapping.md	a25ee7a427cbaea3b927eb9171a85ca0691fd9f4	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	28	1	0	-	-	-	-	-
+standards/mappings/GB45246-2025/README.md	cd983ba15f78e96eba8562dbd225fdc1340a00b6	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	14	1	0	-	-	-	-	-
+standards/mappings/GB45246-2025/cases.json	3a3b2ab4453d59a3f8038ec612e2e465d8245f94	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	56	1	1	-	-	-	-	-
+standards/mappings/GB45247-2025/Mapping.md	195234ad9e4a82c0ab5ff938639501ab7dd812db	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	26	1	0	-	-	-	-	-
+standards/mappings/GB45247-2025/README.md	ec7de2ccd8b7dbbc7f7f68829e21d2e45d070b27	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB45247-2025/cases.json	60b0a22d82f94dcaed60625a6393baa091a5fddb	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	459	1	1	-	-	-	-	-
+standards/mappings/GB45549-2025/Mapping.md	7daab3a14b76bf295e9dbb93823fa45bdb81902d	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	25	1	0	-	-	-	-	-
+standards/mappings/GB45549-2025/README.md	329f42b3d45f955cc0f6f0bee6b1254b664b35d6	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	7	1	0	-	-	-	-	-
+standards/mappings/GB45549-2025/cases.json	ae29d14d901f0fdb25335d99d6f3e05389436853	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	30	1	1	-	-	-	-	-
+standards/mappings/GB46029-2025/README.md	914e4ba60d213ff6ac0461d81564cced63a98261	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	16	1	0	-	-	-	-	-
+standards/mappings/GB46029-2025/cases.json	17e849a976dad840a125f829348e224f2f859688	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	20	1	1	-	-	-	-	-
+standards/mappings/GB46029-2025/候选试算映射.md	94495006dfad51966a7f906711c88a44aad6f453	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	39	1	0	-	-	-	-	-
+standards/mappings/GB46029-2025/标准映射表_V1.0_草稿.md	e2604ffbd75f13d002618ea69173f3770308f8df	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	156	1	0	-	-	-	-	-
+standards/mappings/GB46029-2025/核验记录_20261013.md	a9a7d7f726ff6cae0b6cf0013070c9986fa609fc	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	36	1	0	-	-	-	-	-
+standards/mappings/GB47834-2026/README.md	2f96feef1489cdd634bbfe4b271ae14f03284913	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	13	1	0	-	-	-	-	-
+standards/mappings/GB47834-2026/标准映射表_V1.0_草稿.md	d469e99c8c41ec89ce790378a5f4ee392b1c32d9	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	163	1	0	-	-	-	-	-
+standards/mappings/GB47834-2026/核验记录_20261013.md	1ccf78c31b2e03eae22e742aef73e794ca77622e	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	29	1	0	-	-	-	-	-
+standards/mappings/GB47835-2026/Mapping.md	18eb15f39b0d24edf186e08b1168f37bef0e7645	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	20	1	0	-	-	-	-	-
+standards/mappings/GB47835-2026/README.md	21f25c1f2d900c5a884a583ea00077a943bccfb3	MAPPING_ENTRY_MIXED	LEXICAL_SCREEN	15	1	0	-	-	-	-	-
+standards/mappings/GB47835-2026/cases.json	55100d6be15f0f17d4420f78d578cec6345a37e9	MAPPING_CASE_DATA	STRUCTURED_OR_RESOURCE	10	1	1	-	-	-	-	-
+standards/mappings/GB47835-2026/候选试算映射.md	6efd97342d10438b4f7ba5b2d1523ba41b809fa8	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	3	1	0	-	-	-	-	-
+standards/mappings/GB47835-2026/标准映射表_V1.0_草稿.md	4a0052acc50652752b50a3e8d831dedc2c7e13a3	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	131	1	0	-	-	-	-	-
+standards/mappings/GB47835-2026/核验记录_20261013.md	2761cf852291bb897512e6a7f13c82bff6e279af	BUSINESS_MAPPING_MIXED	LEXICAL_SCREEN	29	1	0	-	-	-	-	-
+standards/mappings/INDEX.md	8b39541c60551932d3f5fc2d4619714207a616b5	MIXED_GOVERNANCE	LEXICAL_SCREEN	113	1	0	-	-	-	-	-
+standards/mappings/README.md	f4e1feb64e63ae9f142f764022ffca9642e486ba	DEVELOPMENT_NORM	LEXICAL_SCREEN	88	1	0	-	-	-	-	-
+standards/mappings/templates/标准映射表模板.md	214ceb26a1ccfa2ca86dba2126742837e509e739	DEVELOPMENT_NORM	LEXICAL_SCREEN	65	1	0	-	-	-	-	-
+start-main.cmd	95013dd16b0c641869cf6f923443880dccf95cb2	EXECUTABLE_POLICY	LEXICAL_SCREEN	53	1	1	-	-	-	-	-
+tests/__init__.py	38bb211b065081810c8c65af2d44ca10dc9fb059	TEST_OR_FIXTURE	LEXICAL_SCREEN	1	1	1	-	-	-	-	-
+tests/_legacy_assets.py	04fceb331992a1af22015a94187ea7792a440271	TEST_OR_FIXTURE	LEXICAL_SCREEN	321	1	1	-	-	-	-	-
+tests/conformance/numeric/conformance_vector_v1.schema.json	fe13146bcecccd6701790f7a06df104b717ba85e	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	30	1	1	-	-	-	-	-
+tests/conformance/numeric/ecquota_numeric_v1_vectors.json	e19ab8e28b7f1839f6433d4ae3d4ad7e98b7a151	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	209	1	1	-	-	-	-	-
+tests/conformance/numeric/test_ecquota_numeric_v1.py	00bdaf5b28ddd9fb1402d2e7171e1054d18b4359	TEST_OR_FIXTURE	LEXICAL_SCREEN	305	1	1	-	-	-	-	-
+tests/conformance/offline/desktop_cases.json	557c6a3296380ff18dd1c21933013f3690f14f79	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	119	1	1	-	-	-	-	-
+tests/conformance/offline/test_offline_calculations.py	10052ed626b50e398ed3d689d9a000427358bc5a	TEST_OR_FIXTURE	LEXICAL_SCREEN	149	1	1	-	-	-	-	-
+tests/conformance/offline/trial_detail_cases.json	3df3e546a9735916c649e0e7b175352a596e9e81	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1554	1	1	-	-	-	-	-
+tests/conftest.py	1cf827218c4311942e26c3f921174d070c5d2f0e	TEST_OR_FIXTURE	LEXICAL_SCREEN	21	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-r2-source.json	8f1fee9a8ea70de0a3e4f011ddca5ca7812989ef	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1190	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/PROVENANCE.txt	c6726df7ebd566242d4388ed9498d3981ae4b157	TEST_OR_FIXTURE	LEXICAL_SCREEN	2	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/clinker_only-request.json	6ee0d15277304296a2c9f143b6e41a6334d43ebb	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/clinker_only-result.json	0e295592198eb59b99586fc0a2930fed33fde8d9	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/grinding_station-request.json	63d02f9e221c19317ed8eed237ec8231362c0695	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/grinding_station-result.json	739b523337066e5875d014f3fc25de52c1b4a1ad	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/integrated-request.json	969229cdf17e86b1332b9f93d2b69ab90905a72a	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/integrated-result.json	3828d031db0256c03c3470a7c87614974f1d5654	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/partial_purchased-request.json	c7ecd7bc13be395a2f71c44c2f06b5d4c9b639b0	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/partial_purchased-result.json	56da1064dff724390460f524eb26b55df445ca2f	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr36-records/rule-snapshot.json	436a16803c1cb1eb7c16ee41fb8f0876bbb11cff	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb16780/pr38-r2-unpublished.json	647de8a7ab84c6a42dac73936e1a90b2527ab50e	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1598	1	1	-	-	-	-	-
+tests/fixtures/gb16780/r1_legacy.json	d66ff627314ccc6929651b603297e64a0873a869	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	1	1	1	-	-	-	-	-
+tests/fixtures/gb29446_record_r1.json	0e2bdad7417d98920351def5718b4abb0149b772	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	5	1	1	-	-	-	-	-
+tests/fixtures/gb29446_record_r2.json	8f0a5ec45e4510d95a0237190570d0ea3e0a8280	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	5	1	1	-	-	-	-	-
+tests/fixtures/standard-packages/2026.10-published.4.uebench	fca3513e18ddb4b2e64e21eaa4eab0b7e45e6c9f	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+tests/fixtures/standard-packages/2026.10-published.5.uebench	5b4dc8a1b7bfa00b63261d4585fa89ea412bf9c8	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+tests/fixtures/standard-packages/2026.11-published.1.uebench	06c0ede66f51bfeb118ab5e4577f276a20b5da83	SIGNED_OR_BINARY_ASSET	BINARY_NOT_PARSED		1	1	-	-	-	-	-
+tests/fixtures/standard-packages/README.md	a1aed21a3e979b83482f91944950f37814089c8a	TEST_OR_FIXTURE	LEXICAL_SCREEN	8	1	0	-	-	-	-	-
+tests/golden/gb16780_candidates_v1.json	bfc0eb1aecf3bae6278b6ee272738b1ea025c922	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	160	1	1	-	-	-	-	-
+tests/golden/gb29446_product_golden_v1.json	4503b2a39ec8d2993101ecbcb376173ee915a23b	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	836	1	1	-	-	-	-	-
+tests/pilots/numeric/qzc_n01_a_vectors.json	a4ea1b1c0d8c845db1d9b449054cb5933ea50874	TEST_OR_FIXTURE	STRUCTURED_OR_RESOURCE	39	1	1	-	-	-	-	-
+tests/pilots/numeric/test_qzc_n01_a.py	52ddae04c1a3dee8a86c57794c53802f14ff6d13	TEST_OR_FIXTURE	LEXICAL_SCREEN	195	1	1	-	-	-	-	-
+tests/support/__init__.py	4ac66b32704a8a8a36fe9fbe0860abea11140c4e	TEST_OR_FIXTURE	LEXICAL_SCREEN	1	1	1	-	-	-	-	-
+tests/support/contexts.py	4fb6f8feb878331f720b8ca9434a605d7840b176	TEST_OR_FIXTURE	LEXICAL_SCREEN	16	1	1	-	-	-	-	-
+tests/support/desktop.py	729e1f8b39624a53def8dbce6bff1302e04f82ab	TEST_OR_FIXTURE	LEXICAL_SCREEN	50	1	1	-	-	-	-	-
+tests/support/standards.py	a4868e711701efbb327063e9053e68a232db4baf	TEST_OR_FIXTURE	LEXICAL_SCREEN	90	1	1	-	-	-	-	-
+tests/test_all_quota_integration.py	1db0abe85ee99ea4b79ee348fa31d64bb630333d	TEST_OR_FIXTURE	LEXICAL_SCREEN	379	1	1	-	-	-	-	-
+tests/test_all_scope_rules.py	4db0f7765e5b3a3a86908e3c5e89b4824b6f655e	TEST_OR_FIXTURE	LEXICAL_SCREEN	241	1	1	-	-	-	-	-
+tests/test_application_facade.py	e74d36fa82b7d1059a87215fd6de68f4c16511a7	TEST_OR_FIXTURE	LEXICAL_SCREEN	144	1	1	-	-	-	-	-
+tests/test_architecture_boundaries.py	6e39d9298ce37802db975586909eadc1abc475b1	TEST_OR_FIXTURE	LEXICAL_SCREEN	445	1	1	-	-	-	-	-
+tests/test_audit_catalog_image_sources.py	4739eb2120ca81b4bce0f9b9d41a6bb345c11c9c	TEST_OR_FIXTURE	LEXICAL_SCREEN	156	1	1	-	-	-	-	-
+tests/test_audit_catalog_limits.py	fa3515aa6c260299254cd8c94c27f2e907ea851f	TEST_OR_FIXTURE	LEXICAL_SCREEN	79	1	1	-	-	-	-	-
+tests/test_audit_chemical_coal.py	9558487f9323781b49b475491f29e46a40b715cc	TEST_OR_FIXTURE	LEXICAL_SCREEN	224	1	1	-	-	-	-	-
+tests/test_audit_construction_materials.py	d4c273b5fe3be082faec352f57d59cb1a0dae356	TEST_OR_FIXTURE	LEXICAL_SCREEN	224	1	1	-	-	-	-	-
+tests/test_audit_metals_power.py	b96c51dcfb2db75ff928dc747d0b1932cab7d09a	TEST_OR_FIXTURE	LEXICAL_SCREEN	212	1	1	-	-	-	-	-
+tests/test_audit_reference_standards.py	22b775ef4092c96b4ab99254ca52fb4c76d612a3	TEST_OR_FIXTURE	LEXICAL_SCREEN	203	1	1	-	-	-	-	-
+tests/test_basic_parameters.py	40a7796cde4b9603e8c5637a90cfb50c69e1ae34	TEST_OR_FIXTURE	LEXICAL_SCREEN	270	1	1	-	-	-	-	-
+tests/test_batch2_chemistry.py	321db4c2ee457985cc16e710863cf92931f6dffe	TEST_OR_FIXTURE	LEXICAL_SCREEN	240	1	1	-	-	-	-	-
+tests/test_batch2_construction.py	3821bd3f0ed3a09d076c00018dd0d3f904039d02	TEST_OR_FIXTURE	LEXICAL_SCREEN	132	1	1	-	-	-	-	-
+tests/test_batch2_desktop.py	2d7d0229731d9ac8ec6fd80640ee507dbbd09bdf	TEST_OR_FIXTURE	LEXICAL_SCREEN	151	1	1	-	-	-	-	-
+tests/test_batch2_power_metals.py	428dbc64423feb8316890f8deb5d768c15f20287	TEST_OR_FIXTURE	LEXICAL_SCREEN	182	1	1	-	-	-	-	-
+tests/test_batch_roster.py	838348b02a36d5863415c6bcbacf1ad5627187d4	TEST_OR_FIXTURE	LEXICAL_SCREEN	300	1	1	-	-	-	-	-
+tests/test_benchmark_display.py	52ace6e68866d0c6f592b73be8aa8c4d9e479bc0	TEST_OR_FIXTURE	LEXICAL_SCREEN	32	1	1	-	-	-	-	-
+tests/test_build_identity.py	743085d5623e93e6b3d8944e7669ac04218f4a47	TEST_OR_FIXTURE	LEXICAL_SCREEN	510	1	1	-	-	-	-	-
+tests/test_build_info_provenance.py	39f6f450bcb0736ba96781a26d170c7a26215904	TEST_OR_FIXTURE	LEXICAL_SCREEN	1153	1	1	-	-	-	-	-
+tests/test_candidate_identity.py	db585c9f938994a66386b36c58cac5f0adecb8b9	TEST_OR_FIXTURE	LEXICAL_SCREEN	304	1	1	-	-	-	-	-
+tests/test_candidate_self_check_runner.py	0842e29a9dd3e6bad99b704da73d8c6124661d95	TEST_OR_FIXTURE	LEXICAL_SCREEN	191	1	1	-	-	-	-	-
+tests/test_cement_candidate_isolation.py	23f185ada66beebf2010e2758a39871072cf792f	TEST_OR_FIXTURE	LEXICAL_SCREEN	31	1	1	-	-	-	-	-
+tests/test_cement_history.py	1e4fe8b78c41a10810752b9bbc9138faca3180a9	TEST_OR_FIXTURE	LEXICAL_SCREEN	123	1	1	-	-	-	-	-
+tests/test_cement_package_revision.py	f8eca8385d537edd753c114a23e7ee4a594c3a6a	TEST_OR_FIXTURE	LEXICAL_SCREEN	197	1	1	-	-	-	-	-
+tests/test_chemical_detail_boundaries.py	af35b040b24f1861abe41ce366ab35ca03663ca0	TEST_OR_FIXTURE	LEXICAL_SCREEN	215	1	1	-	-	-	-	-
+tests/test_ci_pipeline_simplification.py	9c90bd13a0de84dc61eeb3102eb1874c9d7928e0	TEST_OR_FIXTURE	LEXICAL_SCREEN	148	1	1	-	-	-	-	-
+tests/test_coke_application.py	f6a8dd567416d3e5246b79a9dbc5aa4829e21e89	TEST_OR_FIXTURE	LEXICAL_SCREEN	427	1	1	-	-	-	-	-
+tests/test_coke_flow_conversion.py	07188245d262f4375247befb4a45bb40b9fa7d0d	TEST_OR_FIXTURE	LEXICAL_SCREEN	184	1	1	-	-	-	-	-
+tests/test_coke_package_revision.py	b8452d48df9883bdc69826eef2f16e168ca04530	TEST_OR_FIXTURE	LEXICAL_SCREEN	86	1	1	-	-	-	-	-
+tests/test_coke_product.py	a5d5d81b1fa16bd71c696c4d1efaf53b8c5ec9f0	TEST_OR_FIXTURE	LEXICAL_SCREEN	246	1	1	-	-	-	-	-
+tests/test_coke_records.py	eddc7c6dc49502f84c17bd9b85112f89fb55b268	TEST_OR_FIXTURE	LEXICAL_SCREEN	349	1	1	-	-	-	-	-
+tests/test_coke_rule_parameters.py	d3f2d0eedde4f99995a62406495fcd77b7016712	TEST_OR_FIXTURE	LEXICAL_SCREEN	74	1	1	-	-	-	-	-
+tests/test_confirmation_tools.py	dd2b4c8ccabda054088149dcabbcfd04cabc9608	TEST_OR_FIXTURE	LEXICAL_SCREEN	102	1	1	-	-	-	-	-
+tests/test_corrupted_records.py	caf34dbff1ec823a389b94f4d7bbdd117c13dc79	TEST_OR_FIXTURE	LEXICAL_SCREEN	480	1	1	-	-	-	-	-
+tests/test_datetime_presentation.py	ba15a5bba79930178766769b2d6453c1a7890db3	TEST_OR_FIXTURE	LEXICAL_SCREEN	201	1	1	-	-	-	-	-
+tests/test_decimal_input_feedback.py	3ce20990088e5937a953b4d6826f906befb48d16	TEST_OR_FIXTURE	LEXICAL_SCREEN	109	1	1	-	-	-	-	-
+tests/test_delivery_scope.py	ec6502b8700dac198ce8a2b8310fe5fd8ee71178	TEST_OR_FIXTURE	LEXICAL_SCREEN	89	1	1	-	-	-	-	-
+tests/test_desktop_service_boundary.py	84ac9afe729f8dd8978af38d779b55f7050064de	TEST_OR_FIXTURE	LEXICAL_SCREEN	81	1	1	-	-	-	-	-
+tests/test_detail_metals_boundaries.py	ac1f48ddf2b3c4ada93089d1b2d8b25546df3114	TEST_OR_FIXTURE	LEXICAL_SCREEN	237	1	1	-	-	-	-	-
+tests/test_detail_metals_mapping_rows.py	33dbd2359a70ecca4a70439a6951643f15ef0dbb	TEST_OR_FIXTURE	LEXICAL_SCREEN	227	1	1	-	-	-	-	-
+tests/test_development_drafts.py	a8013b5eb3eed1f5ac142e58afca97768883184b	TEST_OR_FIXTURE	LEXICAL_SCREEN	46	1	1	-	-	-	-	-
+tests/test_development_library.py	6dc75e6fb99e6d94965dceb4d09b75e616772fb3	TEST_OR_FIXTURE	LEXICAL_SCREEN	39	1	1	-	-	-	-	-
+tests/test_development_tool_defaults.py	5a97d1a493b3e88d128e938ab1979292e57ee593	TEST_OR_FIXTURE	LEXICAL_SCREEN	18	1	1	-	-	-	-	-
+tests/test_document_hygiene.py	a8bbc061d892b6d62c2004e90fc571025720b525	TEST_OR_FIXTURE	LEXICAL_SCREEN	103	1	1	-	-	-	-	-
+tests/test_engine.py	0f67f7784ae719a2d926a09b385d3cc8de2dc32c	TEST_OR_FIXTURE	LEXICAL_SCREEN	336	1	1	-	-	-	-	-
+tests/test_evaluation_scope_enforcement.py	8c1cc231f0ecfae35c45180505c55fec4d6da0ba	TEST_OR_FIXTURE	LEXICAL_SCREEN	464	1	1	-	-	-	-	-
+tests/test_evaluation_support.py	989d689731cb4f2b95fd63283ec66fc652bd8e08	TEST_OR_FIXTURE	LEXICAL_SCREEN	288	1	1	-	-	-	-	-
+tests/test_evaluation_year_preference.py	bd46a48a00e82697380caaf2d17a4bfbbf95d9b7	TEST_OR_FIXTURE	LEXICAL_SCREEN	19	1	1	-	-	-	-	-
+tests/test_excel.py	d14a1d030f43e4ef1926d52819bf2557f5bc72c7	TEST_OR_FIXTURE	LEXICAL_SCREEN	162	1	1	-	-	-	-	-
+tests/test_first_batch_rules.py	f21753dc66271dc7e019f949b389849dbb5bb011	TEST_OR_FIXTURE	LEXICAL_SCREEN	251	1	1	-	-	-	-	-
+tests/test_formal_comparisons.py	f8ab70e23645795608a6b4cba8fb1938b42dcfe0	TEST_OR_FIXTURE	LEXICAL_SCREEN	80	1	1	-	-	-	-	-
+tests/test_formal_release_workflow.py	14236ada48583bc54f8619a19b66e1a5f8173391	TEST_OR_FIXTURE	LEXICAL_SCREEN	76	1	1	-	-	-	-	-
+tests/test_gb16780_application.py	793b4095926594fce23ab40665c9e4d8a4c4762a	TEST_OR_FIXTURE	LEXICAL_SCREEN	282	1	1	-	-	-	-	-
+tests/test_gb16780_core.py	bcc09d2ad09154fdd4cbc34191b4e669eb758107	TEST_OR_FIXTURE	LEXICAL_SCREEN	507	1	1	-	-	-	-	-
+tests/test_gb16780_package_sources.py	31fa430044eb61a2609e4fcf85667a29a2d2bdf9	TEST_OR_FIXTURE	LEXICAL_SCREEN	80	1	1	-	-	-	-	-
+tests/test_gb16780_ratio.py	6645b29324ab238e542e42f7745a4e037f0d0c0f	TEST_OR_FIXTURE	LEXICAL_SCREEN	242	1	1	-	-	-	-	-
+tests/test_gb16780_stage_d_signed.py	b1376977e50cfd55b8bda48bd098131710ecb8dc	TEST_OR_FIXTURE	LEXICAL_SCREEN	174	1	1	-	-	-	-	-
+tests/test_gb16780_ui.py	5c793140f8f665139d0d991441d6db05f78f0ede	TEST_OR_FIXTURE	LEXICAL_SCREEN	228	1	1	-	-	-	-	-
+tests/test_gb21342_assessment.py	3fd518a501cf12d8412fea6bfe08bb6a82ce5ade	TEST_OR_FIXTURE	LEXICAL_SCREEN	177	1	1	-	-	-	-	-
+tests/test_gb21342_core.py	0a3200846aba436e3ee45374f30ba1665f67f89d	TEST_OR_FIXTURE	LEXICAL_SCREEN	186	1	1	-	-	-	-	-
+tests/test_gb29141_2024.py	cf493c7c0844c2b9c4cae19dbc38caec2daba037	TEST_OR_FIXTURE	LEXICAL_SCREEN	72	1	1	-	-	-	-	-
+tests/test_gb29446.py	93ce6ab5fc09560969537222dbe98d5078781f3c	TEST_OR_FIXTURE	LEXICAL_SCREEN	323	1	1	-	-	-	-	-
+tests/test_gb29446_evaluate_wiring.py	e682077535e5d5e3be7a382c44771f8e15b25c4d	TEST_OR_FIXTURE	LEXICAL_SCREEN	232	1	1	-	-	-	-	-
+tests/test_gb29446_excel_adapter.py	dca1a27cf2f800f15e0954bb662a09b34ae9a5b1	TEST_OR_FIXTURE	LEXICAL_SCREEN	1206	1	1	-	-	-	-	-
+tests/test_gb29446_factor_source.py	46f4933314fa9ad22cfb62c3897384c562a00dfe	TEST_OR_FIXTURE	LEXICAL_SCREEN	28	1	1	-	-	-	-	-
+tests/test_gb29446_product_golden.py	44a2e68923cdf5ea9776dc35aaac14b7499e0c7f	TEST_OR_FIXTURE	LEXICAL_SCREEN	1243	1	1	-	-	-	-	-
+tests/test_gb29446_record_lifecycle.py	9bfd4daaf6487b8aa1561a6b94666ed043c0deed	TEST_OR_FIXTURE	LEXICAL_SCREEN	647	1	1	-	-	-	-	-
+tests/test_gb29446_reference_slice.py	be0deb3adcda23fbb2d1d8211376ea894c8a63b1	TEST_OR_FIXTURE	LEXICAL_SCREEN	807	1	1	-	-	-	-	-
+tests/test_gb29446_rule_compatibility.py	2e0697395116e8fa0d7fa3032c2676481da68dad	TEST_OR_FIXTURE	LEXICAL_SCREEN	260	1	1	-	-	-	-	-
+tests/test_gb29446_ui_validation.py	3c78034531830f42c771a769fa75188ddd7c1bd9	TEST_OR_FIXTURE	LEXICAL_SCREEN	342	1	1	-	-	-	-	-
+tests/test_gb29446_word_report.py	95fc24e73656ebae0dc2895b37ac8257f19eb1a7	TEST_OR_FIXTURE	LEXICAL_SCREEN	268	1	1	-	-	-	-	-
+tests/test_identity_binding.py	c896fef3680831dc035673de6b9d89af7292403a	TEST_OR_FIXTURE	LEXICAL_SCREEN	269	1	1	-	-	-	-	-
+tests/test_industry_audit_contract.py	8345f39cb81d9834fd8f017732a421c816683a0d	TEST_OR_FIXTURE	LEXICAL_SCREEN	143	1	1	-	-	-	-	-
+tests/test_industry_benchmark.py	9b217d1dbec02eea9fdb64372c451b1285dbe57d	TEST_OR_FIXTURE	LEXICAL_SCREEN	195	1	1	-	-	-	-	-
+tests/test_industry_desktop_flow.py	15531887c57cbc6a2177058fd70acb9bd5c7abfa	TEST_OR_FIXTURE	LEXICAL_SCREEN	575	1	1	-	-	-	-	-
+tests/test_industry_special_basic_inputs.py	66d0e7263ef6a14b157e82f134adcd340d6ba02f	TEST_OR_FIXTURE	LEXICAL_SCREEN	151	1	1	-	-	-	-	-
+tests/test_logging.py	28e22813de3a1301464a5163132bda54174412e6	TEST_OR_FIXTURE	LEXICAL_SCREEN	12	1	1	-	-	-	-	-
+tests/test_management_records.py	c70675542dd0a2bb04789096fe1aed7e605255ed	TEST_OR_FIXTURE	LEXICAL_SCREEN	342	1	1	-	-	-	-	-
+tests/test_materials_detail_boundaries.py	ac722b8e069965dadf1773aa808c34d67d6af8d2	TEST_OR_FIXTURE	LEXICAL_SCREEN	168	1	1	-	-	-	-	-
+tests/test_migration_backup.py	7abca960801e9e59a20fc1e9b472aa273731d020	TEST_OR_FIXTURE	LEXICAL_SCREEN	376	1	1	-	-	-	-	-
+tests/test_new_2026_rules.py	4ae7c44259bd92adeb37b9695b03be4ce20e34df	TEST_OR_FIXTURE	LEXICAL_SCREEN	77	1	1	-	-	-	-	-
+tests/test_next_scope_63.py	7d91034b69a8907421a737ac7b9491db30b09889	TEST_OR_FIXTURE	LEXICAL_SCREEN	1110	1	1	-	-	-	-	-
+tests/test_next_scope_65.py	4781af3053d9c87cf7c6f924d125a8f501190363	TEST_OR_FIXTURE	LEXICAL_SCREEN	433	1	1	-	-	-	-	-
+tests/test_nx15_coal.py	66bb8e5e03bcaec3a206c83500447dc044b9eedc	TEST_OR_FIXTURE	LEXICAL_SCREEN	232	1	1	-	-	-	-	-
+tests/test_nx15_materials.py	f93befc3047de30655ab3779868b8b7ac0d21440	TEST_OR_FIXTURE	LEXICAL_SCREEN	94	1	1	-	-	-	-	-
+tests/test_nx15_metals.py	c1b74152a2aeaf5706eb397cc66392b23bc75572	TEST_OR_FIXTURE	LEXICAL_SCREEN	119	1	1	-	-	-	-	-
+tests/test_official_sources.py	8f46a31477afc0f72b59e9d9c50a1bf6419b4312	TEST_OR_FIXTURE	LEXICAL_SCREEN	152	1	1	-	-	-	-	-
+tests/test_package_install_safety.py	13c08d10894522b782fb4a024eab9709a9a8b8dc	TEST_OR_FIXTURE	LEXICAL_SCREEN	1028	1	1	-	-	-	-	-
+tests/test_package_legacy_layouts.py	478de15a100ac91191a2daa08688ea462fe4a996	TEST_OR_FIXTURE	LEXICAL_SCREEN	1418	1	1	-	-	-	-	-
+tests/test_package_reconciliation.py	1f1b9e2644f48f47e8b273b2a013538726b85a27	TEST_OR_FIXTURE	LEXICAL_SCREEN	1660	1	1	-	-	-	-	-
+tests/test_package_revision_source_free.py	add17a44e7848a165f42c2fb65fce1821af9efbc	TEST_OR_FIXTURE	LEXICAL_SCREEN	57	1	1	-	-	-	-	-
+tests/test_package_source_free.py	6a0b1a49c149d78920b4159fb1e9fa27b50c32a1	TEST_OR_FIXTURE	LEXICAL_SCREEN	458	1	1	-	-	-	-	-
+tests/test_package_updates.py	0a10d617227acec707a351a4c9b5adfafa28e873	TEST_OR_FIXTURE	LEXICAL_SCREEN	69	1	1	-	-	-	-	-
+tests/test_packages.py	9dfe43e8c8def749ca60b8966a670915571c87d7	TEST_OR_FIXTURE	LEXICAL_SCREEN	628	1	1	-	-	-	-	-
+tests/test_paths.py	0b29b6c15926813d37f9d38b1958189014e00b3e	TEST_OR_FIXTURE	LEXICAL_SCREEN	38	1	1	-	-	-	-	-
+tests/test_persistence.py	d038a599b730400fb4196f0a07f64b6bbb62e02c	TEST_OR_FIXTURE	LEXICAL_SCREEN	997	1	1	-	-	-	-	-
+tests/test_product_indicator_names.py	0b693531517218519e4174f2d4e7864fe9c2c903	TEST_OR_FIXTURE	LEXICAL_SCREEN	27	1	1	-	-	-	-	-
+tests/test_product_messages.py	5575da2c27b7899a2d9707d4fc85c100d2f0df85	TEST_OR_FIXTURE	LEXICAL_SCREEN	296	1	1	-	-	-	-	-
+tests/test_product_scope.py	4b4cdd80f863076082ce470343b68b1eb5ee406a	TEST_OR_FIXTURE	LEXICAL_SCREEN	157	1	1	-	-	-	-	-
+tests/test_publish_formal_release.py	a53e5967e15f46a07de493510a8fb15d2a7d9e67	TEST_OR_FIXTURE	LEXICAL_SCREEN	219	1	1	-	-	-	-	-
+tests/test_record_query_ui.py	c63ff3ddc884a3da1531a4a47100139d10f65ed9	TEST_OR_FIXTURE	LEXICAL_SCREEN	269	1	1	-	-	-	-	-
+tests/test_release_artifacts.py	6227a5d46cc4f3391ad3a5633f981e5452362bf2	TEST_OR_FIXTURE	LEXICAL_SCREEN	759	1	1	-	-	-	-	-
+tests/test_release_source.py	d400b5edd95aaa234f486b88d56ed5835d53ad1a	TEST_OR_FIXTURE	LEXICAL_SCREEN	464	1	1	-	-	-	-	-
+tests/test_release_tools_console.py	470eda69d243b772e257d0bee84897f43006c0d7	TEST_OR_FIXTURE	LEXICAL_SCREEN	136	1	1	-	-	-	-	-
+tests/test_release_version_consistency.py	abc6079e249b3a30e91c959e2c49426b53493f03	TEST_OR_FIXTURE	LEXICAL_SCREEN	413	1	1	-	-	-	-	-
+tests/test_remaining_chemical.py	07cd8aa73b92f3bf3f004673457c8815d0364c5b	TEST_OR_FIXTURE	LEXICAL_SCREEN	213	1	1	-	-	-	-	-
+tests/test_remaining_metals.py	ffae295aeebe4b22a6aaf15d40a246c7abb50599	TEST_OR_FIXTURE	LEXICAL_SCREEN	178	1	1	-	-	-	-	-
+tests/test_remaining_products.py	b241188814f1e6360d90736afe559c57c4cb1ed9	TEST_OR_FIXTURE	LEXICAL_SCREEN	243	1	1	-	-	-	-	-
+tests/test_result_checks.py	350b5f3cd0ef9878715eb6bdbe1597335a51ec0e	TEST_OR_FIXTURE	LEXICAL_SCREEN	148	1	1	-	-	-	-	-
+tests/test_rs05_m3_performance_cleanup.py	cec02d5f7e165808ce9f87cec46fae4cb40720fb	TEST_OR_FIXTURE	LEXICAL_SCREEN	467	1	1	-	-	-	-	-
+tests/test_safety_backup_unique_naming.py	6947bb259ff6408739cc24534d4398a089255816	TEST_OR_FIXTURE	LEXICAL_SCREEN	569	1	1	-	-	-	-	-
+tests/test_scientific_symbols.py	1c37ff3614366acf7075c83e093397980f0cb338	TEST_OR_FIXTURE	LEXICAL_SCREEN	53	1	1	-	-	-	-	-
+tests/test_scope_44.py	1f179481518daf34b6042b4a0d1950aa6d6e9d65	TEST_OR_FIXTURE	LEXICAL_SCREEN	27	1	1	-	-	-	-	-
+tests/test_scope_verification.py	4c9dc6557a564f97162e2f1c9c0645e3db3cef8c	TEST_OR_FIXTURE	LEXICAL_SCREEN	29	1	1	-	-	-	-	-
+tests/test_self_check.py	613eb25a43cd4a1c5dfd9c442686934f21413fd5	TEST_OR_FIXTURE	LEXICAL_SCREEN	511	1	1	-	-	-	-	-
+tests/test_snapshot_merge.py	1d9d70897a60e757dd81b9d01038196e1378f20f	TEST_OR_FIXTURE	LEXICAL_SCREEN	37	1	1	-	-	-	-	-
+tests/test_source_zip.py	fc19ff3e96e0c7964a366665d84eb8ebdadd2674	TEST_OR_FIXTURE	LEXICAL_SCREEN	84	1	1	-	-	-	-	-
+tests/test_sources.py	05d8a54b196e88ff99e637b4cde7543e2ec29132	TEST_OR_FIXTURE	LEXICAL_SCREEN	28	1	1	-	-	-	-	-
+tests/test_standard_identity.py	a12a9486a854aff1979025c9261f26ab1108894c	TEST_OR_FIXTURE	LEXICAL_SCREEN	95	1	1	-	-	-	-	-
+tests/test_standard_lifecycle.py	d504bd7468eb2139585e6c7ad380df3313d82f46	TEST_OR_FIXTURE	LEXICAL_SCREEN	135	1	1	-	-	-	-	-
+tests/test_standard_modules.py	2fa051a7a7200235b604b9e0ed99923317c11e09	TEST_OR_FIXTURE	LEXICAL_SCREEN	159	1	1	-	-	-	-	-
+tests/test_standard_package_revision.py	2789923f974ef1164151a8b522937c4db0ad4c56	TEST_OR_FIXTURE	LEXICAL_SCREEN	442	1	1	-	-	-	-	-
+tests/test_trial_behavior_version.py	fcf77d3f5e294dfeaabd1191e388c6673dbac9bd	TEST_OR_FIXTURE	LEXICAL_SCREEN	71	1	1	-	-	-	-	-
+tests/test_trial_form_materials.py	ee3e8f28a71b974d0f018c9508b9fd3bd31dc66a	TEST_OR_FIXTURE	LEXICAL_SCREEN	119	1	1	-	-	-	-	-
+tests/test_trial_metals_forms.py	44a0830862e5e81bef3c799d080a8ef513aaa583	TEST_OR_FIXTURE	LEXICAL_SCREEN	201	1	1	-	-	-	-	-
+tests/test_trial_provenance.py	7b9df055560aee87ce418a3a6b6caadcfd4ea753	TEST_OR_FIXTURE	LEXICAL_SCREEN	181	1	1	-	-	-	-	-
+tests/test_trial_snapshot_scope.py	12ca6e4a9f098c32731d70bcaebb16b0fa1e80d0	TEST_OR_FIXTURE	LEXICAL_SCREEN	157	1	1	-	-	-	-	-
+tests/test_ui.py	9c0f8ffb2c9b12d0094d36c59698d64093d0ba80	TEST_OR_FIXTURE	LEXICAL_SCREEN	657	1	1	-	-	-	-	-
+tests/test_ui_family_baseline.py	8a0001e14c5eb3109d62c880f4ecd01c6406bae6	TEST_OR_FIXTURE	LEXICAL_SCREEN	334	1	1	-	-	-	-	-
+tests/test_ui_phase1.py	56657a19308f1c64a74fa8c29943807576e1aaf3	TEST_OR_FIXTURE	LEXICAL_SCREEN	264	1	1	-	-	-	-	-
+tests/test_ui_pr33_round2.py	70d4df9d983a43d44ca122181dcc8e2bc87451ad	TEST_OR_FIXTURE	LEXICAL_SCREEN	226	1	1	-	-	-	-	-
+tests/test_ui_release_scope.py	fc3392f224013880e8a3e180e385e77e38c94640	TEST_OR_FIXTURE	LEXICAL_SCREEN	686	1	1	-	-	-	-	-
+tests/test_upgrade_0_1_0_to_0_2_0.py	5c78e523a9eff4540d4f08df07072ce23db3ec0d	TEST_OR_FIXTURE	LEXICAL_SCREEN	635	1	1	-	-	-	-	-
+tests/test_version_identity.py	0d88ad33beccdc9d13d9023e774a1e3214b0ace7	TEST_OR_FIXTURE	LEXICAL_SCREEN	45	1	1	-	-	-	-	-
+tests/test_windows_main_launcher.py	bbe3e39bbadfcc9f1d249eb5c85bca672afb42b3	TEST_OR_FIXTURE	LEXICAL_SCREEN	56	1	1	-	-	-	-	-
+tests/test_windows_upgrade_window.py	5d9e8398cb1d7bb7205b49030e33e3a702ea4ba9	TEST_OR_FIXTURE	LEXICAL_SCREEN	69	1	1	-	-	-	-	-
+tools/README.md	c4a9be6cf4674dadf984b9cf33ecc2caf8c6b6a9	MIXED_GOVERNANCE	LEXICAL_SCREEN	6	1	0	-	-	-	-	-
+tools/audit_release.py	a5228f229989116d70b18a0fff446a09656916ad	IMPLEMENTATION	LEXICAL_SCREEN	825	1	1	-	-	-	-	-
+tools/build_catalog.py	6dbb36dfb40c02e70d9ffa6f114f6b9d5a212c01	IMPLEMENTATION	LEXICAL_SCREEN	222	1	1	-	-	-	-	-
+tools/build_development_manifest.py	d2eb2a6cec91ece52626613f0aa712413fa2337d	IMPLEMENTATION	LEXICAL_SCREEN	176	1	1	-	-	-	-	-
+tools/build_gb29446_package_revision.py	1b78bc826742acc162000f036edde053a610737e	IMPLEMENTATION	LEXICAL_SCREEN	944	1	1	-	-	-	-	-
+tools/build_legacy_0_1_0_fixture.py	65ee837cdbe7590a982b523376f109506f3434b2	IMPLEMENTATION	LEXICAL_SCREEN	508	1	1	-	-	-	-	-
+tools/build_payload_manifest.py	d81c583f772d9ce37ecc738811bd18a86401b349	IMPLEMENTATION	LEXICAL_SCREEN	121	1	1	-	-	-	-	-
+tools/build_release_templates.py	c60ffdae5249636332671791fd7386a4bc1abe77	IMPLEMENTATION	LEXICAL_SCREEN	169	1	1	-	-	-	-	-
+tools/build_source_zip.py	0f3603a5b8b5598f98c8d8c5e0835700c1a4133b	IMPLEMENTATION	LEXICAL_SCREEN	112	1	1	-	-	-	-	-
+tools/capture_ui.py	cc1c660b12eaf82e8cce39af23f6be5142b7c345	IMPLEMENTATION	LEXICAL_SCREEN	49	1	1	-	-	-	-	-
+tools/capture_ui_phase1.py	2661100140b76bf9c6d444bf81271002c8415397	IMPLEMENTATION	LEXICAL_SCREEN	110	1	1	-	-	-	-	-
+tools/capture_ui_phase2.py	145f149f50823a5937aa33c77a34216281b0c2c3	IMPLEMENTATION	LEXICAL_SCREEN	172	1	1	-	-	-	-	-
+tools/check_coke_legacy_readback.py	47ee2cda83c3202c16856775b86d3d733e9e12e2	IMPLEMENTATION	LEXICAL_SCREEN	70	1	1	-	-	-	-	-
+tools/check_delivery_scope.py	fa61a04369954b4ccb113acd2c55700dd11c03e1	IMPLEMENTATION	LEXICAL_SCREEN	92	1	1	-	-	-	-	-
+tools/check_published_rules.py	9fdf659a10df47645da08953925830c97dab0c38	IMPLEMENTATION	LEXICAL_SCREEN	190	1	1	-	-	-	-	-
+tools/compare_development_snapshots.py	10355c93e85761d772151c150ebdf6b6a75b9aab	IMPLEMENTATION	LEXICAL_SCREEN	198	1	1	-	-	-	-	-
+tools/generate_uebench_icon.ps1	dc5da3d3bdb1ea6fc861234668182bb67371e87b	EXECUTABLE_POLICY	LEXICAL_SCREEN	92	1	1	-	-	-	-	-
+tools/inspect_quota_trials.py	b0b5ea8bf57b4cb5226cdbfe97256e9af011d14e	IMPLEMENTATION	LEXICAL_SCREEN	121	1	1	-	-	-	-	-
+tools/normalize_standard_identity.py	0a377f134839e543150f1cd2b89b4c98e565d785	IMPLEMENTATION	LEXICAL_SCREEN	237	1	1	-	-	-	-	-
+tools/publish_confirmed_rules.py	0436b3533940255d2113fdf3f2b67cdd9b92b795	IMPLEMENTATION	LEXICAL_SCREEN	152	1	1	-	-	-	-	-
+tools/publish_formal_release.py	30e394aba3b9a1f2e5941cbdca54c2e559002456	IMPLEMENTATION	LEXICAL_SCREEN	259	1	1	-	-	-	-	-
+tools/qzc_n01_a_excel_ingress_probe.py	5f3f407c2a5dc16693abd7fb09d9f4207d40c0c2	IMPLEMENTATION	LEXICAL_SCREEN	239	1	1	-	-	-	-	-
+tools/release_version.py	8cde7a30bab2f0abee096892494c4ad2a8857b39	IMPLEMENTATION	LEXICAL_SCREEN	377	1	1	-	-	-	-	-
+tools/review_confirmed_rules.py	4ab6723f04b369d910fba3fa00aa7d7a58dc2c58	IMPLEMENTATION	LEXICAL_SCREEN	172	1	1	-	-	-	-	-
+tools/run_candidate_self_check.py	3cdeb45ebc8bb6f39b9de2c2c42fba51bcc6f5ea	IMPLEMENTATION	LEXICAL_SCREEN	116	1	1	-	-	-	-	-
+tools/source_review/README.md	c06e609ae3854749731070c6da00bb5714ae01ca	HUMAN_GUIDE	LEXICAL_SCREEN	11	1	0	-	-	-	-	-
+tools/source_review/extract_compilation_candidates.py	b0207fce68cbe342005887af81e33634a37d235d	IMPLEMENTATION	LEXICAL_SCREEN	87	1	1	-	-	-	-	-
+tools/source_review/extract_pdf_images.py	e5062820a9cc7bd477cbce9dcc52743861da6f06	IMPLEMENTATION	LEXICAL_SCREEN	32	1	1	-	-	-	-	-
+tools/source_review/extract_standard_table_candidates.py	8835263885de4fb87de3516345b02e31010d1eb4	IMPLEMENTATION	LEXICAL_SCREEN	80	1	1	-	-	-	-	-
+tools/source_review/make_contact_sheet.py	3ad074c755224fe402cd451b132761415efaae5b	IMPLEMENTATION	LEXICAL_SCREEN	37	1	1	-	-	-	-	-
+tools/source_review/render_pdf_pages.py	146ad12f62b4e1d4c5b317f3593ece8e45560c75	IMPLEMENTATION	LEXICAL_SCREEN	27	1	1	-	-	-	-	-
+tools/sync_gb29446_factor_rows.py	4be062d135bff148df74578a435a387fa3699598	IMPLEMENTATION	LEXICAL_SCREEN	94	1	1	-	-	-	-	-
+tools/verify_rebuilt_windows_upgrade.py	22255e80b2a082e1a5c43c0268a9c2446ffd34df	IMPLEMENTATION	LEXICAL_SCREEN	366	1	1	-	-	-	-	-
+tools/verify_scope.py	95e68f7146979ec686bf7719161f7484137a2bbf	IMPLEMENTATION	LEXICAL_SCREEN	220	1	1	-	-	-	-	-
+tools/windows_acceptance_evidence.ps1	8b3bebbaa7db61cdbe667ab21d833ae5e09381d8	EXECUTABLE_POLICY	LEXICAL_SCREEN	188	1	1	-	-	-	-	-
+tools/windows_runtime_evidence.py	8112d0e9bef56876a3947edad24877bb19dcec58	IMPLEMENTATION	LEXICAL_SCREEN	374	1	1	-	-	-	-	-
+tools/write_build_info.py	e86c1316acdba6dc1a9bbc0e759e4a5fde3d82da	IMPLEMENTATION	LEXICAL_SCREEN	720	1	1	-	-	-	-	-
+uebench.spec	e0d32857ee37dcf17d04a2552ce60fe9100028b8	EXECUTABLE_POLICY	LEXICAL_SCREEN	93	1	1	-	-	-	-	-
+参考标准开发路线.md	3a91c95c708868d324e34a0ec1304a9def61f043	MIXED_GOVERNANCE	LEXICAL_SCREEN	548	1	0	-	-	-	-	-

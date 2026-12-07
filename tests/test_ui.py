@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import os
+import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QDialog, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QTextBrowser
 
 import pytest
 
@@ -15,7 +18,10 @@ from uebench.application.evaluation_support import (
     FORMAL_EVALUATION_UNSUPPORTED_LABEL,
 )
 from uebench.application.official_sources import VIEW_OFFICIAL_SOURCE_BUTTON_TEXT
+from uebench.application.package_reconciliation import FORMAL_EVALUATION_INSTALLATION_MESSAGE
 from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
+from uebench.bundled_resources import locate_user_manual
 from uebench.infrastructure.backup import BackupValidationError
 from uebench.ui.main_window import MainWindow
 from uebench.domain.models import (
@@ -28,7 +34,7 @@ from uebench.domain.models import (
     StandardSelectionMode,
 )
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 
 def _in_formal_scope(monkeypatch, *standard_ids: str) -> None:
@@ -106,31 +112,82 @@ def _never_block_on_a_modal_dialog(monkeypatch):
 def test_main_window_starts_with_empty_database(tmp_path: Path) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
-    window = MainWindow(context)
-    assert window.navigation.count() == 6
+    window = MainWindow(context.desktop)
+    assert window.navigation.count() == 4
     assert window.home_recent_notice.text() == "暂无对标记录"
     assert not window.home_start_evaluation.isEnabled()
     assert not window.home_empty_start.isEnabled()
-    assert "没有已纳入正式评价范围的标准" in window.home_compatibility_notice.text()
+    assert window.home_compatibility_notice.text() == FORMAL_EVALUATION_INSTALLATION_MESSAGE
     window.navigate("records")
     assert not window.record_empty_action.isEnabled()
     window.close()
     context.database.dispose()
 
 
+@pytest.mark.parametrize("layout", ["source", "installed", "portable"])
+def test_f1_opens_the_offline_manual_and_quick_start(tmp_path, monkeypatch, layout):
+    application = QApplication.instance() or QApplication([])
+    context = create_context(tmp_path / "appdata")
+    window = MainWindow(context.desktop)
+    manual_path = locate_user_manual()
+    assert manual_path is not None
+    quick_start = "安装与快速开始.md"
+    if layout != "source":
+        executable_root = tmp_path / "应用"
+        bundle = executable_root / "_internal"
+        doc_folder = (executable_root if layout == "installed" else bundle) / "文档"
+        doc_folder.mkdir(parents=True)
+        for name in (manual_path.name, quick_start):
+            (doc_folder / name).write_bytes((manual_path.parent / name).read_bytes())
+        manual_path = doc_folder / manual_path.name
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+        monkeypatch.setattr(sys, "executable", str(executable_root / "UEBench.exe"))
+    try:
+        window.show()
+        window.activateWindow()
+        application.processEvents()
+        QTest.keyClick(window, Qt.Key.Key_F1)
+        application.processEvents()
+        help_dialog = next(dialog for dialog in window.findChildren(QDialog)
+                           if dialog.isVisible() and dialog.windowTitle() == "使用帮助")
+        button = next(button for button in help_dialog.findChildren(QPushButton)
+                      if button.text() == "打开用户手册")
+        button.click()
+        application.processEvents()
+        manual_dialog = next(dialog for dialog in window.findChildren(QDialog)
+                             if dialog.isVisible() and dialog.windowTitle() == "用户手册")
+        content = manual_dialog.findChild(QTextBrowser)
+        assert Path(content.source().toLocalFile()) == manual_path
+        assert "单位产品能耗限额评价软件用户手册" in content.toPlainText()
+        assert f'href="{quick_start}"' in content.toHtml()
+        assert 'href="#附录指标试算的特定填报要求"' in content.toHtml()
+        content.anchorClicked.emit(QUrl("#附录指标试算的特定填报要求"))
+        assert content.textCursor().block().text() == "附录：指标试算的特定填报要求"
+        assert content.verticalScrollBar().value() > 0
+        content.anchorClicked.emit(QUrl(quick_start))
+        assert Path(content.source().toLocalFile()) == manual_path.with_name(quick_start)
+        assert "安装与快速开始" in content.toPlainText()
+        content.backward()
+        assert Path(content.source().toLocalFile()) == manual_path
+        manual_dialog.close()
+    finally:
+        window.close()
+        context.database.dispose()
+
+
 def test_main_window_lists_published_standard(tmp_path: Path) -> None:
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
     context.standards.install(make_standard())
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.refresh_all()
     assert window.standard_table.rowCount() == 1
     # 库里“有”这个标准 ≠ 软件“正式支持评价”这个标准（RS05 §三）：标准库照旧列出它，
     # 但「新建评价」下拉框一个都不提供，可评价性由独立的支持状态列承载。
     assert window.eval_standard.count() == 0
     assert window.eval_standard.currentData() is None
-    # 软件用途列的第二行标识标准定义来源。
-    assert window.standard_table.item(0, 4).text() == "未开放\n定义：本机安装"
+    assert window.standard_table.item(0, 4).text() == "未开放"
     window.navigation.setCurrentRow(1)
     assert window.pages.currentIndex() == 1
     window.standard_table.selectRow(0)
@@ -138,13 +195,18 @@ def test_main_window_lists_published_standard(tmp_path: Path) -> None:
     assert window.standard_indicator_table.rowCount() == 0
     assert window.standard_indicator_table.isHidden()
     assert "仅供查阅" in window.standard_confirmation_label.text()
+    assert "本机已安装，来源未登记" in window.standard_metadata.text()
+    assert window.standard_technical_details.isHidden()
+    window.standard_technical_toggle.click()
+    assert not window.standard_technical_details.isHidden()
+    assert make_standard().source_sha256 in window.standard_technical_details.text()
     window.close()
     context.database.dispose()
 
 
 def test_record_request_can_be_loaded_for_copy_or_recalculation(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = make_standard()
     context.standards.install(standard)
     # 重新评价属于正式评价入口，因此该标准必须在正式评价范围内。
@@ -158,7 +220,7 @@ def test_record_request_can_be_loaded_for_copy_or_recalculation(tmp_path: Path, 
         notes="回归测试备注",
     )
     context.evaluation_service.evaluate(request)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     assert window.eval_standard.findData(standard.id) >= 0
     window.refresh_records()
     assert window._load_request_into_form(request)
@@ -187,7 +249,7 @@ def test_record_of_out_of_scope_standard_cannot_be_re_evaluated(
     """
 
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = make_standard()
     context.standards.install(standard)
     request = EvaluationRequest(
@@ -199,7 +261,7 @@ def test_record_of_out_of_scope_standard_cannot_be_re_evaluated(
     )
     assert evaluation_support.supports_formal_evaluation(standard.id) is False
     _seed_legacy_record(context, request)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     warnings: list[str] = []
     monkeypatch.setattr(
         QMessageBox, "warning", lambda _parent, _title, message: warnings.append(message)
@@ -220,14 +282,14 @@ def test_record_of_out_of_scope_standard_cannot_be_re_evaluated(
 
 def test_result_view_shows_grade_count_without_overall_grade(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = make_standard()
     context.standards.install(standard)
     # 本用例覆盖的是「结果页等级计数」，不是范围；结果页需要一次**正式**评价，因此把夹具
     # 标准显式放进注册表（RS05 §三）。否则 evaluate 会被范围门槛拒绝，界面转而弹出真正的
     # 模态错误框——在 offscreen 下会永久阻塞事件循环（旧行为里没有这条拒绝路径）。
     _in_formal_scope(monkeypatch, standard.id)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr("uebench.ui.main_window.QMessageBox.information", lambda *args, **kwargs: None)
     request = EvaluationRequest(
         evaluation_date=standard.effective_date,
@@ -244,7 +306,7 @@ def test_result_view_shows_grade_count_without_overall_grade(tmp_path: Path, mon
 
 def test_duplicate_product_names_show_indicator_hint(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = make_standard()
     duplicate = standard.products[0].model_copy(deep=True)
     duplicate.id = "product-2"
@@ -255,7 +317,7 @@ def test_duplicate_product_names_show_indicator_hint(tmp_path: Path, monkeypatch
     context.standards.install(standard)
     # 产品选择控件属于正式评价路径，标准必须在正式评价范围内。
     _in_formal_scope(monkeypatch, standard.id)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     labels = [window.eval_product.itemText(index) for index in range(window.eval_product.count())]
     assert any("测试产品（指标：单位产品能耗）" == label for label in labels)
     assert any("测试产品（指标：单位产品电耗）" == label for label in labels)
@@ -264,12 +326,12 @@ def test_duplicate_product_names_show_indicator_hint(tmp_path: Path, monkeypatch
     context.database.dispose()
 def test_future_standard_calculation_is_preview_only(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     future = make_standard(standard_id="gb-00004-2027", standard_number="GB 00004-2027").model_copy(update={
         "effective_date": date(2027, 1, 1),
     })
     context.standards.install(future)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr("uebench.ui.main_window.QMessageBox.information", lambda *args, **kwargs: None)
     request = EvaluationRequest(
         evaluation_date=date(2026, 9, 1),
@@ -305,9 +367,9 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
         package_sha256="a" * 64,
     )
     context.application.list_package_history = lambda limit=50: [entry]
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     assert [window.navigation.item(i).text() for i in range(window.navigation.count())] == [
-        "首页", "标准库", "新建对标", "表格导入 · 暂未开放", "对标记录", "折标系数库 · 暂未开放"
+        "首页", "标准库", "新建对标", "对标记录"
     ]
     window.navigate("settings")
     page = window.settings_page
@@ -316,14 +378,16 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     assert page.advanced_content.isHidden()
     assert page.advanced_toggle.text() == "高级"
     assert [button.text() for button in page.advanced_content.findChildren(QPushButton)] == [
-        "打开数据目录", "查看诊断信息", "复制诊断信息"
+        "打开数据目录", "查看诊断信息", "复制诊断信息", "查看标准包安装记录"
     ]
     assert not hasattr(window, "package_history_table")
     assert not hasattr(window, "audit_table")
     all_text = "\n".join(widget.text() for widget in window.findChildren(QLabel))
     assert page.create_backup_button.text() == "备份数据库"
     assert page.restore_backup_button.text() == "从备份恢复数据库"
-    assert "恢复会替换当前数据库" in all_text and "试算文件需单独复制" in all_text
+    hint = page.findChild(QLabel, "settingsBackupHint").text()
+    assert "恢复会替换当前数据库" in hint
+    assert all(fragment in hint for fragment in (".uebackup", "trial-records", "batch-roster.json", "原始试算 JSON"))
     assert "安装标准包" not in all_text
     assert "扫描标准包" not in all_text
     assert "package_id" not in all_text
@@ -340,7 +404,7 @@ def test_standard_library_shows_pending_standard_in_chinese(tmp_path: Path) -> N
     })
     pending.products[0].indicators[0].notes = ["requires_independent_review"]
     context.standards.install(pending)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     assert window.standard_table.rowCount() == 1
     # 「标准状态」只描述标准文档本身的效力；软件能否正式评价由独立列承载。
     assert window.standard_table.item(0, 2).text() == "待确认"
@@ -368,11 +432,11 @@ def test_standard_library_shows_pending_standard_in_chinese(tmp_path: Path) -> N
 
 def test_evaluation_hides_date_and_project_and_uses_mode_buttons(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = make_standard()
     context.standards.install(standard)
     _in_formal_scope(monkeypatch, standard.id)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     assert not window.eval_date.isVisible()
     assert not window.eval_project.isVisible()
     assert not window.eval_standard.isEditable()
@@ -398,7 +462,7 @@ def test_evaluation_hides_date_and_project_and_uses_mode_buttons(tmp_path: Path,
 
 def test_rule_declared_product_selection_cascades_and_keeps_product_id(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = make_standard()
     standard.selection_schema = [
         SelectionLevel(key="product_category", label="产品类别"),
@@ -420,7 +484,7 @@ def test_rule_declared_product_selection_cascades_and_keeps_product_id(tmp_path:
     context.standards.install(standard)
     # 选择控件属于正式评价路径，标准必须在正式评价范围内。
     _in_formal_scope(monkeypatch, standard.id)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
 
     assert [level.label for level, _combo in window.selection_widgets] == ["产品类别", "产品规格/工序"]
     category, specification = [combo for _level, combo in window.selection_widgets]
@@ -441,13 +505,13 @@ def test_new_evaluation_offers_no_version_scope_selector(tmp_path: Path, monkeyp
     """
 
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     supported = make_standard(standard_id="gb-29446-2019", standard_number="GB 29446-2019")
     unrelated = make_standard()
     context.standards.install(supported)
     context.standards.install(unrelated)
     _in_formal_scope(monkeypatch, supported.id)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
 
     assert not hasattr(window, "eval_selection_mode"), "不得再向普通用户提供版本范围选择"
     assert window.eval_standard.count() == 1
@@ -466,10 +530,10 @@ def test_new_evaluation_is_disabled_when_no_formally_evaluable_standard(
     """§四：没有正式可评价标准时禁用新评价并给出可执行说明，绝不“空选择仍可计算”。"""
 
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     # 只装一个范围外标准：标准库里有它，但它不是正式评价对象。
     context.standards.install(make_standard())
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.navigation.setCurrentRow(2)
     application.processEvents()
 
@@ -509,7 +573,7 @@ def test_backup_failure_shows_a_chinese_message_and_never_says_done(
 
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
 
     target = tmp_path / "read-only" / "uebench-20261007.uebackup"
     monkeypatch.setattr(
@@ -566,7 +630,7 @@ def test_backup_success_still_reports_completion(tmp_path: Path, monkeypatch) ->
 
     application = QApplication.instance() or QApplication([])
     context = create_context(tmp_path / "appdata")
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
 
     target = tmp_path / "uebench-20261007.uebackup"
     monkeypatch.setattr(
@@ -587,7 +651,7 @@ def test_backup_success_still_reports_completion(tmp_path: Path, monkeypatch) ->
 
     assert target.exists()  # 真的写出了备份文件
     assert len(information) == 1 and information[0][0] == "备份完成"
-    assert str(target) in information[0][1] and "另行复制项目的试算 JSON" in information[0][1]
+    assert information[0][1] == f"数据库备份已保存到：{target}"
 
     window.close()
     context.database.dispose()

@@ -70,6 +70,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from .product_scope import standard_id_of
+
 __all__ = [
     "NO_OFFICIAL_SOURCE_LABEL",
     "OFFICIAL_SOURCE_PLATFORM_HOME",
@@ -77,6 +79,7 @@ __all__ = [
     "OFFICIAL_SOURCE_URLS",
     "VIEW_OFFICIAL_SOURCE_BUTTON_TEXT",
     "has_official_source",
+    "official_source_platform_name",
     "official_source_url",
 ]
 
@@ -166,28 +169,23 @@ VIEW_OFFICIAL_SOURCE_BUTTON_TEXT: Final[str] = "查看标准原文"
 NO_OFFICIAL_SOURCE_LABEL: Final[str] = "官方来源地址尚未登记"
 
 
-def _standard_id_of(value: object) -> str | None:
-    """Resolve ``value`` to a canonical standard id, or ``None`` when unknown.
-
-    Accepts a plain id string or any object exposing a string ``id`` (notably a
-    ``StandardDefinition``), so UI call sites can pass whichever they hold.
-    """
-    if isinstance(value, str):
-        return value
-    candidate = getattr(value, "id", None)
-    return candidate if isinstance(candidate, str) else None
-
-
 def official_source_url(standard_id: str | object) -> str | None:
     """Return the registered official page for ``standard_id``.
 
     ``None`` means "not registered" -- the caller must disable the affordance and
     show :data:`NO_OFFICIAL_SOURCE_LABEL` rather than build an address itself.
     """
-    resolved = _standard_id_of(standard_id)
+    resolved = standard_id_of(standard_id)
     if resolved is None:
         return None
     return OFFICIAL_SOURCE_URLS.get(resolved)
+
+
+def official_source_platform_name(url: str) -> str:
+    """Name the service hosting a registered standard page."""
+    if url.startswith("https://openstd.samr.gov.cn/"):
+        return "国家标准全文公开系统"
+    return OFFICIAL_SOURCE_PLATFORM_NAME
 
 
 def has_official_source(standard_id: str | object) -> bool:

@@ -41,7 +41,7 @@ class IncompleteCokeEvaluationError(ValueError):
 class CokeRecordSaveError(RuntimeError):
     """计算已完成但记录事务失败；携带预览，异常cause供技术日志追踪。"""
     def __init__(self, *, preview_result, rule_snapshot):
-        super().__init__("保存失败，未生成记录，可重试。")
+        super().__init__("保存失败，未生成对标记录，可重试。")
         self.preview_result = preview_result
         self.rule_snapshot = rule_snapshot
 
@@ -195,7 +195,7 @@ def require_complete(request, result, snapshot, *, historical=False):
         raise ValueError("焦炭专属结果与保存结果不一致")
     if (item.grade not in COMPLETE_GRADES or item.actual_value is None
             or not item.actual_value.is_finite() or r.get("energy",{}).get("evaluation_energy_kgce_per_t") != str(item.actual_value)):
-        raise ValueError("焦炭结果未完整判级，尚未生成记录")
+        raise ValueError("焦炭结果未完整判级。")
     # 高等级先行，只要求到首个满足等级之前的比较均确定。
     selected = Grade.NOT_QUALIFIED
     levels = r.get("levels", [])

@@ -12,7 +12,7 @@ from uebench.infrastructure.database import DatabaseManager
 from uebench.infrastructure.paths import AppPaths
 from uebench.infrastructure.repositories import AuditRepository, SqlEvaluationRepository, SqlStandardRepository
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 
 def _in_formal_scope(monkeypatch, *standard_ids: str) -> None:

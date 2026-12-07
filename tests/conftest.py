@@ -1,13 +1,21 @@
 from __future__ import annotations
 
-# Isolated test contexts intentionally bypass product-package readiness unless
-# an integration test opts in explicitly. Production create_context stays strict.
-import uebench.bootstrap as _bootstrap
+import os
 
-_production_create_context = _bootstrap.create_context
+import pytest
 
-def _create_isolated_test_context(*args, **kwargs):
-    kwargs.setdefault("enforce_standard_library_readiness", False)
-    return _production_create_context(*args, **kwargs)
 
-_bootstrap.create_context = _create_isolated_test_context
+@pytest.fixture(scope="module")
+def qt_app():
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(scope="module")
+def qt_application(qt_app):
+    from uebench.main import configure_application_font
+
+    configure_application_font(qt_app)
+    return qt_app

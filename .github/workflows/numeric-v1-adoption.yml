@@ -45,9 +45,10 @@ jobs:
         run: |
           @'
           from pathlib import Path
-          engine = Path("src/uebench/domain/engine.py").read_text(encoding="utf-8")
+          files = ("src/uebench/domain/engine.py", "src/uebench/domain/grading.py")
+          comparison = "\n".join(Path(path).read_text(encoding="utf-8") for path in files)
           forbidden = ["_round_threshold_value", "_THRESHOLD_COMPARISON_QUANTUM", "ecquota-legacy-round6-v1", "ROUND({actual}, 6)"]
-          hits = [item for item in forbidden if item in engine]
+          hits = [item for item in forbidden if item in comparison]
           if hits:
               raise SystemExit(f"legacy authoritative ROUND6 tokens remain: {hits}")
           print("PASS: public Engine has no legacy global ROUND6 comparison helper/path")

@@ -36,3 +36,11 @@ def localize_buttons(box):
         button = box.button(code)
         if button:
             button.setText(label)
+
+
+def friendly_error(exc: Exception, operation: str) -> str:
+    """Keep error dialogs understandable and Chinese even for library errors."""
+    detail = str(exc).strip()
+    if detail and any("\u4e00" <= char <= "\u9fff" for char in detail):
+        return f"{operation}：{detail}"
+    return f"{operation}失败，请检查输入数据、单位和适用条件后重试。"

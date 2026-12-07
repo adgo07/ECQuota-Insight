@@ -9,14 +9,26 @@ from PySide6.QtCore import Qt
 from PySide6.QtCore import QPoint
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox, QTabWidget
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import StandardDefinition, LifecycleStatus
 from uebench.ui.main_window import MainWindow
 
 ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
-def window(tmp_path, monkeypatch):
+def installed_context(tmp_path):
+    context = create_isolated_context(tmp_path / "app")
+    for name in ("gb-29446-2019", "gb-16780-2021", "gb-21343-2023"):
+        standard = StandardDefinition.model_validate_json((ROOT / "data/definitions" / (name+".json")).read_text(encoding="utf-8"))
+        context.standards.install(standard)
+    try:
+        yield context
+    finally:
+        context.database.dispose()
+
+
+@pytest.fixture
+def window(installed_context, monkeypatch):
     app = QApplication.instance() or QApplication([])
     # 离屏平台默认只有 800×800；代表桌面宽度测试显式给定工作区，
     # 窗口约束本身另以大小屏、负坐标和掉屏用例验证。
@@ -25,17 +37,12 @@ def window(tmp_path, monkeypatch):
     monkeypatch.setattr(QScreen, "availableGeometry", lambda self: QRect(0, 0, 1920, 1080))
     for name in ("warning", "critical", "information"):
         monkeypatch.setattr(QMessageBox, name, lambda *a, **k: QMessageBox.Ok)
-    context = create_context(tmp_path / "app")
-    for name in ("gb-29446-2019", "gb-16780-2021", "gb-21343-2023"):
-        standard = StandardDefinition.model_validate_json((ROOT / "data/definitions" / (name+".json")).read_text(encoding="utf-8"))
-        context.standards.install(standard)
-    win = MainWindow(context)
+    win = MainWindow(installed_context.desktop)
     win.evaluation_editor("gb-29446-2019").gb29446_organization.setText("合成选煤企业")
     win.show()
     app.processEvents()
     yield win
     win.close()
-    context.database.dispose()
 
 def row_for(window, sid):
     return next(r for r in range(window.standard_table.rowCount()) if window.standard_table.item(r, 0).data(Qt.UserRole) == sid)
@@ -50,13 +57,14 @@ def fill_and_calculate(window):
     window.calculate_button.click()
     assert window.last_result_id
 
-def test_shell_disabled_entries_and_named_navigation(window):
+def test_shell_lists_working_entries_and_navigates_by_name(window):
     assert window.sidebar.isHidden()
     assert window.home_recent.isHidden()
     assert not window.home_empty_start.isHidden()
     assert list(window.home_task_buttons) == ["standards", "evaluation", "trials", "records"]
-    for key, row in (("import", 3), ("factors", 5)):
-        assert not (window.navigation.item(row).flags() & Qt.ItemIsEnabled)
+    keys = [window.navigation.item(row).data(Qt.UserRole) for row in range(window.navigation.count())]
+    assert keys == ["home", "standards", "evaluation", "records"]
+    for key in ("import", "factors"):
         window.navigate(key)
         assert window.pages.currentWidget() is window.page_widgets["home"]
     window.navigate("settings")
@@ -84,7 +92,7 @@ def test_standard_number_and_title_open_same_detail_and_preserve_context(window,
 
 def test_three_standard_states_and_status_filter(window):
     assert window.standard_table.columnCount() == 5
-    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式评价记录")):
+    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式对标记录")):
         window.standard_table.selectRow(row_for(window, sid))
         window.show_standard_detail()
         assert phrase in window.standard_confirmation_label.text()
@@ -220,12 +228,12 @@ def test_standard_read_failure_has_retry(window, monkeypatch):
     window.standard_retry.click()
     assert window.standard_table.rowCount() == 3
 
-def test_historical_catalogue_entry_is_reachable_by_status(window):
+def test_historical_catalogue_entry_is_reachable_by_status(window, installed_context):
     standard = window.context.application.get_standard("gb-21343-2023").model_copy(deep=True, update={
         "id": "history-fixture", "number": "GB 99999-2023", "standard_family_id": "GB 99999",
         "lifecycle_status": LifecycleStatus.OBSOLETE, "obsolete_date": date(2026, 1, 1),
     })
-    window.context.standards.install(standard)
+    installed_context.standards.install(standard)
     window.refresh_standards()
     window.standard_status_filter.setCurrentText("历史/已替代")
     assert window.standard_table.rowCount() == 1

@@ -1,6 +1,7 @@
 """焦炭主应用链、配套签包启动对账和历史记录。"""
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from decimal import Decimal
 from pathlib import Path
 import tempfile
 from contextlib import contextmanager
@@ -9,6 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from uebench.application.coke_records import STANDARD_ID
 from uebench.application.evaluation_support import SUPPORTED_EVALUATION_STANDARD_IDS
+from uebench.domain.models import Grade
 from uebench.ui.main_window import MainWindow
 from .test_coke_product import populate
 
@@ -31,25 +33,30 @@ def application_context(root):
 
 
 @pytest.fixture
-def window(monkeypatch):
+def coke_context():
+    with tempfile.TemporaryDirectory(prefix="ecq-coke-ui-test-") as directory:
+        with application_context(Path(directory)) as context:
+            yield context
+
+
+@pytest.fixture
+def window(coke_context, monkeypatch):
     app = QApplication.instance() or QApplication([])
     for name in ("warning", "critical", "information"):
         monkeypatch.setattr(QMessageBox, name, lambda *a, **k: QMessageBox.Ok)
-    with tempfile.TemporaryDirectory(prefix="ecq-coke-ui-test-") as directory:
-        with application_context(Path(directory)) as context:
-            widget = MainWindow(context)
-            assert widget.eval_standard.currentData() == "gb-29446-2019"
-            assert not widget.eval_standard_choices.isHidden() and widget.eval_standard.isHidden()
-            widget.eval_standard.setCurrentIndex(widget.eval_standard.findData(STANDARD_ID))
-            assert widget.current_standard.id == STANDARD_ID
-            form = widget.evaluation_editor(STANDARD_ID).form
-            populate(form)
-            form.fields["object_name"].setText("合成焦炭对象")
-            form.fields["year"].setText("2026")
-            form.fields["period"].setText("10月")
-            yield widget
-            widget.close()
-            app.processEvents()
+    widget = MainWindow(coke_context.desktop)
+    assert widget.eval_standard.currentData() == "gb-29446-2019"
+    assert not widget.eval_standard_choices.isHidden() and widget.eval_standard.isHidden()
+    widget.eval_standard.setCurrentIndex(widget.eval_standard.findData(STANDARD_ID))
+    assert widget.current_standard.id == STANDARD_ID
+    form = widget.evaluation_editor(STANDARD_ID).form
+    populate(form)
+    form.fields["object_name"].setText("合成焦炭对象")
+    form.fields["year"].setText("2026")
+    form.fields["period"].setText("10月")
+    yield widget
+    widget.close()
+    app.processEvents()
 
 
 def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypatch, tmp_path):
@@ -65,13 +72,13 @@ def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypa
         calls.append(request)
         return original(request)
     monkeypatch.setattr(window.context.application, "evaluate", spy)
-    before = window.context.evaluations.count()
+    before = window.context.application.count_evaluations()
     window.calculate_button.click()
     rid = window.last_result_id
-    assert rid and len(calls) == 1 and window.context.evaluations.count() == before+1
+    assert rid and len(calls) == 1 and window.context.application.count_evaluations() == before+1
     assert not window.calculate_button.isEnabled()
     window.calculate_evaluation()
-    assert len(calls) == 1 and window.context.evaluations.count() == before+1
+    assert len(calls) == 1 and window.context.application.count_evaluations() == before+1
     loaded = window.context.application.get_evaluation(rid)
     assert loaded[0].notes == "核算周期：10月\n统计年度：2026"
     assert loaded[0].organization_name == "合成焦炭对象"
@@ -144,10 +151,10 @@ def test_partial_and_not_applicable_keep_preview_without_record(window, conditio
         form.fields["dry_volatile_pct"].clear()
     else:
         form.choices["conventional_oven"].setCurrentIndex(form.choices["conventional_oven"].findData(False))
-    before = window.context.evaluations.count()
+    before = window.context.application.count_evaluations()
     window.calculate_button.click()
-    assert window.context.evaluations.count() == before and window.last_result_id is None
-    assert "尚未生成记录" in form.notice.text()
+    assert window.context.application.count_evaluations() == before and window.last_result_id is None
+    assert form.notice.text() == "预览完成，暂未形成可保存的等级，尚未生成对标记录。"
     assert "实际能耗" in form.output.toPlainText()
     assert ("不完整" if condition == "partial" else "不适用") in form.output.toPlainText()
     assert window.calculate_button.isEnabled() and not form.export_word.isEnabled()
@@ -157,10 +164,10 @@ def test_partial_and_not_applicable_keep_preview_without_record(window, conditio
 def test_required_product_metadata_errors_are_inline(window, key, label):
     form = window.evaluation_editor(STANDARD_ID).form
     form.fields[key].setText("   ")
-    before = window.context.evaluations.count()
+    before = window.context.application.count_evaluations()
     window.calculate_button.click()
     assert label in form.notice.text()
-    assert window.last_result_id is None and window.context.evaluations.count() == before
+    assert window.last_result_id is None and window.context.application.count_evaluations() == before
     assert window.calculate_button.isEnabled()
 
 
@@ -229,7 +236,8 @@ def test_mixed_measured_flows_save_and_export_with_optional_source(window, tmp_p
     form.fields["dry_coke_output_t"].setText("2")
     window.calculate_button.click()
     request, result, _ = window.context.application.get_evaluation(window.last_result_id)
-    assert result.results[0].actual_value == 51.5
+    assert result.results[0].actual_value == Decimal("51.5")
+    assert result.results[0].grade is Grade.LEVEL_1
     raw_flows = [row["flow"] for row in request.coke_payload["flows"]["rows"]]
     assert [flow["source"] for flow in raw_flows] == ["", "天然气报告期检测", ""]
     assert all("来源待补" not in text for text in (form.output.toPlainText(), form.details.toPlainText()))
@@ -239,6 +247,18 @@ def test_mixed_measured_flows_save_and_export_with_optional_source(window, tmp_p
     content = "\n".join(cell.text for table in doc.tables for row in table.rows for cell in row.cells)
     assert all(text in content for text in ("实测有效系数", "天然气报告期检测", "实测蒸汽热焓"))
     assert "来源待补" not in content
+
+    first_id = window.last_result_id
+    flows.table.item(1, 6).setText("")
+    window.calculate_button.click()
+    assert window.last_result_id and window.last_result_id != first_id
+    without_source, second_result, _ = window.context.application.get_evaluation(window.last_result_id)
+    assert without_source.coke_payload["flows"]["rows"][1]["flow"]["source"] == ""
+    original = result.results[0]
+    repeated = second_result.results[0]
+    assert (repeated.actual_value, repeated.corrected_thresholds, repeated.grade) == (
+        original.actual_value, original.corrected_thresholds, original.grade,
+    )
 
 
 def test_standard_limits_follow_selected_standard(window):
@@ -293,8 +313,8 @@ def test_signed_coke_reopens_saved_snapshots_without_calculator(tmp_path, monkey
         assert context.audit.list_recent() == audit_before
 
 
-def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, monkeypatch, caplog):
-    context = window.context
+def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, coke_context, monkeypatch, caplog):
+    context = coke_context
     before = context.evaluations.count()
     audit_before = context.audit.list_recent()
     original = context.audit.append
@@ -306,7 +326,7 @@ def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, mo
     assert context.evaluations.count() == before and window.last_result_id is None
     assert context.audit.list_recent() == audit_before
     form = window.evaluation_editor(STANDARD_ID).form
-    assert "保存失败，未生成记录，可重试" in form.notice.text()
+    assert form.notice.text() == "保存失败，未生成对标记录，可重试。"
     assert "技术细节" not in form.notice.text() and "已生成一条" not in form.notice.text()
     assert "实际能耗" in form.output.toPlainText() and "111" in form.output.toPlainText()
     assert "1级" in form.output.toPlainText() and form.details.toPlainText()
@@ -322,10 +342,10 @@ def test_transaction_failure_keeps_preview_no_record_and_allows_retry(window, mo
     assert context.evaluations.count() == before+1
 
 
-def test_application_save_error_retains_cause_and_single_computed_preview(window, monkeypatch):
+def test_application_save_error_retains_cause_and_single_computed_preview(window, coke_context, monkeypatch):
     from uebench.application.coke_records import CokeRecordSaveError
     from uebench.application import coke_records
-    context = window.context
+    context = coke_context
     request = window.evaluation_editor(STANDARD_ID).collect_request(window._selection_mode())
     failure = RuntimeError("合成保存异常")
     computed = []
@@ -356,11 +376,11 @@ def test_real_readiness_without_reconciliation_blocks_even_with_installed_coke()
     app = QApplication.instance() or QApplication([])
     with tempfile.TemporaryDirectory(prefix="ecq-coke-not-ready-") as directory:
         context = create_context(
-            Path(directory), public_key_path=locate_public_key(), enforce_standard_library_readiness=True,
+            Path(directory), public_key_path=locate_public_key(),
         )
         try:
             context.package_service.install(locate_standard_package())
-            widget = MainWindow(context)
+            widget = MainWindow(context.desktop)
             try:
                 assert widget.open_evaluation_for_standard(STANDARD_ID)
                 assert not widget.calculate_button.isEnabled()
@@ -378,20 +398,22 @@ def test_real_readiness_without_reconciliation_blocks_even_with_installed_coke()
 def test_formal_service_requires_coke_payload(window):
     request = window.evaluation_editor(STANDARD_ID).collect_request(window._selection_mode())
     request.coke_payload = None
-    before = window.context.evaluations.count()
+    before = window.context.application.count_evaluations()
     with pytest.raises(ValueError, match="焦炭输入载荷版本"):
         window.context.application.evaluate(request)
-    assert window.context.evaluations.count() == before
+    assert window.context.application.count_evaluations() == before
 
 
 def test_formal_badge_official_source_and_inferred_heat_unit(window):
     from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
+    from uebench.application.official_sources import official_source_url
     from uebench.ui.presentation import software_support_text
     assert window.eval_support_label.text() == "正式评价"
     assert software_support_text("gb-29446-2019") == "正式评价"
     assert software_support_text("gb-21340-2019") == "指标试算"
     assert window.eval_standard_open.isEnabled()
-    assert window.eval_standard_open.toolTip() == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
+    assert window.eval_standard_open.toolTip() == "国家标准全文公开系统"
+    assert official_source_url(STANDARD_ID) == "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5DB2AFADA4980285095D82F5A23D947A"
     assert window.eval_official_status.text() == "国家标准全文公开系统"
     form = window.evaluation_editor(STANDARD_ID).form
     form.energy_mode.setCurrentIndex(form.energy_mode.findData("flows"))

@@ -1,8 +1,9 @@
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest
 
+from uebench.application.industry_benchmark import evaluate_metric
 from uebench.domain.engine import EvaluationEngine, EvaluationValidationError, ExpressionEvaluator
 from uebench.domain.models import (
     ComparisonDirection,
@@ -12,92 +13,17 @@ from uebench.domain.models import (
     EvaluationRequest,
     Expression,
     Grade,
-    IndicatorDefinition,
     InputDefinition,
     InputMode,
     InputValue,
-    ProductDefinition,
     ProductionLine,
     PublicationStatus,
-    SourceReference,
     StandardDefinition,
     ThresholdSet,
 )
 
 
-SOURCE = SourceReference(
-    standard_number="GB 00000-2026",
-    source_file="GB 00000-2026.pdf",
-    source_sha256="a" * 64,
-    page=5,
-    table="表1",
-)
-
-
-def constant(value: str) -> Expression:
-    return Expression(op="constant", value=value)
-
-
-def make_standard(
-    *,
-    comparison: ComparisonDirection = ComparisonDirection.LTE,
-    standard_id: str | None = None,
-    standard_number: str | None = None,
-) -> StandardDefinition:
-    """一个最小可用标准定义。
-
-    ``standard_id`` / ``standard_number`` 默认沿用测试占位标准（``gb-00000-2026``）。
-    需要落在正式评价范围内的场景（例如 ``gb-29446-2019``）可以显式覆盖：此时
-    id、number 与原文文件名三者保持一致，定义内部引用仍然自洽。
-    """
-    number = standard_number or SOURCE.standard_number
-    identifier = standard_id or "gb-00000-2026"
-    # 标准版本年份必须与标准编号末段一致（``StandardDefinition`` 自身会校验）。
-    version = number.rsplit("-", 1)[-1]
-    source = SOURCE.model_copy(update={"standard_number": number})
-    indicator = IndicatorDefinition(
-        id="energy",
-        name="单位产品能耗",
-        unit="kgce/t",
-        comparison=comparison,
-        direct_input_key="actual",
-        input_definitions=[
-            InputDefinition(key="actual", label="实际值", unit="kgce/t", modes=[InputMode.DIRECT])
-        ],
-        detail_formula=Expression(
-            op="per_unit",
-            args=[Expression(op="input", input_key="total"), Expression(op="input", input_key="production")],
-        ),
-        thresholds=ThresholdSet(level_1=constant("10"), level_2=constant("20"), level_3=constant("30")),
-        source_references=[source],
-    )
-    product = ProductDefinition(
-        id="product",
-        name="测试产品",
-        input_definitions=[
-            InputDefinition(key="total", label="总能耗", unit="kgce", modes=[InputMode.DETAIL]),
-            InputDefinition(
-                key="production",
-                label="产量",
-                unit="t",
-                minimum=Decimal("0"),
-                modes=[InputMode.DETAIL],
-            ),
-        ],
-        indicators=[indicator],
-    )
-    return StandardDefinition(
-        id=identifier,
-        number=number,
-        title="选煤电力消耗限额" if number.startswith("GB 29446-") else "测试产品单位产品能源消耗限额",
-        version=version,
-        publication_status=PublicationStatus.PUBLISHED,
-        publication_date=date(2026, 1, 1),
-        effective_date=date(2026, 2, 1),
-        source_file=source.source_file,
-        source_sha256=SOURCE.source_sha256,
-        products=[product],
-    )
+from .support.standards import constant, make_standard
 
 
 @pytest.mark.parametrize(
@@ -121,6 +47,40 @@ def test_lte_grade_boundaries(actual: str, expected: Grade) -> None:
     )
     result = EvaluationEngine().evaluate(make_standard(), request)
     assert result.results[0].grade is expected
+
+
+@pytest.mark.parametrize(
+    ("direction", "limits", "actual", "expected", "comparisons"),
+    [
+        (ComparisonDirection.LTE, ("10", None, "30"), "10", Grade.LEVEL_1, [True]),
+        (ComparisonDirection.LTE, ("10", None, "30"), "10.000000001", Grade.LEVEL_3, [False, True]),
+        (ComparisonDirection.LTE, ("10", None, "30"), "30.000000001", Grade.NOT_QUALIFIED, [False, False]),
+        (ComparisonDirection.GTE, ("30", "20", "10"), "30", Grade.LEVEL_1, [True]),
+        (ComparisonDirection.GTE, ("30", "20", "10"), "29.999999999", Grade.LEVEL_2, [False, True]),
+        (ComparisonDirection.GTE, ("30", "20", "10"), "9.999999999", Grade.NOT_QUALIFIED, [False, False, False]),
+    ],
+)
+def test_formal_and_trial_full_value_boundaries(direction, limits, actual, expected, comparisons):
+    standard = make_standard(comparison=direction)
+    level_1, level_2, level_3 = limits
+    indicator = standard.products[0].indicators[0]
+    indicator.thresholds = ThresholdSet(
+        level_1=constant(level_1), level_2=None if level_2 is None else constant(level_2),
+        level_3=constant(level_3),
+    )
+    request = EvaluationRequest(
+        evaluation_date=standard.effective_date, standard_id=standard.id, product_id="product",
+        input_mode=InputMode.DIRECT, inputs={"actual": InputValue(value=actual, unit=indicator.unit)},
+    )
+    row = {"metric": indicator.name, "limits": limits, "comparison": direction.value}
+    with localcontext() as ambient:
+        ambient.prec = 2
+        formal = EvaluationEngine().evaluate(standard, request).results[0]
+        trial_actual, trial_limits, trial_grade = evaluate_metric(row, actual)
+    assert formal.grade is trial_grade is expected
+    assert formal.actual_value == Decimal(trial_actual) == Decimal(actual)
+    assert trial_limits == list(limits)
+    assert [step.value for step in formal.calculation_trace if step.operation == "grade_comparison"] == comparisons
 
 
 def test_detail_formula_matches_direct_result() -> None:

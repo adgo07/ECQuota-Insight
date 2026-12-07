@@ -9,6 +9,8 @@ from uebench.application.coke_records import ADOPTION_MARKER, input_payload, cal
 from uebench.domain.models import StandardDefinition, EvaluationRequest, InputMode, Grade
 from uebench.domain.gb21342 import CokeAssessmentInput, CokeEnergyInput
 
+from .support.numeric_trace import assert_formal_numeric_trace
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -115,7 +117,7 @@ def test_malformed_payload_is_readable_error(payload):
 
 
 def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
-    from uebench.bootstrap import create_context
+    from tests.support.contexts import create_isolated_context
     from uebench.application import coke_records
     from uebench.application.reporting import build_report_view
     from uebench.infrastructure.database import EvaluationRow
@@ -123,7 +125,7 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
     monkeypatch.setattr("uebench.application.standard_modules.gb21342.uuid4",
                         lambda: UUID("4582c6c9-a364-419c-b5cf-c0015acf06a5"))
     request,snapshot = sample()
-    context = create_context(tmp_path / "isolated")
+    context = create_isolated_context(tmp_path / "isolated")
     context.standards.install(snapshot)
     result = context.application.evaluate(request)
     assert context.evaluations.count() == 1
@@ -135,6 +137,8 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
     monkeypatch.setattr("uebench.application.gb21342.preview_coke", fail)
     monkeypatch.setattr(coke_records,"assess_coke",fail)
     loaded = context.application.get_evaluation(result.evaluation_id)
+    assert loaded is not None
+    assert_formal_numeric_trace(result, loaded[1], loaded[2])
     view = build_report_view(*loaded)
     assert view.lines[0].metrics[0].grade == "1级"
     assert view.lines[0].metrics[0].thresholds[2].value == "待确定"
@@ -147,10 +151,10 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
 
 
 def test_audit_failure_rolls_back_record(tmp_path, monkeypatch):
-    from uebench.bootstrap import create_context
+    from tests.support.contexts import create_isolated_context
     request,snapshot = sample()
     result = calculate_record(request,snapshot)
-    context = create_context(tmp_path / "isolated")
+    context = create_isolated_context(tmp_path / "isolated")
     def fail(*args,**kwargs):
         raise RuntimeError("合成审计写失败")
     monkeypatch.setattr(context.audit,"append",fail)
@@ -328,7 +332,7 @@ def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch
         filenames.append(args[2])
         return str(target), "Word"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", dialog)
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     try:
         win.view_record(result.evaluation_id)
         detail = win.record_detail_page

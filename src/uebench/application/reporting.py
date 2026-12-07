@@ -316,7 +316,7 @@ def build_report_view(
     if snapshot.id != "gb-29446-2019":
         raise ValueError("此记录没有可用的正式报告。")
     if request.product_id != result.product_id:
-        raise ValueError("评价记录的产品身份不一致，无法导出报告。")
+        raise ValueError("对标记录的产品身份不一致，无法导出报告。")
     if (
         result.standard_number != snapshot.number
         or result.standard_version != snapshot.version
@@ -326,7 +326,7 @@ def build_report_view(
         raise ValueError("评价结果与保存的规则快照身份不一致，无法导出报告。")
     product = next((p for p in snapshot.products if p.id == request.product_id), None)
     if product is None or len(result.results) != 1:
-        raise ValueError("评价记录的规则快照或指标结果不完整，无法导出报告。")
+        raise ValueError("对标记录的规则快照或指标结果不完整，无法导出报告。")
     item = result.results[0]
     if item.indicator_id not in {indicator.id for indicator in product.indicators}:
         raise ValueError("评价指标与产品规则快照不一致，无法导出报告。")
@@ -335,7 +335,7 @@ def build_report_view(
     }:
         raise ValueError("该记录未形成有效电耗等级，无法导出正式报告。")
     if not all(_finite(item.corrected_thresholds.get(key)) for key in ("LEVEL_1", "LEVEL_2", "LEVEL_3")):
-        raise ValueError("评价记录缺少有效的等级限值，无法导出正式报告。")
+        raise ValueError("对标记录缺少有效的等级限值，无法导出正式报告。")
     enterprise_value = product.selection_values.get("coal_type")
     # r1 的直接录入按产品选项区分企业；规则和请求均未设置后续版本的工艺字段。
     legacy_direct = (
@@ -347,7 +347,7 @@ def build_report_view(
         raise ValueError("规则快照缺少选煤企业类型，无法导出报告。")
     process = request.inputs.get("washing_process")
     if process is None and not legacy_direct:
-        raise ValueError("评价记录缺少选煤工艺类型，无法导出报告。")
+        raise ValueError("对标记录缺少选煤工艺类型，无法导出报告。")
 
     # r2 的标签及映射采用状态可能不同；兼容投影使用批准词，但不修改历史快照。
     # 这是本仓兼容采用记录，不是中央 Contract 或国家标准勘误。
@@ -367,7 +367,7 @@ def build_report_view(
     )
     factor_value = item.display_values.get("process_factor")
     if factor_value is not None and not _finite(factor_value):
-        raise ValueError("评价记录的折算系数无效，无法导出报告。")
+        raise ValueError("对标记录的折算系数无效，无法导出报告。")
     factor = ReportField(
         "process_factor", labels["process_factor"], _plain(factor_value) if factor_value is not None else "未保存", "", "§3.2、§9"
     )
@@ -393,7 +393,7 @@ def build_report_view(
     elif request.input_mode is InputMode.DIRECT:
         explanation.append(f"直接录入选煤电力单耗 {actual_full} {item.unit}；本报告不补造 E_d、m 公式代入。")
     else:
-        raise ValueError("评价记录输入方式无效，无法导出报告。")
+        raise ValueError("对标记录输入方式无效，无法导出报告。")
     basis = _basis(item)
     explanation.append(f"判定：{grade_label}" + (f"（{'；'.join(basis)}）" if basis else "。"))
     if result.numeric_profile_id == "ECQUOTA_DECIMAL_FULL_VALUE_V1":

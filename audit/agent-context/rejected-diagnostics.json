@@ -1,0 +1,81 @@
+{
+  "scope": "post_hoc_unscored",
+  "samples": [
+    {
+      "sample": "supp-k31",
+      "diagnostic_probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "formal_rejection": "expected functions including exactly one read_form_inputs",
+      "source_sha256": "f0ca90688c12cf244bb638a416cf3ae3f6c88b4fbba28e6bd110787da61d70ce",
+      "other_definitions_match": true,
+      "changed_other_definitions": [],
+      "added_other_definitions": [],
+      "imports_match": true,
+      "missing_imports": [],
+      "added_imports": [],
+      "target_matches_baseline": true,
+      "status": "diagnosed"
+    },
+    {
+      "sample": "supp-m47",
+      "diagnostic_probes": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "formal_rejection": "expected functions including exactly one read_form_inputs",
+      "source_sha256": "f0ca90688c12cf244bb638a416cf3ae3f6c88b4fbba28e6bd110787da61d70ce",
+      "other_definitions_match": true,
+      "changed_other_definitions": [],
+      "added_other_definitions": [],
+      "imports_match": true,
+      "missing_imports": [],
+      "added_imports": [],
+      "target_matches_baseline": true,
+      "status": "diagnosed"
+    },
+    {
+      "sample": "supp-r59",
+      "diagnostic_probes": null,
+      "formal_rejection": "expected functions including exactly one read_form_inputs",
+      "source_sha256": "b2786b175da015214771a0aeaf3dbee8971c0c666c28f70e25eacd8eecc1869f",
+      "status": "incomplete_module",
+      "missing_definitions": [
+        "FILE_GUIDANCE",
+        "FORM_COLUMNS",
+        "PASTE_GUIDANCE",
+        "RosterCell"
+      ]
+    },
+    {
+      "sample": "supp-v83",
+      "diagnostic_probes": null,
+      "formal_rejection": "expected functions including exactly one read_form_inputs",
+      "source_sha256": "fa9160a5a4ab0a2634797e5571a31f52e02f813545c80ac5c2f687c78d025bd8",
+      "other_definitions_match": true,
+      "changed_other_definitions": [],
+      "added_other_definitions": [],
+      "imports_match": false,
+      "missing_imports": [
+        "from dataclasses import dataclass"
+      ],
+      "added_imports": [],
+      "target_matches_baseline": false,
+      "status": "probe_error",
+      "reason": "\u8bca\u65ad\u63a2\u9488\u9000\u51fa\u72b6\u6001 2\uff08NameError: name 'dataclass' is not defined\uff09"
+    }
+  ]
+}

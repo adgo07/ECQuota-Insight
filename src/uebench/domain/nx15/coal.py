@@ -6,6 +6,7 @@ from decimal import Decimal, localcontext
 
 from ..models import parse_decimal
 from ..numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
+from .validation import require_positive
 
 _NET = ("net", "按本路径统计的生产综合能耗（kgce）")
 _ENERGY_IN = ("energy_in", "按本路径计入的输入能源折标总量（kgce）")
@@ -214,7 +215,7 @@ def validate_group(standard_id: str, entries: Mapping[str, Mapping]) -> None:
         if not detail or route is None:
             continue
         try:
-            output = _positive(parse_decimal(detail.get("output"), field_name=_BASE_MASS[1]), _BASE_MASS[1])
+            output = require_positive(parse_decimal(detail.get("output"), field_name=_BASE_MASS[1]), _BASE_MASS[1])
             composition = _alloy_composition(
                 route[0], parse_decimal(detail.get("composition"), field_name="合格产品主要元素实际成分")
             )
@@ -244,12 +245,6 @@ def _choice(value: Decimal, choices: Mapping[int, str], label: str) -> Decimal:
     return Decimal(choices[int(value)])
 
 
-def _positive(value: Decimal, label: str) -> Decimal:
-    if value <= 0:
-        raise ValueError(f"{label}须大于0")
-    return value
-
-
 def _percentage(value: Decimal, label: str) -> Decimal:
     if value < 0 or value > 100:
         raise ValueError(f"{label}须在0%至100%之间")
@@ -257,7 +252,7 @@ def _percentage(value: Decimal, label: str) -> Decimal:
 
 
 def _unit_balance(energy: Decimal, output: Decimal) -> Decimal:
-    return energy / _positive(output, "产品产量")
+    return energy / require_positive(output, "产品产量")
 
 
 def _mining(row_key: str, numbers: Mapping[str, Decimal]) -> Decimal:
@@ -283,8 +278,8 @@ def _mining(row_key: str, numbers: Mapping[str, Decimal]) -> Decimal:
 
 
 def _semi_coke(numbers: Mapping[str, Decimal]) -> Decimal:
-    output = _positive(numbers["output"], "合格兰炭产量")
-    coal = _positive(numbers["coal"], "投入原料煤量")
+    output = require_positive(numbers["output"], "合格兰炭产量")
+    coal = require_positive(numbers["coal"], "投入原料煤量")
     # 表 C.1 在收率分界处换档。交叉乘积仅用于选档，保留输入的全部有效位。
     with localcontext() as comparison:
         comparison.prec = max(len(output.as_tuple().digits), len(coal.as_tuple().digits)) + 3
@@ -308,7 +303,7 @@ def _activated_carbon(required: Sequence[tuple[str, str]], values: Mapping[str, 
     if "output" in supplied:
         if len(supplied) != 2:
             raise ValueError("已折算标准产品产量与分档产量须择一填写")
-        output = _positive(supplied["output"], dict(required)["output"])
+        output = require_positive(supplied["output"], dict(required)["output"])
     elif len(required) == 2:
         raise ValueError("请填写合格活性焦实物产量")
     else:
@@ -322,7 +317,7 @@ def _activated_carbon(required: Sequence[tuple[str, str]], values: Mapping[str, 
 
 
 def _alloy_composition(product: str, value: Decimal) -> Decimal:
-    composition = _positive(_percentage(value, "合格产品主要元素实际成分"), "实际成分")
+    composition = require_positive(_percentage(value, "合格产品主要元素实际成分"), "实际成分")
     if product == "charge-ferrochromium" and not 45 <= composition <= 52:
         raise ValueError("炉料级铬铁的合格产品铬含量须在45%至52%之间")
     return composition

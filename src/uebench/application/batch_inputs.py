@@ -1,5 +1,7 @@
 """批次表单支持的可选原始字段。精确列名同时用于导入与帮助。"""
+from dataclasses import dataclass
 import re
+from typing import Literal
 
 from uebench.application.gb29446 import GB29446_STANDARD_ID
 from uebench.application.standard_modules import GB16780_STANDARD_ID, GB21342_STANDARD_ID
@@ -25,6 +27,16 @@ FORM_COLUMNS = {
 }
 NUMERIC_HEADERS = {name for group in FORM_COLUMNS.values() for name in group}
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+PASTE_GUIDANCE = "粘贴只读取企业名称、标准编号、主要产品、所属行业、统计年度和统计期。业务数值请通过 XLSX / CSV 文件导入。"
+FILE_GUIDANCE = "业务数值可按专用表头从 XLSX / CSV 预填。XLSX 须在文本单元格填写十进制数值。"
+
+
+@dataclass(frozen=True, slots=True)
+class RosterCell:
+    """工作簿单元格的原始值和类型，保留是否以文本填写的信息。"""
+
+    value: object
+    kind: Literal["text", "formula", "error", "other"]
 
 
 def read_form_inputs(raw, standard_id, pos, info, *, from_file):
@@ -32,7 +44,7 @@ def read_form_inputs(raw, standard_id, pos, info, *, from_file):
     for name, cell in raw.items():
         if name not in NUMERIC_HEADERS:
             continue
-        value = getattr(cell, "value", cell)
+        value = cell.value if isinstance(cell, RosterCell) else cell
         if value in (None, ""):
             continue
         reason = ""
@@ -40,10 +52,10 @@ def read_form_inputs(raw, standard_id, pos, info, *, from_file):
             reason = "业务数值请通过 XLSX 文本单元格或 CSV 文件导入"
         elif name not in FORM_COLUMNS.get(standard_id, {}):
             reason = "列与本行已识别的标准不匹配"
-        elif getattr(cell, "data_type", "s") not in {"s", "inlineStr"} or not isinstance(value, str):
+        elif not isinstance(value, str) or (isinstance(cell, RosterCell) and cell.kind != "text"):
             reason = "须使用文本单元格，计算公式、错误值和数值单元格均跳过"
         elif not _DECIMAL.fullmatch(value.strip()):
-            reason = "须填写有限十进制文本"
+            reason = "请填入数字，例如 120 或 123.45，单位只写在表头"
         else:
             try:
                 parsed = parse_decimal(value.strip(), field_name=name)
@@ -65,8 +77,11 @@ def read_form_inputs(raw, standard_id, pos, info, *, from_file):
 
 
 def column_guide():
-    groups = zip(("选煤", "水泥（仅第 1 条生产线）", "焦炭（已折标五分量及干全焦产量）"), FORM_COLUMNS.values())
-    return ("必填列：企业名称。可选：标准编号、主要产品、统计年度、统计期。\n"
-            "以下业务列须使用所列完整表头与单位。XLSX 请先设为文本再录入；CSV 可直接填十进制文本。"
-            "软件仅在本行标准匹配时带入数据。通用产量、综合能耗及上报单耗请自行核对。\n\n"
+    groups = zip(("选煤", "水泥（仅第 1 条生产线）", "焦炭（已折标的五项能量及干全焦产量）"), FORM_COLUMNS.values())
+    return ("名单列\n"
+            "必填：企业名称\n可选：标准编号、主要产品、所属行业、统计年度、统计期\n"
+            f"{PASTE_GUIDANCE}\n\n"
+            "业务列（仅文件导入）\n"
+            "请使用下列完整表头和单位。XLSX 请先将单元格设为文本再录入；CSV 可直接填十进制文本。"
+            "仅在本行标准匹配时预填。通用产量、综合能耗和上报单耗列会被忽略。\n\n"
             + "\n\n".join(label + "\n" + "\n".join(fields) for label, fields in groups))

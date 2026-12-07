@@ -224,6 +224,7 @@ jobs:
             dist/candidate/安装与发布说明-${{ steps.version.outputs.version }}.md
             dist/candidate/交付清单-${{ steps.version.outputs.version }}.md
             dist/candidate/用户手册.md
+            dist/candidate/安装与快速开始.md
           if-no-files-found: error
           retention-days: 30
 
