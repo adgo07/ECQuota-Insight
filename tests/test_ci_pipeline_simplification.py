@@ -85,6 +85,18 @@ def test_exactly_one_pull_request_workflow_runs_the_literal_full_suite() -> None
     assert pr_workflows["pull-request-gate.yml"].count(_FULL_SUITE_RE) == 1
 
 
+def test_canonical_pull_request_checkout_runs_repository_preflight() -> None:
+    workflow = _without_comments(_workflow_texts()["pull-request-gate.yml"])
+    assert workflow.count("tools/repository_preflight.py") == 1
+    before, _, after = workflow.partition("      - name: Verify canonical repository checkout\n")
+    step, _, rest = after.partition("      - uses: ./.github/actions/install-locked-python\n")
+    assert "github.event.pull_request.head.sha || github.sha" in before
+    assert "fetch-depth: 0" in before and "uses: actions/setup-python@v5" in before
+    assert "if: github.server_url == 'https://github.com' && github.repository == 'adgo07/ECQuota-Insight'" in step
+    assert 'run: python -X utf8 tools/repository_preflight.py --workspace "$env:GITHUB_WORKSPACE"' in step
+    assert _FULL_SUITE_RE in rest
+
+
 def test_no_pull_request_workflow_uses_continue_on_error() -> None:
     """不得再用 continue-on-error 先跑一次、随后无条件重跑一次。"""
 

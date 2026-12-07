@@ -9,6 +9,8 @@ from uebench.application.coke_records import ADOPTION_MARKER, input_payload, cal
 from uebench.domain.models import StandardDefinition, EvaluationRequest, InputMode, Grade
 from uebench.domain.gb21342 import CokeAssessmentInput, CokeEnergyInput
 
+from .support.numeric_trace import assert_formal_numeric_trace
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -135,6 +137,8 @@ def test_sql_readback_report_no_recalculate_and_rollback(tmp_path, monkeypatch):
     monkeypatch.setattr("uebench.application.gb21342.preview_coke", fail)
     monkeypatch.setattr(coke_records,"assess_coke",fail)
     loaded = context.application.get_evaluation(result.evaluation_id)
+    assert loaded is not None
+    assert_formal_numeric_trace(result, loaded[1], loaded[2])
     view = build_report_view(*loaded)
     assert view.lines[0].metrics[0].grade == "1级"
     assert view.lines[0].metrics[0].thresholds[2].value == "待确定"

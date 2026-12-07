@@ -1,6 +1,7 @@
 """焦炭主应用链、配套签包启动对账和历史记录。"""
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from decimal import Decimal
 from pathlib import Path
 import tempfile
 from contextlib import contextmanager
@@ -9,6 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from uebench.application.coke_records import STANDARD_ID
 from uebench.application.evaluation_support import SUPPORTED_EVALUATION_STANDARD_IDS
+from uebench.domain.models import Grade
 from uebench.ui.main_window import MainWindow
 from .test_coke_product import populate
 
@@ -234,7 +236,8 @@ def test_mixed_measured_flows_save_and_export_with_optional_source(window, tmp_p
     form.fields["dry_coke_output_t"].setText("2")
     window.calculate_button.click()
     request, result, _ = window.context.application.get_evaluation(window.last_result_id)
-    assert result.results[0].actual_value == 51.5
+    assert result.results[0].actual_value == Decimal("51.5")
+    assert result.results[0].grade is Grade.LEVEL_1
     raw_flows = [row["flow"] for row in request.coke_payload["flows"]["rows"]]
     assert [flow["source"] for flow in raw_flows] == ["", "天然气报告期检测", ""]
     assert all("来源待补" not in text for text in (form.output.toPlainText(), form.details.toPlainText()))
@@ -244,6 +247,18 @@ def test_mixed_measured_flows_save_and_export_with_optional_source(window, tmp_p
     content = "\n".join(cell.text for table in doc.tables for row in table.rows for cell in row.cells)
     assert all(text in content for text in ("实测有效系数", "天然气报告期检测", "实测蒸汽热焓"))
     assert "来源待补" not in content
+
+    first_id = window.last_result_id
+    flows.table.item(1, 6).setText("")
+    window.calculate_button.click()
+    assert window.last_result_id and window.last_result_id != first_id
+    without_source, second_result, _ = window.context.application.get_evaluation(window.last_result_id)
+    assert without_source.coke_payload["flows"]["rows"][1]["flow"]["source"] == ""
+    original = result.results[0]
+    repeated = second_result.results[0]
+    assert (repeated.actual_value, repeated.corrected_thresholds, repeated.grade) == (
+        original.actual_value, original.corrected_thresholds, original.grade,
+    )
 
 
 def test_standard_limits_follow_selected_standard(window):

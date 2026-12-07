@@ -1,0 +1,17 @@
+repository	route_status	commit_sha	path	blob_oid	blob_bytes	availability
+https://github.com/adgo07/Qingzhou-contracts.git	FROZEN	ee5feb0cc34dbd99790500fadd0c4c932e202a20	docs/architecture/ARCHITECTURE_V2.1_FROZEN.md	19aeda235d30d6ea7834c833fbe0bc5f57810d45	15006	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	FROZEN	ee5feb0cc34dbd99790500fadd0c4c932e202a20	contracts/numeric/NUMERIC_CONTRACT_V1_FROZEN.md	58469ccfaa690fe19ff16abf6dda8e81ca060e07	15919	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	FROZEN	ee5feb0cc34dbd99790500fadd0c4c932e202a20	contracts/numeric/NUMERIC_PROFILES_V1_FROZEN.md	39c9195bb2ecbb0b110afed5283f748b3b6f87ed	8442	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	FROZEN	ee5feb0cc34dbd99790500fadd0c4c932e202a20	conformance/common/numeric/CONFORMANCE_VECTOR_V1_FROZEN.md	9f057b50c47c6ec79217b2116348daf7b558e44b	8023	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	FROZEN	ee5feb0cc34dbd99790500fadd0c4c932e202a20	conformance/common/numeric/conformance_vector_v1.schema.json	79e3dd74c4ac65b4e4512bf2bf98977e987054bc	3835	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	DRAFT	ee5feb0cc34dbd99790500fadd0c4c932e202a20	contracts/units/UNIT_CONTRACT_V1_DRAFT.md	8536d7746dc2091c90a395cd4b1e4feb60c6996b	3042	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	DRAFT	ee5feb0cc34dbd99790500fadd0c4c932e202a20	contracts/module/MODULE_CAPABILITY_CONTRACT_V1_DRAFT.md	b52df27b0b3e925cb4c3246de8bc5d076fff0637	3884	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	DRAFT	ee5feb0cc34dbd99790500fadd0c4c932e202a20	contracts/records/WORKSPACE_ATTEMPT_RECORD_RESULT_CONTRACT_V1_DRAFT.md	bc3a57384c618b3daa35c1a83a7c19db118d0988	5396	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	DRAFT	ee5feb0cc34dbd99790500fadd0c4c932e202a20	contracts/package/QZPACK_CONTRACT_V1_DRAFT.md	ffbcf0265ae958f23e05e36fb87d2555428428f9	5154	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/GUIDE_INDEX.md	b2e0ac8089d2ae3776255ca38b01cda243f3500e	5777	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/governance/STANDARD_DEVELOPMENT_GUIDE_V0.1.md	ac80a956e5431113509d06d2ca23982165a61558	20919	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/governance/PRODUCT_DELIVERY_POLICY_V1.md	79b11e0817ed7a4dbf113d53e5cb4a06f99b44de	25798	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/governance/VERSIONING.md	009291b2d4c4d7b62cbdcbf619127b4183b02d10	1618	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/ui/UI_DESIGN_GUIDELINES_V0.2.md	6b32e91510718c07ab7d9a3cb14985b9095a56a3	11235	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/ui/UI_PRODUCT_FAMILY_SPEC_V0.1.md	95859d52ce925e5ed42facdc86933412df9a6708	13381	PRESENT
+https://github.com/adgo07/Qingzhou-contracts.git	ACTIVE	829853a943c421e0b9864d84f3d94970d2ddf688	docs/ui/UI_ACCEPTANCE_CHECKLIST_V0.1.md	29cd984c29a71c665684ca8d707d59f9771bbf8a	6547	PRESENT
