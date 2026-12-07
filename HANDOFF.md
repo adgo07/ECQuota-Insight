@@ -94,7 +94,7 @@ RS05 仍 IN PROGRESS、Reference Standard Product Closure 仍 PARTIAL、0.2.0 NO
 | 中央治理仓 | `https://github.com/adgo07/Qingzhou-contracts.git` |
 | 默认分支 | `main` |
 
-开工前按[执行治理](AGENTS.md)核对仓库身份与远端基线。
+开工前按[仓库预检查](README.md#阅读顺序)核对仓库身份与远端基线。
 
 ## 2. 当前产品范围
 
@@ -159,7 +159,7 @@ C-DEF-001／002 两处提示问题已由审核源码 `96aa3cb0b69e55c069dc692c8d
 - authoritative XLSX 数值若被 openpyxl 物化为 Python `float` 必须拒绝；模板正式数值列使用文本十进制输入。中央统一 lossless XLSX scheme 仍 OPEN（`D-ECQ-006`）。
 
 > **不要再重新设计 ROUND6。** Numeric v1 已完成。
-> Numeric 相关任务才需读取 `docs/统一判定规范.md` 与 `docs/governance/NUMERIC_V1_ADOPTION_REPORT.md`。
+> 涉及能耗核算、物性折标或判级时，按需查阅[统一判定规范](docs/统一判定规范.md)。Numeric v1 采用的历史证据见[采用记录](docs/governance/NUMERIC_V1_ADOPTION_REPORT.md)。
 
 ## 6. 当前产品能力
 

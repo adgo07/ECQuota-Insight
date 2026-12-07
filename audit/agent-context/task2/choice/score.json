@@ -1,0 +1,40 @@
+{
+  "runs": [
+    {
+      "group": "A",
+      "seed": 417,
+      "id": "3b54c4247fa5",
+      "probes": 0,
+      "judge": 1,
+      "total": 1
+    },
+    {
+      "group": "A",
+      "seed": 829,
+      "id": "db0b50481c50",
+      "probes": 5,
+      "judge": 1,
+      "total": 6
+    },
+    {
+      "group": "C",
+      "seed": 417,
+      "id": "7f784b76aee2",
+      "probes": 0,
+      "judge": 1,
+      "total": 1
+    },
+    {
+      "group": "C",
+      "seed": 829,
+      "id": "cf2ecc05389e",
+      "probes": 8,
+      "judge": 2,
+      "total": 10
+    }
+  ],
+  "median_A": 3.5,
+  "median_C": 5.5,
+  "delta": -2.0,
+  "decision": "C"
+}
