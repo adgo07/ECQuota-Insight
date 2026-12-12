@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 
 from sqlalchemy import case, desc, func, select, or_
 from sqlalchemy.orm import Session
+from uebench.application.search import standard_search_text
 from uebench.application.record_query import RecordListItem, RecordPage, saved_record_projection
 
 from uebench.domain.models import (
@@ -493,12 +494,16 @@ class SqlEvaluationRepository:
             projection = self._summary_projection(session)
             conditions = [EvaluationRow.deleted_at.is_(None)]
             if query.strip():
+                driver.create_function("uebench_standard_search", 1, standard_search_text, deterministic=True)
+                normalized = standard_search_text(query)
                 escaped = query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 pattern = f"%{escaped}%"
-                conditions.append(or_(*(field.ilike(pattern, escape="\\") for field in (
-                    EvaluationRow.organization_name, EvaluationRow.standard_number,
-                    EvaluationRow.request_json, EvaluationRow.result_json,
-                ))))
+                conditions.append(or_(
+                    func.instr(func.uebench_standard_search(EvaluationRow.standard_number), normalized) > 0,
+                    *(field.ilike(pattern, escape="\\") for field in (
+                        EvaluationRow.organization_name, EvaluationRow.request_json, EvaluationRow.result_json,
+                    )),
+                ))
             if status:
                 conditions.append(func.json_extract(projection, "$.status") == status)
             total = session.scalar(select(func.count()).select_from(EvaluationRow).where(*conditions)) or 0

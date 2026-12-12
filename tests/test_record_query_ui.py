@@ -61,6 +61,7 @@ def test_all_records_search_count_ties_and_corruption(records, monkeypatch):
     assert last.items[-1].organization == "最早企业_100%"
     assert context.application.query_evaluations(query="最早企业_100%", status="2级").total == 1
     assert context.application.query_evaluations(query="历史第三季度").total == 225
+    assert context.application.query_evaluations(query="ＧＢ２９４４６ — ２０１９").total == 225
     broken = context.application.query_evaluations(status="记录损坏")
     assert broken.total == 1 and broken.items[0].evaluation_id == f"{12:036}"
     assert context.application.query_evaluations(status="2级").total == 224

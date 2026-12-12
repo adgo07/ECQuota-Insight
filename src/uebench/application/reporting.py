@@ -7,10 +7,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timezone
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 import re
 
+from uebench.application.record_time import local_datetime_text as _local_datetime_text
 from uebench.application.gb29446 import recorded_period
 from uebench.domain.models import (
     GRADE_LABELS, EvaluationRequest, EvaluationResult, Grade, IndicatorResult,
@@ -138,12 +138,6 @@ def _saved_snapshot_hash(snapshot: StandardDefinition) -> str:
     if isinstance(snapshot, HistoricalCoalStandard):
         return snapshot.original_hash()
     return snapshot.snapshot_sha256()
-
-
-def _local_datetime_text(value) -> str:
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone().strftime("%Y-%m-%d %H:%M:%S")
 
 
 def _field_definition(product, key: str):

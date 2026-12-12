@@ -16,7 +16,9 @@ from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from uebench.application.benchmark_display import result_tone, threshold_gap
 from uebench.application.industry_display import compact_actual, group_label, result_summary, silicon_batches, trial_limits
+from uebench.application.management_records import trial_read_error
 from uebench.domain.basic_parameters import is_blank
+from uebench.domain.nx15 import scale_detail_quantity
 from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.trial_basic_inputs import basic_recipe, derive_entry, reference_kinds
 from .basic_parameters import BasicParameterControl
@@ -186,7 +188,35 @@ def matches_conditions(conditions):
     return True
 
 
-class IndustryDialog(QDialog):
+class TrialDialog(QDialog):
+    """试算页共用的历史文件入口和关闭保护。"""
+
+    def has_unsaved_inputs(self):
+        raise NotImplementedError
+
+    def confirm_discard(self, message):
+        return QMessageBox.question(
+            self, "放弃未保存的录入？", message,
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        ) == QMessageBox.StandardButton.Discard
+
+    def reject(self):
+        if not self.isVisible() or not self.has_unsaved_inputs() or self.confirm_discard("关闭后会丢弃本次未保存的录入。"):
+            super().reject()
+
+    def open_saved(self):
+        path, _ = QFileDialog.getOpenFileName(self, "打开试算记录", "", "试算记录 (*.json)")
+        if path:
+            try:
+                record = IndustrySnapshot.model_validate_json(Path(path).read_bytes())
+                record.require_product_scope()
+                ResultDialog(record, self.writer, self).exec()
+            except (ValueError, OSError) as exc:
+                QMessageBox.warning(self, "无法读取试算记录", trial_read_error(exc))
+
+
+class IndustryDialog(TrialDialog):
     def __init__(self, standard, writer, parent=None):
         super().__init__(parent)
         self.standard = standard
@@ -208,6 +238,7 @@ class IndustryDialog(QDialog):
         if len(self.groups) > 6:
             self.search = field(form, "搜索产品 / 工艺")
             self.search.setPlaceholderText("按标准中的产品、工序或规格搜索")
+            self.search.setClearButtonEnabled(True)
             self.search.textChanged.connect(self.filter_groups)
             form.addRow(self.search_status)
         self.product = WheelSafeComboBox()
@@ -260,6 +291,17 @@ class IndustryDialog(QDialog):
         QApplication.clipboard().setText("\n".join(lines))
         self.copy_materials.setText("已复制企业资料清单")
 
+    def keyPressEvent(self, event):
+        # 在检索框回车时继续选择工艺，避免误触对话框的默认计算按钮。
+        if (self.search is not None and self.search.hasFocus()
+                and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)):
+            if self.product.count():
+                self.product.setFocus()
+                self.product.showPopup()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
     def filter_groups(self, text):
         tokens = text.casefold().split()
         matches = [(key, name) for key, name in self.group_names.items()
@@ -274,7 +316,9 @@ class IndustryDialog(QDialog):
         )
         self.search_status.setVisible(bool(tokens))
         self.copy_materials.setEnabled(self.product.currentData() is not None)
-        if self.product.currentData() != self.active_group:
+        hidden_group = self.product.currentData() != self.active_group
+        self.scroll.setEnabled(not hidden_group)
+        if hidden_group:
             self.error.setText("当前筛选未显示原工艺。清空筛选可继续录入。")
         else:
             self.error.clear()
@@ -284,6 +328,8 @@ class IndustryDialog(QDialog):
             return
         if self.isVisible() and self.has_unsaved_inputs(include_identity=False):
             if not self.confirm_discard("切换工艺会丢弃当前工艺的录入数据。"):
+                if self.search is not None and self.product.findData(self.active_group) < 0:
+                    self.search.clear()
                 with QSignalBlocker(self.product):
                     self.product.setCurrentIndex(self.product.findData(self.active_group))
                 return
@@ -309,18 +355,8 @@ class IndustryDialog(QDialog):
         _, identity, values, _, basic = current
         return any(values) or any(basic) or (include_identity and any(identity))
 
-    def confirm_discard(self, message):
-        return QMessageBox.question(
-            self, "放弃未保存的录入？", message,
-            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
-        ) == QMessageBox.StandardButton.Discard
-
-    def reject(self):
-        if not self.isVisible() or not self.has_unsaved_inputs() or self.confirm_discard("关闭后会丢弃本次未保存的录入。"):
-            super().reject()
-
     def build_fields(self):
+        self.scroll.setEnabled(True)
         pane = QWidget()
         layout = QVBoxLayout(pane)
         self.editors = {}
@@ -631,7 +667,7 @@ class IndustryDialog(QDialog):
                             amounts = [parse_decimal(entry["conditions"][k],
                                                      field_name=self.conditions[key][k].accessibleName()) for k in sources]
                             total = sum(amounts[1:], amounts[0])
-                            raw = str(total if scale == 1 else total * scale)
+                            raw = str(scale_detail_quantity(total, scale))
                     except (ValueError, DecimalException):
                         # 上游条件已在原控件提示；继续独立核算同组其余有效指标。
                         raw = ""
@@ -657,16 +693,6 @@ class IndustryDialog(QDialog):
         dialog.exec()
         if dialog.saved:
             self.saved_form = self.form_data()
-
-    def open_saved(self):
-        path, _ = QFileDialog.getOpenFileName(self, "打开试算记录", "", "试算记录 (*.json)")
-        if path:
-            try:
-                record = IndustrySnapshot.model_validate_json(Path(path).read_bytes())
-                record.require_product_scope()
-                ResultDialog(record, self.writer, self).exec()
-            except (ValueError, OSError) as exc:
-                QMessageBox.warning(self, "无法读取试算记录", str(exc))
 
 
 class ResultDialog(QDialog):
@@ -793,7 +819,7 @@ class ResultDialog(QDialog):
                 try:
                     owner.context.trial_archive.archive(data)
                 except (OSError, ValueError) as exc:
-                    QMessageBox.warning(self, "试算文件已保存", f"台账归集失败，可在企业对标台账中重新归集。\n{exc}")
+                    QMessageBox.warning(self, "试算文件已保存", f"台账归集失败，可在企业对标台账中重新归集。\n{trial_read_error(exc)}")
 
     def export(self):
         path, _ = QFileDialog.getSaveFileName(self, "导出试算结果", record_filename(self.record, "docx"), "Word (*.docx)")

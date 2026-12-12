@@ -25,7 +25,7 @@ from uebench.domain.nx15.reporting_period import date_range
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 INDUSTRY_CALCULATOR_VERSION = "industry-benchmark-v5"
-INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v2"
+INDUSTRY_NUMERIC_BEHAVIOR_VERSION = "industry-benchmark-full-value-v3"
 INDUSTRY_SNAPSHOT_FORMAT = "uebench.industry.4"
 TRIAL_USE_NOTE = "指标试算用于核对数据和了解限额，不生成正式评价记录。"
 

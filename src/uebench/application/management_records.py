@@ -11,6 +11,9 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
+from pydantic import ValidationError
+
+from uebench.application.record_time import local_datetime_text, trial_datetime_text
 from uebench.application.industry_benchmark import IndustrySnapshot
 from uebench.domain.nx15.reporting_period import date_range
 
@@ -37,7 +40,7 @@ def ledger_period_dates(period: str) -> tuple[date, date] | None:
     """读出台账可识别的保存统计期，兼容旧记录的年度及日期写法。"""
     normalized = "".join(period.split())
     normalized = re.sub(
-        r"([0-9]{4})[年/-]([0-9]{1,2})[月/-]([0-9]{1,2})(?:日)?",
+        r"([0-9]{4})[年/-]([0-9]{1,2})[月/-]([0-9]{1,2})(?:日)?(?![0-9])",
         lambda value: f"{value[1]}-{int(value[2]):02d}-{int(value[3]):02d}", normalized,
     )
     normalized = re.sub(r"(?<=[0-9年月日])[-–—－到](?=[0-9]{4}(?:年|-))", "至", normalized)
@@ -80,6 +83,15 @@ def ledger_period_years(period: str) -> tuple[int, int] | None:
     return None
 
 
+def trial_read_error(exc: Exception) -> str:
+    """对外只提示恢复办法，避免校验异常回显企业填报内容。"""
+    if isinstance(exc, (ValidationError, UnicodeError, json.JSONDecodeError)):
+        return "试算记录格式不兼容或内容不完整，请选择软件保存的原始试算文件。"
+    if isinstance(exc, OSError):
+        return "无法读写试算文件，请检查文件位置和文件夹权限。"
+    return str(exc)
+
+
 def _validated_trial(data: bytes):
     record = IndustrySnapshot.model_validate_json(data)
     record.require_product_scope()
@@ -108,7 +120,7 @@ def _trial_row(record: IndustrySnapshot, data: bytes, path: Path) -> LedgerRow:
     counts = Counter(item.grade for item in record.results)
     grades = " / ".join(f"{grade} {count} 项" for grade, count in counts.items())
     return LedgerRow("试算记录", record.organization, record.period, f"{record.standard_number} {record.title}",
-                     grades, record.evaluated_at, digest, path)
+                     grades, trial_datetime_text(record.evaluated_at), digest, path)
 
 
 def _file_signature(path: Path) -> tuple[int, ...]:
@@ -139,7 +151,7 @@ class TrialArchive:
                 identity, row = cached[1]
                 entries.setdefault(identity, row)
             except (ValueError, OSError) as exc:
-                errors.append(f"{path.name}：{exc}")
+                errors.append(f"{path.name}：{trial_read_error(exc)}")
         self._cache = updated
         return entries, errors
 
@@ -159,7 +171,7 @@ class TrialArchive:
                 data = path.read_bytes()
                 self._archive(_validated_trial(data), data, entries)
             except (ValueError, OSError) as exc:
-                errors.append(f"{path.name}：{exc}")
+                errors.append(f"{path.name}：{trial_read_error(exc)}")
         return list(entries.values()), errors
 
     @staticmethod
@@ -223,6 +235,6 @@ def load_ledger(application, archive: TrialArchive | Path):
 def formal_ledger_rows(items):
     return [
         LedgerRow("正式记录", item.organization, item.period, item.standard,
-                  f"{item.status} · {item.core_result}", item.created_at.isoformat(), item.evaluation_id)
+                  f"{item.status} · {item.core_result}", local_datetime_text(item.created_at), item.evaluation_id)
         for item in items
     ]

@@ -1,12 +1,12 @@
-from PySide6.QtWidgets import QDialog, QScrollArea, QVBoxLayout
+from PySide6.QtWidgets import QScrollArea, QVBoxLayout
 
 from uebench.application.cement_trial import assess_cement
 from uebench.domain.models import StandardSelectionMode
 from .gb16780_form import CementForm
-from .industry_benchmark import IndustryDialog, ResultDialog, add_calculation_actions, note
+from .industry_benchmark import TrialDialog, ResultDialog, add_calculation_actions, note
 
 
-class CementTrialDialog(QDialog):
+class CementTrialDialog(TrialDialog):
     def __init__(self, standard, writer, parent=None):
         super().__init__(parent)
         self.standard, self.writer = standard, writer
@@ -14,6 +14,8 @@ class CementTrialDialog(QDialog):
         self.resize(820, 690)
         layout = QVBoxLayout(self)
         self.form = CementForm()
+        self._unsaved = False
+        self.form.changed.connect(self._mark_unsaved)
         scroll = QScrollArea()
         scroll.setAccessibleName("水泥分线试算输入")
         scroll.setWidgetResizable(True)
@@ -23,8 +25,11 @@ class CementTrialDialog(QDialog):
         layout.addWidget(self.error)
         add_calculation_actions(layout, self.run, self.open_saved)
 
-    def open_saved(self):
-        IndustryDialog.open_saved(self)
+    def _mark_unsaved(self):
+        self._unsaved = True
+
+    def has_unsaved_inputs(self):
+        return self._unsaved
 
     def run(self):
         try:
@@ -33,4 +38,7 @@ class CementTrialDialog(QDialog):
             self.error.setText(str(exc))
             return
         self.error.clear()
-        ResultDialog(result, self.writer, self, new_result=True).exec()
+        dialog = ResultDialog(result, self.writer, self, new_result=True)
+        dialog.exec()
+        if dialog.saved:
+            self._unsaved = False

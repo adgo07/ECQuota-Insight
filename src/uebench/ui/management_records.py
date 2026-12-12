@@ -6,12 +6,10 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QTableView, QVBoxLayout,
 )
 
-from uebench.application.management_records import COLUMNS, formal_ledger_rows, ledger_period_years, read_trial
+from uebench.application.management_records import COLUMNS, formal_ledger_rows, read_trial, trial_read_error
+from uebench.application.ledger_query import LedgerEntry, LedgerQuery, UNKNOWN_YEAR
 from .industry_benchmark import ResultDialog
 from .wheel_safe_combo import WheelSafeComboBox
-
-
-UNKNOWN_YEAR = 0
 
 
 class LedgerTableModel(QAbstractTableModel):
@@ -19,16 +17,13 @@ class LedgerTableModel(QAbstractTableModel):
         super().__init__(parent)
         self.rows = []
         self.display_rows = []
-        self.searchable = []
-        self.years = []
+        self.entries = []
 
     def replace_rows(self, rows):
         self.beginResetModel()
         self.rows = rows
         self.display_rows = [row.columns() for row in rows]
-        self.searchable = [tuple(value.casefold() for value in (row.organization, row.standard, row.result))
-                           for row in rows]
-        self.years = [ledger_period_years(row.period) for row in rows]
+        self.entries = [LedgerEntry.index(row) for row in rows]
         self.endResetModel()
 
     def rowCount(self, parent=QModelIndex()):
@@ -51,28 +46,16 @@ class LedgerTableModel(QAbstractTableModel):
 class LedgerFilter(QSortFilterProxyModel):
     def __init__(self, model, parent):
         super().__init__(parent)
-        self._query = ""
-        self._kind = ""
-        self._year = None
+        self.criteria = LedgerQuery()
         self.setSourceModel(model)
 
     def set_filters(self, query, kind, year):
         self.beginFilterChange()
-        self._query, self._kind, self._year = query, kind, year
+        self.criteria = LedgerQuery(query=query, kind=kind, year=year)
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
 
     def filterAcceptsRow(self, source_row, _parent):
-        source = self.sourceModel()
-        if self._kind and source.rows[source_row].kind != self._kind:
-            return False
-        if self._year is not None:
-            span = source.years[source_row]
-            if span is None:
-                if self._year != UNKNOWN_YEAR:
-                    return False
-            elif not span[0] <= self._year <= span[1]:
-                return False
-        return not self._query or any(self._query in value for value in source.searchable[source_row])
+        return self.sourceModel().entries[source_row].matches(self.criteria)
 
 
 class ManagementRecordsDialog(QDialog):
@@ -82,11 +65,15 @@ class ManagementRecordsDialog(QDialog):
         self.archive = context.trial_archive
         self.formal_rows = formal_ledger_rows(context.application.list_ledger_evaluations())
         self.setWindowTitle("企业对标台账")
-        self.resize(960, 600)
+        self.resize(1080, 600)
         layout = QVBoxLayout(self)
         self.search = QLineEdit()
         self.search.setPlaceholderText("按企业、标准或结果筛选")
         self.search.setAccessibleName("按企业、标准或结果筛选")
+        self.search.setClearButtonEnabled(True)
+        self.clear_filters = QPushButton("清除筛选")
+        self.clear_filters.setAutoDefault(False)
+        self.clear_filters.clicked.connect(self.reset_filters)
         self.kind = WheelSafeComboBox()
         self.kind.setAccessibleName("记录类型")
         self.kind.addItems(["所有记录", "正式记录", "试算记录"])
@@ -99,6 +86,7 @@ class ManagementRecordsDialog(QDialog):
         controls.addWidget(year_label)
         controls.addWidget(self.year)
         controls.addWidget(self.kind)
+        controls.addWidget(self.clear_filters)
         layout.addLayout(controls)
         self.table = QTableView()
         self.table_model = LedgerTableModel(self)
@@ -106,7 +94,7 @@ class ManagementRecordsDialog(QDialog):
         self.table.setModel(self.filtered_model)
         self.table.verticalHeader().setDefaultSectionSize(48)
         self.table.horizontalHeader().setStretchLastSection(True)
-        for column, width in enumerate((94, 160, 160, 240, 200, 196)):
+        for column, width in enumerate((80, 144, 144, 228, 196, 172)):
             self.table.setColumnWidth(column, width)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -126,6 +114,7 @@ class ManagementRecordsDialog(QDialog):
         self.export_button.setToolTip("批量归档的试算报告包含保存时的软件追溯信息。")
         self.export_button.clicked.connect(self.export)
         for button in (add, self.view_button, self.export_button):
+            button.setAutoDefault(False)
             actions.addWidget(button)
         layout.addLayout(actions)
         self.search.textChanged.connect(self.filter)
@@ -143,7 +132,8 @@ class ManagementRecordsDialog(QDialog):
         self.table_model.replace_rows(self.formal_rows + trials)
         years = set()
         unknown = False
-        for span in self.table_model.years:
+        for entry in self.table_model.entries:
+            span = entry.years
             if span is None:
                 unknown = True
             else:
@@ -159,14 +149,31 @@ class ManagementRecordsDialog(QDialog):
             self.year.setCurrentIndex(max(0, self.year.findData(previously_selected)))
         self.filter()
 
+    def reset_filters(self):
+        with QSignalBlocker(self.search), QSignalBlocker(self.kind), QSignalBlocker(self.year):
+            self.search.clear()
+            self.kind.setCurrentIndex(0)
+            self.year.setCurrentIndex(0)
+        self.filter()
+        self.search.setFocus()
+
     def filter(self, *_args):
-        self.filtered_model.set_filters(self.search.text().strip().casefold(),
+        self.filtered_model.set_filters(self.search.text(),
                                         self.kind.currentText() if self.kind.currentIndex() else "",
                                         self.year.currentData())
         self.visible_rows = [self._row_at(self.filtered_model.index(index, 0))
                              for index in range(self.filtered_model.rowCount())]
         enterprises = {row.organization.strip() for row in self.visible_rows if row.organization.strip()}
-        self.count.setText(f"当前筛选共 {len(self.visible_rows)} 条记录，涉及 {len(enterprises)} 个已具名评价对象。")
+        self.clear_filters.setEnabled(bool(self.search.text() or self.kind.currentIndex() or self.year.currentIndex()))
+        if not self.table_model.rows:
+            message = "暂无可显示的记录。可保存正式评价或归集试算文件。"
+        elif not self.visible_rows:
+            message = "没有符合条件的记录，请调整条件或清除筛选。"
+        else:
+            formal = sum(row.kind == "正式记录" for row in self.visible_rows)
+            message = (f"共 {len(self.visible_rows)} 条，正式记录 {formal} 条，试算记录 {len(self.visible_rows) - formal} 条，"
+                       f"涉及 {len(enterprises)} 个已具名评价对象。")
+        self.count.setText(message)
         self.export_button.setEnabled(bool(self.visible_rows))
         self._update_view_button()
 
@@ -205,7 +212,7 @@ class ManagementRecordsDialog(QDialog):
             record = read_trial(row)
             ResultDialog(record, self.context.word_report_writer, self).exec()
         except (ValueError, OSError) as exc:
-            QMessageBox.warning(self, "试算记录读取失败", str(exc))
+            QMessageBox.warning(self, "试算记录读取失败", trial_read_error(exc))
 
     def export(self):
         name, _ = QFileDialog.getSaveFileName(self, "导出台账与报告", "企业能耗对标.zip", "压缩包 (*.zip)")

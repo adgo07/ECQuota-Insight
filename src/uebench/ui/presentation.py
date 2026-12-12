@@ -23,8 +23,10 @@ needs no QApplication, and non-widget code paths need the same helpers.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from typing import Final
+
+from uebench.application.record_time import DISPLAY_DATETIME_FORMAT, local_datetime_text, to_local
 
 __all__ = [
     "DISPLAY_DATE_FORMAT",
@@ -42,7 +44,6 @@ __all__ = [
 DISPLAY_PLACEHOLDER: Final[str] = "—"
 
 #: Ordinary user-facing formats.  Seconds precision, no microseconds.
-DISPLAY_DATETIME_FORMAT: Final[str] = "%Y-%m-%d %H:%M:%S"
 DISPLAY_DATE_FORMAT: Final[str] = "%Y-%m-%d"
 
 
@@ -97,24 +98,11 @@ def standard_definition_source_text(standard, origins, *, short: bool = False) -
     return "随软件预览" if short else "随软件提供的预览定义"
 
 
-def to_local(dt: datetime) -> datetime:
-    """Return ``dt`` as an aware datetime in the operating-system local zone.
-
-    A naive ``dt`` is interpreted as UTC (that is what the database stores) and a
-    ``dt`` that already carries a ``tzinfo`` is converted from that zone.  Either
-    way the returned value represents the same instant and is aware, so callers
-    can never accidentally add the local offset a second time.
-    """
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone()
-
-
 def format_local_datetime(dt: datetime | None) -> str:
     """Format ``dt`` as local ``YYYY-MM-DD HH:MM:SS``; placeholder when ``None``."""
     if dt is None:
         return DISPLAY_PLACEHOLDER
-    return to_local(dt).strftime(DISPLAY_DATETIME_FORMAT)
+    return local_datetime_text(dt)
 
 
 def format_local_date(value: date | datetime | None) -> str:

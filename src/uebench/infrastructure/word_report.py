@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 
 from uebench.application.benchmark_display import RESULT_INK, result_tone, threshold_gap
+from uebench.application.record_time import trial_datetime_text
 from uebench.application.industry_benchmark import TRIAL_USE_NOTE
 from uebench.application.industry_display import compact_actual, result_summary, silicon_batches
 from uebench.application.reporting import ReportField, ReportView, CementReportView
@@ -208,7 +209,7 @@ class WordReportWriter:
         if identity is None and snapshot.legacy_format_version:
             document.add_paragraph("原记录为第 3 版，计算时的软件构建身份未记录。")
         trace_fields.extend((
-            ("试算时间", snapshot.evaluated_at),
+            ("试算时间", trial_datetime_text(snapshot.evaluated_at)),
             ("标准原文 SHA256", snapshot.source_sha256),
             ("试算规则版本", snapshot.rule_revision),
             ("计算器版本", snapshot.calculator_version),

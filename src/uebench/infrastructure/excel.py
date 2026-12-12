@@ -82,8 +82,8 @@ GB29446_DATA_ROWS: tuple[tuple[str, str], ...] = (
     (gb.FIELD_CUSTOM_PERIOD, "仅当核算周期为“自定义”时填写"),
     (gb.FIELD_COAL_TYPE, "下拉选择煤种"),
     (gb.FIELD_WASHING_PROCESS, "下拉选择选煤工艺；软件按煤种与工艺校验合法性"),
-    (gb.FIELD_ELECTRICITY, "文本格式，录入十进制字符串，例如 560 或 560.25；不要使用 Excel 公式或数值单元格"),
-    (gb.FIELD_RAW_COAL, "文本格式，录入十进制字符串，必须大于 0；不要使用 Excel 公式或数值单元格"),
+    (gb.FIELD_ELECTRICITY, f"必填，单位为千瓦时（{gb.UNIT_ELECTRICITY}）。填大于 0 的数，例如 560.25。"),
+    (gb.FIELD_RAW_COAL, f"必填，单位为吨（{gb.UNIT_RAW_COAL}）。填同一统计期内大于 0 的入选原煤量。"),
     (gb.FIELD_NOTES, "可选"),
 )
 
@@ -451,15 +451,17 @@ class WorkbookTemplateService:
         sheet["A1"].font = Font(size=16, bold=True, color="1F4E78")
         sheet.merge_cells("A1:D1")
         notes = [
-            "本模板只用于 GB 29446—2019 一次评价。模板版本、工作表名称和 _meta 内容不可修改。",
-            "请在“评价数据”表按字段填写；带下拉箭头的字段请使用下拉选择。",
-            f"{gb.FIELD_ELECTRICITY} 与 {gb.FIELD_RAW_COAL} 必须使用文本格式录入十进制字符串（例如 560、560.25、1e3）。",
-            "不要使用 Excel 公式或 XLSX 数值单元格填写正式数值；请把计算结果粘贴为文本值。",
-            "本表不提供折算系数 k、单位产品电耗 e_d 或等级判断；这些结果全部由软件按标准正式计算。",
-            "填写完成后在软件中选择该文件并点击校验，确认识别摘要后再提交评价。",
+            "本模板用于一次选煤评价。当前桌面版暂未开放表格导入，请在软件中完成正式评价。",
+            "在“评价数据”表的浅蓝色单元格中填写。请保留工作表名称、字段名称和模板版本。",
+            "评价日期、核算周期、煤种和选煤工艺均须填写。带下拉箭头的项目请从列表选择。",
+            "电力消耗量和入选原煤量必须来自同一统计期。先核对单位，填数时不要带单位或千位分隔符。",
+            "数值栏已设为文本，请直接键入，例如 560.25。不要粘贴公式或数值单元格。",
+            "若原表已自动舍入，请回到原始资料核实数值。仅修改单元格格式无法恢复丢失的数字。",
         ]
         for row, note in enumerate(notes, start=3):
-            sheet.cell(row=row, column=1, value=f"{row - 2}. {note}")
+            cell = sheet.cell(row=row, column=1, value=f"{row - 2}. {note}")
+            cell.alignment = Alignment(wrap_text=True, vertical="center")
+            sheet.row_dimensions[row].height = 40
         sheet.column_dimensions["A"].width = 96
 
     def _gb29446_data(self, sheet, standard: StandardDefinition) -> None:
@@ -472,45 +474,32 @@ class WorkbookTemplateService:
         # validates the coal/process combination against the definition.
         row_of = {label: index for index, (label, _hint) in enumerate(GB29446_DATA_ROWS, start=2)}
 
-        period_validation = DataValidation(
-            type="list",
-            formula1='"' + ",".join(gb.GB29446_PERIOD_OPTIONS) + '"',
-            allow_blank=False,
-        )
-        sheet.add_data_validation(period_validation)
-        period_validation.add(sheet.cell(row=row_of[gb.FIELD_PERIOD], column=2))
-
-        coal_options = [
-            value
-            for level in standard.selection_schema
-            for product in standard.products
-            for key, value in product.selection_values.items()
-            if key == level.key
-        ]
-        coal_options = list(dict.fromkeys(coal_options))
-        if coal_options:
-            coal_validation = DataValidation(
-                type="list", formula1='"' + ",".join(coal_options) + '"', allow_blank=False
-            )
-            sheet.add_data_validation(coal_validation)
-            coal_validation.add(sheet.cell(row=row_of[gb.FIELD_COAL_TYPE], column=2))
-
-        process_options = _gb29446_process_options(standard)
-        if process_options:
-            process_validation = DataValidation(
-                type="list",
-                formula1='"' + ",".join(process_options) + '"',
-                allow_blank=False,
-            )
-            sheet.add_data_validation(process_validation)
-            process_validation.add(sheet.cell(row=row_of[gb.FIELD_WASHING_PROCESS], column=2))
+        for label, options in (
+            (gb.FIELD_PERIOD, gb.GB29446_PERIOD_OPTIONS),
+            (gb.FIELD_COAL_TYPE, _gb29446_coal_options(standard)),
+            (gb.FIELD_WASHING_PROCESS, _gb29446_process_options(standard)),
+        ):
+            if options:
+                validation = DataValidation(
+                    type="list", formula1='"' + ",".join(options) + '"', allow_blank=False,
+                    showErrorMessage=True, errorStyle="stop", errorTitle=f"请核对{label}",
+                    error=f"请从下拉列表中选择{label}。",
+                )
+                sheet.add_data_validation(validation)
+                validation.add(sheet.cell(row=row_of[label], column=2))
 
         sheet.cell(row=row_of[gb.FIELD_EVALUATION_DATE], column=2).number_format = "yyyy-mm-dd"
         # Authoritative decimal fields plus free-text fields are text cells, so
         # Excel does not silently materialise a numeric cell.
         for label in GB29446_DECIMAL_FIELDS + GB29446_TEXT_FIELDS:
             sheet.cell(row=row_of[label], column=2).number_format = "@"
-        sheet.column_dimensions["A"].width = 30
+        sheet.freeze_panes = "B2"
+        for row in row_of.values():
+            sheet.row_dimensions[row].height = 42
+            sheet.cell(row, 2).fill = PatternFill("solid", fgColor="E5F3FF")
+            for cell in sheet[row]:
+                cell.alignment = Alignment(wrap_text=True, vertical="center")
+        sheet.column_dimensions["A"].width = 34
         sheet.column_dimensions["B"].width = 40
         sheet.column_dimensions["C"].width = 62
 
@@ -734,6 +723,14 @@ class WorkbookImportService:
         if instructions["A1"].value != "单位产品能耗对标数据导入模板":
             issues.append(ImportIssue(severity="error", sheet="填写说明", cell="A1", message="模板标题不正确"))
         WorkbookImportService._check_headers(workbook, GENERIC_PROFILE, issues)
+        for name, headers in GENERIC_PROFILE.headers.items():
+            for row in workbook[name].iter_rows(min_row=2, max_col=len(headers)):
+                for cell in row:
+                    if cell.data_type in {"f", "e"}:
+                        issues.append(ImportIssue(
+                            severity="error", sheet=name, cell=cell.coordinate,
+                            message="请核对原始资料，填写实际内容，不能使用 Excel 公式或错误值。",
+                        ))
 
     @staticmethod
     def _check_headers(workbook, profile: WorkbookProfile, issues: list[ImportIssue]) -> None:
@@ -1677,8 +1674,12 @@ class WorkbookExportService:
     @staticmethod
     def _format_sheet(sheet) -> None:
         sheet.sheet_view.showGridLines = False
-        sheet.freeze_panes = "A4"
-        sheet.auto_filter.ref = sheet.dimensions if sheet.max_row >= 3 else None
+        if sheet.title == "评价信息":
+            sheet.freeze_panes = "A2"
+        else:
+            header = 5 if sheet.title == "对标结论" else 3
+            sheet.freeze_panes = f"A{header + 1}"
+            sheet.auto_filter.ref = f"A{header}:{get_column_letter(sheet.max_column)}{sheet.max_row}"
         thin = Side(style="thin", color="D9E2F3")
         for row in sheet.iter_rows():
             for cell in row:
@@ -1686,7 +1687,12 @@ class WorkbookExportService:
                 if cell.row > 1:
                     cell.border = Border(bottom=thin)
                 if isinstance(cell.value, Decimal):
-                    cell.number_format = "0.########"
+                    # 结果快照按原精度展示，不交由 Excel 浮点格式重新舍入。
+                    cell.value = str(cell.value)
+                    cell.number_format = "@"
+                elif cell.data_type in {"f", "e"}:
+                    # 用户文本可恰好以等号开头或形如 #N/A，报告不执行公式。
+                    cell.data_type = "s"
         for column_index, column_cells in enumerate(sheet.columns, start=1):
             letter = get_column_letter(column_index)
             maximum = max((len(str(cell.value)) for cell in column_cells if cell.value is not None), default=8)

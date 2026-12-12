@@ -9,6 +9,7 @@ from math import prod
 
 from uebench.domain.models import parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+from . import scale_detail_quantity
 
 STEEL = "gb-21256-2025"
 COAL_POWER = "gb-21258-2024"
@@ -666,31 +667,40 @@ def shared_fields(standard_id: str, group: str) -> tuple[str, ...]:
 
 
 def validate_group(standard_id: str, entries: dict) -> None:
-    if standard_id not in (COAL_POWER, GAS_POWER) or len(entries) != 2:
+    if standard_id not in (COAL_POWER, GAS_POWER):
         return
-    power_key = next(key for key in entries if key.endswith(".power"))
-    heat_key = next(key for key in entries if key.endswith(".heat"))
+    power_key = next((key for key in entries if key.endswith(".heating.power")), None)
+    if power_key is None:
+        return
     power = entries[power_key].get("conditions") or {}
+    # 供热基础量有误时，试算入口会先移除该指标。供电自身的两处净供电量仍须核对。
+    power_detail = entries[power_key].get("detail") or {}
+    if _known_difference(power_detail.get("output"), power.get("outgoing"), "净供电量",
+                         scale=_net_supply_scale(standard_id)):
+        raise ValueError("供电明细和供热影响修正使用的同一统计期净供电量必须一致")
+
+    heat_key = power_key.removesuffix(".power") + ".heat"
+    if heat_key not in entries:
+        return
     heat = entries[heat_key].get("conditions") or {}
     heat_keys = dict(context_fields(standard_id, heat_key))
     for key, label in context_fields(standard_id, power_key):
         if key in heat_keys and _known_difference(power.get(key), heat.get(key), label):
             raise ValueError(f"{label}在同一机组的供电和供热指标必须一致")
 
-    power_detail = entries[power_key].get("detail") or {}
-    ratio = 1000 if standard_id == GAS_POWER else 1
-    if _known_difference(power_detail.get("output"), power.get("outgoing"), "净供电量", ratio):
-        raise ValueError("供电明细和供热影响修正使用的同一统计期净供电量必须一致")
+
+def _net_supply_scale(standard_id):
+    return Decimal(1000 if standard_id == GAS_POWER else 1)
 
 
-def _known_difference(left, right, label, ratio=1):
-    if not left or not right:
+def _known_difference(left, right, label, *, scale=Decimal(1)):
+    if left in (None, "") or right in (None, ""):
         return False
     try:
         with localcontext(PROFILE.decimal_context()):
             left_value = parse_decimal(left, field_name=label)
             right_value = parse_decimal(right, field_name=label)
-            return left_value != (right_value if ratio == 1 else right_value * ratio)
+            return left_value != scale_detail_quantity(right_value, scale)
     except (ValueError, TypeError, DecimalException):
         # 由相应指标记录本身的无效输入或待补资料。
         return False
@@ -738,5 +748,5 @@ def detail_options(standard_id: str, row_key: str, key: str) -> list[tuple[str, 
 
 def detail_from_conditions(standard_id: str, row_key: str) -> dict[str, tuple[str, Decimal]]:
     if standard_id in (COAL_POWER, GAS_POWER) and "outgoing" in dict(context_fields(standard_id, row_key)):
-        return {"output": ("outgoing", Decimal(1000 if standard_id == GAS_POWER else 1))}
+        return {"output": ("outgoing", _net_supply_scale(standard_id))}
     return {}

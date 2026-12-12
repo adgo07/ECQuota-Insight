@@ -28,9 +28,17 @@ def replay():
     from decimal import Decimal, localcontext
     from uebench.application.industry_benchmark import assess
     from uebench.application.coke_records import calculate_record
+    from uebench.application.ledger_query import LedgerEntry, LedgerQuery, ledger_page
+    from uebench.application.management_records import LedgerRow
     from uebench.domain.engine import EvaluationEngine
     from uebench.domain.models import EvaluationRequest, StandardDefinition
     from tools.inspect_quota_trials import STANDARDS, inspect_standard
+
+    row = LedgerRow("正式记录", "甲厂", "2024-12-2025-01", "GB 29446-2019", "3级 · 4.5 kWh/t",
+                    "2025-02-01", "one")
+    criteria = LedgerQuery.model_validate_json('{"query":"ＧＢ２９４４６—２０１９","year":2025}')
+    page = ledger_page([LedgerEntry.index(row)], criteria)
+    assert json.loads(json.dumps(page))["items"][0]["key"] == "one"
 
     vectors = json.loads(Path(__file__).with_name("desktop_cases.json").read_bytes())
     for vector in vectors["cases"]:
