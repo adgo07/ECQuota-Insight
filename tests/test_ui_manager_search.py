@@ -112,19 +112,22 @@ def test_cement_trial_protects_unsaved_form_and_resets_after_save(monkeypatch):
         dialog.close()
 
 
-def test_hidden_window_stops_global_filter_and_reopens_with_chinese_buttons(window):
-    from PySide6.QtGui import QShowEvent
-    from PySide6.QtWidgets import QMessageBox
+def test_windows_share_one_listener_without_changing_unrelated_dialogs(window):
+    from PySide6.QtWidgets import QMessageBox, QWidget
+    from uebench.ui.message_box import ChineseMessageButtons
 
-    box = QMessageBox(window)
-    box.setStandardButtons(QMessageBox.StandardButton.Ok)
-    button = box.button(QMessageBox.StandardButton.Ok)
+    assert window._message_buttons.parent() is QApplication.instance()
     for _ in range(2):
         window.close()
-        button.setText("原文")
-        QApplication.sendEvent(box, QShowEvent())
-        assert button.text() == "原文"
+        assert ChineseMessageButtons.shared() is window._message_buttons
         window.show()
-        box.show()
-        assert button.text() == "确定"
-        box.close()
+        for parent, expected in ((QWidget(window), "删除记录(&Y)"), (QWidget(), "原文")):
+            box = QMessageBox(parent)
+            box.setWindowTitle("确认删除")
+            box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            button = box.button(QMessageBox.StandardButton.Yes)
+            button.setText("原文")
+            box.show()
+            assert button.text() == expected
+            box.close()
+            parent.close()

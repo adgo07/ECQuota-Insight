@@ -4,18 +4,24 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 
 class ChineseMessageButtons(QObject):
-    def start(self):
-        QApplication.instance().installEventFilter(self)
-
-    def stop(self):
-        QApplication.instance().removeEventFilter(self)
+    @classmethod
+    def shared(cls):
+        """每个 QApplication 只装一次。监听器不持有任何业务窗口。"""
+        application = QApplication.instance()
+        if not hasattr(application, "_uebench_message_buttons"):
+            listener = cls(application)
+            application.installEventFilter(listener)
+            application._uebench_message_buttons = listener
+        return application._uebench_message_buttons
 
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.Show and isinstance(watched, QMessageBox):
             parent = watched.parentWidget()
-            window = self.parent()
-            if parent is window or (parent is not None and window.isAncestorOf(parent)):
-                localize_buttons(watched)
+            while parent is not None:
+                if getattr(parent, "_message_buttons", None) is self:
+                    localize_buttons(watched)
+                    break
+                parent = parent.parentWidget()
         return super().eventFilter(watched, event)
 
 
