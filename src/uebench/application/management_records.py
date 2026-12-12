@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
+from pydantic import ValidationError
+
 from uebench.application.industry_benchmark import IndustrySnapshot
 from uebench.domain.nx15.reporting_period import date_range
 
@@ -37,7 +39,7 @@ def ledger_period_dates(period: str) -> tuple[date, date] | None:
     """读出台账可识别的保存统计期，兼容旧记录的年度及日期写法。"""
     normalized = "".join(period.split())
     normalized = re.sub(
-        r"([0-9]{4})[年/-]([0-9]{1,2})[月/-]([0-9]{1,2})(?:日)?",
+        r"([0-9]{4})[年/-]([0-9]{1,2})[月/-]([0-9]{1,2})(?:日)?(?![0-9])",
         lambda value: f"{value[1]}-{int(value[2]):02d}-{int(value[3]):02d}", normalized,
     )
     normalized = re.sub(r"(?<=[0-9年月日])[-–—－到](?=[0-9]{4}(?:年|-))", "至", normalized)
@@ -78,6 +80,15 @@ def ledger_period_years(period: str) -> tuple[int, int] | None:
         if year:
             return year, year
     return None
+
+
+def trial_read_error(exc: Exception) -> str:
+    """对外只提示恢复办法，避免校验异常回显企业填报内容。"""
+    if isinstance(exc, (ValidationError, UnicodeError, json.JSONDecodeError)):
+        return "试算记录格式不兼容或内容不完整，请选择软件保存的原始试算文件。"
+    if isinstance(exc, OSError):
+        return "无法读写试算文件，请检查文件位置和文件夹权限。"
+    return str(exc)
 
 
 def _validated_trial(data: bytes):
@@ -139,7 +150,7 @@ class TrialArchive:
                 identity, row = cached[1]
                 entries.setdefault(identity, row)
             except (ValueError, OSError) as exc:
-                errors.append(f"{path.name}：{exc}")
+                errors.append(f"{path.name}：{trial_read_error(exc)}")
         self._cache = updated
         return entries, errors
 
@@ -159,7 +170,7 @@ class TrialArchive:
                 data = path.read_bytes()
                 self._archive(_validated_trial(data), data, entries)
             except (ValueError, OSError) as exc:
-                errors.append(f"{path.name}：{exc}")
+                errors.append(f"{path.name}：{trial_read_error(exc)}")
         return list(entries.values()), errors
 
     @staticmethod

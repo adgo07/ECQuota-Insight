@@ -1,6 +1,6 @@
 """各版试算已有能量小计的基础量入口。字段、计量边界及目标单位来自标准适配器。"""
 from .models import parse_decimal
-from .basic_parameters import BasicInput, BasicRecipe, EnergyFactor, describe_basic_rows, evaluate_basic_recipe, is_blank
+from .basic_parameters import BasicInput, BasicRecipe, EnergyFactor, evaluate_basic_recipe, evaluate_basic_with_trace, is_blank
 from .industry_basic_recipes import special_recipe
 from .industry_energy_units import energy_subtotal_unit
 from .nx15.power_metals import COAL_POWER, GAS_POWER, is_condensing_power
@@ -136,9 +136,9 @@ def derive_entry(sid, row_key, entry, fields):
                         return value
                 return None
 
-            value = evaluate_basic_recipe(recipe, rows, source_value=reference)
+            value, descriptions = evaluate_basic_with_trace(recipe, rows, source_value=reference)
             derived[dest][key] = str(value)
-            trace[label + " · 基础量"] = "；".join(describe_basic_rows(recipe, rows, source_value=reference))
+            trace[label + " · 基础量"] = "；".join(descriptions)
             active.remove(target)
             finished.add(target)
         return derived[dest][key]

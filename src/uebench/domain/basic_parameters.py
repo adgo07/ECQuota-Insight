@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException, localcontext
-from functools import reduce
+from functools import cache, reduce
 from operator import mul
 
 from .models import parse_decimal
@@ -229,6 +229,13 @@ _FORMULAS = {
 
 
 def describe_basic_rows(recipe, rows, *, source_value=None):
+    return evaluate_basic_with_trace(recipe, rows, source_value=source_value)[1]
+
+
+def evaluate_basic_with_trace(recipe, rows, *, source_value=None):
+    """一次计算同时返回基础量和审计说明，同一关联参数在本次调用内只读取一次。"""
+    if source_value is not None:
+        source_value = cache(source_value)
     result = evaluate_basic_recipe(recipe, rows, source_value=source_value)
     descriptions = []
     for index, row in enumerate(rows, 1):
@@ -267,4 +274,4 @@ def describe_basic_rows(recipe, rows, *, source_value=None):
     if Decimal(recipe.scale) != 1:
         formula += f"，结果乘以 {recipe.scale}"
     descriptions.append(f"{formula}，得 {result} {recipe.output_unit}".strip())
-    return descriptions
+    return result, descriptions

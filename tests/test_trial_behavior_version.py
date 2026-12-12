@@ -55,6 +55,8 @@ def _industry_modules() -> dict[str, tuple[str, ...]]:
             "industry-benchmark-full-value-v1": "87039ec3de368601799e83258e16ebf49176410240164c2ff8b7dac506770bba",
             # 规则来源、接替版本与计算事件标识只写入快照，不参与判级。
             "industry-benchmark-full-value-v2": "a1a19354f1108e85a1c29f363f166ccde393d6648492ffae990e905fd6552da7",
+            # 供热基础量异常时仍核对供电量，保留零值及单位换算前后的全值一致性。
+            "industry-benchmark-full-value-v3": "95bea9568f72e9bb9c6e43413a66f3cd3dfb9413a6e65f4dea587631208ce6ce",
         },
     ),
     (

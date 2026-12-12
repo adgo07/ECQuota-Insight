@@ -15,6 +15,7 @@ from PySide6.QtCore import QDate, Qt, QUrl, QSize, QTimer
 from PySide6.QtGui import QDesktopServices, QIcon, QColor, QKeySequence, QShortcut
 from .brand import BrandLabel
 from .window_placement import WindowPlacement
+from .wheel_safe_combo import WheelSafeComboBox
 from .responsive_page import ResponsivePage
 from .message_box import ChineseMessageButtons
 from .record_table import RecordTable, StandardTable, HomeRecentTable
@@ -83,6 +84,7 @@ from uebench.application.official_sources import (
 )
 from uebench.application.trial_provenance import current_trial_build
 from uebench.application.reporting import saved_period
+from uebench.application.search import standard_search_text
 from uebench.domain.models import (
     EnergyLine,
     EvaluationRequest,
@@ -467,7 +469,8 @@ class MainWindow(QMainWindow):
         self.standard_search.setAccessibleName("搜索标准编号、名称或适用对象")
         self.standard_search.setClearButtonEnabled(True)
         self.standard_search.textChanged.connect(self.refresh_standards)
-        self.standard_status_filter = QComboBox()
+        self.standard_status_filter = WheelSafeComboBox()
+        self.standard_status_filter.setAccessibleName("标准状态")
         self.standard_status_filter.addItems(["全部标准状态", "当前有效", "尚未实施", "历史/已替代", "待确认"])
         self.standard_status_filter.currentIndexChanged.connect(self.refresh_standards)
         controls.addWidget(self.standard_search, 1)
@@ -628,9 +631,7 @@ class MainWindow(QMainWindow):
         # ECQ-RS05 M2 §四：普通用户不再选择“当前 / 历史 / 未来”版本范围。
         # 0.2.0 只有正式支持的当前标准，新建评价只列出正式可评价的标准；
         # “评价记录”里的历史记录查看不受影响（它读的是已保存的请求与结果快照）。
-        self.eval_standard = QComboBox()
-        self.eval_standard.setEditable(True)
-        self.eval_standard.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.eval_standard = WheelSafeComboBox()
         self.eval_standard.setAccessibleName("对标标准")
         self.eval_standard.setPlaceholderText("选择对标标准")
         # 下拉框必须能完整显示“标准编号 + 标准名称”，否则用户无法确认自己选的是哪一项。
@@ -639,10 +640,6 @@ class MainWindow(QMainWindow):
         self.eval_standard.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
-        completer = self.eval_standard.completer()
-        if completer is not None:
-            completer.setFilterMode(Qt.MatchFlag.MatchContains)
-            completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self.eval_standard.currentIndexChanged.connect(self._standard_changed)
         self.eval_standard_choices = QWidget()
         self.eval_standard_choices.setAccessibleName("对标标准")
@@ -654,7 +651,7 @@ class MainWindow(QMainWindow):
         self.eval_standard_status.setWordWrap(True)
         self.eval_standard_status.setMinimumWidth(250)
         page_layout.insertWidget(3, self.eval_standard_status)
-        self.eval_product = QComboBox()
+        self.eval_product = WheelSafeComboBox()
         self.eval_product.currentIndexChanged.connect(self._product_changed)
         self.eval_product.setVisible(False)
         self.selection_container = QWidget()
@@ -662,7 +659,7 @@ class MainWindow(QMainWindow):
         self.selection_form.setContentsMargins(0, 0, 0, 0)
         self.selection_form.setSpacing(6)
         self.selection_widgets: list[tuple[SelectionLevel, QComboBox]] = []
-        self.eval_mode = QComboBox()
+        self.eval_mode = WheelSafeComboBox()
         self.eval_mode.addItem("直接录入实际值", InputMode.DIRECT.value)
         self.eval_mode.addItem("能源与产量明细计算", InputMode.DETAIL.value)
         self.eval_mode.currentIndexChanged.connect(self._refresh_input_table)
@@ -787,7 +784,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.generic_result_section, 1)
 
         self.evaluation_scroll = scroll
-        self.eval_standard.setEditable(False)
         self.eval_standard.setEnabled(False)
         self._sync_mode_buttons()
         return page
@@ -800,7 +796,8 @@ class MainWindow(QMainWindow):
         self.record_search.setPlaceholderText("搜索全部记录的企业、标准或历史业务文本")
         self.record_search.setAccessibleName("搜索正式对标记录")
         self.record_search.setClearButtonEnabled(True)
-        self.record_status_filter = QComboBox()
+        self.record_status_filter = WheelSafeComboBox()
+        self.record_status_filter.setAccessibleName("结果状态")
         self.record_status_filter.addItems(["全部结果状态", "1级", "2级", "3级", "未达3级", "不完整", "不适用", "无法判定", "分项结果", "记录损坏"])
         self.record_search_timer = QTimer(self)
         self.record_search_timer.setSingleShot(True)
@@ -1118,7 +1115,7 @@ class MainWindow(QMainWindow):
             self.refresh_standard_detail()
 
     def _refresh_standards_data(self) -> None:
-        query = self.standard_search.text().strip().lower() if hasattr(self, "standard_search") else ""
+        tokens = standard_search_text(self.standard_search.text()).split()
         application = self.context.application
         standards = application.list_library_standards()
         self._library_origins = application.list_library_installed_origins()
@@ -1130,9 +1127,13 @@ class MainWindow(QMainWindow):
                 adapter = standard_adapter(standard.id)
                 if adapter is None or adapter.trial_dialog is None or supports_formal_evaluation(standard.id):
                     continue
-            haystack = f"{standard.number} {standard.title} {standard_scope_line(standard.id)} {' '.join(p.name for p in standard.products)}".lower()
-            if query and query not in haystack:
-                continue
+            if tokens:
+                searchable = standard_search_text(" ".join((
+                    standard.number, standard.title, standard_scope_line(standard.id),
+                    *(p.name for p in standard.products),
+                )))
+                if not all(token in searchable for token in tokens):
+                    continue
             status = standard_status_text(standard, today)
             if selected_status == "历史/已替代":
                 if status not in {"已替代", "已废止"}:
@@ -1513,7 +1514,7 @@ class MainWindow(QMainWindow):
         if self.current_standard is None:
             return
         for index, level in enumerate(self._selection_levels_for_standard()):
-            combo = QComboBox()
+            combo = WheelSafeComboBox()
             combo.setMinimumWidth(280)
             combo.setPlaceholderText(f"请选择{level.label}")
             combo.currentIndexChanged.connect(
@@ -1710,7 +1711,7 @@ class MainWindow(QMainWindow):
                     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self.eval_inputs.setItem(row, column, item)
             if definition.choices:
-                selector = QComboBox()
+                selector = WheelSafeComboBox()
                 selector.addItem("请选择", "")
                 for choice in definition.choices:
                     selector.addItem(choice, choice)

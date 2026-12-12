@@ -78,6 +78,10 @@ def test_gb29446_xlsx_thermal_coal_boundary_preserves_r2_coking_coal_record(cont
     above_view = context.application.get_report_view(result.evaluation_id)
     assert above_view.actual.value == "4.50" and above_view.grade.value == "未达3级"
     assert above_view.actual_full_value == "4.50000000072"
+    summary = next(row for row in context.application.list_ledger_evaluations()
+                   if row.evaluation_id == result.evaluation_id)
+    assert summary.core_result == f"{above_view.actual_full_value} {actual.unit}"
+    assert summary.status == above_view.grade.value
     old_view = context.application.get_report_view(old_result.evaluation_id)
     # 已存的r2历史煤种为炼焦煤重介，560×1.12/100=6.272。
     assert old_view.saved_rule_revision == 2

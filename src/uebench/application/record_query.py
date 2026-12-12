@@ -5,7 +5,7 @@ from datetime import datetime
 import json
 
 from uebench.domain.models import EvaluationRequest, EvaluationResult, GRADE_LABELS, RECORD_CORRUPTED_LABEL
-from .reporting import _display_two_places, saved_period
+from .reporting import _plain, saved_period
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,7 @@ def saved_record_projection(request_json: str, result_json: str) -> str:
         period = saved_period(request)
         first = result.results[0] if result.results else None
         status = GRADE_LABELS[first.grade] if first else "无法判定"
-        core = f"{_display_two_places(first.actual_value)} {first.unit}" if first and first.actual_value is not None else "未形成有效结果"
+        core = f"{_plain(first.actual_value)} {first.unit}" if first and first.actual_value is not None else "未形成有效结果"
         if len(result.results) > 1:
             status = "分项结果"
             core = f"{first.indicator_name}：{core}（首项）"
