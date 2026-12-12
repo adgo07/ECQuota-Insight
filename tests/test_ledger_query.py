@@ -71,3 +71,19 @@ def test_invalid_trial_does_not_echo_enterprise_payload(tmp_path):
     _, errors = archive.import_files([source])
     assert len(errors) == 1 and "损坏.json" in errors[0] and "原始试算文件" in errors[0]
     assert "机密" not in errors[0] and "organization" not in errors[0]
+
+
+def test_formal_and_trial_ledger_times_match_local_records():
+    from datetime import datetime, timezone
+    from uebench.application.management_records import formal_ledger_rows
+    from uebench.application.record_time import trial_datetime_text
+
+    utc = datetime(2026, 2, 28, 23, 34, 56)
+    expected = utc.replace(tzinfo=timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S")
+    item = SimpleNamespace(organization="甲", period="2025年", standard="选煤", status="2级",
+                           core_result="6.64 kW·h/t", created_at=utc, evaluation_id="a")
+    assert formal_ledger_rows([item])[0].recorded == expected
+    assert trial_datetime_text("2026-03-01T07:34:56+08:00") == expected
+    assert trial_datetime_text("2026-02-28T23:34:56Z") == expected
+    for old in ("2025-12-31", "2026-03-01T07:34:56", "历史记录"):
+        assert trial_datetime_text(old) == old

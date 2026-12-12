@@ -65,7 +65,7 @@ class ManagementRecordsDialog(QDialog):
         self.archive = context.trial_archive
         self.formal_rows = formal_ledger_rows(context.application.list_ledger_evaluations())
         self.setWindowTitle("企业对标台账")
-        self.resize(960, 600)
+        self.resize(1080, 600)
         layout = QVBoxLayout(self)
         self.search = QLineEdit()
         self.search.setPlaceholderText("按企业、标准或结果筛选")
@@ -94,7 +94,7 @@ class ManagementRecordsDialog(QDialog):
         self.table.setModel(self.filtered_model)
         self.table.verticalHeader().setDefaultSectionSize(48)
         self.table.horizontalHeader().setStretchLastSection(True)
-        for column, width in enumerate((94, 160, 160, 240, 200, 196)):
+        for column, width in enumerate((80, 144, 144, 228, 196, 172)):
             self.table.setColumnWidth(column, width)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)

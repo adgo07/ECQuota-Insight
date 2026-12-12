@@ -13,6 +13,7 @@ from tempfile import NamedTemporaryFile
 
 from pydantic import ValidationError
 
+from uebench.application.record_time import local_datetime_text, trial_datetime_text
 from uebench.application.industry_benchmark import IndustrySnapshot
 from uebench.domain.nx15.reporting_period import date_range
 
@@ -119,7 +120,7 @@ def _trial_row(record: IndustrySnapshot, data: bytes, path: Path) -> LedgerRow:
     counts = Counter(item.grade for item in record.results)
     grades = " / ".join(f"{grade} {count} 项" for grade, count in counts.items())
     return LedgerRow("试算记录", record.organization, record.period, f"{record.standard_number} {record.title}",
-                     grades, record.evaluated_at, digest, path)
+                     grades, trial_datetime_text(record.evaluated_at), digest, path)
 
 
 def _file_signature(path: Path) -> tuple[int, ...]:
@@ -234,6 +235,6 @@ def load_ledger(application, archive: TrialArchive | Path):
 def formal_ledger_rows(items):
     return [
         LedgerRow("正式记录", item.organization, item.period, item.standard,
-                  f"{item.status} · {item.core_result}", item.created_at.isoformat(), item.evaluation_id)
+                  f"{item.status} · {item.core_result}", local_datetime_text(item.created_at), item.evaluation_id)
         for item in items
     ]
