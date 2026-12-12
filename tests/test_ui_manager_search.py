@@ -110,3 +110,21 @@ def test_cement_trial_protects_unsaved_form_and_resets_after_save(monkeypatch):
     finally:
         dialog.hide()
         dialog.close()
+
+
+def test_hidden_window_stops_global_filter_and_reopens_with_chinese_buttons(window):
+    from PySide6.QtGui import QShowEvent
+    from PySide6.QtWidgets import QMessageBox
+
+    box = QMessageBox(window)
+    box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    button = box.button(QMessageBox.StandardButton.Ok)
+    for _ in range(2):
+        window.close()
+        button.setText("原文")
+        QApplication.sendEvent(box, QShowEvent())
+        assert button.text() == "原文"
+        window.show()
+        box.show()
+        assert button.text() == "确定"
+        box.close()

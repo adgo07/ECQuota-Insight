@@ -4,15 +4,17 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 
 class ChineseMessageButtons(QObject):
-    def __init__(self, window):
-        super().__init__(window)
-        self.window = window
+    def start(self):
         QApplication.instance().installEventFilter(self)
+
+    def stop(self):
+        QApplication.instance().removeEventFilter(self)
 
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.Show and isinstance(watched, QMessageBox):
             parent = watched.parentWidget()
-            if parent is self.window or (parent is not None and self.window.isAncestorOf(parent)):
+            window = self.parent()
+            if parent is window or (parent is not None and window.isAncestorOf(parent)):
                 localize_buttons(watched)
         return super().eventFilter(watched, event)
 

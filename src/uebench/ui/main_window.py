@@ -302,7 +302,13 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self._message_buttons.start()
         self._placement.shown()
+
+    def hideEvent(self, event):
+        # Qt 关闭后窗口仍可重开。隐藏期间无需监听其他窗口的每个事件。
+        self._message_buttons.stop()
+        super().hideEvent(event)
 
     def closeEvent(self, event):
         self._placement.save()
