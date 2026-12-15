@@ -60,6 +60,15 @@ class ResponsiveTable(QTableWidget):
 
 
 class RecordTable(ResponsiveTable):
+    def fit_columns(self):
+        super().fit_columns()
+        if self.columnCount() == len(self.minimum_widths):
+            header = self.horizontalHeader()
+            action = self.columnCount() - 1
+            target = 1 if self.viewport().width() < sum(self.minimum_widths) else action
+            if header.visualIndex(action) != target:
+                header.moveSection(header.visualIndex(action), target)
+
     minimum_widths = (102, 96, 230, 94, 72, 160, 88)
     width_weights = (2, 0, 6, 0, 0, 0, 0)
 

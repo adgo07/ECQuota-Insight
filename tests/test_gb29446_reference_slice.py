@@ -65,6 +65,7 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
 
     assert window.eval_standard.currentData() == standard.id
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_year.setText("2025")
     assert [coal_editor.gb29446_period.itemText(i) for i in range(coal_editor.gb29446_period.count())] == [
@@ -189,6 +190,7 @@ def test_gb29446_coal_and_process_linkage_uses_appendix_a_factors(tmp_path: Path
     window.navigation.setCurrentRow(2)
 
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     process_items = [coal_editor.gb29446_process.itemData(i) for i in range(1, coal_editor.gb29446_process.count())]
     assert process_items == [
         "跳汰", "跳汰、浮选联合", "重介", "重介、浮选联合", "重介、跳汰、浮选联合"
@@ -224,6 +226,7 @@ def test_gb29446_clears_result_when_coal_or_process_changes(tmp_path: Path, monk
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     coal_editor.gb29446_electricity.setText("560")
@@ -263,6 +266,7 @@ def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monke
     )
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("自定义"))
     coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_year.setText("2026")
@@ -308,6 +312,7 @@ def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     coal_editor.gb29446_period.setCurrentIndex(coal_editor.gb29446_period.findData("6月"))
     coal_editor.gb29446_organization.setText("合成选煤企业")
     coal_editor.gb29446_year.setText("2025")
@@ -365,6 +370,7 @@ def test_gb29446_error_card_uses_chinese_labels_and_no_grade(
     )
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("重介"))
     coal_editor.gb29446_electricity.setText(electricity)
     coal_editor.gb29446_raw_coal.setText(raw_coal)
@@ -395,6 +401,7 @@ def test_gb29446_full_value_boundary_explanation_matches_formal_grade(tmp_path: 
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
+    coal_editor.gb29446_coal_type.setCurrentText("炼焦煤")
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData("跳汰、浮选联合"))
     coal_editor.gb29446_electricity.setText("5.0000004")
     coal_editor.gb29446_raw_coal.setText("1")
@@ -404,14 +411,14 @@ def test_gb29446_full_value_boundary_explanation_matches_formal_grade(tmp_path: 
     assert coal_editor.gb29446_result_grade.text() == "2级"
     # Numeric v1：判级使用**完整计算值**。5.0000004 已超过 1 级限值（5.00），
     # 两位小数的界面显示值看起来仍是 1 级 —— 必须如实说明展示口径。
-    assert coal_editor.gb29446_result_ed.text() == "5.00 kW·h/t"
+    assert coal_editor.gb29446_result_ed.text() == "5.0000004 kW·h/t"
     explanation = coal_editor.gb29446_explanation.text()
     lines = explanation.split("<br>")
     assert len(lines) == 4, explanation
     assert "5.0000004" in lines[1], explanation
     assert lines[1].startswith("计算：e<sub>d</sub> = E<sub>d</sub> × k ÷ m = ")
     assert lines[2].startswith("判定：2级（")
-    assert lines[3] == "判级使用完整计算值 5.0000004 kW·h/t；5.00 kW·h/t 仅用于显示。"
+    assert lines[3] == "判级使用完整计算值 5.0000004 kW·h/t，保留两位小数会显示为 5.00 kW·h/t。"
     assert "ROUND(" not in explanation
     assert "numeric_behavior=" not in explanation
 
@@ -447,6 +454,33 @@ def _fill_reference_form(window, *, coal="炼焦煤", process="重介", electric
     coal_editor.gb29446_process.setCurrentIndex(coal_editor.gb29446_process.findData(process))
     coal_editor.gb29446_electricity.setText(electricity)
     coal_editor.gb29446_raw_coal.setText(raw_coal)
+
+
+def test_unsaved_close_and_saved_boundary(reference_window, tmp_path):
+    from zipfile import ZipFile
+    window, context, _ = reference_window
+    window.show()
+    _fill_reference_form(window, process="跳汰、浮选联合", electricity="500.25", raw_coal="100")
+    assert not window.close()
+    prompt = window.findChild(QMessageBox)
+    assert prompt.defaultButton() == prompt.button(QMessageBox.StandardButton.Cancel)
+    prompt.defaultButton().click()
+    editor = window.evaluation_editor("gb-29446-2019")
+    assert window.isVisible() and editor.gb29446_electricity.text() == "500.25"
+    window.calculate_evaluation()
+    assert "5.0025" in editor.gb29446_result_ed.text()
+    assert "3级上限" in editor.coal_limits.text()
+    assert "5.0025" in window.home_recent.item(0, 3).text()
+    window.view_record(window.last_result_id)
+    assert "5.0025" in window.record_detail_page.result_content.toPlainText()
+    target = tmp_path / "临界值.docx"
+    context.application.export_word_report(window.last_result_id, target)
+    with ZipFile(target) as report:
+        body = report.read("word/document.xml").decode()
+        assert "5.0025" in body and "导出日期" in body and "不判定准入值" in body
+        footer = report.read("word/footer1.xml").decode()
+        assert '"PAGE"' in footer and '"NUMPAGES"' in footer
+    assert window.close()
 
 
 def test_gb29446_scope63_is_historical_r2_with_unchanged_numeric_rules():
@@ -714,7 +748,13 @@ def test_gb29446_unselected_or_illegal_process_cannot_produce_grade(reference_wi
     warnings = []
     monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, message: warnings.append(message))
     window.calculate_evaluation()
-    assert warnings == ["请选择选煤工艺类型。"]
+    assert warnings == ["请选择选煤企业类型。"]
+    editor = window.evaluation_editor("gb-29446-2019")
+    assert editor.coal_button_group.checkedButton() is None
+    assert not context.application.list_recent_evaluations()
+    editor.gb29446_coal_type.setCurrentText("炼焦煤")
+    window.calculate_evaluation()
+    assert warnings[-1] == "请选择选煤工艺类型。"
     assert window.last_result_id is None
     coal_editor = window.evaluation_editor("gb-29446-2019")
     assert coal_editor.gb29446_result_grade.text() == "—"
@@ -801,7 +841,7 @@ def test_gb29446_explanation_preserves_exact_small_boundary_difference(reference
     _fill_reference_form(window, process="跳汰、浮选联合", electricity="5.0000000000000001", raw_coal="1")
     window.calculate_evaluation()
     coal_editor = window.evaluation_editor("gb-29446-2019")
-    assert coal_editor.gb29446_result_ed.text() == "5.00 kW·h/t"
+    assert coal_editor.gb29446_result_ed.text() == "5.0000000000000001 kW·h/t"
     assert coal_editor.gb29446_result_grade.text() == "2级"
     # Numeric v1：完整计算值 5.0000000000000001 仍判为 2 级（不是显示值 5.00 的 1 级），
     # 计算行保留完整值，并如实说明界面显示值只作简化展示。
@@ -809,4 +849,4 @@ def test_gb29446_explanation_preserves_exact_small_boundary_difference(reference
     lines = explanation.split("<br>")
     assert "5.0000000000000001" in lines[1], explanation
     assert next(line for line in lines if line.startswith("判定：")).startswith("判定：2级")
-    assert lines[-1] == "判级使用完整计算值 5.0000000000000001 kW·h/t；5.00 kW·h/t 仅用于显示。"
+    assert lines[-1] == "判级使用完整计算值 5.0000000000000001 kW·h/t，保留两位小数会显示为 5.00 kW·h/t。"

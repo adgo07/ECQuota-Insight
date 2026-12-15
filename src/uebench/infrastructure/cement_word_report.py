@@ -7,7 +7,8 @@ import tempfile
 from uebench.application.benchmark_display import RESULT_FILL, result_tone
 from uebench.application.coke_reporting import CokeReportView
 from uebench.application.scientific_symbols import append_symbol_runs as _text
-from .word_report import add_report_signoff, report_archive_fields
+from uebench.application.reporting import GRADE_SCOPE, report_number
+from .word_report import add_page_numbers, add_report_signoff, report_archive_fields
 
 
 def write_cement_report(view, path):
@@ -90,6 +91,7 @@ def write_cement_report(view, path):
             document.add_paragraph().paragraph_format.space_after = Pt(0)
         return output
 
+    document.add_paragraph(GRADE_SCOPE)
     document.add_heading("评价信息", level=1)
     information = (*report_archive_fields(view.record_id), *view.information)
     table(("项目", "内容"), ((f.label, f"{f.value} {f.unit}".strip()) for f in information), (4.5, 12.7))
@@ -131,10 +133,17 @@ def write_cement_report(view, path):
         document.add_heading("共用系统分摊", level=1)
         for text in view.shared:
             _text(document.add_paragraph(), text)
-    document.add_heading("统计范围与软件解释", level=1)
-    for text in view.document_explanations or view.explanations:
-        _text(document.add_paragraph(), text)
+    if is_coke_report:
+        document.add_heading("统计范围与说明", level=1)
+        for text in view.explanations:
+            _text(document.add_paragraph(), text)
+    else:
+        document.add_paragraph("统计范围、修正顺序和软件解释见复核附录，使用结果前请一并核对。")
     add_report_signoff(document)
+    if not is_coke_report:
+        document.add_heading("附录　统计范围与软件解释", level=1).paragraph_format.page_break_before = True
+        for text in view.document_explanations or view.explanations:
+            _text(document.add_paragraph(), text)
     if any(line.document_calculations for line in view.lines):
         document.add_heading("附录　计算明细", level=1)
         document.add_paragraph("计算量通常保留两位小数，临界结果列出完整比较值。等级依据保存的完整计算值。")
@@ -143,13 +152,9 @@ def write_cement_report(view, path):
                 document.add_heading(line.name, level=2)
                 for text in line.document_calculations:
                     _text(document.add_paragraph(), text)
-    footer = section.footer.paragraphs[0]
-    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    footer.add_run("第 ")
-    field = OxmlElement("w:fldSimple")
-    field.set(qn("w:instr"), "PAGE")
-    footer._p.append(field)
-    footer.add_run(" 页")
+    fields = {f.label: f.value for f in view.information}
+    add_page_numbers(document, report_number(view.record_id), fields.get("企业名称", ""),
+                     " ".join(fields.get("标准", "").split()[:2]))
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None

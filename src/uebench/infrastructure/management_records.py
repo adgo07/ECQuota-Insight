@@ -1,16 +1,19 @@
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from openpyxl import Workbook
+from openpyxl.worksheet.worksheet import Worksheet
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from uebench.application.management_records import COLUMNS, ledger_period_dates, read_trial, trial_read_error
-from uebench.application.reporting import build_report_view
+from uebench import __version__
+from uebench.application.management_records import trial_report_number, COLUMNS, ledger_period_dates, read_trial, trial_read_error
+from uebench.application.reporting import build_report_view, report_filename, report_number
 from uebench.domain.models import GRADE_LABELS
 
 
@@ -38,6 +41,10 @@ def _ledger_sheet(workbook, title, headers, widths, freeze):
     sheet.freeze_panes = freeze
     sheet.print_title_rows = "1:1"
     sheet.sheet_properties.pageSetUpPr.fitToPage = True
+    sheet.page_setup.paperSize = Worksheet.PAPERSIZE_A4
+    sheet.oddHeader.center.text = f"企业对标台账 · {title}"
+    sheet.oddFooter.left.text = datetime.now().strftime("导出于 %Y-%m-%d %H:%M")
+    sheet.oddFooter.right.text = "第 &P 页 / 共 &N 页"
     sheet.page_setup.orientation = "landscape"
     sheet.page_setup.fitToWidth = 1
     sheet.page_setup.fitToHeight = 0
@@ -70,7 +77,7 @@ def _row(sheet, values):
     sheet.append(cells)
 
 
-def export_ledger(rows, target, application, writer):
+def export_ledger(rows, target, application, writer, *, filters="全部记录"):
     """发布完整压缩包；无法出具 Word 的记录在汇总表内说明。"""
     if not rows:
         raise ValueError("当前筛选没有可导出的记录。")
@@ -91,6 +98,18 @@ def export_ledger(rows, target, application, writer):
             workbook, "按统计期和标准", ("记录类型", "统计期", "标准", "记录数"),
             (16, 27, 52, 14), "B2",
         )
+        printable = _ledger_sheet(
+            workbook, "打印版", ("类型", "企业名称", "统计期", "标准", "保存的结果", "报告编号"),
+            (12, 23, 20, 31, 25, 24), "B2",
+        )
+        info = _ledger_sheet(
+            workbook, "导出信息", ("导出时间", "软件版本", "筛选条件", "报告编号", "记录标识", "规则版本", "计算器版本"),
+            (24, 14, 42, 24, 42, 22, 24), "B2",
+        )
+        sheet.page_setup.fitToWidth = indicators.page_setup.fitToWidth = 2
+        sheet.print_title_cols = indicators.print_title_cols = "A:B"
+        printable.oddHeader.center.text = "企业对标台账 · 打印版（等级不代表准入结论，试算仅供核对）"
+        exported_at = datetime.now().astimezone().isoformat(timespec="seconds")
         detail_count = 0
         counts = Counter((row.kind, _summary_period(row.period), row.standard) for row in rows)
         for key, count in sorted(counts.items()):
@@ -98,8 +117,8 @@ def export_ledger(rows, target, application, writer):
         archive = staging / "台账.zip"
         with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
             for index, row in enumerate(rows, 1):
-                filename = f"{row.kind}-{index:04d}.docx"
-                report = staging / filename
+                filename = number = revision = calculator = ""
+                report = staging / f"{index}.docx"
                 reason = ""
                 trial = row.kind == "试算记录"
                 record_id = row.key
@@ -107,6 +126,9 @@ def export_ledger(rows, target, application, writer):
                 try:
                     if trial:
                         record = read_trial(row)
+                        number = trial_report_number(record)
+                        revision, calculator = str(record.rule_revision), record.calculator_version
+                        standard = record.standard_number
                         details = [(item.label, item.metric, item.actual, item.unit, item.grade)
                                    for item in record.results]
                         writer.write_industry(record, report, include_trace=True)
@@ -115,6 +137,10 @@ def export_ledger(rows, target, application, writer):
                         if saved is None:
                             raise ValueError("原记录已不存在，请刷新台账。")
                         result = saved[1]
+                        number = report_number(result.evaluation_id)
+                        standard = result.standard_number
+                        revision = str(result.rule_revision)
+                        calculator = result.calculator_version
                         details = [(item.line_name or result.product_name, item.indicator_name,
                                     str(item.actual_value) if item.actual_value is not None else "",
                                     item.unit, GRADE_LABELS[item.grade]) for item in result.results]
@@ -129,7 +155,12 @@ def export_ledger(rows, target, application, writer):
                     else:
                         reason = str(exc)
                 else:
+                    filename = report_filename(number, row.organization, standard, row.period)
+                    if filename in bundle.NameToInfo:
+                        filename = f"{filename[:-5]}-{index}.docx"
                     bundle.write(report, filename)
+                _row(printable, (*row.columns()[:5], number if filename else "未生成"))
+                _row(info, (exported_at, __version__, filters, number if filename else "", record_id, revision, calculator))
                 for detail in details:
                     _row(indicators, (*row.columns()[:4], record_id, *detail))
                     detail_count += 1
@@ -137,6 +168,8 @@ def export_ledger(rows, target, application, writer):
             sheet.auto_filter.ref = f"A1:I{len(rows) + 1}"
             indicators.auto_filter.ref = f"A1:J{detail_count + 1}"
             distribution.auto_filter.ref = f"A1:D{len(counts) + 1}"
+            printable.auto_filter.ref = f"A1:F{len(rows)+1}"
+            info.auto_filter.ref = f"A1:G{len(rows)+1}"
             xlsx = staging / "对标汇总.xlsx"
             workbook.save(xlsx)
             bundle.write(xlsx, xlsx.name)

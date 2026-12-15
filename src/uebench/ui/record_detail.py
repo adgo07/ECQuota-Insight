@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtGui import QIcon
 from pathlib import Path
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTabWidget, QTextEdit
+from uebench.application.reporting import GRADE_SCOPE
 from .record_presentation import snapshot_history_html
 from .standard_ui import standard_adapter
 from uebench.application.official_sources import official_source_url, NO_OFFICIAL_SOURCE_LABEL
@@ -23,7 +24,7 @@ class RecordDetailPage(ResponsivePage):
         self.standard_id = None
         body = QVBoxLayout(self)
         body.setContentsMargins(24, 20, 24, 20)
-        back = QPushButton("返回对标记录")
+        self.back = back = QPushButton("返回对标记录")
         back.setIcon(QIcon(str(Path(__file__).resolve().parents[1] / "resources/icons/back.svg")))
         back.setIconSize(QSize(18, 18))
         back.clicked.connect(self.back_requested)
@@ -78,7 +79,7 @@ class RecordDetailPage(ResponsivePage):
         self.record_id = result.evaluation_id
         self.standard_id = result.standard_id
         self.title.setText(request.organization_name or "对标记录详情")
-        self.notice.setText("这是保存时结果。" + (" Word 不可用：" + export_reason if export_reason else ""))
+        self.notice.setText("这是保存时结果。" + GRADE_SCOPE + (" Word 不可用：" + export_reason if export_reason else ""))
         self.export_button.setEnabled(view is not None)
         self.export_button.setToolTip(export_reason or "使用该记录保存时的数据生成报告")
         source = official_source_url(result.standard_id)

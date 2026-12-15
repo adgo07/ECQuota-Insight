@@ -109,12 +109,12 @@ def test_full_value_boundary_display_never_changes_grade():
     view = build_report_view(request, result, standard)
     assert result.results[0].actual_value == Decimal("5.0000004")
     assert result.results[0].grade is Grade.LEVEL_2
-    assert view.actual.value == "5.00"
+    assert view.actual.value == "5.0000004"
     assert view.grade.value == "2级"
     assert "5.0000004" in " ".join(view.explanation)
     with localcontext() as context:
         context.rounding = ROUND_DOWN
-        assert build_report_view(request, result, standard).actual.value == "5.00"
+        assert build_report_view(request, result, standard).actual.value == "5.0000004"
 
 
 def test_display_rounding_is_fixed_at_half_even_independent_of_ambient_context():

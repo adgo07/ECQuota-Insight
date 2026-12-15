@@ -193,6 +193,9 @@ class CoalWidgets:
         self.gb29446_result_message = QLabel("尚未计算")
         self.gb29446_result_message.setWordWrap(True)
         self.gb29446_result_message.setTextFormat(Qt.TextFormat.RichText)
+        self.coal_limits = QLabel()
+        self.coal_limits.setWordWrap(True)
+        gb29446_layout.addWidget(self.coal_limits)
         gb29446_layout.addWidget(self.gb29446_result_message)
         gb_result_section_layout.addWidget(self.gb29446_result_card)
 
@@ -483,10 +486,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
                     combo.addItem(coal_type, product.id)
                     seen.add(coal_type)
         restored = combo.findText(previous) if previous else -1
-        if restored >= 0:
-            combo.setCurrentIndex(restored)
-        elif combo.count():
-            combo.setCurrentIndex(0)
+        combo.setCurrentIndex(restored)
         combo.blockSignals(False)
         self._sync_coal_radios()
 
@@ -539,6 +539,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_custom_period.setVisible(is_custom)
 
     def clear_result(self) -> None:
+        self.coal_limits.clear()
         self._result_invalidated = False
         self.gb29446_field_error.clear()
         self.set_saved()
@@ -678,6 +679,8 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             self.gb29446_result_message.setText("结果展示未完成；已保存的评价记录未被修改。")
             return False
         self.gb29446_result_ed.setText(f"{view.actual.value} {view.actual.unit}")
+        limits = "　·　".join(f"{t.label} {t.value}" for t in view.thresholds)
+        self.coal_limits.setText(f"{limits} {view.actual.unit}" + (f"\n{view.gap}" if view.gap else ""))
         self.gb29446_metrics.show()
         self.gb29446_result_grade.setText(view.grade.value)
         self.gb29446_result_grade.setStyleSheet(f"color: {RESULT_INK[result_tone(view.grade.value)]};")
@@ -728,6 +731,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             self.gb29446_result_message.setText(_rich_text(message))
             self.gb29446_field_error.setText(message)
             target = (self.gb29446_organization if "企业名称" in message else
+                      self.coal_button_group.buttons()[0] if "选煤企业类型" in message else
                       self.gb29446_year if "统计年度" in message else
                       self.gb29446_electricity if "电力" in message else
                       self.gb29446_raw_coal if "原煤" in message else
@@ -823,6 +827,8 @@ def coal_history_html(loaded, view):
     request, result, _ = loaded
     basic = history_basics(request, result)
     grade_basis = [*(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
+    if view.gap:
+        grade_basis.append(view.gap)
     fields = (view.enterprise_type, view.process_type, view.electricity, view.raw_coal, view.factor)
     inputs = [f"{f.label}：{f.value} {f.unit}" for f in fields if f is not None]
     explanation = [*view.explanation, *view.basis, f"{view.scope.label}：{view.scope.value}", *view.warnings]

@@ -285,6 +285,12 @@ class ApplicationFacade:
         _request, _result, snapshot = loaded
         return self._source_service.find(snapshot.source_file, snapshot.source_sha256)
 
+    def deleted_evaluations(self):
+        return self._evaluations.deleted_summaries()
+
+    def restore_evaluation(self, evaluation_id: str) -> bool:
+        return self._evaluations.undelete(evaluation_id)
+
     def delete_evaluation(self, evaluation_id: str) -> bool:
         return self._evaluations.soft_delete(evaluation_id)
 
@@ -399,6 +405,11 @@ class ApplicationFacade:
         if self._backup is None:
             raise RuntimeError("备份服务未配置")
         return self._backup.create_full_environment(path)
+
+    def create_migration(self, path: Path) -> Path:
+        if self._backup is None:
+            raise RuntimeError("备份服务未配置")
+        return self._backup.create_migration(path)
 
     def restore_backup(self, path: Path) -> None:
         if self._backup is None:

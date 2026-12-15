@@ -193,9 +193,12 @@ def test_ferrosilicon_batches_flow_to_saved_report(trial, tmp_path):
     assert energy.basic_inputs["detail"]["composition"] == electricity.basic_inputs["detail"]["composition"]
     assert "40000 × 73 ÷ 75 = 38933.333" in electricity.inputs["合格基准产量"]
     path = tmp_path / record_filename(record, "docx")
-    assert path.name == "示例合金厂 2026-11 GB 21341-2022 试算.docx"
+    assert path.name.startswith("SS-") and path.name.endswith("-示例合金厂-GB 21341-2022-2026-11.docx")
     document = Document(WordReportWriter().write_industry(record, path, include_trace=False))
     assert not any("试算追溯" in p.text for p in document.paragraphs)
+    assert not document.tables
+    assert all("38933.333" not in p.text and "7500.0000000" not in p.text for p in document.paragraphs)
+    document = Document(WordReportWriter().write_industry(record, path, include_trace=True))
     cells = "\n".join(c.text for t in document.tables for row in t.rows for c in row.cells)
     assert all(text in cells for text in ("10000", "30000", "292000000"))
     assert len(document.tables) == 2 and cells.splitlines().count("30000") == 1

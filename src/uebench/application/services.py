@@ -17,7 +17,7 @@ from uebench.domain.models import (
 from .evaluation_support import evaluation_support_label, supports_formal_evaluation
 from .product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from .ports import EvaluationWriter
-from .record_query import RecordPage
+from .record_query import RecordListItem, RecordPage
 from .standard_modules import get_record_operations
 from .standard_record_operations import StandardRecordOperations
 
@@ -65,6 +65,8 @@ class EvaluationRepository(Protocol):
     def count(self) -> int: ...
 
     def soft_delete(self, evaluation_id: str) -> bool: ...
+    def deleted_summaries(self) -> list[RecordListItem]: ...
+    def undelete(self, evaluation_id: str) -> bool: ...
 
 
 class StandardCatalogService:

@@ -91,6 +91,7 @@ def cement_recent_result(request):
 DESKTOP_ADAPTER = DesktopStandardAdapter(
     trial_dialog=CementTrialDialog,
     editor=CementEditor,
+    scope_text="水泥熟料生产、水泥生产及水泥粉磨。按生产线分别评价适用指标。",
     requirements=cement_requirements,
     report_filename="水泥分线能耗等级评价报告.docx",
     history_html=structured_history_html,

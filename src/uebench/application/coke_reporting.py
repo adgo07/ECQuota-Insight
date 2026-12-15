@@ -132,6 +132,11 @@ def build_coke_report_view(request, result, snapshot):
         match = level["matched"]
         calculations.append(GRADE_LABELS[Grade(level["grade"])]+"："+("待确定" if match is None else "满足" if match else "不满足")
                             + ("；"+"；".join(level["undetermined_reasons"]) if level["undetermined_reasons"] else ""))
+    levels = saved["levels"]
+    if any(level["matched"] is True and any(lower["matched"] is not True for lower in levels[index + 1:])
+           for index, level in enumerate(levels)):
+        calculations.append("各级修正条件不同，按各自修正限额逐级比较。满足较高等级时，"
+                            "其他等级仍可能不满足或待确定，表中保留各级比较结果。")
     threshold_by_grade = {level["grade"]: level["threshold"] for level in saved["levels"]}
     first, second = threshold_by_grade.get(Grade.LEVEL_1.value), threshold_by_grade.get(Grade.LEVEL_2.value)
     if first is not None and second is not None:

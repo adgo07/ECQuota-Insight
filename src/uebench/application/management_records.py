@@ -115,6 +115,11 @@ def _trial_identity(record: IndustrySnapshot) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def trial_report_number(record: IndustrySnapshot) -> str:
+    from .reporting import report_number
+    return report_number(str(record.calculation_id or _trial_identity(record)), trial=True)
+
+
 def _trial_row(record: IndustrySnapshot, data: bytes, path: Path) -> LedgerRow:
     digest = hashlib.sha256(data).hexdigest()
     counts = Counter(item.grade for item in record.results)

@@ -40,18 +40,22 @@ def threshold_gap(item):
             index, limit = next(((n, v) for n, v in reversed(available) if n < level),
                                 (level, dict(available)[level]))
         label = f"{index}级限值"
+    return limit_difference(item.actual, limit, label, item.unit)
+
+
+def limit_difference(value, limit, label, unit):
     try:
         with localcontext(PROFILE.decimal_context()):
-            actual, target = Decimal(item.actual), Decimal(limit)
+            actual, target = Decimal(value), Decimal(limit)
             if not (actual.is_finite() and target.is_finite()):
                 return ""
             delta = (actual - target).copy_abs()
     except (ValueError, DecimalException):
         return ""
     if actual == target:
-        return f"实际值等于{label}（{limit} {item.unit}）"
+        return f"实际值等于{label}（{limit} {unit}）"
     direction = "高于" if actual > target else "低于"
     with localcontext(PROFILE.decimal_context()):
         displayed = format(delta, ".6g")
     qualifier = "约 " if Decimal(displayed) != delta else ""
-    return f"实际值{direction}{label}（{limit} {item.unit}）{qualifier}{displayed} {item.unit}"
+    return f"实际值{direction}{label}（{limit} {unit}）{qualifier}{displayed} {unit}"

@@ -53,10 +53,12 @@ def test_archived_trial_remains_available_after_original_removal_and_exports_as_
     target = tmp_path / "报告.zip"
     assert export_ledger(rows, target, application, WordReportWriter()) == 0
     with ZipFile(target) as archive:
-        assert set(archive.namelist()) == {"试算记录-0001.docx", "对标汇总.xlsx"}
+        report, = [name for name in archive.namelist() if name.endswith(".docx")]
+        assert report.startswith("SS-") and "-=公司-GB 21341-2022-" in report
         book = load_workbook(BytesIO(archive.read("对标汇总.xlsx")), read_only=True)
         try:
             row = list(book["对标台账"].rows)[1]
+            assert row[7].value == report
             assert row[1].value == "=公司" and row[1].data_type == "s"
             assert row[4].value == "1级 1 项"
             indicator = list(book["分项结果"].values)[1]
@@ -172,8 +174,8 @@ def test_ledger_desktop_filters_by_covered_year_and_exports_that_selection(tmp_p
 
     application = SimpleNamespace(list_ledger_evaluations=list_formal)
     context = SimpleNamespace(trial_archive=archive, application=application,
-                              export_management_records=lambda rows, target: export_ledger(
-                                  rows, target, application, WordReportWriter()))
+                              export_management_records=lambda rows, target, **kw: export_ledger(
+                                  rows, target, application, WordReportWriter(), **kw))
     dialog = ManagementRecordsDialog(context, None)
     try:
         assert dialog.year.findData(2026) == -1
@@ -199,9 +201,12 @@ def test_ledger_desktop_filters_by_covered_year_and_exports_that_selection(tmp_p
         monkeypatch.setattr(QMessageBox, "information", lambda *_: None)
         dialog.export_button.click()
         with ZipFile(target) as bundle:
-            assert set(bundle.namelist()) == {"试算记录-0001.docx", "对标汇总.xlsx"}
+            assert any(name.startswith("SS-") and "-跨年企业-" in name for name in bundle.namelist())
             workbook = load_workbook(BytesIO(bundle.read("对标汇总.xlsx")), read_only=True)
             try:
+                info = list(workbook["导出信息"].values)[1]
+                assert "2024" in info[2] and info[3] in next(n for n in bundle.namelist() if n.endswith(".docx"))
+                assert list(workbook["打印版"].values)[1][-1] == info[3]
                 assert list(workbook["按统计期和标准"].values)[1][1::2] == ("2024-12-01 至 2025-01-31", 1)
             finally:
                 workbook.close()

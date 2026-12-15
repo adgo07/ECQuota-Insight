@@ -624,12 +624,12 @@ def test_full_value_boundary_adds_the_display_caveat(window) -> None:
     window.calculate_button.click()
 
     assert window.last_result_id is not None
-    # 两位小数的界面显示值看起来仍是 2 级，但完整计算值已经超过 2 级限值。
-    assert coal_editor.gb29446_result_ed.text() == f"{level_2:.2f} kW·h/t"
+    # 两位小数会暗示 2 级，首屏须展示高于 2 级限值的完整值。
+    assert coal_editor.gb29446_result_ed.text() == "7.0000000000000001 kW·h/t"
     assert coal_editor.gb29446_result_grade.text() == "3级"
     explanation = coal_editor.gb29446_explanation.text()
     assert explanation.split(EXPLANATION_LINE_BREAK)[-1] == (
-        "判级使用完整计算值 7.0000000000000001 kW·h/t；7.00 kW·h/t 仅用于显示。"
+        "判级使用完整计算值 7.0000000000000001 kW·h/t，保留两位小数会显示为 7.00 kW·h/t。"
     )
     assert len(explanation.split(EXPLANATION_LINE_BREAK)) == 4, explanation
 

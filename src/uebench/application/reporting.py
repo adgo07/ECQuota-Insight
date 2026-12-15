@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
+import hashlib
 import re
 
+from uebench.application.benchmark_display import limit_difference
 from uebench.application.record_time import local_datetime_text as _local_datetime_text
 from uebench.application.gb29446 import recorded_period
 from uebench.domain.models import (
@@ -79,6 +81,15 @@ class ReportView:
     input_mode: InputMode
     saved_rule_revision: int
     saved_rule_snapshot_sha256: str
+
+    @property
+    def gap(self) -> str:
+        if len(self.thresholds) != 3:
+            return ""
+        upper = self.thresholds[2]
+        if Decimal(self.actual_full_value) <= Decimal(upper.value):
+            return ""
+        return limit_difference(self.actual_full_value, upper.value, upper.label, self.actual.unit)
 
 
 @dataclass(frozen=True)
@@ -222,6 +233,31 @@ def _display_two_places(value: Decimal) -> str:
         return format(value.quantize(Decimal("0.01")), ".2f")
 
 
+def report_number(record_id: str, *, trial: bool = False) -> str:
+    """稳定的报告索引，原记录号仍用于完整追溯。导出次数不等于签发次数。"""
+    digest = hashlib.sha256(str(record_id).encode("utf-8")).hexdigest()[:16].upper()
+    return ("SS-" if trial else "DJ-") + digest
+
+
+def report_filename(prefix: str, organization: str, standard: str, period: str) -> str:
+    """前缀由调用方生成，企业及统计期等外部文本只作文件名片段。"""
+    parts = (prefix, organization or "未填写企业", standard, period or "未记录统计期")
+    return "-".join(re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", part).strip()[:32] for part in parts) + ".docx"
+
+
+GRADE_SCOPE = "仅评价能耗等级，不判定准入值或限定值符合性。"
+
+
+def coal_display_value(item: IndicatorResult) -> str:
+    """临界值按保存的全值展示，避免两位小数暗示另一等级。"""
+    if item.actual_value is None:
+        return "—"
+    shown = _display_two_places(item.actual_value)
+    if not all(key in item.corrected_thresholds for key in ("LEVEL_1", "LEVEL_2", "LEVEL_3")):
+        return _plain(item.actual_value)
+    return _plain(item.actual_value) if _display_implies_different_grade(shown, item) else shown
+
+
 def _display_implies_different_grade(display: str, item: IndicatorResult) -> bool:
     shown = Decimal(display)
     for key, grade in (("LEVEL_1", Grade.LEVEL_1), ("LEVEL_2", Grade.LEVEL_2), ("LEVEL_3", Grade.LEVEL_3)):
@@ -341,7 +377,7 @@ def build_report_view(
     explanation.append(f"判定：{grade_label}" + (f"（{'；'.join(basis)}）" if basis else "。"))
     if result.numeric_profile_id == "ECQUOTA_DECIMAL_FULL_VALUE_V1":
         if _display_implies_different_grade(actual_display, item):
-            explanation.append(f"判级使用完整计算值 {actual_full} {item.unit}；{actual_display} {item.unit} 仅用于显示。")
+            explanation.append(f"判级使用完整计算值 {actual_full} {item.unit}，保留两位小数会显示为 {actual_display} {item.unit}。")
     else:
         explanation.append("历史记录的数值规则以原保存结果为准；本报告不重新判级。")
 
@@ -360,7 +396,7 @@ def build_report_view(
         electricity=electricity,
         raw_coal=raw_coal,
         factor=factor,
-        actual=ReportField("actual", labels["actual"], actual_display, item.unit, "§3.1、§8"),
+        actual=ReportField("actual", labels["actual"], coal_display_value(item), item.unit, "§3.1、§8"),
         actual_full_value=actual_full,
         grade=ReportField("grade", "等级或评价结果", grade_label, "", "§5.3、§12"),
         thresholds=thresholds,

@@ -1,4 +1,5 @@
 """跨标准验收：能力范围、输入语义、历史和对外报告。"""
+from decimal import Decimal
 import json
 from pathlib import Path
 
@@ -83,6 +84,29 @@ def test_snapshot_retains_input_mode_rule_key_and_limit_direction(tmp_path):
         assert item.comparison == "lte"
         word = Document(WordReportWriter().write_industry(restored, tmp_path / f"{key}.docx"))
         assert any(item.limits_text() in p.text for p in word.paragraphs)
+
+
+@pytest.mark.parametrize("key", ["map-powder-slurry", "dap-granular-traditional", "urea-electric"])
+def test_phosphate_note_only_for_relevant_products(key, tmp_path):
+    from PySide6.QtWidgets import QApplication, QLabel
+    from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
+
+    app = QApplication.instance() or QApplication([])
+    standard = definition("21344-2023")
+    writer = WordReportWriter()
+    dialog = IndustryDialog(standard, writer)
+    dialog.product.setCurrentIndex(dialog.product.findData(key))
+    assert not dialog.trial_actions[1].isDefault()
+    snapshot = assess(standard, key, {key: {"value": "140"}}, confirmed=True, period="2025年")
+    assert Decimal(snapshot.results[0].actual) == 140
+    result = ResultDialog(snapshot, writer, dialog)
+    expected = key != "urea-electric"
+    for surface in (dialog.scroll, result):
+        assert any("扣减11%" in label.text() for label in surface.findChildren(QLabel)) == expected
+    report = Document(writer.write_industry(snapshot, tmp_path / "试算.docx"))
+    assert any("扣减11%" in p.text for p in report.paragraphs) == expected
+    dialog.deleteLater()
+    app.processEvents()
 
 
 def test_ambiguous_input_cannot_silently_override_direct_value():

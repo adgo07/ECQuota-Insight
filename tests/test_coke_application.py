@@ -87,7 +87,9 @@ def test_main_window_real_dispatch_single_save_history_and_word(window, monkeypa
         return str(target), "Word"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", dialog)
     window.record_detail_page.export_button.click()
-    assert target.is_file() and names == ["焦炭能耗对标报告.docx"]
+    assert target.is_file() and len(names) == 1
+    assert names[0].startswith("DJ-") and "-合成焦炭对象-GB 21342" in names[0]
+    assert names[0].endswith("2026年 10月.docx")
     form.fields["raw_coal_energy_kgce"].setText("113")
     assert window.last_result_id is None and window.calculate_button.isEnabled()
     assert not form.view_record.isEnabled() and not form.export_word.isEnabled()
