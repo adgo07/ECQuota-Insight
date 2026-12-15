@@ -45,7 +45,9 @@ class EvaluationEditor:
         pass
 
     def activate(self, standard):
-        return self.invalidate()
+        product = self.invalidate()
+        self.notice.setText("尚未计算")
+        return product
 
     def load_request(self, request):
         pass

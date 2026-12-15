@@ -117,7 +117,7 @@ def test_industry_direct_notice_uses_unit_and_does_not_follow_saved_trial(deskto
     assert all("数据核对" not in label.text() for label in historical.findChildren(QLabel))
 
 
-def test_trial_tab_order_after_product_changes_and_enter_to_calculate(qt_application, monkeypatch):
+def test_trial_tab_order_after_product_changes_and_enter_advances_without_calculating(qt_application, monkeypatch):
     from .test_industry_benchmark import fill_trial_identity, standard_for
 
     dialog = IndustryDialog(standard_for("gb-30185-2025"), None)
@@ -143,6 +143,11 @@ def test_trial_tab_order_after_product_changes_and_enter_to_calculate(qt_applica
         actual.setText("1400")
         actual.setFocus()
         QTest.keyClick(actual, Qt.Key.Key_Return)
+        assert not opened
+        assert qt_application.focusWidget() is detail_switch
+        calculate = dialog.trial_actions[-1]
+        calculate.setFocus()
+        QTest.keyClick(calculate, Qt.Key.Key_Space)
         assert opened and opened[0].windowTitle() == "指标试算结果"
     finally:
         dialog.close()

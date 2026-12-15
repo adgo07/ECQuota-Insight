@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from collections import Counter
 from datetime import date
 from decimal import Decimal
@@ -19,6 +20,7 @@ from .wheel_safe_combo import WheelSafeComboBox
 from .responsive_page import ResponsivePage
 from .message_box import ChineseMessageButtons
 from .record_table import RecordTable, StandardTable, HomeRecentTable
+from .form_drafts import FormDrafts
 from .standard_ui import evaluation_editors, standard_adapter
 from .official_source_dialog import OfficialSourceDialog
 from .external_browser import external_browser_environment
@@ -83,7 +85,7 @@ from uebench.application.official_sources import (
     official_source_url,
 )
 from uebench.application.trial_provenance import current_trial_build
-from uebench.application.reporting import saved_period
+from uebench.application.reporting import GRADE_SCOPE, coal_display_value, report_filename, report_number, saved_period
 from uebench.application.search import standard_search_text
 from uebench.domain.models import (
     EnergyLine,
@@ -205,6 +207,9 @@ class MainWindow(QMainWindow):
         self.context = context
         self.current_standard: StandardDefinition | None = None
         self.last_result_id: str | None = None
+        self._unsaved_editors = set()
+        self.drafts = FormDrafts(self)
+        self._discard_prompt = None
         self._evaluation_editors = evaluation_editors()
         #: ECQ-RS05 M3：「评价记录」只在首次进入时加载（或在被标记为待刷新后重进时
         #: 加载）。全局刷新只把它标记为脏，绝不为用户从未打开过的页面读取 200 条记录。
@@ -266,7 +271,8 @@ class MainWindow(QMainWindow):
         self.page_widgets["standard_detail"] = self._build_standard_detail()
         self.pages.addWidget(self.page_widgets["standard_detail"])
         self.record_detail_page = RecordDetailPage()
-        self.record_detail_page.back_requested.connect(lambda: self.navigate("records"))
+        self._return_ledger = None
+        self.record_detail_page.back_requested.connect(self._back_from_record)
         self.record_detail_page.export_requested.connect(self.export_word_record)
         self.record_detail_page.source_requested.connect(self.open_official_source)
         self.page_widgets["record_detail"] = self.record_detail_page
@@ -285,6 +291,7 @@ class MainWindow(QMainWindow):
                 item.setToolTip("当前暂未开放")
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled & ~Qt.ItemFlag.ItemIsSelectable)
             self.navigation.addItem(item)
+            item.setHidden(not enabled)
         # 先把首页设为当前项再连信号：否则 setCurrentRow(0) 会立刻触发一次
         # `_page_changed(0)`，紧接着的 `refresh_all()` 又把首页刷新一遍——同一份
         # 标准定义在一次构造里被完整解析两遍。最终状态与从前一致（页面栈默认就是
@@ -305,8 +312,37 @@ class MainWindow(QMainWindow):
         self._placement.shown()
 
     def closeEvent(self, event):
+        if self.isVisible() and self._unsaved_editors:
+            event.ignore()
+            if self._discard_prompt is None:
+                box = QMessageBox(QMessageBox.Icon.Question, "退出前保留草稿？",
+                                  "仍有未生成记录的输入。保留后可在新建对标页继续录入，放弃会删除当前编辑的草稿。",
+                                  QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard |
+                                  QMessageBox.StandardButton.Cancel, self)
+                box.button(QMessageBox.StandardButton.Save).setText("保留草稿并退出")
+                box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+                box.button(QMessageBox.StandardButton.Discard).setText("放弃录入并退出")
+                box.finished.connect(self._finish_close)
+                self._discard_prompt = box
+                box.open()
+            return
         self._placement.save()
         super().closeEvent(event)
+
+    def _finish_close(self, choice):
+        self._discard_prompt.deleteLater()
+        self._discard_prompt = None
+        if choice == QMessageBox.StandardButton.Discard:
+            for editor in self._unsaved_editors:
+                self.drafts.finish(editor)
+        elif choice == QMessageBox.StandardButton.Save:
+            if not self.drafts.flush():
+                QMessageBox.warning(self, "草稿保存失败", "未退出，请检查数据目录权限或磁盘空间。")
+                return
+        else:
+            return
+        self._unsaved_editors.clear()
+        self.close()
 
     def navigate(self, key: str, *, trials_only: bool = False) -> None:
         if key not in self.page_widgets:
@@ -414,7 +450,10 @@ class MainWindow(QMainWindow):
         row = QHBoxLayout()
         heading = QLabel("最近正式对标")
         heading.setProperty("class", "sectionTitle")
-        row.addWidget(heading, 1)
+        row.addWidget(heading)
+        scope = QLabel(GRADE_SCOPE)
+        scope.setWordWrap(True)
+        row.addWidget(scope, 1)
         all_records = QPushButton("查看全部")
         self.home_all_records = all_records
         all_records.clicked.connect(lambda: self.navigate("records"))
@@ -510,7 +549,12 @@ class MainWindow(QMainWindow):
         actions.addStretch()
         layout.addLayout(actions)
         self.standard_count_label = QLabel("")
-        layout.addWidget(self.standard_count_label)
+        counts = QHBoxLayout()
+        counts.addWidget(self.standard_count_label)
+        self.edition_counts = QLabel()
+        self.edition_counts.setWordWrap(True)
+        counts.addWidget(self.edition_counts, 1)
+        layout.addLayout(counts)
         self.standard_clear_filters = QPushButton("清除筛选")
         self.standard_clear_filters.clicked.connect(self._clear_standard_filters)
         self.standard_clear_filters.hide()
@@ -606,6 +650,9 @@ class MainWindow(QMainWindow):
         self.eval_standard_open.setObjectName("evaluationOfficialSourceButton")
         self.eval_standard_open.clicked.connect(self.open_selected_standard_for_evaluation)
         header.addWidget(self.eval_support_label)
+        scope = QLabel(GRADE_SCOPE)
+        scope.setWordWrap(True)
+        header.addWidget(scope)
         header.addStretch()
         header.addWidget(self.eval_official_status)
         header.addWidget(self.eval_standard_open)
@@ -764,6 +811,11 @@ class MainWindow(QMainWindow):
         self.calculation_save_notice.setWordWrap(True)
         action_row.addWidget(self.calculation_save_notice)
         action_row.addStretch()
+        self.draft_button = QPushButton()
+        self.draft_button.setToolTip("自动保留未完成的输入，点击继续录入草稿。草稿不参与判级。")
+        self.draft_button.clicked.connect(self.drafts.choose)
+        action_row.addWidget(self.draft_button)
+        self.drafts.refresh()
         action_row.addWidget(calculate)
         layout.addLayout(action_row)
         for editor in self._evaluation_editors.values():
@@ -790,6 +842,7 @@ class MainWindow(QMainWindow):
 
     def _build_records(self) -> QWidget:
         page, layout = self._page("正式对标记录")
+        layout.addWidget(QLabel(GRADE_SCOPE))
         self._record_page = 1
         controls = QHBoxLayout()
         self.record_search = QLineEdit()
@@ -820,6 +873,9 @@ class MainWindow(QMainWindow):
         ledger = QPushButton("企业对标台账")
         ledger.clicked.connect(self.open_management_records)
         actions.addWidget(ledger)
+        recycle = QPushButton("回收站")
+        recycle.clicked.connect(self.restore_deleted_record)
+        actions.addWidget(recycle)
         actions.addStretch()
         actions.addWidget(delete)
         layout.addLayout(actions)
@@ -871,6 +927,13 @@ class MainWindow(QMainWindow):
         else:
             self.start_formal_evaluation()
 
+    def _back_from_record(self):
+        dialog = self._return_ledger
+        self._return_ledger = None
+        self.navigate("records")
+        if dialog is not None:
+            dialog.open()
+
     def open_management_records(self):
         from .management_records import ManagementRecordsDialog
         try:
@@ -904,6 +967,7 @@ class MainWindow(QMainWindow):
         )
         self.settings_page.home_button.clicked.connect(lambda: self.navigate("home"))
         self.settings_page.create_backup_requested.connect(self.create_backup)
+        self.settings_page.migration_requested.connect(self.create_migration)
         self.settings_page.restore_backup_requested.connect(self.restore_backup)
         self.settings_page.open_data_directory_requested.connect(
             lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.context.paths.root)))
@@ -917,15 +981,33 @@ class MainWindow(QMainWindow):
         return self.settings_page
 
     def show_user_help(self):
+        manual = (Path(sys.executable).parent / "文档" / "用户手册.md" if getattr(sys, "frozen", False)
+                  else Path(__file__).resolve().parents[3] / "docs" / "用户手册.md")
+        try:
+            text = manual.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError):
+            text = ""
+        if text:
+            dialog = QDialog(self)
+            dialog.setWindowTitle("用户手册")
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.resize(780, 620)
+            layout = QVBoxLayout(dialog)
+            content = QTextEdit(dialog)
+            content.setReadOnly(True)
+            content.setMarkdown(text)
+            layout.addWidget(content)
+            dialog.open()
+            return
         QMessageBox.information(
             self, "使用帮助",
-            "正式评价：从「新建对标」选择标准、企业和包含年份的统计期。计算后到「对标记录」查看保存时的结果和报告。\n\n"
+            "正式评价：仅评价等级，不判定准入值或限定值符合性。从「新建对标」选择标准、企业和包含年份的统计期。计算后到「对标记录」查看保存时的结果和报告。\n\n"
             "指标试算：从标准库选择产品、工艺与适用条件。试算用于核对数据；在试算窗口保存后可在企业对标台账归集。\n\n"
-            "试算报告：复核需要查看软件版本、规则版本和计算依据时，勾选「附计算明细与技术追溯（供复核）」。\n\n"
+            "试算报告：复核需要查看软件版本、规则版本和计算依据时，勾选「附计算明细与软件追溯」。\n\n"
             "等级按所选标准和指标判定。限定值、准入值、先进值有各自的适用对象，请核对标准条款。"
             "同一企业的多个分项分别判定，不能据此推导综合等级或行政处置。\n\n"
             "企业台账：在「对标记录」中打开，可按企业、标准、年度和结果检索，再批量导出汇总表和 Word。"
-            "旧试算 JSON 可多选归集。换机时请分别复制数据库备份和数据目录内的 trial-records 文件夹。"
+            "旧试算 JSON 可多选归集。换机时请到「设置」选择「备份全部业务数据」。"
         )
 
     def show_package_history(self):
@@ -1086,7 +1168,9 @@ class MainWindow(QMainWindow):
                         core = recent_result
                     elif result.results:
                         item = result.results[0]
-                        core = f"{self._format_result_number(item.actual_value)} {item.unit} · {GRADE_LABELS[item.grade]}"
+                        number = (coal_display_value(item) if result.standard_id == GB29446_STANDARD_ID
+                                  else self._format_result_number(item.actual_value))
+                        core = f"{number} {item.unit} · {GRADE_LABELS[item.grade]}"
                 except Exception:
                     core = "结果暂不可读"
             values = [
@@ -1096,8 +1180,10 @@ class MainWindow(QMainWindow):
             for column, value in enumerate(values):
                 cell = _item(value)
                 cell.setData(Qt.ItemDataRole.UserRole, record.evaluation_id)
+                cell.setToolTip(str(value))
                 self.home_recent.setItem(row, column, cell)
             view_button = QPushButton("查看")
+            view_button.setAccessibleName(f"查看 {values[0]} {period} {record.standard_number}")
             view_button.clicked.connect(lambda _=False, rid=record.evaluation_id: self._open_home_record(rid))
             self.home_recent.setCellWidget(row, 5, view_button)
         self.home_recent.fit_columns()
@@ -1109,6 +1195,7 @@ class MainWindow(QMainWindow):
         except Exception:
             _LOGGER.exception("标准目录读取失败")
             self.standard_table.setRowCount(0)
+            self.edition_counts.clear()
             self.standard_count_label.setText("标准目录读取失败")
             self.standard_clear_filters.hide()
             self.standard_retry.show()
@@ -1120,6 +1207,7 @@ class MainWindow(QMainWindow):
         standards = application.list_library_standards()
         self._library_origins = application.list_library_installed_origins()
         today = date.today()
+        statuses = Counter()
         selected_status = self.standard_status_filter.currentText()
         self.standard_table.setRowCount(0)
         for standard in standards:
@@ -1140,6 +1228,7 @@ class MainWindow(QMainWindow):
                     continue
             elif selected_status != "全部标准状态" and selected_status != status:
                 continue
+            statuses[status] += 1
             row = self.standard_table.rowCount()
             self.standard_table.insertRow(row)
             replacement = edition_replacement_notice(standard, today)
@@ -1164,6 +1253,9 @@ class MainWindow(QMainWindow):
         else:
             count = "暂无可试算的标准" if self._trial_library else "暂无配套标准"
         self.standard_count_label.setText(count)
+        breakdown = " · ".join(f"{status} {statuses[status]}" for status in
+                               ("当前有效", "尚未实施", "已替代", "已废止", "待确认") if statuses[status])
+        self.edition_counts.setText(f"按今日统计　{breakdown}。历史统计期请核对适用版本。" if breakdown else "")
         self.standard_clear_filters.setVisible(not self.standard_table.rowCount() and filtered)
         if filtered and self.standard_table.rowCount() == 1:
             self.standard_table.selectRow(0)
@@ -1267,7 +1359,7 @@ class MainWindow(QMainWindow):
         confirmation = standard_confirmation_message(standard.id) if supported else "当前版本仅供查阅。"
         if is_industry_trial:
             confirmation = _TRIAL_NOTICE + "实际计算使用随软件提供的独立试算规则。"
-        self.standard_confirmation_label.setText(confirmation)
+        self.standard_confirmation_label.setText(confirmation + ("\n" + GRADE_SCOPE if in_formal_scope else ""))
         official_url = official_source_url(standard.id)
         self.standard_official_button.setVisible(official_url is not None)
         self.standard_official_button.setEnabled(official_url is not None)
@@ -1540,6 +1632,8 @@ class MainWindow(QMainWindow):
         if editor is not self.evaluation_editor():
             return
         self.last_result_id = None
+        self._unsaved_editors.add(editor)
+        self.drafts.changed(editor)
         self._sync_editor_product(editor.invalidate())
         if editor.refresh_readiness_on_input:
             self.refresh_formal_evaluation_readiness()
@@ -1848,6 +1942,9 @@ class MainWindow(QMainWindow):
                 target = editor.calculate(self.context.application, self.current_standard, self._selection_mode(), request)
             finally:
                 self.last_result_id = editor.saved_id
+                if editor.saved_id:
+                    self._unsaved_editors.discard(editor)
+                    self.drafts.finish(editor)
                 if editor.saved_id is not None and editor.saved_id != previous_id:
                     self.mark_records_dirty()
                     self.refresh_home()
@@ -1958,6 +2055,7 @@ class MainWindow(QMainWindow):
                     cell.setForeground(QColor("#168268" if record.status in {"1级", "2级", "3级"} else "#956420" if record.status in {"未达3级", "不完整"} else "#B9484A" if record.status in {"记录损坏", "无法判定"} else "#526A7D"))
                 self.record_table.setItem(row, column, cell)
             button = QPushButton("查看")
+            button.setAccessibleName(f"查看 {values[0]} {record.period} {record.standard}")
             button.clicked.connect(lambda _=False, rid=record.evaluation_id: self.view_record(rid))
             self.record_table.setCellWidget(row, 6, button)
             if record.evaluation_id == selected:
@@ -2003,7 +2101,9 @@ class MainWindow(QMainWindow):
             return
         self.view_record(evaluation_id)
 
-    def view_record(self, evaluation_id: str) -> None:
+    def view_record(self, evaluation_id: str, *, ledger=None) -> None:
+        self._return_ledger = ledger
+        self.record_detail_page.back.setText("返回企业对标台账" if ledger is not None else "返回对标记录")
         try:
             loaded = self.context.application.get_evaluation(evaluation_id)
         except StorageCorruptionError:
@@ -2066,6 +2166,9 @@ class MainWindow(QMainWindow):
                     "该标准当前不在可正式评价的标准列表中，请安装完整的新版本后重试。"
                 )
             return False
+        if not self.drafts.flush():
+            QMessageBox.warning(self, "草稿保存失败", "请先检查数据目录权限，再加载历史记录。")
+            return False
         self.eval_standard.setCurrentIndex(standard_index)
         if not self._select_product_by_id(request.product_id):
             QMessageBox.warning(self, "产品不可用", "该评价使用的产品/工序当前不在标准规则中。")
@@ -2081,6 +2184,9 @@ class MainWindow(QMainWindow):
         editor = self.evaluation_editor(request.standard_id)
         if editor is not None:
             editor.load_request(request)
+            self.drafts.active.pop(editor, None)
+            self.drafts.pending.discard(editor)
+            self._unsaved_editors.discard(editor)
         self._refresh_input_table()
         input_rows = {self.eval_inputs.item(row, 0).text(): row for row in range(self.eval_inputs.rowCount())}
         for key, value in request.inputs.items():
@@ -2189,6 +2295,10 @@ class MainWindow(QMainWindow):
         filename = (
             adapter.report_filename if adapter and adapter.report_filename else "单位产品能耗对标报告.docx"
         )
+        if loaded:
+            request, result, _ = loaded
+            filename = report_filename(report_number(evaluation_id), request.organization_name,
+                                       result.standard_number, saved_period(request))
         path, _ = QFileDialog.getSaveFileName(
             self, "导出Word报告", filename, "Word文档 (*.docx)"
         )
@@ -2205,11 +2315,50 @@ class MainWindow(QMainWindow):
         evaluation_id = self._selected_record_id()
         if not evaluation_id:
             return
-        organization = self.record_table.item(self.record_table.currentRow(), 0).text()
-        if QMessageBox.question(self, "确认删除", f"删除“{organization}”的这条对标记录？原始追溯数据会保留。", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+        row = self.record_table.currentRow()
+        organization, period, standard, created = (
+            self.record_table.item(row, column).text() for column in (0, 1, 2, 5)
+        )
+        if QMessageBox.question(self, "确认删除", f"删除“{organization}”的这条对标记录？\n{standard} · {period}\n评价时间：{created}\n删除后可从回收站恢复。原始追溯数据会保留。", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         self.context.application.delete_evaluation(evaluation_id)
         self.refresh_all()
+
+    def restore_deleted_record(self):
+        from PySide6.QtWidgets import QInputDialog
+
+        try:
+            records = self.context.application.deleted_evaluations()
+            if not records:
+                QMessageBox.information(self, "回收站", "暂无已删除的正式对标记录。")
+                return
+            labels = {f"{index} · {r.organization} · {r.period} · {r.standard} · {format_local_datetime(r.created_at)}":
+                      r.evaluation_id for index, r in enumerate(records, 1)}
+            label, ok = QInputDialog.getItem(self, "回收站", "选择要恢复的对标记录", list(labels), 0, False)
+            if ok:
+                if not self.context.application.restore_evaluation(labels[label]):
+                    QMessageBox.warning(self, "无法恢复", "记录已被恢复或不存在，请刷新。")
+                    return
+                self.mark_records_dirty()
+                self.refresh_home()
+                self.view_record(labels[label])
+        except Exception as exc:
+            QMessageBox.warning(self, "恢复记录失败", _friendly_error(exc, "恢复记录"))
+
+    def create_migration(self):
+        path, _ = QFileDialog.getSaveFileName(self, "备份全部业务数据", f"业务迁移-{date.today():%Y%m%d}.uebackup",
+                                              "UEBench备份 (*.uebackup)")
+        if not path:
+            return
+        if not self.drafts.flush():
+            QMessageBox.warning(self, "创建失败", "草稿未能保存，请检查数据目录。")
+            return
+        try:
+            self.context.application.create_migration(Path(path))
+        except Exception as exc:
+            QMessageBox.critical(self, "备份失败", _backup_failure_message(exc))
+            return
+        QMessageBox.information(self, "迁移包已保存", "包含数据库、已归集试算及录入草稿。未归集的外部文件需另行保管。")
 
     def create_backup(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "创建备份", f"uebench-{date.today():%Y%m%d}.uebackup", "UEBench备份 (*.uebackup)")
@@ -2229,10 +2378,14 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "恢复备份", "", "UEBench备份 (*.uebackup)")
         if not path:
             return
-        if QMessageBox.question(self, "确认恢复", "恢复将替换当前数据，并先自动创建恢复前备份。是否继续？", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "确认恢复", "恢复将替换当前数据库，并先自动创建恢复前备份。迁移包内的试算和草稿将合并到本机。是否继续？", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         try:
+            if not self.drafts.flush():
+                QMessageBox.warning(self, "恢复取消", "请先保存当前草稿。")
+                return
             self.context.application.restore_backup(Path(path))
+            self.drafts.refresh()
             self.refresh_all()
             readiness = self.context.application.formal_evaluation_block_message()
             if readiness:

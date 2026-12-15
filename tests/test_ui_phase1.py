@@ -37,6 +37,42 @@ def window(tmp_path, monkeypatch):
     win.close()
     context.database.dispose()
 
+def test_help_and_discard_on_close(window):
+    from PySide6.QtWidgets import QDialog, QTextEdit
+
+    window.show_user_help()
+    manual = next(box for box in window.findChildren(QDialog) if box.windowTitle() == "用户手册")
+    assert "不判定准入值" in manual.findChild(QTextEdit).toPlainText()
+    manual.close()
+    window.start_formal_evaluation()
+    window.evaluation_editor("gb-29446-2019").gb29446_electricity.setText("800")
+    assert not window.close()
+    window._discard_prompt.button(QMessageBox.StandardButton.Discard).click()
+    assert not window.isVisible()
+    assert window.context.application.count_evaluations() == 0
+
+
+def test_ledger_back_keeps_filters_and_selection(window):
+    from uebench.ui.management_records import ManagementRecordsDialog
+
+    fill_and_calculate(window)
+    window.navigate("records")
+    ledger = ManagementRecordsDialog(window.context, window)
+    ledger.open()
+    ledger.search.setText("合成")
+    ledger.kind.setCurrentIndex(1)
+    ledger.year.setCurrentIndex(1)
+    year = ledger.year.currentData()
+    ledger.table.selectRow(0)
+    ledger.open_selected()
+    assert window.record_detail_page.back.text() == "返回企业对标台账"
+    window.record_detail_page.back.click()
+    assert ledger.isVisible()
+    assert ledger.search.text() == "合成" and ledger.kind.currentIndex() == 1
+    assert ledger.year.currentData() == year and ledger.table.currentIndex().row() == 0
+    ledger.close()
+
+
 def row_for(window, sid):
     return next(r for r in range(window.standard_table.rowCount()) if window.standard_table.item(r, 0).data(Qt.UserRole) == sid)
 

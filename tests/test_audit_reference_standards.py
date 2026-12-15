@@ -76,7 +76,8 @@ def test_gb29446_xlsx_thermal_coal_boundary_preserves_r2_coking_coal_record(cont
     monkeypatch.setattr(context.evaluation_service.engine, "evaluate", _forbidden)
     monkeypatch.setattr(context.standards, "get_published", _forbidden)
     above_view = context.application.get_report_view(result.evaluation_id)
-    assert above_view.actual.value == "4.50" and above_view.grade.value == "未达3级"
+    assert "高于3级上限" in above_view.gap
+    assert above_view.actual.value == "4.50000000072" and above_view.grade.value == "未达3级"
     assert above_view.actual_full_value == "4.50000000072"
     summary = next(row for row in context.application.list_ledger_evaluations()
                    if row.evaluation_id == result.evaluation_id)
@@ -145,6 +146,7 @@ def test_gb21342_external_energy_and_unsorted_limits_survive_as_saved(context, m
     view = context.application.get_report_view(boundary_id)
     metric, = view.lines[0].metrics
     assert view.saved_rule_revision == 2
+    assert any("各级修正条件不同" in line for line in view.lines[0].calculations)
     assert metric.full_value == "123.5" and metric.grade == "1级"
     assert _saved_json(context, boundary_id) == before
     old_request, old_result, old_snapshot = context.application.get_evaluation(legacy_result.evaluation_id)

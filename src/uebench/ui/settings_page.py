@@ -24,6 +24,7 @@ class SettingsPage(ResponsivePage):
     """Small user-facing settings surface; package lifecycle stays automatic."""
 
     create_backup_requested = Signal()
+    migration_requested = Signal()
     restore_backup_requested = Signal()
     open_data_directory_requested = Signal()
     view_diagnostics_requested = Signal()
@@ -117,10 +118,13 @@ class SettingsPage(ResponsivePage):
         self.restore_backup_button.setObjectName("settingsRestoreBackup")
         self.restore_backup_button.clicked.connect(self.restore_backup_requested)
         backup_buttons.addWidget(self.create_backup_button)
+        self.migration_button = QPushButton("备份全部业务数据")
+        self.migration_button.clicked.connect(self.migration_requested)
+        backup_buttons.addWidget(self.migration_button)
         backup_buttons.addWidget(self.restore_backup_button)
         backup_buttons.addStretch()
         backup_layout.addLayout(backup_buttons)
-        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。试算文件需单独复制；迁移台账时请同时复制数据目录中的 trial-records 文件夹。")
+        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。仅备份数据库时，试算文件需单独复制。换机请选择“备份全部业务数据”，包含数据库、已归集试算和录入草稿。恢复迁移包会合并试算和草稿。")
         backup_hint.setWordWrap(True)
         backup_layout.addWidget(backup_hint)
         root.addWidget(backup_group)

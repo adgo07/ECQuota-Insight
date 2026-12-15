@@ -512,6 +512,22 @@ class SqlEvaluationRepository:
             items = tuple(self._summary_item(row) for row in session.execute(statement))
             return RecordPage(items, total, page, page_size)
 
+    def deleted_summaries(self) -> list[RecordListItem]:
+        with self.database.session() as session:
+            statement = self._summary_query(self._summary_projection(session)).where(
+                EvaluationRow.deleted_at.is_not(None)
+            ).order_by(None).order_by(EvaluationRow.deleted_at.desc())
+            return [self._summary_item(row) for row in session.execute(statement)]
+
+    def undelete(self, evaluation_id: str) -> bool:
+        with self.database.session() as session:
+            row = session.get(EvaluationRow, evaluation_id)
+            if row is None or row.deleted_at is None:
+                return False
+            row.deleted_at = None
+            self.audit.append("EVALUATION_RESTORE", "evaluation", evaluation_id, session=session)
+            return True
+
     def soft_delete(self, evaluation_id: str) -> bool:
         with self.database.session() as session:
             row = session.get(EvaluationRow, evaluation_id)

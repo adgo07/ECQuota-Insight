@@ -15,7 +15,7 @@ from uebench.application.industry_benchmark import STANDARDS, TRIAL_USE_NOTE, In
 from uebench.domain.models import CEMENT_STANDARD_ID, parse_decimal
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 from uebench.application.benchmark_display import result_tone, threshold_gap
-from uebench.application.industry_display import compact_actual, group_label, result_summary, silicon_batches, trial_limits
+from uebench.application.industry_display import phosphate_note, compact_actual, group_label, result_summary, silicon_batches, trial_limits
 from uebench.application.management_records import trial_read_error
 from uebench.domain.basic_parameters import is_blank
 from uebench.domain.nx15 import scale_detail_quantity
@@ -44,7 +44,8 @@ def add_calculation_actions(layout, run, open_saved):
     actions.addStretch()
     calculate = QPushButton("计算并查看结果")
     calculate.setProperty("role", "primary")
-    calculate.setDefault(True)
+    history.setAutoDefault(False)
+    calculate.setAutoDefault(False)
     calculate.clicked.connect(run)
     actions.addWidget(calculate)
     layout.addLayout(actions)
@@ -159,6 +160,10 @@ def choice_widget(selector):
 
 
 def record_filename(record, extension):
+    if extension == "docx":
+        from uebench.application.management_records import trial_report_number
+        from uebench.application.reporting import report_filename
+        return report_filename(trial_report_number(record), record.organization, record.standard_number, record.period)
     parts = [record.organization, record.period, record.standard_number, "试算"]
     stem = " ".join(re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", part).strip()[:48]
                     for part in parts if part.strip())
@@ -190,6 +195,12 @@ def matches_conditions(conditions):
 
 class TrialDialog(QDialog):
     """试算页共用的历史文件入口和关闭保护。"""
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and isinstance(self.focusWidget(), QLineEdit):
+            self.focusNextChild()
+            return
+        super().keyPressEvent(event)
 
     def has_unsaved_inputs(self):
         raise NotImplementedError
@@ -364,6 +375,9 @@ class IndustryDialog(TrialDialog):
         adapter = adapter_for(self.standard.id)
         group = self.product.currentData()
         self.active_group = group
+        reminder = phosphate_note(self.standard.id, (row["label"] for row in self.groups.get(group, [])))
+        if reminder:
+            layout.addWidget(note(reminder))
         self.extra_draft_editors = []
         self.draft_modes = []
         self.copy_materials.setEnabled(group is not None)
@@ -713,7 +727,18 @@ class ResultDialog(QDialog):
         title = note(record.standard_number + " " + record.title)
         title.setProperty("class", "sectionTitle")
         content.addWidget(title)
+        host = self.parentWidget()
+        while host is not None and not hasattr(host, "open_official_source"):
+            host = host.parentWidget()
+        if host is not None:
+            source = QPushButton("查看标准原文")
+            source.setAutoDefault(False)
+            source.clicked.connect(lambda: host.open_official_source(record.standard_id))
+            content.addWidget(source)
         content.addWidget(note(TRIAL_USE_NOTE))
+        reminder = phosphate_note(record.standard_id, (item.label for item in record.results))
+        if reminder:
+            content.addWidget(note(reminder))
         content.addWidget(note(record.rule_source_note))
         if record.organization or record.period:
             content.addWidget(note("　".join(filter(None, (record.organization, record.period)))))
@@ -780,14 +805,21 @@ class ResultDialog(QDialog):
                     details.hide()
                     toggle.toggled.connect(details.setVisible)
                 content.addWidget(details)
+        trace = QCheckBox("查看标准原文摘要与版本信息")
+        versions = note(f"标准原文 SHA-256：{record.source_sha256}\n"
+                        f"试算规则版本：{record.rule_revision}　计算器版本：{record.calculator_version}")
+        versions.hide()
+        trace.toggled.connect(versions.setVisible)
+        content.addWidget(trace)
+        content.addWidget(versions)
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)
         layout.addWidget(note("保存后可在「对标记录 → 企业对标台账」查看。换机时请复制试算 JSON 或台账归集目录。"))
         actions = QHBoxLayout()
         actions.addStretch()
-        self.include_trace = QCheckBox("附计算明细与技术追溯（供复核）")
-        self.include_trace.setToolTip("附上规则版本、软件版本与计算追溯信息，便于复核所用数据和口径。")
+        self.include_trace = QCheckBox("附计算明细与软件追溯")
+        self.include_trace.setToolTip("附基础数据、计算说明、完整判定值和软件与规则版本，便于复核。")
         actions.addWidget(self.include_trace)
         export = QPushButton("导出 Word")
         export.clicked.connect(self.export)

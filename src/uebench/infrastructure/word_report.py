@@ -12,8 +12,8 @@ from pathlib import Path
 from uebench.application.benchmark_display import RESULT_INK, result_tone, threshold_gap
 from uebench.application.record_time import trial_datetime_text
 from uebench.application.industry_benchmark import TRIAL_USE_NOTE
-from uebench.application.industry_display import compact_actual, result_summary, silicon_batches
-from uebench.application.reporting import ReportField, ReportView, CementReportView
+from uebench.application.industry_display import phosphate_note, compact_actual, result_summary, silicon_batches
+from uebench.application.reporting import GRADE_SCOPE, report_number, ReportField, ReportView, CementReportView
 
 
 from uebench.application.scientific_symbols import append_symbol_runs as _add_subscript
@@ -28,16 +28,41 @@ def _row(table, field: ReportField) -> None:
         cell.paragraphs[0].paragraph_format.space_after = 0
 
 
+def add_page_numbers(document, label: str, company: str, standard: str) -> None:
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+    from docx.shared import Pt
+    header = document.sections[0].header.paragraphs[0]
+    company = " ".join(company.split())
+    if len(company) > 22:
+        company = company[:21] + "…"
+    header.add_run(f"{company}　{standard}").font.size = Pt(9)
+    footer = document.sections[0].footer.paragraphs[0]
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    footer.add_run(label + "　")
+    for text, code in (("第 ", "PAGE"), (" 页 / 共 ", "NUMPAGES")):
+        footer.add_run(text)
+        field = OxmlElement("w:fldSimple")
+        field.set(qn("w:instr"), code)
+        footer._p.append(field)
+    footer.add_run(" 页")
+
+
 def report_archive_fields(record_id: str) -> tuple[ReportField, ...]:
     return (
-        ReportField("report_number", "报告编号", record_id),
-        ReportField("issued_date", "出具日期", date.today().isoformat()),
+        ReportField("report_number", "报告编号", report_number(record_id)),
+        ReportField("record_id", "记录编号", record_id),
+        ReportField("export_date", "导出日期", date.today().isoformat()),
     )
 
 
 def add_report_signoff(document) -> None:
-    document.add_heading("签核信息", level=1)
-    document.add_paragraph("编制人：________　审核人：________　批准人：________")
+    if document.paragraphs:
+        document.paragraphs[-1].paragraph_format.keep_with_next = True
+    document.add_heading("签核信息", level=1).paragraph_format.keep_with_next = True
+    document.add_paragraph("编制人：________　审核人：________　批准人：________").paragraph_format.keep_with_next = True
     document.add_paragraph("数据截止日期（如适用，由编制人填写）：________")
 
 
@@ -157,10 +182,18 @@ class WordReportWriter:
         document.add_paragraph(f"{snapshot.standard_number}　{snapshot.title}")
         document.add_paragraph(result_summary(snapshot.results))
         document.add_paragraph(TRIAL_USE_NOTE)
+        reminder = phosphate_note(snapshot.standard_id, (item.label for item in snapshot.results))
+        if reminder:
+            document.add_paragraph(reminder)
         document.add_paragraph(snapshot.rule_source_note)
         for label, value in (("企业名称", snapshot.organization), ("统计期", snapshot.period)):
             document.add_paragraph(f"{label}：{value or '原记录未采集'}")
-        document.add_paragraph(f"出具日期：{date.today().isoformat()}")
+        from uebench.application.management_records import trial_report_number
+        number = trial_report_number(snapshot)
+        document.add_paragraph(f"试算报告编号：{number}")
+        add_page_numbers(document, number, snapshot.organization, snapshot.standard_number)
+        document.add_paragraph(f"试算时间：{trial_datetime_text(snapshot.evaluated_at)}")
+        document.add_paragraph(f"导出日期：{date.today().isoformat()}")
         if snapshot.edition_note:
             document.add_paragraph(snapshot.edition_note)
         if snapshot.period_note:
@@ -183,9 +216,12 @@ class WordReportWriter:
                 document.add_paragraph(f"限额（{item.unit}）：{limits}")
             if gap := threshold_gap(item):
                 document.add_paragraph(gap)
-        _trial_report_inputs(document, snapshot)
+            if not include_trace:
+                document.add_paragraph(f"{item.reference}　{item.basis}")
         if not include_trace:
             return self._save(document, path)
+        document.add_heading("附录　复核资料", level=1).paragraph_format.page_break_before = True
+        _trial_report_inputs(document, snapshot)
         trace_fields = []
         if identity := snapshot.build_identity:
             identity_kind = {
@@ -209,7 +245,6 @@ class WordReportWriter:
         if identity is None and snapshot.legacy_format_version:
             document.add_paragraph("原记录为第 3 版，计算时的软件构建身份未记录。")
         trace_fields.extend((
-            ("试算时间", trial_datetime_text(snapshot.evaluated_at)),
             ("标准原文 SHA256", snapshot.source_sha256),
             ("试算规则版本", snapshot.rule_revision),
             ("计算器版本", snapshot.calculator_version),
@@ -282,6 +317,9 @@ class WordReportWriter:
             if border is not None:
                 title._p.pPr.remove(border)
 
+        add_page_numbers(document, report_number(view.record_id),
+                         view.organization.value if view.organization else "", view.standard.value.split(" 选煤")[0])
+        document.add_paragraph(GRADE_SCOPE)
         document.add_heading(view.headings[0], level=1)
         first = document.add_table(rows=0, cols=2)
         first.style = "Table Grid"
@@ -305,6 +343,8 @@ class WordReportWriter:
                     run.bold = True
                     run.font.color.rgb = RGBColor.from_string(RESULT_INK[result_tone(field.value)][1:])
 
+        if view.gap:
+            document.add_paragraph(view.gap)
         document.add_heading(view.headings[2], level=1)
         for line in view.explanation:
             _add_subscript(document.add_paragraph(), line)

@@ -26,7 +26,13 @@ def test_ledger_filters_include_all_records_and_only_available_details(tmp_path)
     assert export_ledger(rows, target, SimpleNamespace(get_evaluation=lambda _: None), None) == 2
     with ZipFile(target) as archive:
         workbook = load_workbook(BytesIO(archive.read("对标汇总.xlsx")))
-    ledger, details, counts = workbook.worksheets
+    ledger, details, counts, printable, info = workbook.worksheets
+    assert printable.page_setup.fitToWidth == 1 and ledger.page_setup.fitToWidth == 2
+    assert printable["B2"].data_type == "s" and info["C2"].value == "全部记录"
+    for sheet in workbook:
+        assert sheet.title in sheet.oddHeader.center.text
+        assert "导出于" in sheet.oddFooter.left.text
+        assert "&P" in sheet.oddFooter.right.text and "&N" in sheet.oddFooter.right.text
     assert ledger.freeze_panes == details.freeze_panes == "C2"
     assert ledger.auto_filter.ref == "A1:I3"
     assert details.auto_filter.ref == "A1:J1"

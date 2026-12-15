@@ -170,6 +170,8 @@ class BackupPort(Protocol):
         """
         ...
 
+    def create_migration(self, path: Path) -> Path: ...
+
     def create_full_environment(self, path: Path) -> Path:
         """Write the explicit, user-initiated **full environment** backup.
 

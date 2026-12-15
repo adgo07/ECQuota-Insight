@@ -206,7 +206,7 @@ class ManagementRecordsDialog(QDialog):
         row = self._row_at(selected[0])
         if row.kind == "正式记录":
             self.accept()
-            self.parentWidget().view_record(row.key)
+            self.parentWidget().view_record(row.key, ledger=self)
             return
         try:
             record = read_trial(row)
@@ -219,7 +219,9 @@ class ManagementRecordsDialog(QDialog):
         if not name:
             return
         try:
-            failures = self.context.export_management_records(self.visible_rows, Path(name))
+            filters = " · ".join((self.kind.currentText(), self.year.currentText(),
+                                  self.search.text().strip() or "未限定关键词"))
+            failures = self.context.export_management_records(self.visible_rows, Path(name), filters=filters)
         except Exception as exc:
             QMessageBox.warning(self, "导出失败", str(exc))
             return

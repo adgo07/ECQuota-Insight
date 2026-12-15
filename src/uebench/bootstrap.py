@@ -38,8 +38,8 @@ class AppContext:
     def trial_archive(self) -> TrialArchive:
         return TrialArchive(self.paths.root / "trial-records")
 
-    def export_management_records(self, rows, target):
-        return export_ledger(rows, target, self.application, self.word_report_writer)
+    def export_management_records(self, rows, target, *, filters="全部记录"):
+        return export_ledger(rows, target, self.application, self.word_report_writer, filters=filters)
 
     paths: AppPaths
     database: DatabaseManager

@@ -140,7 +140,19 @@ class CokePreviewPage(QWidget):
             caption.setBuddy(edit)
             edit.textChanged.connect(self.invalidate)
             self.fields[key] = edit
-            form.addRow(caption, edit.feedback_widget if numeric else edit)
+            if key == "period" and embedded:
+                from uebench.application.gb29446 import GB29446_PERIOD_OPTIONS
+                selector = WheelSafeComboBox()
+                selector.setAccessibleName(name)
+                selector.setEditable(True)
+                selector.setInsertPolicy(selector.InsertPolicy.NoInsert)
+                selector.addItems(GB29446_PERIOD_OPTIONS[:-1])
+                selector.setCurrentIndex(-1)
+                selector.setLineEdit(edit)
+                selector.setCompleter(None)
+                form.addRow(caption, selector)
+            else:
+                form.addRow(caption, edit.feedback_widget if numeric else edit)
             return edit
 
         def choice(form, key, label, options):
@@ -159,7 +171,7 @@ class CokePreviewPage(QWidget):
             field(form, "year", "统计年度").setText(str(date.today().year))
         period = field(form, "period", "统计期")
         if embedded:
-            period.setPlaceholderText("例如 全年、1—11月")
+            period.setPlaceholderText("可选全年、月份，或直接输入自定义统计期")
         choice(form, "oven_type", "焦炉类型", [("请选择", None), ("顶装焦炉", "top_charging"), ("捣固焦炉", "stamp_charging")])
         choice(form, "conventional_oven", "是否常规焦炉", [("待确定", None), ("是", True), ("否", False)])
         form = section("能量与产量")

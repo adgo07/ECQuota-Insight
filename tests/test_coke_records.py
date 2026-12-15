@@ -339,7 +339,9 @@ def test_desktop_coke_record_two_tabs_and_real_word_export(tmp_path, monkeypatch
         assert "原料煤携带有效能量" in text and "统计期" in detail.result_content.toPlainText()
         assert equation in text
         detail.export_button.click()
-        assert filenames == ["焦炭能耗对标报告.docx"]
+        assert len(filenames) == 1
+        assert filenames[0].startswith("DJ-")
+        assert result.standard_number in filenames[0] and filenames[0].endswith(".docx")
         document = Document(target)
         content = "\n".join(p.text for p in document.paragraphs) + str([[c.text for c in row.cells] for t in document.tables for row in t.rows])
         assert "焦炭能耗对标报告" in content and "原料煤携带有效能量" in content

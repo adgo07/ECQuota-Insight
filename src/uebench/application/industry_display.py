@@ -6,6 +6,13 @@ from decimal import Decimal, DecimalException, localcontext
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 
+def phosphate_note(standard_id, labels):
+    if standard_id == "gb-21344-2023" and any(label.startswith(("磷酸一铵", "磷酸二铵")) for label in labels):
+        return ("表4、表5脚注 a：采用渣酸生产磷酸一铵或磷酸二铵时，按实际产品综合能耗扣减11%。"
+                "试算不自动扣减。请先核定后直接录入单位指标，已扣减的不要重复扣减。")
+    return ""
+
+
 def trial_limits(limits, comparison, criterion):
     operator = {"lte": "≤", "gte": "≥"}.get(comparison, "")
     return "　".join(f"{criterion or str(i) + '级'} {operator}{value}"
