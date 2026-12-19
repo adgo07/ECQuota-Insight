@@ -60,7 +60,7 @@ def test_coal_template_makes_units_and_entry_method_visible(tmp_path):
     assert all(v.showErrorMessage and v.errorStyle == "stop" and "下拉" in v.error for v in validations)
 
 
-def test_generic_import_locates_formulas_and_error_values(tmp_path):
+def test_generic_import_locates_formulas_and_error_values(tmp_path, synthetic_catalogue):
     database, audit, _, _ = setup_services(tmp_path)
     try:
         path = WorkbookTemplateService().create_template(tmp_path / "通用模板.xlsx")
@@ -77,7 +77,7 @@ def test_generic_import_locates_formulas_and_error_values(tmp_path):
         database.dispose()
 
 
-def test_record_export_preserves_literal_text_and_precise_snapshot(tmp_path, monkeypatch):
+def test_record_export_preserves_literal_text_and_precise_snapshot(tmp_path, monkeypatch, synthetic_catalogue):
     database, audit, standards, evaluations = setup_services(tmp_path)
     _in_formal_scope(monkeypatch, "gb-00000-2026")
     actual = "20.000000000000000000001"

@@ -483,7 +483,7 @@ class BackupService:
                     if not root.exists():
                         continue
                     for item in root.rglob("*"):
-                        if not item.is_file():
+                        if not item.is_file() or item.resolve() == path:
                             continue
                         archive_name = (PurePosixPath(root_name) / item.relative_to(root).as_posix()).as_posix()
                         source_files.append((archive_name, item))

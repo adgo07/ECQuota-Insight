@@ -1,4 +1,5 @@
 """在批次任务中复用同一个正式标准编辑器和应用层保存入口。"""
+import re
 from collections import Counter
 
 from PySide6.QtCore import Qt
@@ -51,7 +52,7 @@ def _prefill_form(editor, task):
 def trial_period(task):
     if task.period == "全年":
         return f"{task.year}年"
-    if task.period in ("上半年", "下半年") or task.period.endswith("季度"):
+    if task.period in ("上半年", "下半年") or re.fullmatch(r"第?[1-4一二三四]季度", task.period):
         return f"{task.year}年{task.period}"
     if task.period.endswith("月") and task.period[:-1].isdigit():
         return f"{task.year}-{int(task.period[:-1]):02d}"

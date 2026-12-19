@@ -111,19 +111,23 @@ def test_import_rejects_duplicate_input_keys(tmp_path: Path) -> None:
     assert any("输入键重复" in issue.message for issue in report.issues)
 
 
-def test_import_reports_unknown_standard_and_product_at_info_cells(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("standard_id", "message"), [
+    ("gb-unknown-2026", "适用范围"),
+    ("gb-29446-2019", "未找到已发布标准"),
+])
+def test_import_reports_unknown_standard_and_product_at_info_cells(tmp_path: Path, standard_id, message) -> None:
     database, audit, standards, _ = setup_services(tmp_path)
     template = WorkbookTemplateService().create_template(tmp_path / "unknown.xlsx")
     workbook = load_workbook(template)
     info = workbook["评价信息"]
     info["B3"] = date(2026, 2, 2)
-    info["B4"] = "gb-unknown-2026"
+    info["B4"] = standard_id
     info["B5"] = "missing-product"
     info["B6"] = "DIRECT"
     workbook.save(template)
     report = WorkbookImportService(database, audit, standards).validate(template)
     assert not report.valid
-    assert any(issue.cell == "B4" and "未找到已发布标准" in issue.message for issue in report.issues)
+    assert any(issue.cell == "B4" and message in issue.message for issue in report.issues)
 
 
 def test_export_matches_saved_result(tmp_path: Path, monkeypatch) -> None:

@@ -137,7 +137,7 @@ def database_at_0001(context) -> None:
 
 
 def test_fresh_database_creates_schema_without_backup(tmp_path: Path) -> None:
-    context = create_context(tmp_path / "appdata")
+    context = create_context(tmp_path / "选煤 100%")
     try:
         assert context.database.current_revision() == HEAD
         assert backups(context.paths) == []

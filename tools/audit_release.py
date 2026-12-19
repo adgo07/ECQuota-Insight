@@ -194,9 +194,22 @@ def _audit_payload_manifest(root: Path, manifest_name: str, portable_name: str) 
     except Exception as exc:
         return {"errors": [f"{manifest_name} 无法解析：{exc}"]}
 
+    if not isinstance(manifest, dict) or manifest.get("schema") != "ecq.payload-manifest.v1":
+        return {"errors": [f"{manifest_name} 的 schema 或顶层结构非法"]}
+    entries = manifest.get("files")
+    if not isinstance(entries, list) or not entries or any(
+        not isinstance(entry, dict)
+        or not isinstance(entry.get("path"), str)
+        or type(entry.get("size")) is not int
+        or entry["size"] < 0
+        or not isinstance(entry.get("sha256"), str)
+        or not SHA256_RE.fullmatch(entry["sha256"])
+        for entry in entries
+    ):
+        return {"errors": [f"{manifest_name} 的 files 条目非法"]}
+
     errors: list[str] = []
-    entries = manifest.get("files") or []
-    root_prefix = (manifest.get("root") or "UEBench").rstrip("/") + "/"
+    root_prefix = "UEBench/"
     recomputed = payload_tree_sha256(entries)
     report: dict[str, Any] = {
         "schema": manifest.get("schema"),
@@ -209,42 +222,59 @@ def _audit_payload_manifest(root: Path, manifest_name: str, portable_name: str) 
     }
     if manifest.get("file_count") != len(entries):
         errors.append(f"{manifest_name} 的 file_count 与 files 数量不一致")
+    if manifest.get("total_bytes") != sum(entry["size"] for entry in entries):
+        errors.append(f"{manifest_name} 的 total_bytes 与各文件大小之和不一致")
+    if manifest.get("root") != root_prefix.rstrip("/"):
+        errors.append(f"{manifest_name} 的 root 必须为 UEBench")
     if manifest.get("payload_tree_sha256") != recomputed:
         errors.append(f"{manifest_name} 的 payload_tree_sha256 与自身条目不一致")
     if manifest.get("version") != project_version():
         errors.append(f"{manifest_name} 的版本与 pyproject.toml 不一致")
 
     expected = {entry["path"]: entry for entry in entries}
+    if len(expected) != len(entries):
+        errors.append(f"{manifest_name} 含有重复文件路径")
     mismatched: list[str] = []
     extra: list[str] = []
-    with zipfile.ZipFile(portable_path) as archive:
-        present: set[str] = set()
-        for info in archive.infolist():
-            if info.is_dir():
-                continue
-            name = info.filename
-            if not name.startswith(root_prefix):
-                continue
-            relative = name[len(root_prefix):]
-            present.add(relative)
-            entry = expected.get(relative)
-            if entry is None:
-                extra.append(relative)
-                continue
-            digest = hashlib.sha256(archive.read(name)).hexdigest()
-            if digest != entry["sha256"] or info.file_size != entry["size"]:
-                mismatched.append(relative)
-        missing = sorted(set(expected) - present)
+    duplicates: list[str] = []
+    present: set[str] = set()
+    try:
+        with zipfile.ZipFile(portable_path) as archive:
+            for info in archive.infolist():
+                name = info.filename.replace("\\", "/")
+                if not name.startswith(root_prefix):
+                    extra.append(name)
+                    continue
+                if name.endswith("/"):
+                    continue
+                relative = name[len(root_prefix):]
+                if relative in present:
+                    duplicates.append(relative)
+                    continue
+                present.add(relative)
+                entry = expected.get(relative)
+                if entry is None:
+                    extra.append(name)
+                    continue
+                with archive.open(info) as stream:
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                if digest != entry["sha256"] or info.file_size != entry["size"]:
+                    mismatched.append(relative)
+    except (OSError, RuntimeError, zipfile.BadZipFile) as exc:
+        errors.append(f"无法读取便携包以核对 payload 清单：{exc}")
+    missing = sorted(set(expected) - present)
 
-    report["matches_zip"] = not (mismatched or missing or extra)
     if missing:
         errors.append(f"便携包缺少 payload 清单中的文件：{missing[:5]}（共 {len(missing)}）")
     if extra:
-        errors.append(f"便携包含 payload 清单之外的 UEBench 文件：{extra[:5]}（共 {len(extra)}）")
+        errors.append(f"便携包含 payload 清单之外的文件或目录：{extra[:5]}（共 {len(extra)}）")
+    if duplicates:
+        errors.append(f"便携包含重复文件路径：{duplicates[:5]}（共 {len(duplicates)}）")
     if mismatched:
         errors.append(
             f"便携包文件与 payload 清单哈希/大小不一致：{mismatched[:5]}（共 {len(mismatched)}）"
         )
+    report["matches_zip"] = not errors
     report["errors"] = errors
     return report
 

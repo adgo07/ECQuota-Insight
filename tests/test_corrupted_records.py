@@ -249,6 +249,22 @@ def test_corrupted_request_json_and_snapshot_also_raise(context, caplog):
     assert summaries[0].is_corrupted is False, "list_recent 只解析 result_json"
 
 
+def test_corrupted_request_with_float_cannot_escape_repository_error(context):
+    broken = save_evaluation(context)
+    with context.database.session() as session:
+        request = build_request(context.application.get_published_standard(FIXTURE_STANDARD_ID)).model_dump(mode="json")
+        request["inputs"]["actual"]["value"] = 15.2
+        session.execute(
+            text("UPDATE evaluations SET request_json = :payload WHERE evaluation_id = :eid"),
+            {"payload": json.dumps(request), "eid": broken.evaluation_id},
+        )
+
+    page = context.application.query_evaluations()
+    assert page.items[0].status == RECORD_CORRUPTED_LABEL
+    with pytest.raises(StorageCorruptionError, match="评价输入数据"):
+        context.application.get_evaluation(broken.evaluation_id)
+
+
 # ---------------------------------------------------------------------------
 # 5. UI: 启动 / refresh_all / 记录页 / 详情页
 # ---------------------------------------------------------------------------

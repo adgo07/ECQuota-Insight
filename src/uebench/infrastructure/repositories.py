@@ -389,7 +389,7 @@ class SqlEvaluationRepository:
                 from uebench.domain.coal_history import retain_saved_coal_fields
                 return retain_saved_coal_fields(value, payload)
             return value
-        except ValueError as exc:
+        except (ValueError, TypeError, ArithmeticError) as exc:
             _log_corruption(evaluation_id, field, exc)
             raise StorageCorruptionError(
                 f"{RECORD_CORRUPTED_LABEL}：评价记录（{evaluation_id}）的"

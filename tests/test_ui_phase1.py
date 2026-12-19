@@ -264,20 +264,105 @@ def test_standard_read_failure_has_retry(window, monkeypatch):
     window.refresh_standards()
     assert "读取失败" in window.standard_count_label.text()
     assert not window.standard_retry.isHidden()
+    window.standard_search.setText("29446")
+    assert "读取失败" in window.standard_count_label.text()
+    assert not window.standard_retry.isHidden()
     monkeypatch.setattr(window.context.application, "list_library_standards", original)
     window.standard_retry.click()
-    assert window.standard_table.rowCount() == 3
+    assert window.standard_table.rowCount() == 1
+    assert window.standard_library_detail_button.isEnabled()
 
-def test_historical_catalogue_entry_is_reachable_by_status(window, installed_context):
+
+def test_standard_filters_and_detail_reuse_one_catalogue_read(window, monkeypatch):
+    application = window.context.application
+    original = application.list_library_standards
+    reads = []
+
+    def load():
+        reads.append("library")
+        return original()
+
+    monkeypatch.setattr(application, "list_library_standards", load)
+    monkeypatch.setattr(
+        application, "get_standard",
+        lambda *_: pytest.fail("详情应使用与列表相同的目录数据"),
+    )
+    window.refresh_standards()
+    window.navigate("standards")
+    for text in ("2", "29", "294", "29446"):
+        window.standard_search.setText(text)
+    window.standard_status_filter.setCurrentText("当前有效")
+    assert reads == ["library"]
+    assert window.standard_table.rowCount() == 1
+    assert "GB 29446" in window.standard_detail_title.text()
+    window.show_standard_detail()
+    assert window.pages.currentWidget() is window.page_widgets["standard_detail"]
+
+
+@pytest.mark.parametrize(("standard_id", "platform"), [
+    ("gb-29446-2019", "全国标准信息公共服务平台"),
+    ("gb-16780-2021", "国家标准全文公开系统"),
+])
+def test_standard_detail_names_the_registered_source_platform(window, standard_id, platform):
+    window.standard_table.selectRow(row_for(window, standard_id))
+    assert window.standard_official_button.toolTip() == platform
+
+
+def test_delete_unrelated_record_preserves_current_calculation(window, monkeypatch):
+    fill_and_calculate(window)
+    previous_id = window.last_result_id
+    editor = window.evaluation_editor()
+    editor.gb29446_electricity.setText("8000001")
+    window.calculate_button.click()
+    current_id = window.last_result_id
+    assert current_id != previous_id
+    window.navigate("records")
+    row = next(
+        row for row in range(window.record_table.rowCount())
+        if window.record_table.item(row, 0).data(Qt.UserRole) == previous_id
+    )
+    window.record_table.selectRow(row)
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.Yes)
+    window.delete_selected_record()
+    assert window.record_table.rowCount() == 1
+    window.navigate("evaluation")
+    assert window.last_result_id == editor.saved_id == current_id
+    assert editor.view_record.isEnabled()
+
+
+def test_history_render_failure_clears_actions_from_previous_record(window, monkeypatch):
+    fill_and_calculate(window)
+    previous_id = window.last_result_id
+    window.view_record(previous_id)
+    detail = window.record_detail_page
+    assert detail.export_button.isEnabled()
+
+    window.navigate("evaluation")
+    window.evaluation_editor().gb29446_electricity.setText("8000001")
+    window.calculate_button.click()
+    current_id = window.last_result_id
+
+    def fail_render(*_):
+        raise RuntimeError("fixture rendering error")
+
+    monkeypatch.setattr(detail, "show_record", fail_render)
+    window.view_record(current_id)
+    assert window.pages.currentWidget() is detail
+    assert detail.record_id == current_id
+    assert not detail.export_button.isEnabled()
+    assert not detail.source_button.isEnabled()
+    assert "记录展示失败" in detail.result_content.toPlainText()
+
+def test_historical_catalogue_entry_is_reachable_by_status(window, installed_context, synthetic_catalogue):
     standard = window.context.application.get_standard("gb-21343-2023").model_copy(deep=True, update={
-        "id": "history-fixture", "number": "GB 99999-2023", "standard_family_id": "GB 99999",
+        "id": "gb-99999-2023", "number": "GB 99999-2023", "standard_family_id": "GB 99999",
         "lifecycle_status": LifecycleStatus.OBSOLETE, "obsolete_date": date(2026, 1, 1),
     })
     installed_context.standards.install(standard)
     window.refresh_standards()
     window.standard_status_filter.setCurrentText("历史/已替代")
     assert window.standard_table.rowCount() == 1
-    assert window.standard_table.item(0, 0).data(Qt.UserRole) == "history-fixture"
+    assert window.standard_table.item(0, 0).data(Qt.UserRole) == "gb-99999-2023"
 
 
 @pytest.mark.parametrize("size", [(1440, 900), (900, 600)])

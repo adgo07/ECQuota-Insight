@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import shutil
+import subprocess
 import tomllib
 import zipfile
 from pathlib import Path
@@ -23,6 +25,8 @@ def test_source_zip_contains_development_standard_baseline(tmp_path):
     assert "standards/development/scope-63/scope-63.json" in names
     assert "standards/mappings/INDEX.md" in names
     assert any(name.startswith("data/definitions/") for name in names)
+    assert ".github/workflows/windows-formal-release.yml" in names
+    assert ".github/actions/install-locked-python/action.yml" in names
 
 
 def test_extracted_source_has_real_spec_inputs(tmp_path):
@@ -108,3 +112,23 @@ def test_source_zip_prunes_dependencies_and_preserves_previous_output(tmp_path, 
     assert output.read_bytes() == b"previous"
     with zipfile.ZipFile(build_source_zip(output)) as archive:
         assert set(archive.namelist()) == tool.MANDATORY_ROOT_FILES
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="需要 Git 验证本地忽略规则")
+def test_source_zip_respects_git_ignore_rules(tmp_path, monkeypatch):
+    import tools.build_source_zip as tool
+
+    monkeypatch.setattr(tool, "project_root", lambda: tmp_path)
+    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
+    for name in tool.MANDATORY_ROOT_FILES:
+        (tmp_path / name).write_bytes(b"input")
+    (tmp_path / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    (scripts / "candidate.ps1").write_bytes(b"script")
+    (scripts / "local.log").write_bytes(b"scratch")
+
+    with zipfile.ZipFile(build_source_zip(tmp_path / "out.zip")) as archive:
+        names = set(archive.namelist())
+    assert "scripts/candidate.ps1" in names
+    assert "scripts/local.log" not in names

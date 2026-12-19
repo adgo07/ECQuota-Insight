@@ -21,6 +21,19 @@ PIPE = standard("pipe", "GB 1-2000", "水泥管单位产品能源消耗限额", 
 STANDARDS = [COAL, CEMENT, PIPE]
 
 
+@pytest.mark.parametrize(("period", "expected"), [
+    ("一季度", "2025年一季度"),
+    ("第2季度", "2025年第2季度"),
+    ("上半年", "2025年上半年"),
+    ("2025年第三季度", "2025年第三季度"),
+    ("2025-01-01至2025-02-01", "2025-01-01至2025-02-01"),
+])
+def test_trial_period_adds_year_only_to_named_periods(period, expected):
+    from uebench.ui.batch_entry import trial_period
+
+    assert trial_period(SimpleNamespace(year="2025", period=period)) == expected
+
+
 def test_roster_imports_prefaced_workbook_without_consumption_columns(tmp_path):
     source = tmp_path / "年度汇总.xlsx"
     workbook = Workbook()

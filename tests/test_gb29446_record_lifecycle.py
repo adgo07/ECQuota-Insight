@@ -498,7 +498,7 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
     assert len(notices) == int(drift)
 
 
-def test_shared_based_on_record_entry_keeps_generic_standard(lifecycle, monkeypatch):
+def test_shared_based_on_record_entry_keeps_generic_standard(lifecycle, monkeypatch, synthetic_catalogue):
     """通用（非 GB29446）标准的「基于此记录重新评价」入口。
 
     RS05 §三 之后「基于此记录重新评价」属于正式评价入口：未纳入正式评价范围的通用
