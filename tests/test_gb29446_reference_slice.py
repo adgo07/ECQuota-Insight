@@ -16,14 +16,13 @@ from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 
 from uebench.application.official_sources import (
     NO_OFFICIAL_SOURCE_LABEL,
-    OFFICIAL_SOURCE_PLATFORM_NAME,
     VIEW_OFFICIAL_SOURCE_BUTTON_TEXT,
     official_source_url,
 )
 from uebench.bootstrap import create_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.application.gb29446 import decode_period_notes, encode_period_notes, recorded_period
-from uebench.domain.models import GRADE_LABELS, Grade, InputMode, InputValue, StandardDefinition, parse_decimal
+from uebench.domain.models import GRADE_LABELS, Grade, InputValue, StandardDefinition, parse_decimal
 from uebench.application.scientific_symbols import symbols_html
 from uebench.ui.main_window import MainWindow
 

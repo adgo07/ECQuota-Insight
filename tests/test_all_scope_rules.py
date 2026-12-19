@@ -2,19 +2,22 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal
+from functools import cache
 from pathlib import Path
 
-from uebench.domain.models import Expression, PublicationStatus, StandardDefinition
+from uebench.domain.models import ComparisonDirection, PublicationStatus, StandardDefinition
 from uebench.domain.gb16780 import adopted
 from tools.check_published_rules import check as check_published_rules
 
 
-def _definitions() -> list[StandardDefinition]:
+@cache
+def _definitions() -> tuple[StandardDefinition, ...]:
+    """本模块的原表断言只读，共用一次解析的签包范围定义。"""
     scope = json.loads(Path("data/delivery-scope.json").read_text(encoding="utf-8"))
     target = set(scope["bundled_definition_ids"])
-    return [StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
-            for path in sorted(Path("data/definitions").glob("*.json"))
-            if path.stem in target]
+    return tuple(StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
+                 for path in sorted(Path("data/definitions").glob("*.json"))
+                 if path.stem in target)
 
 
 def test_every_scope_standard_has_at_least_one_source_backed_rule() -> None:
@@ -76,6 +79,29 @@ def test_scope_manifest_and_catalog_remain_exact() -> None:
     assert len(scope["standards"]) == 47
     assert len(catalog["standards"]) == 47
     assert {row["number"] for row in catalog["standards"]} == set(scope["standards"])
+
+
+def test_smoke_checks_descending_thresholds_and_skips_duplicate_probes(tmp_path, monkeypatch):
+    from uebench.domain.engine import EvaluationEngine
+    from .test_engine import make_standard
+
+    definition = make_standard(comparison=ComparisonDirection.GTE)
+    limits = definition.products[0].indicators[0].thresholds
+    limits.level_1 = limits.level_3
+    limits.level_3 = limits.level_2
+    (tmp_path / "descending.json").write_text(definition.model_dump_json(), encoding="utf-8")
+    calls = []
+    evaluate = EvaluationEngine.evaluate
+
+    def track(engine, standard, request):
+        calls.append(request.inputs["actual"].value)
+        return evaluate(engine, standard, request)
+
+    monkeypatch.setattr(EvaluationEngine, "evaluate", track)
+    report = check_published_rules(tmp_path, scope_path=None)
+    assert not report["boundary_errors"]
+    # 首次取实际限值后，对 30、20、20 的等值、中点、外侧各检查一次。
+    assert calls == [30, 30, 20, 25, Decimal("19.99")]
 
 
 def test_every_direct_entry_indicator_runs_in_published_smoke() -> None:

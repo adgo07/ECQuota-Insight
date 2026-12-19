@@ -2372,13 +2372,21 @@ class MainWindow(QMainWindow):
             _LOGGER.exception("创建备份失败：%s", path)
             QMessageBox.critical(self, "备份失败", _backup_failure_message(exc))
             return
-        QMessageBox.information(self, "备份完成", f"数据库备份已保存到：{path}\n换机时，请另行复制项目的试算 JSON 文件。")
+        QMessageBox.information(
+            self, "备份完成", f"数据库备份已保存到：{path}\n"
+            "备份包含标准库、导入文件和日志，不含试算和录入草稿。\n"
+            "换机请选择“备份全部业务数据”。未归集的记录请另行复制项目的试算 JSON 文件。"
+        )
 
     def restore_backup(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "恢复备份", "", "UEBench备份 (*.uebackup)")
         if not path:
             return
-        if QMessageBox.question(self, "确认恢复", "恢复将替换当前数据库，并先自动创建恢复前备份。迁移包内的试算和草稿将合并到本机。是否继续？", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(
+            self, "确认恢复", "恢复将替换当前数据库，并先自动创建恢复前备份。自动备份仅含数据库。\n"
+            "普通备份中的标准库、导入文件和日志会覆盖本机同名文件。迁移包内的试算和草稿将合并到本机。是否继续？",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No,
+        ) != QMessageBox.StandardButton.Yes:
             return
         try:
             if not self.drafts.flush():

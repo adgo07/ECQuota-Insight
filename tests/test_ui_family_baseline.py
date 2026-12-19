@@ -3,9 +3,9 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PySide6.QtCore import QRect, Qt, QSettings
+from PySide6.QtCore import QRect, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox
+from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QPushButton, QLineEdit
 from .test_ui_phase1 import window, fill_and_calculate
 from uebench.ui.brand import BrandLabel
 from uebench.ui.message_box import localize_buttons

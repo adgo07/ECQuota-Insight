@@ -59,7 +59,6 @@ def test_gb47834_limit_indicators_apply_same_limit_to_all_grades() -> None:
 def test_gb47835_detail_mode_computes_per_unit_value() -> None:
     standard = load("GB 47835-2026")
     product = standard.products[0]
-    indicator = product.indicators[0]
     request = direct_request(standard, product.id, {})
     request = request.model_copy(update={
         "input_mode": InputMode.DETAIL,

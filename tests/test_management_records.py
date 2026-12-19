@@ -29,6 +29,26 @@ def snapshot():
     }
 
 
+@pytest.mark.parametrize("modern", [False, True])
+def test_migration_rejects_changed_archived_trial_before_renaming(tmp_path, snapshot, modern):
+    from uebench.infrastructure.backup import BackupService, BackupValidationError
+    from .test_persistence import setup_database
+
+    paths, database, audit = setup_database(tmp_path)
+    service = BackupService(paths, database, audit)
+    archive = TrialArchive(paths.root / "trial-records")
+    if modern:
+        snapshot["calculation_id"] = str(uuid4())
+    path = archive.archive(json.dumps(snapshot).encode())
+    target = service.create_migration(tmp_path / "迁移.uebackup")
+    before = target.read_bytes()
+    path.write_bytes(json.dumps({**snapshot, "organization": "另一企业"}).encode())
+    assert archive.load()[1]
+    with pytest.raises(BackupValidationError, match="试算"):
+        service.create_migration(target)
+    assert target.read_bytes() == before
+
+
 def test_archived_trial_remains_available_after_original_removal_and_exports_as_trial(tmp_path, snapshot):
     data = json.dumps(snapshot, ensure_ascii=False).encode("utf-8")
     archived = tmp_path / "归集"

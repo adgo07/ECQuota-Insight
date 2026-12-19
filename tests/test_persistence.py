@@ -78,7 +78,19 @@ def test_standard_and_evaluation_round_trip(tmp_path: Path, monkeypatch) -> None
     assert loaded is not None
     assert loaded[1].results[0].grade is Grade.LEVEL_2
     assert loaded[2].source_sha256 == standard.source_sha256
-    summaries = evaluations.list_recent()
+    from sqlalchemy import event
+    queries = []
+
+    def capture_query(conn, cursor, statement, parameters, context, executemany):
+        queries.append(statement.lower())
+
+    event.listen(database.engine, "before_cursor_execute", capture_query)
+    try:
+        summaries = evaluations.list_recent()
+    finally:
+        event.remove(database.engine, "before_cursor_execute", capture_query)
+    assert any("result_json" in sql for sql in queries)
+    assert all("rule_snapshot_json" not in sql and "request_json" not in sql for sql in queries)
     assert summaries and isinstance(summaries[0], EvaluationSummary)
     audit_entries = audit.list_recent()
     assert audit_entries and isinstance(audit_entries[0], AuditEntry)
@@ -131,6 +143,53 @@ def test_soft_delete_hides_evaluation(tmp_path: Path, monkeypatch) -> None:
     result = EvaluationService(standards, evaluations).evaluate(request)
     assert evaluations.soft_delete(result.evaluation_id)
     assert evaluations.get(result.evaluation_id) is None
+
+
+@pytest.mark.parametrize("suffix", ["", "-wal", "-shm"])
+def test_backup_target_cannot_replace_database_or_sidecars(tmp_path, suffix):
+    service = BackupService(*setup_database(tmp_path))
+    with pytest.raises(BackupValidationError, match="数据库"):
+        service.create(Path(str(service.database.path) + suffix))
+
+
+@pytest.mark.parametrize("full", [False, True])
+def test_interrupted_backup_keeps_previous_archive(tmp_path, monkeypatch, full):
+    service = BackupService(*setup_database(tmp_path))
+    create = service.create_full_environment if full else service.create
+    target = create(tmp_path / "previous.uebackup")
+    previous = target.read_bytes()
+
+    def fail_manifest(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", fail_manifest)
+    with pytest.raises(OSError, match="disk full"):
+        create(target)
+    assert target.read_bytes() == previous
+    assert not list(tmp_path.glob("*.partial"))
+
+
+@pytest.mark.parametrize("content", [b"[]", b"null", b"\xff"])
+def test_invalid_manifest_is_a_backup_validation_error(tmp_path, content):
+    service = BackupService(*setup_database(tmp_path))
+    target = tmp_path / "invalid.uebackup"
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr("manifest.json", content)
+    with pytest.raises(BackupValidationError, match="清单"):
+        service.validate(target)
+
+
+def test_database_validation_and_restore_stream_the_snapshot(tmp_path, monkeypatch):
+    service = BackupService(*setup_database(tmp_path))
+    target = service.create(tmp_path / "snapshot.uebackup")
+    read = zipfile.ZipFile.read
+
+    def checked_read(archive, member, *args, **kwargs):
+        assert getattr(member, "filename", member) != "uebench.sqlite3"
+        return read(archive, member, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", checked_read)
+    service.restore(target)
 
 
 def test_safety_backup_carries_only_user_business_data(tmp_path: Path) -> None:

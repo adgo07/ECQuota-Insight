@@ -10,7 +10,7 @@ from uebench.domain.models import StandardDefinition
 
 NUMBER = "GB 29435-2025"
 TITLE = "稀土冶炼企业单位产品能源消耗限额"
-SOURCE_DEFAULT_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", r"G:\标准  规范\02_能耗限额_终端产品\单位产品限额\现行强制文本"))
+SOURCE_DEFAULT_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", Path(__file__).resolve().parents[1] / "标准原文"))
 SOURCE_FILE_HINT = "29435-2025"
 
 ION = [

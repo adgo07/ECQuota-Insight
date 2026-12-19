@@ -3,7 +3,6 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from datetime import datetime, timezone
 from pathlib import Path
-import json
 import pytest
 from sqlalchemy import text, event
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton, QFileDialog

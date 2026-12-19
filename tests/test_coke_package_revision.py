@@ -1,5 +1,4 @@
 """焦炭显式目标及dry-run；只生成临时合成签名测试件。"""
-from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from tools import build_gb29446_package_revision as tool

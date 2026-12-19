@@ -324,6 +324,7 @@ def test_settings_page_hides_package_management_details_by_default(tmp_path: Pat
     assert page.create_backup_button.text() == "备份数据库"
     assert page.restore_backup_button.text() == "从备份恢复数据库"
     assert "恢复会替换当前数据库" in all_text and "试算文件需单独复制" in all_text
+    assert "标准库、导入文件和日志" in all_text and "已归集试算和录入草稿" in all_text
     assert "安装标准包" not in all_text
     assert "扫描标准包" not in all_text
     assert "package_id" not in all_text
@@ -588,6 +589,7 @@ def test_backup_success_still_reports_completion(tmp_path: Path, monkeypatch) ->
     assert target.exists()  # 真的写出了备份文件
     assert len(information) == 1 and information[0][0] == "备份完成"
     assert str(target) in information[0][1] and "另行复制项目的试算 JSON" in information[0][1]
+    assert "标准库、导入文件和日志" in information[0][1] and "不含试算和录入草稿" in information[0][1]
 
     window.close()
     context.database.dispose()

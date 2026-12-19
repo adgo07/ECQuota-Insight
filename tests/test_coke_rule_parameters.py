@@ -1,5 +1,4 @@
 """规则载荷确实参与正式链；同版本未经核验的改值拒绝。"""
-from copy import deepcopy
 from pathlib import Path
 import json
 import pytest

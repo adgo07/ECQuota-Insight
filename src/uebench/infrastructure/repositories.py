@@ -408,12 +408,16 @@ class SqlEvaluationRepository:
         """
         with self.database.session() as session:
             statement = (
-                select(EvaluationRow)
+                select(
+                    EvaluationRow.evaluation_id, EvaluationRow.created_at, EvaluationRow.evaluation_date,
+                    EvaluationRow.standard_id, EvaluationRow.standard_number, EvaluationRow.product_id,
+                    EvaluationRow.organization_name, EvaluationRow.project_name, EvaluationRow.result_json,
+                )
                 .where(EvaluationRow.deleted_at.is_(None))
-                .order_by(desc(EvaluationRow.created_at))
+                .order_by(desc(EvaluationRow.created_at), desc(EvaluationRow.evaluation_id))
                 .limit(limit)
             )
-            rows = session.scalars(statement)
+            rows = session.execute(statement)
             summaries = []
             for row in rows:
                 try:

@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import pytest
 
-from uebench.application.coke_records import ADOPTION_MARKER, input_payload, calculate_record, require_complete
+from uebench.application.coke_records import input_payload, calculate_record, require_complete
 from uebench.domain.models import StandardDefinition, EvaluationRequest, InputMode, Grade
 from uebench.domain.gb21342 import CokeAssessmentInput, CokeEnergyInput
 
@@ -21,6 +21,27 @@ def sample():
         coke_payload=input_payload(assessment),organization_name="合成焦炭验收对象",notes="2026年10月（合成数据）")
     snapshot = StandardDefinition.model_validate_json((ROOT / "data/definitions/gb-21342-2025.json").read_text(encoding="utf-8"))
     return request,snapshot
+
+
+def test_legacy_readback_tool_checks_real_record_and_restores_calculators(tmp_path):
+    import sqlite3
+    from tools.check_coke_legacy_readback import verify
+    from uebench.application import coke_records, gb21342
+    from uebench.infrastructure.repositories import SqlEvaluationRepository
+    from .test_persistence import setup_database
+
+    paths, database, audit = setup_database(tmp_path)
+    request, snapshot = sample()
+    result = calculate_record(request, snapshot)
+    SqlEvaluationRepository(database, audit).save(request, result, snapshot)
+    original = gb21342.preview_coke, coke_records.assess_coke
+    report = verify(paths.database)
+    assert report["raw_json_unchanged"] and report["count"] == 1
+    assert report["records"][0]["report_built"]
+    assert (gb21342.preview_coke, coke_records.assess_coke) == original
+    with pytest.raises(sqlite3.OperationalError):
+        verify(tmp_path / "missing.sqlite3")
+    assert (gb21342.preview_coke, coke_records.assess_coke) == original
 
 
 def test_high_grade_allows_unknown_lower_and_old_rule_rejected():

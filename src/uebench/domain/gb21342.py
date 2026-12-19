@@ -334,7 +334,6 @@ def assess_coke(inputs: CokeAssessmentInput, *, profile=ECQUOTA_DECIMAL_FULL_VAL
         step("修正量", expression, value)
         return value
 
-    top = inputs.oven_type == "top_charging"
     if inputs.oven_type is None:
         fuel = volatile = moisture = None
         for key in ("F", "V", "M"):

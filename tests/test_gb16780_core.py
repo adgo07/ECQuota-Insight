@@ -11,7 +11,7 @@ import pytest
 from uebench.domain.engine import EvaluationContext, EvaluationEngine, EvaluationValidationError
 from uebench.domain.gb16780 import ADOPTION_MARKER, INPUTS, NODE_LABELS
 from uebench.domain.models import (
-    CementFuelInput, CementLineInput, CementSharedEnergy, EvaluationRequest,
+    CementFuelInput, CementSharedEnergy, EvaluationRequest,
     Grade, InputMode, InputValue, StandardDefinition,
     Expression, ThresholdSet,
 )

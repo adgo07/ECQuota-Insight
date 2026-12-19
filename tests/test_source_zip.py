@@ -75,3 +75,29 @@ def test_source_zip_rejects_missing_real_entry(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="run_uebench.py"):
         tool.build_source_zip(tmp_path / "must-not-exist.zip")
     assert not (tmp_path / "must-not-exist.zip").exists()
+
+
+def test_source_zip_prunes_dependencies_and_preserves_previous_output(tmp_path, monkeypatch):
+    import tools.build_source_zip as tool
+
+    monkeypatch.setattr(tool, "project_root", lambda: tmp_path)
+    for name in tool.MANDATORY_ROOT_FILES:
+        (tmp_path / name).write_bytes(b"input")
+    for folder in ("node_modules", "__pycache__"):
+        dependency = tmp_path / "tools" / folder
+        dependency.mkdir(parents=True)
+        (dependency / "ignored.py").touch()
+    output = tmp_path / "tools" / "source.zip"
+    output.write_bytes(b"previous")
+    with pytest.raises(SystemExit, match="不能覆盖"):
+        build_source_zip(tmp_path / "run_uebench.py")
+    assert (tmp_path / "run_uebench.py").read_bytes() == b"input"
+    with monkeypatch.context() as patch:
+        def interrupted(*args, **kwargs):
+            raise OSError("interrupted")
+        patch.setattr(zipfile.ZipFile, "write", interrupted)
+        with pytest.raises(OSError, match="interrupted"):
+            build_source_zip(output)
+    assert output.read_bytes() == b"previous"
+    with zipfile.ZipFile(build_source_zip(output)) as archive:
+        assert set(archive.namelist()) == tool.MANDATORY_ROOT_FILES

@@ -13,7 +13,7 @@ from uebench.domain.models import StandardDefinition
 
 NUMBER = "GB 30530-2024"
 TITLE = "二甲基硅氧烷单位产品能源消耗限额"
-SOURCE_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", r"G:\标准  规范\02_能耗限额_终端产品\单位产品限额\现行强制文本"))
+SOURCE_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", Path(__file__).resolve().parents[1] / "标准原文"))
 
 
 def sha256(path: Path) -> str:

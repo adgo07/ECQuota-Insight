@@ -13,7 +13,7 @@ from uebench.domain.models import StandardDefinition
 
 NUMBER = "GB 30185-2025"
 TITLE = "铝(塑)复合板单位产品能源消耗限额"
-SOURCE_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", r"G:\标准  规范\02_能耗限额_终端产品\单位产品限额\现行强制文本"))
+SOURCE_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", Path(__file__).resolve().parents[1] / "标准原文"))
 
 ROWS = [
     ("decorative-thermal", "铝塑复合板—热压复合装饰板", "2400", "3000", "4400"),

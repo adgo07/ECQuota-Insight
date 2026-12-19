@@ -23,7 +23,6 @@ def main():
     if not args.interactive:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     from PySide6 import __version__ as qt_version
-    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QMessageBox
     from uebench.bootstrap import create_context
     from uebench.main import configure_application_font, reconcile_standard_package

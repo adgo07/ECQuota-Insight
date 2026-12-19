@@ -977,7 +977,7 @@ def test_warn_only_cleanup_still_produces_a_pdf_free_backup(
     )
     service.install(library.package)
     legacy_directory = paths.standards / library.package_id
-    created = materialize_legacy_layout(legacy_directory, LEGACY_LAYOUT_BOTH, pdf_count=1)
+    materialize_legacy_layout(legacy_directory, LEGACY_LAYOUT_BOTH, pdf_count=1)
     backups_before = backup_names(paths)
     kept_pdfs = all_pdfs(paths.standards)
     kept_bytes = {path: path.read_bytes() for path in kept_pdfs}

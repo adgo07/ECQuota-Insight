@@ -143,7 +143,6 @@ def test_radio_text_keyboard_and_visible_indicator(window):
 def test_frozen_browser_environment_is_restored(monkeypatch, tmp_path, raise_inside):
     import sys
     import ctypes
-    from pathlib import Path
     from uebench.ui.external_browser import external_browser_environment
     if sys.platform != "win32":
         pytest.skip("Windows DLL 搜索路径专属检查")

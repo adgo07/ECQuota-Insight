@@ -1,6 +1,5 @@
 """应用产品范围与旧标准库内容的兼容。"""
 
-from datetime import date
 from pathlib import Path
 from zipfile import ZipFile
 

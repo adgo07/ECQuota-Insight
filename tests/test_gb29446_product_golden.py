@@ -24,7 +24,6 @@ from pathlib import Path
 
 import pytest
 from openpyxl import load_workbook
-from sqlalchemy import text
 
 from uebench.application.gb29446 import decode_period_notes
 from uebench.bootstrap import create_context

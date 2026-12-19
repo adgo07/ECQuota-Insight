@@ -27,6 +27,7 @@ from __future__ import annotations
 import os
 from datetime import datetime
 from pathlib import Path
+from threading import Lock
 from uuid import uuid4
 
 #: 自动安全备份前缀。既有代码与工具按这些前缀 glob，必须保持不变。
@@ -63,17 +64,21 @@ def _candidate(directory: Path, prefix: str) -> Path:
 #: 预订占位文件的内容前缀。占位文件不是归档（内容不是 ZIP），任何人都不能用它充当
 #: 备份：``BackupService.validate`` 会直接拒绝，而真正的归档接管后这里的内容就被替换。
 RESERVATION_MARKER_PREFIX = b"uebench-backup-reservation-v1:"
+_reservations: dict[tuple[int, Path], bytes] = {}
+_reservation_lock = Lock()
 
 
 def _reservation_marker() -> bytes:
     return RESERVATION_MARKER_PREFIX + uuid4().hex.encode("ascii") + b"\n"
 
 
-def _write_reservation(descriptor: int) -> None:
+def _write_reservation(descriptor: int) -> bytes:
     """把预订令牌写进刚独占创建的文件（写失败则删掉占位，不留孤儿）。"""
 
     with os.fdopen(descriptor, "wb") as stream:
-        stream.write(_reservation_marker())
+        marker = _reservation_marker()
+        stream.write(marker)
+        return marker
 
 
 def reserve_unique_backup_path(directory: Path, prefix: str) -> Path:
@@ -93,7 +98,9 @@ def reserve_unique_backup_path(directory: Path, prefix: str) -> Path:
         except FileExistsError:
             continue
         try:
-            _write_reservation(descriptor)
+            marker = _write_reservation(descriptor)
+            with _reservation_lock:
+                _reservations[os.getpid(), candidate.absolute()] = marker
         except BaseException:
             candidate.unlink(missing_ok=True)
             raise
@@ -104,22 +111,31 @@ def reserve_unique_backup_path(directory: Path, prefix: str) -> Path:
     )
 
 
-def claim_reserved_backup_path(path: Path) -> Path:
-    """接管一个**由本方法预订**的备份名，返回它的路径；否则显式失败。
-
-    只有内容确实是预订令牌的文件才会被接管，所以 ``BackupService.create`` 的
-    ``reserve=True`` 通道不可能把一份**已有备份**当成自己的预留去覆盖：真正的
-    ``.uebackup`` 归档是 ZIP，读到的是 ``PK`` 魔数，这里直接抛
-    :class:`BackupPathError`（并且不会打开那个文件做任何写入）。
-    """
-
-    path = Path(path)
+def check_reservation(path: Path, marker: bytes) -> None:
+    """只读到令牌长度后一字节，拒绝被替换或追加内容的占位文件。"""
     try:
-        marker = path.read_bytes()
+        with path.open("rb") as stream:
+            matches = stream.read(len(marker) + 1) == marker
     except OSError as exc:
         raise BackupPathError(f"预订单据不可读，安全备份名未独占占用：{path}（{exc}）") from exc
-    if not marker.startswith(RESERVATION_MARKER_PREFIX):
+    if not matches:
+        raise BackupPathError(f"安全备份预订文件已变化，拒绝覆盖：{path}")
+
+
+def take_reservation(path: Path) -> bytes:
+    """每个进程只能领取自己在此路径登记的令牌一次。"""
+    with _reservation_lock:
+        marker = _reservations.pop((os.getpid(), path.absolute()), None)
+    if marker is None:
         raise BackupPathError(
             f"该路径不是本进程预订的安全备份名（未独占占用），拒绝覆盖：{path}"
         )
+    check_reservation(path, marker)
+    return marker
+
+
+def claim_reserved_backup_path(path: Path) -> Path:
+    """接管本进程预订的备份名，保留既有返回路径的接口。"""
+    path = Path(path)
+    take_reservation(path)
     return path

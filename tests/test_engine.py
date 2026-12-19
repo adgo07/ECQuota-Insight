@@ -7,7 +7,6 @@ from uebench.domain.engine import EvaluationEngine, EvaluationValidationError, E
 from uebench.domain.models import (
     ComparisonDirection,
     Condition,
-    DataType,
     EnergyLine,
     EvaluationRequest,
     Expression,

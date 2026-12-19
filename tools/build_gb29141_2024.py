@@ -6,9 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
-DEFINITIONS = DATA / "definitions"
-SOURCE_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", r"G:\标准  规范\02_能耗限额_终端产品\单位产品限额\现行强制文本"))
+SOURCE_DIR = Path(os.environ.get("UEBENCH_SOURCE_DIR", ROOT / "标准原文"))
 SOURCE_FILE = "GB+29141-2024 工业硫酸、稀硝酸和冰醋酸单位产品能源消耗限额.pdf"
 
 
@@ -125,8 +123,18 @@ def normalize_fuming_rules(definition):
     return definition
 
 
-if __name__ == "__main__":
+def main() -> None:
+    output = ROOT / "work" / "gb-29141-2024.json"
     definition = normalize_fuming_rules(build())
-    output = DEFINITIONS / "gb-29141-2024.json"
-    output.write_text(json.dumps(definition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload = json.dumps(definition, ensure_ascii=False, indent=2) + "\n"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with output.open("x", encoding="utf-8") as stream:
+            stream.write(payload)
+    except FileExistsError:
+        raise SystemExit(f"已保留原文件，请先移走旧草案再生成。文件位置为 {output}") from None
     print(f"写入 {output}: products={len(definition['products'])}, indicators={sum(len(p['indicators']) for p in definition['products'])}, sha256={definition['source_sha256']}")
+
+
+if __name__ == "__main__":
+    main()

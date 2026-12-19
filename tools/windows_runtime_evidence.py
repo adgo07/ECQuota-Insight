@@ -60,10 +60,11 @@ BUNDLED_PACKAGE = Path(
     or (ROOT / "release" / "standard-packages" / "initial-standard-package-published.uebench")
 )
 PUBLIC_KEY = ROOT / "src" / "uebench" / "resources" / "update_public_key.pem"
-WORK = Path(
+WORK_ROOT = Path(
     os.environ.get("UEBENCH_EVIDENCE_WORK")
     or (Path(tempfile.gettempdir()) / "rs05-runtime-evidence")
 )
+WORK: Path
 
 
 def archive_root() -> Path:
@@ -116,7 +117,7 @@ def db_state(root: Path) -> dict:
     db = root / "uebench.sqlite3"
     if not db.exists():
         return {"exists": False}
-    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         cur = con.cursor()
         out = {"exists": True, "size": db.stat().st_size}
@@ -342,13 +343,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    global EXE  # noqa: PLW0603 - explicit CLI override of the frozen EXE location
+    global EXE, WORK
     args = parse_args(argv)
     EXE = Path(args.exe).resolve()
 
-    if WORK.exists():
-        shutil.rmtree(WORK, ignore_errors=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    # 环境变量指定证据存放位置。每次运行使用独占子目录，保留早期证据和其他文件。
+    WORK_ROOT.mkdir(parents=True, exist_ok=True)
+    WORK = Path(tempfile.mkdtemp(prefix="run-", dir=WORK_ROOT))
+    RESULTS.clear()
     print("root:", ROOT)
     print("work dir:", WORK)
     print("frozen exe:", EXE, "exists:", EXE.is_file())

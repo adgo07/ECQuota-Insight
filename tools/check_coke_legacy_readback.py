@@ -1,32 +1,32 @@
 """只读校验已有焦炭数据库：禁用计算入口，验证保存载荷及报告投影。"""
 import argparse
+from contextlib import ExitStack, closing
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import sqlite3
 import sys
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
 def verify(database):
-    from uebench.application import coke_records
+    from uebench.application import coke_records, gb21342 as coke_preview
     from uebench.domain import gb21342, coke_flows
     from uebench.domain.models import EvaluationRequest, EvaluationResult, StandardDefinition
     from uebench.application.reporting import build_report_view
     def forbidden(*args, **kwargs):
         raise RuntimeError("历史读取不得调用计算器")
-    disabled = [(coke_records, "preview_coke"), (coke_records, "assess_coke"),
+    disabled = [(coke_preview, "preview_coke"), (coke_preview, "assess_coke"), (coke_records, "assess_coke"),
                 (gb21342, "assess_coke"), (gb21342, "calculate_energy"), (coke_flows, "aggregate_flows")]
-    original = [(module, name, getattr(module, name)) for module, name in disabled]
-    for module, name in disabled:
-        setattr(module, name, forbidden)
     database = Path(database).resolve()
-    con = sqlite3.connect(database.as_uri()+"?mode=ro", uri=True)
     query = "select evaluation_id, request_json, result_json, rule_snapshot_json from evaluations where standard_id=? order by evaluation_id"
-    try:
+    with closing(sqlite3.connect(database.as_uri()+"?mode=ro", uri=True)) as con, ExitStack() as stack:
+        for module, name in disabled:
+            stack.enter_context(patch.object(module, name, forbidden))
         before = con.execute(query, ("gb-21342-2025",)).fetchall()
         records = []
         for identity, raw_request, raw_result, raw_snapshot in before:
@@ -45,10 +45,6 @@ def verify(database):
         return {"checked_at": datetime.now(timezone.utc).isoformat(), "database": str(database),
                 "readonly": True, "calculator_disabled": True, "raw_json_unchanged": before == after,
                 "count": len(records), "records": records}
-    finally:
-        con.close()
-        for module, name, value in original:
-            setattr(module, name, value)
 
 
 def main():

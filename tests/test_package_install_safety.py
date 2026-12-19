@@ -69,7 +69,6 @@ from uebench.infrastructure.packages import (
     BACKUP_NAME_PREFIX,
     PackageInstallResult,
     StandardPackageBuilder,
-    StandardPackageError,
     StandardPackageService,
     _backup_path,
 )

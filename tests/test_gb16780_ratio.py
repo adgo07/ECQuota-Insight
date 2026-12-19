@@ -8,7 +8,6 @@ from PySide6.QtWidgets import QApplication
 
 from uebench.domain.gb16780 import clinker_ratio, NodeError
 from uebench.domain.models import InputValue
-from uebench.domain.models import Grade
 from uebench.application.gb16780 import IncompleteCementEvaluationError
 from uebench.ui.gb16780_form import CementLineForm
 from .test_gb16780_application import cement_context, request, state

@@ -1,12 +1,9 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 from pathlib import Path
-
-from uebench.domain.models import StandardDefinition
 
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
@@ -58,7 +55,6 @@ def build_indicator(number: str, row: dict[str, object], source_file: str, sourc
     thresholds = numbers[:3]
     product_name, indicator_name = labels(list(row.get("label_lines", [])))
     unit = unit_for(list(row.get("label_lines", [])))
-    base = f"{slug(product_name)}_{index}"
     input_key = f"actual.{slug(number)}.{index}"
     return {
         "id": f"{slug(number)}.candidate_{index}",

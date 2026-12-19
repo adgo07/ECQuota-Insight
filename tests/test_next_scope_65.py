@@ -102,7 +102,6 @@ def test_gb21345_formula9_and_formula10_derive_product_output() -> None:
     definition = next(item for item in _definitions() if item.number == "GB 21345-2024")
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     product = standard.products[0]
-    indicator = product.indicators[0]
     request = EvaluationRequest(
         evaluation_date=date(2025, 5, 1),
         standard_id=standard.id,
@@ -221,7 +220,6 @@ def test_gb29450_refined_fine_yarn_uses_formula_3_output_equivalent() -> None:
     standard = definition.model_copy(update={"publication_status": PublicationStatus.PUBLISHED})
     fine_product = standard.products[0]
     assert fine_product.name.startswith("池窑法E玻璃纤维纱")
-    indicator = fine_product.indicators[0]
     request = EvaluationRequest(
         evaluation_date=date(2013, 10, 1),
         standard_id=standard.id,

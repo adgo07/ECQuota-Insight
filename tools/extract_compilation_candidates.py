@@ -11,10 +11,6 @@ NUMBER = r"(?:-?\d+(?:\.\d+)?)"
 TRAILING = re.compile(rf"((?:[≤<]?\s*{NUMBER}\s+){{2,}}[≤<]?\s*{NUMBER})\s*$")
 
 
-def is_numeric_line(line: str) -> bool:
-    return bool(TRAILING.search(line.strip()))
-
-
 def clean_lines(lines: list[str]) -> list[str]:
     result: list[str] = []
     for line in lines:

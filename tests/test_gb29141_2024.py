@@ -46,7 +46,6 @@ def test_gb29141_fuming_and_heat_recovery_corrections() -> None:
 def test_gb29141_detail_formula_and_special_missing_grades() -> None:
     standard = load()
     product = next(item for item in standard.products if item.id == "dilute-nitric-acid")
-    indicator = product.indicators[0]
     detail = EvaluationRequest(
         evaluation_date=date(2026, 8, 30), standard_id=standard.id, product_id=product.id, input_mode=InputMode.DETAIL,
         inputs={}, energy_lines=[EnergyLine(line_id="e", energy_name="综合能源", amount="100", unit="kgce", standard_coal_coefficient="1", coefficient_unit="kgce/kgce")],

@@ -8,7 +8,6 @@ original PDF page/table candidate and a mandatory manual-review note.
 """
 
 import argparse
-import hashlib
 import json
 import re
 from pathlib import Path

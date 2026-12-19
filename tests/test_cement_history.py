@@ -3,9 +3,8 @@ import json
 from pathlib import Path
 import pytest
 from uebench.domain.models import EvaluationRequest, StandardDefinition
-from uebench.domain.cement_history import parse_saved, original_hash, HistoricalCementStandard
+from uebench.domain.cement_history import parse_saved, original_hash
 from uebench.application.reporting import build_report_view
-from .test_gb16780_core import golden_request
 
 ROOT = Path(__file__).resolve().parents[1]
 PR36_RECORDS = ROOT / "tests/fixtures/gb16780/pr36-records"
@@ -84,7 +83,6 @@ def test_raw_sqlite_read_list_word_preserves_all_three_payloads(tmp_path, mode):
 
 def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_path):
     from uebench.bootstrap import create_context
-    from uebench.infrastructure.database import StandardRow
     from uebench.domain.engine import EvaluationEngine, EvaluationValidationError
     from uebench.domain.models import EvaluationRequest
     payload = PR36_SNAPSHOT.read_text(encoding="utf-8")
@@ -113,7 +111,7 @@ def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_pat
 
 def test_mutated_historical_model_cannot_reuse_original_hash():
     snapshot = parse_saved(StandardDefinition, PR36_SNAPSHOT.read_text(encoding="utf-8"))
-    digest = original_hash(snapshot)
+    original_hash(snapshot)
     snapshot.products[0].indicators[0].name = "altered"
     with pytest.raises(ValueError, match="字段被改变"):
         original_hash(snapshot)

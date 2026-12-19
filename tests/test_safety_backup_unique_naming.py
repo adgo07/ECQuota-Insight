@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import ast
 import hashlib
-import json
 import sqlite3
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
@@ -34,7 +33,6 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from uebench.domain.models import (
@@ -44,7 +42,6 @@ from uebench.domain.models import (
     IndicatorResult,
     InputMode,
     InputValue,
-    PublicationStatus,
     StandardDefinition,
 )
 from uebench.infrastructure import backup_paths
@@ -334,8 +331,30 @@ def test_reservation_fails_explicitly_when_every_name_is_occupied(tmp_path: Path
     assert occupied.read_bytes() == payload
 
 
+def test_reservation_is_bound_to_path_and_checked_before_publish(tmp_path, monkeypatch):
+    import zipfile
+
+    service = BackupService(*setup_database(tmp_path))
+    reserved = reserve_unique_backup_path(tmp_path, PRE_PACKAGE_PREFIX)
+    copied = tmp_path / "copied.uebackup"
+    copied.write_bytes(reserved.read_bytes())
+    with pytest.raises(BackupPathError):
+        service.create(copied, reserve=True)
+    write = zipfile.ZipFile.writestr
+
+    def overwrite_during_write(*args, **kwargs):
+        reserved.write_bytes(copied.read_bytes() + b"changed")
+        return write(*args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", overwrite_during_write)
+    with pytest.raises(BackupPathError):
+        service.create(reserved, reserve=True)
+    assert reserved.read_bytes() == copied.read_bytes() + b"changed"
+    assert not list(tmp_path.glob("*.partial"))
+
+
 def test_safety_write_path_refuses_an_unreserved_existing_path(tmp_path: Path) -> None:
-    """``create(..., reserve=True)`` 只接管本方法自己预订的 0 字节占位文件。"""
+    """``create(..., reserve=True)`` 只接管本方法自己预订的占位文件。"""
 
     paths, database, audit = setup_database(tmp_path)
     service = BackupService(paths, database, audit)

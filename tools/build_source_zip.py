@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import tempfile
 import zipfile
 
 # Importable both as `python tools/<name>.py` (tools/ is sys.path[0]) and as
@@ -70,14 +71,13 @@ def build_source_zip(output: Path) -> Path:
         base = root / name
         if not base.exists():
             continue
-        for path in base.rglob("*"):
-            if (
-                path.is_file()
-                and "__pycache__" not in path.parts
-                and "node_modules" not in path.parts
-                and path.suffix not in {".pyc", ".pyo"}
-            ):
-                files.append(path)
+        for directory, subdirs, names in base.walk():
+            # 在进入目录之前剪枝，避免扫描工具依赖和解释器缓存。
+            subdirs[:] = [name for name in subdirs if name not in {"__pycache__", "node_modules"}]
+            for filename in names:
+                path = directory / filename
+                if path.suffix not in {".pyc", ".pyo"} and path.is_file():
+                    files.append(path)
     missing_required: list[str] = []
     for name in ROOT_FILES:
         path = root / name
@@ -87,10 +87,17 @@ def build_source_zip(output: Path) -> Path:
             missing_required.append(name)
     if missing_required:
         raise SystemExit(f"源码包缺少必需文件：{missing_required}")
+    if output in files:
+        if output.suffix.lower() != ".zip":
+            raise SystemExit(f"源码包不能覆盖项目输入文件：{output}")
+        files.remove(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for path in sorted(set(files)):
-            archive.write(path, path.relative_to(root).as_posix())
+    with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
+        staged = Path(scratch) / "source.zip"
+        with zipfile.ZipFile(staged, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+            for path in sorted(set(files)):
+                archive.write(path, path.relative_to(root).as_posix())
+        staged.replace(output)
     return output
 
 

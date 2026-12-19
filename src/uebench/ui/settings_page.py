@@ -124,7 +124,11 @@ class SettingsPage(ResponsivePage):
         backup_buttons.addWidget(self.restore_backup_button)
         backup_buttons.addStretch()
         backup_layout.addLayout(backup_buttons)
-        backup_hint = QLabel("恢复会替换当前数据库，软件会先备份现有数据。仅备份数据库时，试算文件需单独复制。换机请选择“备份全部业务数据”，包含数据库、已归集试算和录入草稿。恢复迁移包会合并试算和草稿。")
+        backup_hint = QLabel(
+            "“备份数据库”也包含标准库、导入文件和日志，不含录入草稿，试算文件需单独复制。\n"
+            "换机请选择“备份全部业务数据”，包含数据库、已归集试算和录入草稿。\n"
+            "恢复会替换当前数据库，软件会先自动备份数据库。恢复迁移包时会合并试算和草稿。"
+        )
         backup_hint.setWordWrap(True)
         backup_layout.addWidget(backup_hint)
         root.addWidget(backup_group)

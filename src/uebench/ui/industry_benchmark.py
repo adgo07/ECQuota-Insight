@@ -815,7 +815,7 @@ class ResultDialog(QDialog):
         content.addStretch()
         scroll.setWidget(body)
         layout.addWidget(scroll)
-        layout.addWidget(note("保存后可在「对标记录 → 企业对标台账」查看。换机时请复制试算 JSON 或台账归集目录。"))
+        layout.addWidget(note("保存并归集后可在「对标记录 → 企业对标台账」查看。换机请选择「设置 → 备份全部业务数据」，未归集的试算 JSON 请另行复制。"))
         actions = QHBoxLayout()
         actions.addStretch()
         self.include_trace = QCheckBox("附计算明细与软件追溯")

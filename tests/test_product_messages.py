@@ -4,7 +4,6 @@ from __future__ import annotations
 import os
 import sqlite3
 from contextlib import closing
-from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")

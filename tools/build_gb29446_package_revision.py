@@ -126,10 +126,6 @@ def _read_package(path: Path) -> tuple[bytes, dict[str, bytes]]:
     return manifest_bytes, members
 
 
-def _definition_kind(path: str, manifest: PackageManifest) -> bool:
-    return any(entry.kind == "definition" and entry.path == path for entry in manifest.files)
-
-
 def _diff_members(
     parent_members: dict[str, bytes], candidate_members: dict[str, bytes]
 ) -> tuple[list[str], list[str], list[str]]:

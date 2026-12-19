@@ -46,7 +46,6 @@ from uebench.infrastructure.excel import (
     GB29446_PROFILE_ID,
     STATUS_EVALUATED,
     WorkbookImportService,
-    WorkbookTemplateService,
 )
 
 ROOT = Path(__file__).resolve().parents[1]

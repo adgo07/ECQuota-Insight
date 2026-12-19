@@ -7,10 +7,9 @@ import json
 from uebench.domain.gb21342 import (
     CokeAssessmentInput, CokeEnergyInput, ASSESSMENT_CALCULATOR_VERSION,
     ASSESSMENT_RULE_REVISION, ASSESSMENT_NUMERIC_BEHAVIOR_VERSION, SOURCE_SHA256,
-    mixed_gas_time_ratio,
+    mixed_gas_time_ratio, assess_coke as assess_coke,
 )
 from uebench.domain.models import Grade, InputMode
-from uebench.domain.gb21342 import assess_coke
 from uebench.domain.coke_rules import parse_rule_parameters
 
 PAYLOAD_VERSION = "gb21342-record-v2"

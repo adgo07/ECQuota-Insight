@@ -1,8 +1,7 @@
-from dataclasses import replace
 from decimal import Decimal as D, localcontext, ROUND_DOWN
 import pytest
 
-from uebench.domain.coke_flows import CokeFlow, aggregate_flows, normalize_energy, COMPONENTS, REFERENCES
+from uebench.domain.coke_flows import CokeFlow, aggregate_flows, normalize_energy, COMPONENTS
 from uebench.domain.coke_reference import SATURATED_STEAM, SUPERHEATED_STEAM
 from uebench.domain.gb21342 import CokeCalculationError
 

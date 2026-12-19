@@ -331,6 +331,28 @@ def test_backup_archive_is_valid_uebackup(tmp_path: Path, caplog: pytest.LogCapt
         context.database.dispose()
 
 
+def test_unversioned_lifecycle_schema_runs_revision_upgrade(tmp_path):
+    from uebench.infrastructure.database import DatabaseManager, alembic_config
+
+    path = tmp_path / "项目100%" / "uebench.sqlite3"
+    manager = DatabaseManager(path)
+    try:
+        command.upgrade(alembic_config(path), "0002")
+        insert_standard_sql(path, "GB 12345-2019")
+        with closing(sqlite3.connect(path)) as conn:
+            conn.execute("DROP TABLE alembic_version")
+            conn.commit()
+        backup = manager.initialize()
+        assert backup is not None and revision_of(path) == HEAD
+        assert "rule_revision" not in standard_columns(extract_backup_database(backup, tmp_path / "before.db"))
+        with closing(sqlite3.connect(path)) as conn:
+            assert conn.execute("SELECT standard_family_id, rule_revision FROM standards").fetchone() == ("GB 12345", 1)
+            assert "ux_standards_id_version_revision" in {row[1] for row in conn.execute("PRAGMA index_list(standards)")}
+        assert manager.initialize() is None
+    finally:
+        manager.dispose()
+
+
 def test_pre_alembic_adoption_creates_backup(tmp_path: Path) -> None:
     """The legacy stamp path changes schema state, so it is backed up too."""
 
