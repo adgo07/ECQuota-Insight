@@ -57,7 +57,7 @@ from uebench.infrastructure.packages import (
 )
 from uebench.main import reconcile_standard_package
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 try:  # 测试目录既可能是普通目录，也可能被当作包
     from _legacy_assets import (
@@ -551,6 +551,23 @@ def test_missing_bundled_directory_is_missing_and_installs_nothing(context, tmp_
 # ---------------------------------------------------------------------------
 
 
+def test_missing_installed_rule_blocks_formal_evaluation(context, tmp_path: Path) -> None:
+    directory = bundled_directory(tmp_path, (CURRENT_PACKAGE, CURRENT_PACKAGE.name))
+    service = reconciler(context)
+    assert service.reconcile(directory).action is ReconciliationAction.INSTALL
+    with context.database.session() as session:
+        removed = session.execute(text("DELETE FROM standards WHERE standard_id = 'gb-29446-2019'"))
+        assert removed.rowcount == 1
+        session.commit()
+
+    outcome = service.reconcile(directory)
+    assert outcome.action is ReconciliationAction.CONFLICT
+    assert not outcome.executed
+    assert any("GB 29446" in error and "缺少" in error for error in outcome.errors)
+    assert "备份恢复" in service.formal_evaluation_block_message()
+    assert context.standards.get_published("gb-29446-2019") is None
+
+
 def test_second_reconciliation_is_noop_without_backup_or_audit_noise(context, tmp_path: Path) -> None:
     require_pinned_packages()
     directory = bundled_directory(tmp_path, (CURRENT_PACKAGE, CURRENT_PACKAGE.name))
@@ -597,7 +614,7 @@ def test_second_reconciliation_is_noop_without_backup_or_audit_noise(context, tm
 
 
 def test_older_installed_package_is_upgraded_to_bundled(
-    tmp_path: Path, ephemeral_keypair
+    tmp_path: Path, ephemeral_keypair, synthetic_catalogue
 ) -> None:
     """合成内置包：旧版本 → 新版本 = UPGRADE（真实安装、真实备份、不覆盖旧备份）。"""
     private_key, _public_key = ephemeral_keypair
@@ -952,7 +969,7 @@ def mutate_package_definition(
 
 
 def test_content_conflict_with_installed_rules_is_conflict_not_invalid(
-    tmp_path: Path, ephemeral_keypair
+    tmp_path: Path, ephemeral_keypair, synthetic_catalogue
 ) -> None:
     """集成评审缺陷回归：同 (标准, 版本, 规则版本) 内容不同 → CONFLICT，不得抛异常。
 
@@ -1057,10 +1074,8 @@ def test_upgrade_preserves_saved_evaluation_snapshot(tmp_path: Path, ephemeral_k
             standard_number="GB 29446-2019",
             rule_revision=2,
         )
-        service = reconciler(context)
-
         old_directory = bundled_directory(tmp_path / "old", (old_package, old_package.name))
-        assert service.reconcile(old_directory).action is ReconciliationAction.INSTALL
+        assert context.application.reconcile_standard_library(old_directory).action is ReconciliationAction.INSTALL
         assert context.standards.get_published(GB29446).rule_revision == 1
 
         # r1 定义使用 direct_input_key = actual（合成夹具的指标输入键）。
@@ -1085,7 +1100,7 @@ def test_upgrade_preserves_saved_evaluation_snapshot(tmp_path: Path, ephemeral_k
         current_directory = bundled_directory(
             tmp_path / "current", (current_package, current_package.name)
         )
-        outcome = service.reconcile(current_directory)
+        outcome = context.application.reconcile_standard_library(current_directory)
         assert outcome.action is ReconciliationAction.UPGRADE
 
         # 新规则就位……

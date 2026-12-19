@@ -23,7 +23,6 @@ def main():
     if not args.interactive:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     from PySide6 import __version__ as qt_version
-    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QMessageBox
     from uebench.bootstrap import create_context
     from uebench.main import configure_application_font, reconcile_standard_package
@@ -46,7 +45,7 @@ def main():
             req = request.model_copy(deep=True, update={"organization_name": "最早隔离测试企业" if index == 0 else f"隔离测试企业{index:03}"})
             saved = result.model_copy(deep=True, update={"evaluation_id": f"{index:036}", "evaluated_at": datetime(2026,10,1,tzinfo=timezone.utc)})
             context.evaluations.save(req, saved, standard)
-        win = MainWindow(context)
+        win = MainWindow(context.desktop)
         win.setWindowTitle("能耗限额 UI 第二阶段隔离检查")
         if not args.interactive:
             win.resize(1440,900)

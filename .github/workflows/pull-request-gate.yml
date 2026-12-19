@@ -44,6 +44,20 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.lock
 
+      # Fork PRs against the canonical repository still use the base origin and a detached PR head.
+      - name: Verify canonical repository checkout
+        if: github.server_url == 'https://github.com' && github.repository == 'adgo07/ECQuota-Insight'
+        shell: pwsh
+        run: python -X utf8 tools/repository_preflight.py --workspace "$env:GITHUB_WORKSPACE"
+
+      - name: Keep existing coal Golden expectations independent of calculation changes
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python -X utf8 tools/check_golden_commit_separation.py --base "$env:BASE_SHA" --head "$env:HEAD_SHA"
+
       - uses: ./.github/actions/install-locked-python
 
       - name: Compile and static import check

@@ -12,11 +12,11 @@ from uebench.ui.cement_trial import CementTrialDialog
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from uebench.ui.result_checks import quantity_check
 
-from .test_coke_application import window as coke_window
+from .test_coke_application import coke_context, window as coke_window
 from .test_gb16780_application import cement_context, state
 from .test_gb16780_ui import window as cement_window
-from .test_gb29446_evaluate_wiring import _fill_power_coal, qt_app, window as coal_window
-from .test_industry_desktop_flow import desktop, qt_application
+from .test_gb29446_evaluate_wiring import _fill_power_coal, window as coal_window
+from .test_industry_desktop_flow import desktop, desktop_context
 
 
 @pytest.mark.parametrize(("actual", "expected_fragment"), [
@@ -73,15 +73,15 @@ def test_coke_checks_kgce_output_tonnes_and_recovered_heat_after_save(coke_windo
     assert "实际单位能耗为负数，请核查能量统计边界和回收抵扣" in form.output.toPlainText()
 
 
-def test_cement_line_notice_is_only_in_new_result(cement_window, monkeypatch):
+def test_cement_line_notice_is_only_in_new_result(cement_window, cement_context, monkeypatch):
     cement_editor = cement_window.evaluation_editor("gb-16780-2021")
     line = cement_editor.form.lines[0]
     line.fields["cement.preparation_electricity_kwh"].setText("1e12")
     cement_window.calculate_button.click()
-    assert state(cement_window.context) == (1, 1)
+    assert state(cement_context) == (1, 1)
     content = cement_editor.results.toPlainText()
     assert "数据核对" in content and "本线合格产量是否按吨" in content
-    trial = CementTrialDialog(cement_window.current_standard, cement_window.context.word_report_writer, cement_window)
+    trial = CementTrialDialog(cement_window.current_standard, cement_window.context.application, cement_window)
     assert trial.windowTitle().endswith("水泥分线试算")
     trial.form.load(cement_editor.form.collect(StandardSelectionMode.CURRENT))
     opened = []
@@ -89,7 +89,7 @@ def test_cement_line_notice_is_only_in_new_result(cement_window, monkeypatch):
     trial.run()
     assert opened, trial.error.text()
     assert any("本线合格产量是否按吨" in label.text() for label in opened[0].findChildren(QLabel))
-    assert state(cement_window.context) == (1, 1)
+    assert state(cement_context) == (1, 1)
     cement_window.view_record(cement_window.last_result_id)
     assert "数据核对" not in cement_window.record_detail_page.result_content.toPlainText()
 
@@ -98,7 +98,7 @@ def test_industry_direct_notice_uses_unit_and_does_not_follow_saved_trial(deskto
     from .test_industry_benchmark import fill_trial_identity
 
     standard = next(item for item in desktop.context.application.list_library_standards() if item.id == "gb-30185-2025")
-    dialog = IndustryDialog(standard, desktop.context.word_report_writer, desktop)
+    dialog = IndustryDialog(standard, desktop.context.application, desktop)
     fill_trial_identity(dialog)
     group = "decorative-hot-press"
     dialog.product.setCurrentIndex(dialog.product.findData(group))

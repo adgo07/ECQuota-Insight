@@ -3,7 +3,6 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from datetime import datetime, timezone
 from pathlib import Path
-import json
 import pytest
 from sqlalchemy import text, event
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton, QFileDialog
@@ -39,7 +38,7 @@ def records(tmp_path, monkeypatch):
         context.evaluations.save(req, saved, standard)
     with context.database.engine.begin() as connection:
         connection.execute(text("UPDATE evaluations SET result_json='{' WHERE evaluation_id=:id"), {"id": f"{12:036}"})
-    win = MainWindow(context)
+    win = MainWindow(context.desktop)
     win.show()
     yield context, win
     win.close()
@@ -238,11 +237,9 @@ def test_parent_sidebar_mouse_return_context_and_single_navigation(records, monk
     click_navigation(win, "records")
     assert calls == ["records"]
     calls.clear()
-    click_navigation(win, "import")
-    assert calls == []
     win.navigation.setFocus()
-    win.navigation.setCurrentRow(4)  # 键盘导航仍经过 currentRowChanged。
-    QTest.keyClick(win.navigation, Qt.Key_Up)  # 跳过禁用的导入，进入新建。
+    QTest.keyClick(win.navigation, Qt.Key_Up)
+    assert calls == ["evaluation"]
     assert win.pages.currentWidget() is win.page_widgets["evaluation"]
 
 

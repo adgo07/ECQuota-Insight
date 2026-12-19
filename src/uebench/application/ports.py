@@ -11,10 +11,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from uebench.domain.models import AuditEntry, EvaluationRequest, EvaluationResult, PackageHistoryEntry, StandardDefinition
 from uebench.application.reporting import ReportView, CementReportView
+
+if TYPE_CHECKING:
+    from uebench.application.industry_benchmark import IndustrySnapshot
 
 
 class TemplatePort(Protocol):
@@ -73,6 +76,8 @@ class WorkbookExportPort(Protocol):
 
 class WordReportPort(Protocol):
     def write(self, view: ReportView | CementReportView, path: Path) -> Path: ...
+
+    def write_industry(self, snapshot: IndustrySnapshot, path: Path, *, include_trace: bool = True) -> Path: ...
 
 
 class StandardSourcePort(Protocol):

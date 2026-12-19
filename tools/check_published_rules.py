@@ -135,13 +135,15 @@ def check(data_dir: Path, scope_path: Path | None = DEFAULT_SCOPE) -> dict:
                 # Only probe intervals when the source's available limits are
                 # monotone; some mandatory tables intentionally contain a
                 # non-monotone row and must be preserved as published.
-                if len(ordered) == 3 and all(left <= right for left, right in zip(ordered, ordered[1:])):
+                if len(ordered) == 3 and ordered == sorted(
+                    ordered, reverse=indicator.comparison is ComparisonDirection.GTE
+                ):
                     probes = ordered[:]
                     probes.append((ordered[0] + ordered[1]) / Decimal("2"))
                     probes.append((ordered[1] + ordered[2]) / Decimal("2"))
                     delta = Decimal("0.01")
                     probes.append(ordered[-1] + delta if indicator.comparison is ComparisonDirection.LTE else ordered[-1] - delta)
-                    for probe in probes:
+                    for probe in dict.fromkeys(probes):
                         if direct_definition is not None and direct_definition.minimum is not None and probe < direct_definition.minimum:
                             continue
                         if direct_definition is not None and direct_definition.maximum is not None and probe > direct_definition.maximum:

@@ -40,7 +40,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="ui-phase1-", dir=local_work) as temporary:
         context = create_context(Path(temporary), public_key_path=ROOT / "src/uebench/resources/update_public_key.pem")
         reconcile_standard_package(context)
-        window = MainWindow(context)
+        window = MainWindow(context.desktop)
         window.show()
         if args.interactive:
             app.exec()

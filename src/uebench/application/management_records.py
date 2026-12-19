@@ -98,6 +98,17 @@ def _validated_trial(data: bytes):
     return record
 
 
+def validate_archived_trial(data: bytes, path: Path) -> tuple[str, IndustrySnapshot]:
+    """台账读取与迁移打包都在原文件名下核对归集标识。"""
+    record = _validated_trial(data)
+    identity = _trial_identity(record)
+    stem = path.stem
+    if ((stem.startswith("event-") and stem != f"event-{identity}")
+            or (re.fullmatch(r"[0-9a-f]{64}", stem) and stem != hashlib.sha256(data).hexdigest())):
+        raise ValueError("试算文件的内容与归集时的标识不一致。")
+    return identity, record
+
+
 def read_trial(row: LedgerRow):
     data = row.trial_file.read_bytes()
     if hashlib.sha256(data).hexdigest() != row.key:
@@ -181,14 +192,8 @@ class TrialArchive:
 
     @staticmethod
     def _validated_entry(data: bytes, path: Path) -> tuple[str, LedgerRow]:
-        record = _validated_trial(data)
-        identity = _trial_identity(record)
-        row = _trial_row(record, data, path)
-        stem = path.stem
-        if ((stem.startswith("event-") and stem != f"event-{identity}")
-                or (re.fullmatch(r"[0-9a-f]{64}", stem) and stem != row.key)):
-            raise ValueError("试算文件的内容与归集时的标识不一致。")
-        return identity, row
+        identity, record = validate_archived_trial(data, path)
+        return identity, _trial_row(record, data, path)
 
     def _archive(self, record: IndustrySnapshot, data: bytes, entries: dict[str, LedgerRow]) -> Path:
         identity = _trial_identity(record)

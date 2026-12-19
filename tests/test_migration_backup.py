@@ -137,7 +137,7 @@ def database_at_0001(context) -> None:
 
 
 def test_fresh_database_creates_schema_without_backup(tmp_path: Path) -> None:
-    context = create_context(tmp_path / "appdata")
+    context = create_context(tmp_path / "选煤 100%")
     try:
         assert context.database.current_revision() == HEAD
         assert backups(context.paths) == []
@@ -327,6 +327,52 @@ def test_backup_archive_is_valid_uebackup(tmp_path: Path, caplog: pytest.LogCapt
             "创建迁移前备份" in record.getMessage() and record.levelno == 20
             for record in caplog.records
         ), caplog.text
+    finally:
+        context.database.dispose()
+
+
+def test_unversioned_lifecycle_schema_runs_revision_upgrade(tmp_path):
+    from uebench.infrastructure.database import DatabaseManager, alembic_config
+
+    path = tmp_path / "项目100%" / "uebench.sqlite3"
+    manager = DatabaseManager(path)
+    try:
+        command.upgrade(alembic_config(path), "0002")
+        insert_standard_sql(path, "GB 12345-2019")
+        with closing(sqlite3.connect(path)) as conn:
+            conn.execute("DROP TABLE alembic_version")
+            conn.commit()
+        backup = manager.initialize()
+        assert backup is not None and revision_of(path) == HEAD
+        assert "rule_revision" not in standard_columns(extract_backup_database(backup, tmp_path / "before.db"))
+        with closing(sqlite3.connect(path)) as conn:
+            assert conn.execute("SELECT standard_family_id, rule_revision FROM standards").fetchone() == ("GB 12345", 1)
+            assert "ux_standards_id_version_revision" in {row[1] for row in conn.execute("PRAGMA index_list(standards)")}
+        assert manager.initialize() is None
+    finally:
+        manager.dispose()
+
+
+def test_full_backup_manifest_matches_the_bytes_copied_from_an_open_log(tmp_path: Path, monkeypatch) -> None:
+    context = create_context(tmp_path / "appdata")
+    log = context.paths.logs / "test.log"
+    log.write_bytes(b"before\n")
+    open_member = zipfile.ZipFile.open
+
+    def append_before_copy(archive, name, mode="r", *args, **kwargs):
+        if mode == "w" and isinstance(name, zipfile.ZipInfo) and name.filename == "logs/test.log":
+            with log.open("ab") as active_log:
+                active_log.write(b"during backup\n")
+        return open_member(archive, name, mode, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", append_before_copy)
+    try:
+        service = context.backup_service
+        path = service.create_full_environment(tmp_path / "active-log.uebackup")
+        manifest = service.validate(path)
+        assert "logs/test.log" in manifest["files"]
+        with zipfile.ZipFile(path) as archive:
+            assert archive.read("logs/test.log") == b"before\nduring backup\n"
     finally:
         context.database.dispose()
 

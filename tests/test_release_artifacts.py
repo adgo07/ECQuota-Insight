@@ -614,6 +614,26 @@ def test_active_marker_is_not_hashed_by_sha256sums(
 # --------------------------------------------------------------------------
 
 
+def test_payload_audit_rejects_files_outside_the_packaged_root(tmp_path: Path) -> None:
+    from tools.audit_release import _audit_payload_manifest
+    from tools.build_payload_manifest import build_manifest, write_manifest
+
+    payload = tmp_path / "UEBench"
+    payload.mkdir()
+    (payload / "readme.txt").write_bytes(b"sample")
+    manifest = write_manifest(build_manifest(payload), tmp_path / "manifest.json")
+    portable = tmp_path / "portable.zip"
+    with zipfile.ZipFile(portable, "w") as archive:
+        archive.write(payload / "readme.txt", "UEBench/readme.txt")
+    assert _audit_payload_manifest(tmp_path, manifest.name, portable.name)["matches_zip"]
+
+    with zipfile.ZipFile(portable, "a") as archive:
+        archive.writestr("notes.txt", "not part of the payload")
+    report = _audit_payload_manifest(tmp_path, manifest.name, portable.name)
+    assert report["matches_zip"] is False
+    assert "notes.txt" in "\n".join(report["errors"])
+
+
 def test_payload_manifest_matches_the_portable_zip(
     artifact_dir: Path, names: dict[str, str], release_version: ModuleType
 ) -> None:
@@ -647,12 +667,13 @@ def test_payload_manifest_matches_the_portable_zip(
                 extra.append(f"{name}（不在 {root_prefix} 下）")
                 continue
             relative = name[len(root_prefix):]
+            assert relative not in present, f"便携包包含重复路径：{relative}"
             present.add(relative)
             entry = expected.get(relative)
             if entry is None:
                 extra.append(relative)
                 continue
-            payload = archive.read(info.filename)
+            payload = archive.read(info)
             if (
                 hashlib.sha256(payload).hexdigest() != entry["sha256"]
                 or len(payload) != entry["size"]
@@ -701,7 +722,7 @@ def test_shipped_documents_describe_the_actual_standard_package_and_scope(
             for path in archive.namelist()
         )
 
-    for name in (names["release_notes"], names["delivery_list"], "用户手册.md"):
+    for name in (names["release_notes"], "用户手册.md"):
         document = (artifact_dir / name).read_text(encoding="utf-8")
         assert set(re.findall(r"\b\d{4}\.\d{2}-published\.\d+\b", document)) == {manifest["data_version"]}, name
         assert set(re.findall(r"\b(\d+)\s*项标准", document)) == {str(manifest["standard_count"])}, name
@@ -710,6 +731,8 @@ def test_shipped_documents_describe_the_actual_standard_package_and_scope(
         assert f"{trial_count} 个" in document, name
         assert all(number in document for number in formal_numbers), name
         assert "47834" not in document and "设备能效目录参考" not in document, name
+
+    for name in (names["release_notes"], names["delivery_list"], "用户手册.md", "安装与快速开始.md"):
         assert (artifact_dir / name).read_bytes() == (ROOT / "docs" / name).read_bytes(), name
 
 

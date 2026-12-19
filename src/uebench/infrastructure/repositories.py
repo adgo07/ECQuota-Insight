@@ -389,7 +389,7 @@ class SqlEvaluationRepository:
                 from uebench.domain.coal_history import retain_saved_coal_fields
                 return retain_saved_coal_fields(value, payload)
             return value
-        except ValueError as exc:
+        except (ValueError, TypeError, ArithmeticError) as exc:
             _log_corruption(evaluation_id, field, exc)
             raise StorageCorruptionError(
                 f"{RECORD_CORRUPTED_LABEL}：评价记录（{evaluation_id}）的"
@@ -408,12 +408,16 @@ class SqlEvaluationRepository:
         """
         with self.database.session() as session:
             statement = (
-                select(EvaluationRow)
+                select(
+                    EvaluationRow.evaluation_id, EvaluationRow.created_at, EvaluationRow.evaluation_date,
+                    EvaluationRow.standard_id, EvaluationRow.standard_number, EvaluationRow.product_id,
+                    EvaluationRow.organization_name, EvaluationRow.project_name, EvaluationRow.result_json,
+                )
                 .where(EvaluationRow.deleted_at.is_(None))
-                .order_by(desc(EvaluationRow.created_at))
+                .order_by(desc(EvaluationRow.created_at), desc(EvaluationRow.evaluation_id))
                 .limit(limit)
             )
-            rows = session.scalars(statement)
+            rows = session.execute(statement)
             summaries = []
             for row in rows:
                 try:

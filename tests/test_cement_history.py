@@ -3,9 +3,8 @@ import json
 from pathlib import Path
 import pytest
 from uebench.domain.models import EvaluationRequest, StandardDefinition
-from uebench.domain.cement_history import parse_saved, original_hash, HistoricalCementStandard
+from uebench.domain.cement_history import parse_saved, original_hash
 from uebench.application.reporting import build_report_view
-from .test_gb16780_core import golden_request
 
 ROOT = Path(__file__).resolve().parents[1]
 PR36_RECORDS = ROOT / "tests/fixtures/gb16780/pr36-records"
@@ -23,6 +22,10 @@ def test_real_pr36_saved_snapshot_report(mode):
     view = build_report_view(request, result, snapshot)
     assert view.saved_rule_snapshot_sha256 == result.rule_snapshot_sha256
     assert result.model_dump_json() == before
+    assert all("Issue" not in note and "ECQ-STD" not in note and "哈希" not in note for note in view.explanations)
+    assert all(not step.startswith(("constant", "input", "LEVEL_")) for step in view.lines[0].calculations)
+    assert all(correction in view.document_explanations for correction in snapshot.corrections)
+    assert any(step.startswith("constant：") for step in view.lines[0].document_calculations)
     if mode != "grinding_station":
         assert any(field.key == "fuel" for field in view.lines[0].inputs)
     result.rule_snapshot_sha256 = "0" * 64
@@ -33,6 +36,18 @@ def test_real_pr36_saved_snapshot_report(mode):
 def test_non_object_saved_payload_is_validation_error(payload):
     with pytest.raises(ValueError):
         parse_saved(EvaluationRequest, payload)
+
+
+@pytest.mark.parametrize("inputs", [None, 0, "invalid", []])
+def test_malformed_old_request_inputs_use_repository_corruption_error(inputs):
+    from uebench.domain.models import StorageCorruptionError
+    from uebench.infrastructure.repositories import SqlEvaluationRepository
+
+    payload = json.loads((PR36_RECORDS / "integrated-request.json").read_text(encoding="utf-8"))
+    payload.pop("cement_details", None)
+    payload["inputs"] = inputs
+    with pytest.raises(StorageCorruptionError, match="评价输入数据"):
+        SqlEvaluationRepository._parse_payload("historical", "request_json", json.dumps(payload), EvaluationRequest)
 
 
 def test_unknown_legacy_field_stays_rejected():
@@ -84,7 +99,6 @@ def test_raw_sqlite_read_list_word_preserves_all_three_payloads(tmp_path, mode):
 
 def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_path):
     from uebench.bootstrap import create_context
-    from uebench.infrastructure.database import StandardRow
     from uebench.domain.engine import EvaluationEngine, EvaluationValidationError
     from uebench.domain.models import EvaluationRequest
     payload = PR36_SNAPSHOT.read_text(encoding="utf-8")
@@ -113,7 +127,7 @@ def test_stored_pr36_standard_is_browsable_without_new_package_admission(tmp_pat
 
 def test_mutated_historical_model_cannot_reuse_original_hash():
     snapshot = parse_saved(StandardDefinition, PR36_SNAPSHOT.read_text(encoding="utf-8"))
-    digest = original_hash(snapshot)
+    original_hash(snapshot)
     snapshot.products[0].indicators[0].name = "altered"
     with pytest.raises(ValueError, match="字段被改变"):
         original_hash(snapshot)

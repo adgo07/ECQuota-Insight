@@ -9,14 +9,26 @@ from PySide6.QtCore import Qt
 from PySide6.QtCore import QPoint
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox, QTabWidget
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import StandardDefinition, LifecycleStatus
 from uebench.ui.main_window import MainWindow
 
 ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
-def window(tmp_path, monkeypatch):
+def installed_context(tmp_path):
+    context = create_isolated_context(tmp_path / "app")
+    for name in ("gb-29446-2019", "gb-16780-2021", "gb-21343-2023"):
+        standard = StandardDefinition.model_validate_json((ROOT / "data/definitions" / (name+".json")).read_text(encoding="utf-8"))
+        context.standards.install(standard)
+    try:
+        yield context
+    finally:
+        context.database.dispose()
+
+
+@pytest.fixture
+def window(installed_context, monkeypatch):
     app = QApplication.instance() or QApplication([])
     # 离屏平台默认只有 800×800；代表桌面宽度测试显式给定工作区，
     # 窗口约束本身另以大小屏、负坐标和掉屏用例验证。
@@ -25,22 +37,21 @@ def window(tmp_path, monkeypatch):
     monkeypatch.setattr(QScreen, "availableGeometry", lambda self: QRect(0, 0, 1920, 1080))
     for name in ("warning", "critical", "information"):
         monkeypatch.setattr(QMessageBox, name, lambda *a, **k: QMessageBox.Ok)
-    context = create_context(tmp_path / "app")
-    for name in ("gb-29446-2019", "gb-16780-2021", "gb-21343-2023"):
-        standard = StandardDefinition.model_validate_json((ROOT / "data/definitions" / (name+".json")).read_text(encoding="utf-8"))
-        context.standards.install(standard)
-    win = MainWindow(context)
+    win = MainWindow(installed_context.desktop)
     win.evaluation_editor("gb-29446-2019").gb29446_organization.setText("合成选煤企业")
     win.show()
     app.processEvents()
     yield win
     win.close()
-    context.database.dispose()
 
 def test_help_and_discard_on_close(window):
     from PySide6.QtWidgets import QDialog, QTextEdit
 
     window.show_user_help()
+    from PySide6.QtWidgets import QPushButton
+
+    help_dialog = next(box for box in window.findChildren(QDialog) if box.windowTitle() == "使用帮助")
+    next(button for button in help_dialog.findChildren(QPushButton) if button.text() == "打开用户手册").click()
     manual = next(box for box in window.findChildren(QDialog) if box.windowTitle() == "用户手册")
     assert "不判定准入值" in manual.findChild(QTextEdit).toPlainText()
     manual.close()
@@ -65,7 +76,7 @@ def test_ledger_back_keeps_filters_and_selection(window):
     year = ledger.year.currentData()
     ledger.table.selectRow(0)
     ledger.open_selected()
-    assert window.record_detail_page.back.text() == "返回企业对标台账"
+    assert window.record_detail_page.back.text() == "返回企业汇总台账"
     window.record_detail_page.back.click()
     assert ledger.isVisible()
     assert ledger.search.text() == "合成" and ledger.kind.currentIndex() == 1
@@ -86,13 +97,14 @@ def fill_and_calculate(window):
     window.calculate_button.click()
     assert window.last_result_id
 
-def test_shell_disabled_entries_and_named_navigation(window):
+def test_shell_lists_working_entries_and_navigates_by_name(window):
     assert window.sidebar.isHidden()
     assert window.home_recent.isHidden()
     assert not window.home_empty_start.isHidden()
     assert list(window.home_task_buttons) == ["standards", "evaluation", "trials", "records"]
-    for key, row in (("import", 3), ("factors", 5)):
-        assert not (window.navigation.item(row).flags() & Qt.ItemIsEnabled)
+    keys = [window.navigation.item(row).data(Qt.UserRole) for row in range(window.navigation.count())]
+    assert keys == ["home", "standards", "evaluation", "records"]
+    for key in ("import", "factors"):
         window.navigate(key)
         assert window.pages.currentWidget() is window.page_widgets["home"]
     window.navigate("settings")
@@ -120,7 +132,7 @@ def test_standard_number_and_title_open_same_detail_and_preserve_context(window,
 
 def test_three_standard_states_and_status_filter(window):
     assert window.standard_table.columnCount() == 5
-    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式评价记录")):
+    for sid, supported, phrase in (("gb-29446-2019", True, "映射已确认"), ("gb-16780-2021", True, "V1.2 已批准版"), ("gb-21343-2023", False, "不生成正式对标记录")):
         window.standard_table.selectRow(row_for(window, sid))
         window.show_standard_detail()
         assert phrase in window.standard_confirmation_label.text()
@@ -215,7 +227,8 @@ def test_saved_action_transition_never_recalculates_on_view(window, monkeypatch,
     fill_and_calculate(window)
     saved = window.last_result_id
     assert len(calls) == 1
-    assert window.calculate_button.text() == "重新计算并生成新记录"
+    assert window.calculate_button.text() == "更多操作"
+    assert [a.text() for a in window.calculate_button.menu().actions()] == ["重新计算并生成新记录"]
     coal_editor = window.evaluation_editor("gb-29446-2019")
     assert coal_editor.view_record.isEnabled()
     if render_failure:
@@ -251,20 +264,105 @@ def test_standard_read_failure_has_retry(window, monkeypatch):
     window.refresh_standards()
     assert "读取失败" in window.standard_count_label.text()
     assert not window.standard_retry.isHidden()
+    window.standard_search.setText("29446")
+    assert "读取失败" in window.standard_count_label.text()
+    assert not window.standard_retry.isHidden()
     monkeypatch.setattr(window.context.application, "list_library_standards", original)
     window.standard_retry.click()
-    assert window.standard_table.rowCount() == 3
+    assert window.standard_table.rowCount() == 1
+    assert window.standard_library_detail_button.isEnabled()
 
-def test_historical_catalogue_entry_is_reachable_by_status(window):
+
+def test_standard_filters_and_detail_reuse_one_catalogue_read(window, monkeypatch):
+    application = window.context.application
+    original = application.list_library_standards
+    reads = []
+
+    def load():
+        reads.append("library")
+        return original()
+
+    monkeypatch.setattr(application, "list_library_standards", load)
+    monkeypatch.setattr(
+        application, "get_standard",
+        lambda *_: pytest.fail("详情应使用与列表相同的目录数据"),
+    )
+    window.refresh_standards()
+    window.navigate("standards")
+    for text in ("2", "29", "294", "29446"):
+        window.standard_search.setText(text)
+    window.standard_status_filter.setCurrentText("当前有效")
+    assert reads == ["library"]
+    assert window.standard_table.rowCount() == 1
+    assert "GB 29446" in window.standard_detail_title.text()
+    window.show_standard_detail()
+    assert window.pages.currentWidget() is window.page_widgets["standard_detail"]
+
+
+@pytest.mark.parametrize(("standard_id", "platform"), [
+    ("gb-29446-2019", "全国标准信息公共服务平台"),
+    ("gb-16780-2021", "国家标准全文公开系统"),
+])
+def test_standard_detail_names_the_registered_source_platform(window, standard_id, platform):
+    window.standard_table.selectRow(row_for(window, standard_id))
+    assert window.standard_official_button.toolTip() == platform
+
+
+def test_delete_unrelated_record_preserves_current_calculation(window, monkeypatch):
+    fill_and_calculate(window)
+    previous_id = window.last_result_id
+    editor = window.evaluation_editor()
+    editor.gb29446_electricity.setText("8000001")
+    window.calculate_button.click()
+    current_id = window.last_result_id
+    assert current_id != previous_id
+    window.navigate("records")
+    row = next(
+        row for row in range(window.record_table.rowCount())
+        if window.record_table.item(row, 0).data(Qt.UserRole) == previous_id
+    )
+    window.record_table.selectRow(row)
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.Yes)
+    window.delete_selected_record()
+    assert window.record_table.rowCount() == 1
+    window.navigate("evaluation")
+    assert window.last_result_id == editor.saved_id == current_id
+    assert editor.view_record.isEnabled()
+
+
+def test_history_render_failure_clears_actions_from_previous_record(window, monkeypatch):
+    fill_and_calculate(window)
+    previous_id = window.last_result_id
+    window.view_record(previous_id)
+    detail = window.record_detail_page
+    assert detail.export_button.isEnabled()
+
+    window.navigate("evaluation")
+    window.evaluation_editor().gb29446_electricity.setText("8000001")
+    window.calculate_button.click()
+    current_id = window.last_result_id
+
+    def fail_render(*_):
+        raise RuntimeError("fixture rendering error")
+
+    monkeypatch.setattr(detail, "show_record", fail_render)
+    window.view_record(current_id)
+    assert window.pages.currentWidget() is detail
+    assert detail.record_id == current_id
+    assert not detail.export_button.isEnabled()
+    assert not detail.source_button.isEnabled()
+    assert "记录展示失败" in detail.result_content.toPlainText()
+
+def test_historical_catalogue_entry_is_reachable_by_status(window, installed_context, synthetic_catalogue):
     standard = window.context.application.get_standard("gb-21343-2023").model_copy(deep=True, update={
-        "id": "history-fixture", "number": "GB 99999-2023", "standard_family_id": "GB 99999",
+        "id": "gb-99999-2023", "number": "GB 99999-2023", "standard_family_id": "GB 99999",
         "lifecycle_status": LifecycleStatus.OBSOLETE, "obsolete_date": date(2026, 1, 1),
     })
-    window.context.standards.install(standard)
+    installed_context.standards.install(standard)
     window.refresh_standards()
     window.standard_status_filter.setCurrentText("历史/已替代")
     assert window.standard_table.rowCount() == 1
-    assert window.standard_table.item(0, 0).data(Qt.UserRole) == "history-fixture"
+    assert window.standard_table.item(0, 0).data(Qt.UserRole) == "gb-99999-2023"
 
 
 @pytest.mark.parametrize("size", [(1440, 900), (900, 600)])

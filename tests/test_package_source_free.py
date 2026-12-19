@@ -44,7 +44,7 @@ from uebench.infrastructure.packages import (
 from uebench.infrastructure.paths import AppPaths
 from uebench.infrastructure.repositories import AuditRepository, SqlStandardRepository
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 ISSUED_AT = datetime(2026, 10, 5, tzinfo=timezone.utc)
 GHOST = "signature.ed25519"

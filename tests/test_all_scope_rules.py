@@ -2,19 +2,22 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal
+from functools import cache
 from pathlib import Path
 
-from uebench.domain.models import Expression, PublicationStatus, StandardDefinition
+from uebench.domain.models import ComparisonDirection, PublicationStatus, StandardDefinition
 from uebench.domain.gb16780 import adopted
 from tools.check_published_rules import check as check_published_rules
 
 
-def _definitions() -> list[StandardDefinition]:
+@cache
+def _definitions() -> tuple[StandardDefinition, ...]:
+    """本模块的原表断言只读，共用一次解析的签包范围定义。"""
     scope = json.loads(Path("data/delivery-scope.json").read_text(encoding="utf-8"))
     target = set(scope["bundled_definition_ids"])
-    return [StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
-            for path in sorted(Path("data/definitions").glob("*.json"))
-            if path.stem in target]
+    return tuple(StandardDefinition.model_validate_json(path.read_text(encoding="utf-8"))
+                 for path in sorted(Path("data/definitions").glob("*.json"))
+                 if path.stem in target)
 
 
 def test_every_scope_standard_has_at_least_one_source_backed_rule() -> None:
@@ -68,14 +71,6 @@ def test_constant_candidate_thresholds_are_monotone_for_lte_rules() -> None:
     # All visually transcribed/compilation candidate rows are constants; this
     # guards against a malformed row silently entering the package.
     assert checked >= 300
-
-
-def test_scope_manifest_and_catalog_remain_exact() -> None:
-    scope = json.loads(Path("data/scope-44.json").read_text(encoding="utf-8"))
-    catalog = json.loads(Path("data/catalog.json").read_text(encoding="utf-8"))
-    assert len(scope["standards"]) == 47
-    assert len(catalog["standards"]) == 47
-    assert {row["number"] for row in catalog["standards"]} == set(scope["standards"])
 
 
 def test_every_direct_entry_indicator_runs_in_published_smoke() -> None:

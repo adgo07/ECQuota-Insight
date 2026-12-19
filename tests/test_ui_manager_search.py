@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from uebench.ui.cement_trial import CementTrialDialog
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 from .test_industry_benchmark import standard_for
-from .test_ui_phase1 import window
+from .test_ui_phase1 import installed_context, window
 
 
 def test_standard_number_from_enterprise_documents(window):

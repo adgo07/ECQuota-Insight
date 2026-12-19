@@ -68,7 +68,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="只读核验历史规则确认表")
     parser.add_argument("confirmation", type=Path)
     parser.add_argument("source_dir", type=Path, nargs="?", help=argparse.SUPPRESS)
-    parser.add_argument("--data-dir", type=Path, default=Path("data"), help="规则数据目录，默认data")
+    parser.add_argument("--data-dir", type=Path, help="包含历史确认表配套范围和定义的工作区")
     parser.add_argument("--scope", type=Path, help="范围清单；省略时优先使用data-dir/scope-63.json或scope-44.json")
     # Accept the old options so saved read-only commands still work.
     parser.add_argument("--private-key", type=Path, help=argparse.SUPPRESS)
@@ -81,6 +81,8 @@ def main() -> None:
     if args.apply:
         raise SystemExit("旧确认表 --apply 写入通道已退役；请从批准映射与显式交付范围建立新标准包。")
 
+    if args.data_dir is None:
+        parser.error("请通过 --data-dir 指定历史确认表使用的工作区。")
     data_dir = args.data_dir.resolve()
     if args.scope:
         scope_path = args.scope.resolve()

@@ -12,7 +12,9 @@ from uebench.infrastructure.database import DatabaseManager
 from uebench.infrastructure.paths import AppPaths
 from uebench.infrastructure.repositories import AuditRepository, SqlEvaluationRepository, SqlStandardRepository
 
-from .test_engine import make_standard
+from .support.standards import make_standard
+
+pytestmark = pytest.mark.usefixtures("synthetic_catalogue")
 
 
 def _in_formal_scope(monkeypatch, *standard_ids: str) -> None:
@@ -39,7 +41,7 @@ def test_obsolete_standard_is_excluded_from_current_but_available_for_history(
     standards = SqlStandardRepository(database, audit)
     evaluations = SqlEvaluationRepository(database, audit)
     old = make_standard().model_copy(update={
-        "id": "gb-old-test",
+        "id": "gb-00001-2012",
         "number": "GB 00001-2012",
         "version": "2012",
         "lifecycle_status": LifecycleStatus.OBSOLETE,
@@ -109,7 +111,7 @@ def test_future_evaluation_is_preview_only(tmp_path: Path, monkeypatch) -> None:
     standards = SqlStandardRepository(database, audit)
     evaluations = SqlEvaluationRepository(database, audit)
     future = make_standard().model_copy(update={
-        "id": "gb-future-preview",
+        "id": "gb-00003-2027",
         "number": "GB 00003-2027",
         "version": "2027",
         "effective_date": date(2027, 1, 1),

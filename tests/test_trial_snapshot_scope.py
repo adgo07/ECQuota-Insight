@@ -14,7 +14,7 @@ from uebench.ui import industry_benchmark as desktop_trial
 from uebench.ui.cement_trial import CementTrialDialog
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 
-from .test_industry_desktop_flow import _button, _click, _interact_with_modal, qt_application
+from .support.desktop import _button, _click, _interact_with_modal
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,7 +87,7 @@ def test_legacy_snapshot_reopens_and_exports_unchanged(
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         assert dialog.record == saved_trial
         assert dialog.record.results[0].comparison is None
-        _click(_button(dialog, "导出 Word"))
+        _click(_button(dialog, "导出报告（Word）"))
 
     _interact_with_modal(_button(trial_window, "打开已保存试算"), ResultDialog, export)
     text = "\n".join(p.text for p in Document(report).paragraphs)

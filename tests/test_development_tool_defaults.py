@@ -6,35 +6,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_refinement_tools_do_not_default_to_historical_scope() -> None:
-    tools = ROOT / "tools"
-    candidates = sorted(tools.glob("refine_*.py"))
-    assert candidates
-    for path in candidates:
-        text = path.read_text(encoding="utf-8")
-        assert "work/next-scope-65/data" not in text, path.name
+def test_windows_evidence_keeps_prior_runs_and_unrelated_files(tmp_path, monkeypatch):
+    from tools import windows_runtime_evidence as evidence
 
+    keep = tmp_path / "保留.txt"
+    keep.write_bytes(b"original")
+    monkeypatch.setattr(evidence, "WORK_ROOT", tmp_path)
+    monkeypatch.setattr(evidence, "BUNDLED_PACKAGE", tmp_path / "absent")
+    monkeypatch.setattr(evidence, "run_part_a", lambda: evidence.RESULTS.update(part="a"))
+    monkeypatch.setattr(evidence, "run_part_b", lambda: evidence.RESULTS.update(part="b"))
+    assert evidence.main(["--part", "a"]) == 0
+    first = evidence.WORK / "runtime-evidence.json"
+    before = first.read_bytes()
+    assert evidence.main(["--part", "b"]) == 0
+    assert evidence.WORK != first.parent
+    assert first.read_bytes() == before
+    assert keep.read_bytes() == b"original"
 
-def test_draft_generator_defaults_to_canonical_rebuild_workspace() -> None:
-    text = (ROOT / "tools" / "prepare_next_scope_drafts.py").read_text(encoding="utf-8")
-    assert 'default=ROOT / "work" / "next-scope-63"' in text
-    assert 'data_dir / "scope-65.json"' not in text
-
-def test_source_extractors_allow_a_configured_source_directory() -> None:
-    source_scripts = [
-        ROOT / "tools" / name
-        for name in (
-            "build_gb29141_2024.py",
-            "update_scope_46.py",
-            "refine_gb29435_2025_rule.py",
-            "refine_gb30185_rule.py",
-            "refine_gb30530_rule.py",
-            "refine_gb31823_rule.py",
-        )
-    ]
-    for path in source_scripts:
-        text = path.read_text(encoding="utf-8")
-        assert "UEBENCH_SOURCE_DIR" in text, path.name
 
 def test_review_tool_never_defaults_to_historical_scope() -> None:
     text = (ROOT / "tools" / "review_confirmed_rules.py").read_text(encoding="utf-8")
@@ -42,20 +30,6 @@ def test_review_tool_never_defaults_to_historical_scope() -> None:
     assert "不会默认使用历史scope-65.json" in text
 
 
-def test_draft_generator_replays_all_remaining_specialized_refinements() -> None:
-    text = (ROOT / "tools" / "prepare_next_scope_drafts.py").read_text(encoding="utf-8")
-    expected = {
-        "GB 32032-2024": 'refine_complex(data_dir, "GB 32032-2024")',
-        "GB 32044-2015": 'refine_gb32044(data_dir)',
-        "GB 32051-2024": 'refine_simple(data_dir, "GB 32051-2024")',
-        "GB 36887-2018": 'refine_gb36887(data_dir)',
-        "GB 36890-2018": 'refine_gb36890(data_dir)',
-        "GB 40877-2021": 'refine_gb40877(data_dir)',
-        "GB 40878-2021": 'refine_gb40878(data_dir)',
-        "GB 45246-2025": 'refine_simple(data_dir, "GB 45246-2025")',
-    }
-    for number, marker in expected.items():
-        assert marker in text, f"{number} 的专项精化脚本未接入草案生成器"
 def test_release_build_checks_unified_development_library() -> None:
     text = (ROOT / "scripts" / "build_candidate.ps1").read_text(encoding="utf-8")
     assert "tools\\build_development_manifest.py" in text

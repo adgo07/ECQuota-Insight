@@ -14,8 +14,10 @@ class EvaluationEditor:
     result_section = None
     calculate_label = "计算并判级"
     calculate_label_after_save = "已生成记录"
+    save_notice = "计算成功后自动生成一条对标记录"
     repeat_after_save = False
     refresh_readiness_on_input = True
+    stale_notice = "数据已修改，请重新计算"
 
     def __init__(self):
         self.saved_id = None
@@ -35,7 +37,7 @@ class EvaluationEditor:
     def invalidate(self):
         self.set_saved()
         self.clear_result()
-        self.notice.setText("数据已修改，请重新计算；尚未生成新记录。")
+        self.notice.setText(self.stale_notice)
         return self.selected_product_id()
 
     def selected_product_id(self):

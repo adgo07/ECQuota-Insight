@@ -23,7 +23,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import StandardDefinition
 from uebench.ui.main_window import MainWindow
 from uebench.ui.coal_desktop import (
@@ -157,11 +157,11 @@ def test_incompatible_definition_shows_chinese_message_and_refuses_evaluation(
     tmp_path: Path, monkeypatch
 ) -> None:
     application = _qt_app()
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     incompatible = pre_r2_definition()
     context.standards.install(incompatible)
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.show()
     window.navigation.setCurrentRow(2)
     application.processEvents()
@@ -214,11 +214,11 @@ def test_incompatible_definition_shows_chinese_message_and_refuses_evaluation(
 
 def test_normal_r2_path_still_evaluates_coking_coal_by_jig(tmp_path: Path, monkeypatch) -> None:
     application = _qt_app()
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     definition = r2_definition()
     context.standards.install(definition)
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.show()
     window.navigation.setCurrentRow(2)
     application.processEvents()

@@ -8,7 +8,6 @@ from PySide6.QtWidgets import QApplication
 
 from uebench.domain.gb16780 import clinker_ratio, NodeError
 from uebench.domain.models import InputValue
-from uebench.domain.models import Grade
 from uebench.application.gb16780 import IncompleteCementEvaluationError
 from uebench.ui.gb16780_form import CementLineForm
 from .test_gb16780_application import cement_context, request, state
@@ -72,18 +71,20 @@ def test_form_only_calculated_keyboard_and_line_isolation():
         field = line.fields["cement.clinker_percent"]
         line.fields["cement.clinker_consumption_t"].setText("1")
         line.fields["cement.production_t"].setText("3")
-        assert field.isReadOnly() and field.text() == "33.33333333333333333333333333"
+        assert field.isReadOnly() and field.text() == "33.33"
+        assert line.collect().inputs["cement.clinker_percent"].value == "33.33333333333333333333333333"
+        assert "33.33333333333333333333333333" in field.toolTip()
         field.setFocus()
         QTest.keyClicks(field, "99")
-        assert field.text() == "33.33333333333333333333333333"
+        assert field.text() == "33.33"
         assert not hasattr(line, "ratio_mode")
         assert second.fields["cement.clinker_percent"].text() == ""
         line.fields["cement.production_t"].setText("0")
         assert field.text() == "" and "大于0" in line.ratio_notice.text()
         line.fields["cement.production_t"].setText("2")
-        assert field.text() == "50.0"
+        assert field.text() == "50.00"
         line.load(line.collect())
-        assert field.isReadOnly() and field.text() == "50.0"
+        assert field.isReadOnly() and field.text() == "50.00"
         line.fields["cement.production_t"].setText("4")
         assert field.text() == "25.00"
         for mode in ("clinker_only", "purchased_clinker_grinding"):
@@ -113,18 +114,18 @@ def test_repeated_load_preserves_values_without_duplicating_fuels():
         app.processEvents()
 
 
-def test_automatic_save_once_and_production_change_invalidates(window):
+def test_automatic_save_once_and_production_change_invalidates(window, cement_context):
     line = window.evaluation_editor("gb-16780-2021").form.lines[0]
     window.calculate_evaluation()
     first_id = window.last_result_id
-    assert first_id and state(window.context) == (1, 1)
+    assert first_id and state(cement_context) == (1, 1)
     window.calculate_evaluation()
-    assert window.last_result_id == first_id and state(window.context) == (1, 1)
+    assert window.last_result_id == first_id and state(cement_context) == (1, 1)
     line.fields["cement.production_t"].setText("2500")
     assert window.last_result_id is None
-    assert line.fields["cement.clinker_percent"].text() == "60.0"
+    assert line.fields["cement.clinker_percent"].text() == "60.00"
     window.calculate_evaluation()
-    assert window.last_result_id != first_id and state(window.context) == (2, 2)
+    assert window.last_result_id != first_id and state(cement_context) == (2, 2)
 
 
 def test_old_request_without_mode_read_keeps_three_json_bytes(cement_context, monkeypatch):

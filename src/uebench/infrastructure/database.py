@@ -70,8 +70,9 @@ def alembic_config(database_path: Path) -> Config:
     """
 
     config = Config()
-    config.set_main_option("script_location", str(resolve_migrations_directory()))
-    config.set_main_option("sqlalchemy.url", f"sqlite:///{Path(database_path).as_posix()}")
+    # Alembic 的 ConfigParser 将百分号解释为插值，路径中的字面量需要转义。
+    config.set_main_option("script_location", str(resolve_migrations_directory()).replace("%", "%%"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{Path(database_path).as_posix()}".replace("%", "%%"))
     return config
 
 
@@ -228,10 +229,20 @@ class DatabaseManager:
             else None
         )
         if needs_stamp:
-            # 旧版无Alembic标记的完整数据库按0001接管，再执行增量迁移；
-            # 若生命周期字段已经存在，则直接标记为最新，避免重复加列。
+            # 0002 仅引入生命周期字段，不能据此跳过 0003 的规则版本和唯一索引升级。
             standard_columns = {column["name"] for column in inspect(self.engine).get_columns("standards")}
-            command.stamp(config, "head" if "lifecycle_status" in standard_columns else "0001")
+            lifecycle = {"lifecycle_status", "obsolete_date", "replaced_by_json", "supersedes_json"}
+            identity = {"standard_family_id", "rule_revision"}
+            present = standard_columns & (lifecycle | identity)
+            if not present:
+                revision = "0001"
+            elif present == lifecycle:
+                revision = "0002"
+            elif present == lifecycle | identity:
+                revision = "0003"
+            else:
+                raise RuntimeError("无版本标记的标准表字段不完整，无法确认数据库版本。")
+            command.stamp(config, revision)
         command.upgrade(config, "head")
         return self.last_migration_backup
 

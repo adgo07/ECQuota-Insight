@@ -9,7 +9,6 @@ import sqlite3
 import sys
 import tempfile
 import zipfile
-from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from enum import Enum
@@ -21,14 +20,16 @@ from alembic.script import ScriptDirectory
 
 from uebench.application.backup_errors import BackupValidationError, RestoreSafetyError
 
-from .archive_names import is_safe_archive_file_name
+from .archives import duplicate_names, file_sha256, is_safe_archive_file_name, stream_sha256
 from .backup_paths import (
     PRE_MIGRATION_PREFIX,
     PRE_PACKAGE_PREFIX,
     PRE_RESTORE_PREFIX,
     BackupPathError,
+    check_reservation,
     claim_reserved_backup_path,
     reserve_unique_backup_path,
+    take_reservation,
 )
 from .database import MANAGED_TABLES, DatabaseManager, alembic_config
 from .paths import AppPaths
@@ -57,14 +58,6 @@ logger = logging.getLogger(__name__)
 #: first lets a non-SQLite payload be rejected with a precise Chinese message
 #: instead of a raw ``sqlite3.DatabaseError`` from deep inside the API.
 SQLITE_MAGIC = b"SQLite format 3\x00"
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def create_sqlite_snapshot(source_path: Path, destination_path: Path) -> None:
@@ -326,12 +319,15 @@ APPLICATION_DATA_ROOTS: tuple[str, ...] = ("standards", "imports", "logs")
 MIGRATION_ROOTS = ("trial-records", "drafts")
 
 
-def _check_business_file(name, payload):
+def _check_business_file(name, payload, *, original: Path | None = None):
     parts = name.split("/")
     if len(parts) != 2 or parts[0] not in MIGRATION_ROOTS or not parts[1].endswith(".json"):
         raise BackupValidationError("迁移包包含无效的业务文件名")
     try:
-        if parts[0] == "trial-records":
+        if parts[0] == "trial-records" and original is not None:
+            from uebench.application.management_records import validate_archived_trial
+            validate_archived_trial(payload, original)
+        elif parts[0] == "trial-records":
             from uebench.application.industry_benchmark import IndustrySnapshot
             IndustrySnapshot.model_validate_json(payload).require_product_scope()
         else:
@@ -340,6 +336,8 @@ def _check_business_file(name, payload):
                     or not isinstance(doc.get("state"), dict) or not isinstance(doc.get("standard"), str)):
                 raise ValueError
     except (TypeError, ValueError) as exc:
+        if original is not None and parts[0] == "trial-records":
+            raise BackupValidationError(f"归集试算文件校验失败，请核对原文件：{original.name}") from exc
         raise BackupValidationError(f"迁移文件无法读取：{name}") from exc
 
 
@@ -454,7 +452,7 @@ class BackupService:
         returned by
         :func:`~uebench.infrastructure.backup_paths.reserve_unique_backup_path`
         (the file that helper exclusively created and stamped with its
-        reservation token).  :func:`~uebench.infrastructure.backup_paths.claim_reserved_backup_path`
+        reservation token).  :func:`~uebench.infrastructure.backup_paths.take_reservation`
         proves that ownership, so an existing ``.uebackup`` archive can never be
         taken over as if it were a reservation.  The archive itself is built in
         a sibling temporary file and moved onto the reserved name with
@@ -465,28 +463,30 @@ class BackupService:
         scope = BackupScope(scope)
         path = Path(path)
         if reserve:
-            path = claim_reserved_backup_path(path)
+            marker = take_reservation(path)
         else:
             path = path.resolve()
+            database_path = self.database.path.resolve()
+            if path in (database_path, *_sidecar_paths(database_path)):
+                raise BackupValidationError("备份不能覆盖当前数据库或其附属文件")
             path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="uebench-backup-") as temporary:
             temporary_path = Path(temporary)
             database_copy = temporary_path / "uebench.sqlite3"
             create_sqlite_snapshot(self.database.path, database_copy)
 
-            files: dict[str, str] = {"uebench.sqlite3": _sha256(database_copy)}
-            source_files: list[tuple[str, Path]] = []
+            files: dict[str, str] = {}
+            source_files = [("uebench.sqlite3", database_copy)]
             if scope is BackupScope.FULL_ENVIRONMENT and self.paths is not None:
                 for root_name in self.APPLICATION_DATA_ROOTS:
                     root = getattr(self.paths, root_name)
                     if not root.exists():
                         continue
                     for item in root.rglob("*"):
-                        if not item.is_file():
+                        if not item.is_file() or item.resolve() == path:
                             continue
                         archive_name = (PurePosixPath(root_name) / item.relative_to(root).as_posix()).as_posix()
                         source_files.append((archive_name, item))
-                        files[archive_name] = _sha256(item)
             if scope is BackupScope.MIGRATION:
                 if self.paths is None:
                     raise BackupValidationError("迁移需要本机业务数据目录")
@@ -504,9 +504,10 @@ class BackupService:
                         payload = item.read_bytes()
                         digest = hashlib.sha256(payload).hexdigest()
                         member = f"{name}/{digest}.json"
+                        # 先按原名核对，再按内容去重，避免改写的归集文件借迁移获得新标识。
+                        _check_business_file(member, payload, original=item)
                         if member in files:
                             continue
-                        _check_business_file(member, payload)
                         staged_file = temporary_path / member
                         staged_file.parent.mkdir(exist_ok=True)
                         staged_file.write_bytes(payload)
@@ -523,34 +524,28 @@ class BackupService:
                 "scope": scope.value,
                 "files": files,
             }
-            destination = path
-            atomic = reserve or scope is BackupScope.MIGRATION
-            if atomic:
-                # Build the archive beside the reservation, then let ``os.replace``
-                # take the reserved name over in one step.  A crash between the
-                # two leaves the reservation placeholder behind (which
-                # ``validate`` rejects), never a truncated archive.
-                handle, staged = tempfile.mkstemp(
-                    prefix=f".{path.name}.", suffix=".partial", dir=path.parent
-                )
-                os.close(handle)
-                destination = Path(staged)
+            # 所有范围均在目标同目录写完再替换，手动覆盖旧备份时也保留失败前的文件。
+            handle, staged = tempfile.mkstemp(prefix=".uebench-", suffix=".partial", dir=path.parent)
+            os.close(handle)
+            destination = Path(staged)
             try:
                 with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                    archive.write(database_copy, "uebench.sqlite3")
                     for archive_name, item in source_files:
-                        archive.write(item, archive_name)
+                        member = zipfile.ZipInfo.from_file(item, archive_name)
+                        member.compress_type = zipfile.ZIP_DEFLATED
+                        with item.open("rb") as source, archive.open(member, "w") as target:
+                            files[archive_name] = stream_sha256(source, target)
                     archive.writestr(
                         "manifest.json",
                         json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
                     )
-                if scope is BackupScope.MIGRATION:
+                if scope in (BackupScope.MIGRATION, BackupScope.FULL_ENVIRONMENT):
                     self.validate(destination)
-                if atomic:
-                    os.replace(destination, path)
+                if reserve:
+                    check_reservation(path, marker)
+                os.replace(destination, path)
             except BaseException:
-                if atomic:
-                    destination.unlink(missing_ok=True)
+                destination.unlink(missing_ok=True)
                 raise
         self.audit.append(
             "BACKUP_CREATE",
@@ -578,17 +573,22 @@ class BackupService:
         return self.create(target, scope=BackupScope.MIGRATION)
 
     def validate(self, path: Path) -> dict:
+        return self._read_archive(path)
+
+    def _read_archive(self, path: Path, extract_to: Path | None = None) -> dict:
         with zipfile.ZipFile(path, "r") as archive:
             names = [member.orig_filename for member in archive.infolist()]
             if any(not is_safe_archive_file_name(name) for name in names):
                 raise BackupValidationError("备份包包含不安全路径")
-            duplicate_names = sorted(name for name, count in Counter(names).items() if count > 1)
-            if duplicate_names:
-                raise BackupValidationError("备份包包含重复文件：" + ", ".join(duplicate_names))
+            repeated_names = duplicate_names(names)
+            if repeated_names:
+                raise BackupValidationError("备份包包含重复文件：" + ", ".join(repeated_names))
             try:
                 manifest = json.loads(archive.read("manifest.json"))
-            except (KeyError, json.JSONDecodeError) as exc:
+            except (KeyError, ValueError) as exc:
                 raise BackupValidationError("备份清单缺失或损坏") from exc
+            if not isinstance(manifest, dict):
+                raise BackupValidationError("备份清单格式无效")
             if manifest.get("schema_version") != "1.0":
                 raise BackupValidationError("不支持的备份版本")
             # Archives written before the scope split always contained the whole
@@ -627,20 +627,35 @@ class BackupService:
                 raise BackupValidationError("备份包含未登记文件：" + ", ".join(extras))
             if missing:
                 raise BackupValidationError("备份缺少文件：" + ", ".join(missing))
-            for name, expected in files.items():
-                try:
-                    payload = archive.read(name)
-                    actual = hashlib.sha256(payload).hexdigest()
-                    if scope is BackupScope.MIGRATION and name != "uebench.sqlite3":
-                        _check_business_file(name, payload)
-                        if name.split("/")[1] != actual + ".json":
-                            raise BackupValidationError("迁移文件名与内容不一致")
-                except KeyError as exc:
-                    raise BackupValidationError(f"备份缺少文件：{name}") from exc
-                if actual != expected:
-                    raise BackupValidationError(f"备份文件哈希错误：{name}")
             if "uebench.sqlite3" not in files:
                 raise BackupValidationError("备份缺少数据库")
+            for name, expected in files.items():
+                if scope is BackupScope.MIGRATION and name != "uebench.sqlite3":
+                    payload = archive.read(name)
+                    actual = hashlib.sha256(payload).hexdigest()
+                    _check_business_file(name, payload)
+                    if name.split("/")[1] != actual + ".json" or actual != expected:
+                        raise BackupValidationError("迁移文件名与内容不一致")
+                    if extract_to is not None:
+                        target = (extract_to / PurePosixPath(name)).resolve()
+                        if extract_to not in target.parents:
+                            raise BackupValidationError("备份文件路径越界")
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with target.open("xb") as destination:
+                            destination.write(payload)
+                    continue
+                with archive.open(name) as source:
+                    if extract_to is None:
+                        actual = stream_sha256(source)
+                    else:
+                        target = (extract_to / PurePosixPath(name)).resolve()
+                        if extract_to not in target.parents:
+                            raise BackupValidationError("备份文件路径越界")
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with target.open("xb") as destination:
+                            actual = stream_sha256(source, destination)
+                if actual != expected:
+                    raise BackupValidationError(f"备份文件哈希错误：{name}")
             # Normalise the resolved scope into the returned manifest so callers
             # never have to re-derive it (a pre-split archive has no such key).
             manifest["scope"] = scope.value
@@ -674,28 +689,10 @@ class BackupService:
 
         切换之后失败时分别回滚数据库和应用文件。回滚未完成时保留可用副本并报告原因。
         """
-        manifest = self.validate(path)
-        try:
-            with tempfile.TemporaryDirectory(prefix="uebench-restore-") as temporary:
-                temporary_path = Path(temporary)
-                with zipfile.ZipFile(path, "r") as archive:
-                    # ``validate`` has already checked the manifest and hashes;
-                    # extract only registered files and verify the resolved target
-                    # remains inside the temporary directory as a second guard.
-                    for member in archive.infolist():
-                        name = member.orig_filename
-                        if name == "manifest.json":
-                            continue
-                        if not is_safe_archive_file_name(name):
-                            raise BackupValidationError("备份包包含不安全路径")
-                        target = (temporary_path / PurePosixPath(name)).resolve()
-                        if temporary_path.resolve() not in target.parents:
-                            raise BackupValidationError("备份文件路径越界")
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        payload = archive.read(member)
-                        if manifest["files"].get(name) != hashlib.sha256(payload).hexdigest():
-                            raise BackupValidationError("恢复期间备份文件发生变化")
-                        target.write_bytes(payload)
+        with tempfile.TemporaryDirectory(prefix="uebench-restore-") as temporary:
+            temporary_path = Path(temporary).resolve()
+            manifest = self._read_archive(path, extract_to=temporary_path)
+            try:
                 restored_database = temporary_path / "uebench.sqlite3"
                 # 在临时位置把候选库验干净：不是 SQLite、损坏、不是本应用、
                 # 或者结构版本高于当前软件，都在**覆盖活库之前**拒绝，
@@ -743,7 +740,7 @@ class BackupService:
                                 for item in source.glob("*.json"):
                                     existing = target / item.name
                                     if existing.exists():
-                                        if existing.is_symlink() or existing.resolve() != existing or _sha256(existing) != item.stem:
+                                        if existing.is_symlink() or existing.resolve() != existing or file_sha256(existing) != item.stem:
                                             raise RestoreSafetyError("本机存在同名但内容不同的业务文件，已取消迁移")
                                         item.unlink()
                                 application_data.prepare(source, target)
@@ -824,14 +821,13 @@ class BackupService:
                         except OSError:
                             logger.warning("无法清理恢复前数据库副本：%s", original_copy, exc_info=True)
                     application_data.discard_originals()
-        except BaseException:
-            # 无论在哪一步失败，本进程的连接都必须回到可用状态再抛出
-            # （回滚路径自己已经重连过，这里是幂等兜底，保证每个出口一致）。
-            try:
-                self.database.reconnect()
-            except Exception:
-                logger.exception("恢复失败后无法重新连接数据库")
-            raise
+            except BaseException:
+                # 回滚路径可能已经重连，这里为切换阶段提供统一兜底。
+                try:
+                    self.database.reconnect()
+                except Exception:
+                    logger.exception("恢复失败后无法重新连接数据库")
+                raise
 
     def _rollback_database(self, original_copy: Path | None, pre_restore: Path) -> None:
         """切换之后任何一步失败：把活库恢复成切换前的原库，并重新建立连接。

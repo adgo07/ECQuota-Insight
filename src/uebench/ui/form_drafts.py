@@ -141,7 +141,7 @@ def populate(editor, sid, state):
 class FormDrafts:
     def __init__(self, window):
         self.window = window
-        self.folder = window.context.paths.root / "drafts"
+        self.folder = window.context.data_directory / "drafts"
         self.active = {}
         self.pending = set()
         self.loading = False
@@ -158,7 +158,7 @@ class FormDrafts:
         self.timer.stop()
         for editor in tuple(self.pending):
             try:
-                sid = next(k for k, v in self.window._evaluation_editors.items() if v is editor)
+                sid = next(k for k, v in self.window.evaluation._evaluation_editors.items() if v is editor)
                 state = capture(editor, sid)
                 path = self.active.setdefault(editor, self.folder / (uuid4().hex + ".json"))
                 data = json.dumps(dict(schema=1, standard=sid, state=state), ensure_ascii=False).encode()
@@ -199,7 +199,7 @@ class FormDrafts:
             try:
                 doc = json.loads(path.read_bytes())
                 sid, fields = doc["standard"], doc["state"]["fields"]
-                if doc["schema"] != 1 or sid not in self.window._evaluation_editors:
+                if doc["schema"] != 1 or sid not in self.window.evaluation._evaluation_editors:
                     raise ValueError
                 company = fields.get("organization") or fields.get("object_name") or "未填企业"
                 when = datetime.fromtimestamp(path.stat().st_mtime)
@@ -235,7 +235,7 @@ class FormDrafts:
                     blank.result_section.deleteLater()
             self.active.pop(editor, None)
             self.window._unsaved_editors.discard(editor)
-            self.window.last_result_id = None
+            self.window.evaluation.last_result_id = None
             editor.activate(self.window.current_standard)
             self.window.refresh_formal_evaluation_readiness()
             return
@@ -258,4 +258,4 @@ class FormDrafts:
         finally:
             self.loading = False
         self.active[editor] = path
-        self.window._editor_inputs_changed(editor)
+        self.window.evaluation._editor_inputs_changed(editor)

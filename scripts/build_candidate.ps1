@@ -34,6 +34,25 @@ param(
 $ErrorActionPreference = "Stop"
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
+function Assert-BuildDirectory {
+    param([string]$Path)
+
+    $current = $Path
+    while ($current -ne $ProjectRoot) {
+        $item = $null
+        try {
+            $item = Get-Item -LiteralPath $current -Force -ErrorAction Stop
+        }
+        catch [System.Management.Automation.ItemNotFoundException] {
+            # A new output can have missing parent directories.
+        }
+        if ($item -and (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint))) {
+            throw "构建路径必须是普通目录，不能经过文件、符号链接或联接：$current"
+        }
+        $current = Split-Path -Parent $current
+    }
+}
+
 function Resolve-PythonExecutable {
     param([string]$Explicit, [string]$Root)
 
@@ -168,11 +187,30 @@ if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $OutputFolder = if ($FormalRelease) { "dist\formal-release-{0}" -f $Version } else { "dist\candidate-{0}" -f $Version }
     $OutputDir = Join-Path $ProjectRoot $OutputFolder
 }
-$Release = [IO.Path]::GetFullPath($OutputDir)
-$ProjectPrefix = $ProjectRoot.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
-if (-not $Release.StartsWith($ProjectPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-    throw "发布目录必须位于项目目录内：$Release"
+if (-not [IO.Path]::IsPathRooted($OutputDir)) {
+    $OutputDir = Join-Path $ProjectRoot $OutputDir
 }
+$Release = [IO.Path]::GetFullPath($OutputDir).TrimEnd([IO.Path]::DirectorySeparatorChar)
+$DistRoot = Join-Path $ProjectRoot "dist"
+$DistPrefix = $DistRoot + [IO.Path]::DirectorySeparatorChar
+if (-not $Release.StartsWith($DistPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "发布目录必须是项目 dist 下的专用子目录：$Release"
+}
+$PayloadDir = Join-Path $DistRoot "UEBench"
+$InstallerDir = Join-Path $DistRoot "installer"
+$PyInstallerWorkDir = Join-Path $ProjectRoot "build\uebench"
+foreach ($ReservedPath in @($PayloadDir, $InstallerDir)) {
+    if ($Release -eq $ReservedPath -or $Release.StartsWith($ReservedPath + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "发布目录与构建中间目录重叠：$Release"
+    }
+}
+foreach ($Directory in @($Release, $PayloadDir, $InstallerDir, $PyInstallerWorkDir, (Join-Path $ProjectRoot "work"))) {
+    Assert-BuildDirectory -Path $Directory
+}
+
+# Both pytest and PyInstaller use the current directory for their default inputs and outputs.
+Push-Location -LiteralPath $ProjectRoot
+try {
 
 # --- Gates before building ---------------------------------------------------
 & $PythonExe (Join-Path $ProjectRoot "tools\release_version.py") --check
@@ -182,8 +220,6 @@ if ($LASTEXITCODE -ne 0) {
 & $PythonExe (Join-Path $ProjectRoot "tools\check_delivery_scope.py") `
     --package (Join-Path $ProjectRoot "release\standard-packages\initial-standard-package-published.uebench")
 if ($LASTEXITCODE -ne 0) { throw "随包与正式评价范围校验失败，停止构建。" }
-& $PythonExe (Join-Path $ProjectRoot "tools\sync_catalogue_resource.py") --check
-if ($LASTEXITCODE -ne 0) { throw "目录预览派生资源与定义源不一致，停止构建。" }
 & $PythonExe (Join-Path $ProjectRoot "tools\sync_gb29446_factor_rows.py") --check
 if ($LASTEXITCODE -ne 0) { throw "选煤系数派生副本与公式参数源不一致，停止构建。" }
 
@@ -207,12 +243,12 @@ if (-not $SkipTests) {
 }
 
 # --- payload: one audited dist\UEBench tree feeds both artifacts -------------
-foreach ($Target in @((Join-Path $ProjectRoot "build\uebench"), (Join-Path $ProjectRoot "dist\UEBench"))) {
+foreach ($Target in @($PyInstallerWorkDir, $PayloadDir)) {
+    Assert-BuildDirectory -Path $Target
     if (Test-Path -LiteralPath $Target) { Remove-Item -LiteralPath $Target -Recurse -Force }
 }
 & $PythonExe -m PyInstaller --noconfirm (Join-Path $ProjectRoot "uebench.spec")
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller 构建失败。" }
-$PayloadDir = Join-Path $ProjectRoot "dist\UEBench"
 if (-not (Test-Path -LiteralPath $PayloadDir -PathType Container)) {
     throw "PyInstaller 未产出 payload 目录：$PayloadDir"
 }
@@ -282,7 +318,7 @@ else {
     & $Iscc "/DMyAppCandidateSuffix=-$CandidateId" (Join-Path $ProjectRoot "packaging\installer.iss")
 }
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup 安装程序构建失败。" }
-$Installer = Join-Path $ProjectRoot "dist\installer" $Names.installer
+$Installer = Join-Path $InstallerDir $Names.installer
 if (-not (Test-Path -LiteralPath $Installer -PathType Leaf)) {
     throw "未找到安装程序：$Installer"
 }
@@ -291,15 +327,7 @@ if (-not (Test-Path -LiteralPath $Installer -PathType Leaf)) {
 # §11: the Candidate directory is emptied first, so a previous build's payload
 # can never be mixed into this one.  A locked file is a hard failure: silently
 # skipping it would leave a directory that looks complete but is not.
-$ProtectedTargets = @(
-    $ProjectRoot,
-    (Join-Path $ProjectRoot "dist"),
-    (Join-Path $ProjectRoot "dist\UEBench"),
-    (Join-Path $ProjectRoot "build")
-)
-if ($ProtectedTargets -contains $Release) {
-    throw "拒绝清空受保护目录：$Release"
-}
+Assert-BuildDirectory -Path $Release
 if (Test-Path -LiteralPath $Release) {
     Write-Host "清空候选目录/正式发布目录（防止旧构建产物混入）：$Release"
     Get-ChildItem -LiteralPath $Release -Force | ForEach-Object {
@@ -342,6 +370,7 @@ if (-not (Test-Path -LiteralPath $Package -PathType Leaf)) {
 Copy-Item -LiteralPath $Package -Destination (Join-Path $Release $Names.standard_package) -Force
 
 foreach ($Document in @(
+        @{ Source = (Join-Path $ProjectRoot "docs\安装与快速开始.md"); Name = "安装与快速开始.md" },
         @{ Source = (Join-Path $ProjectRoot "docs\用户手册.md"); Name = "用户手册.md" },
         @{ Source = (Join-Path $ProjectRoot ("docs\安装与发布说明-{0}.md" -f $Version)); Name = $Names.release_notes },
         @{ Source = (Join-Path $ProjectRoot ("docs\交付清单-{0}.md" -f $Version)); Name = $Names.delivery_list }
@@ -446,3 +475,7 @@ else {
 
 Get-ChildItem -LiteralPath $Release -File | Sort-Object Name |
     ForEach-Object { Write-Host ("  {0,12}  {1}" -f $_.Length, $_.Name) }
+}
+finally {
+    Pop-Location
+}

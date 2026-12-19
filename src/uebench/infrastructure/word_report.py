@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import os
 import re
-import tempfile
 from collections import Counter
 from datetime import date
 from pathlib import Path
 
+from uebench.application.scientific_symbols import display_unit
 from uebench.application.benchmark_display import RESULT_INK, result_tone, threshold_gap
 from uebench.application.record_time import trial_datetime_text
 from uebench.application.industry_benchmark import TRIAL_USE_NOTE
@@ -18,52 +17,17 @@ from uebench.application.reporting import GRADE_SCOPE, report_number, ReportFiel
 
 from uebench.application.scientific_symbols import append_symbol_runs as _add_subscript
 
+from .sectioned_word_report import write_sectioned_report
+from .word_document import add_page_numbers, add_report_signoff, report_archive_fields, save_document
+
 
 def _row(table, field: ReportField) -> None:
     cells = table.add_row().cells
     _add_subscript(cells[0].paragraphs[0], field.label)
-    value = f"{field.value} {field.unit}".strip()
+    value = f"{field.value} {display_unit(field.unit)}".strip()
     _add_subscript(cells[1].paragraphs[0], value)
     for cell in cells:
         cell.paragraphs[0].paragraph_format.space_after = 0
-
-
-def add_page_numbers(document, label: str, company: str, standard: str) -> None:
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-
-    from docx.shared import Pt
-    header = document.sections[0].header.paragraphs[0]
-    company = " ".join(company.split())
-    if len(company) > 22:
-        company = company[:21] + "…"
-    header.add_run(f"{company}　{standard}").font.size = Pt(9)
-    footer = document.sections[0].footer.paragraphs[0]
-    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    footer.add_run(label + "　")
-    for text, code in (("第 ", "PAGE"), (" 页 / 共 ", "NUMPAGES")):
-        footer.add_run(text)
-        field = OxmlElement("w:fldSimple")
-        field.set(qn("w:instr"), code)
-        footer._p.append(field)
-    footer.add_run(" 页")
-
-
-def report_archive_fields(record_id: str) -> tuple[ReportField, ...]:
-    return (
-        ReportField("report_number", "报告编号", report_number(record_id)),
-        ReportField("record_id", "记录编号", record_id),
-        ReportField("export_date", "导出日期", date.today().isoformat()),
-    )
-
-
-def add_report_signoff(document) -> None:
-    if document.paragraphs:
-        document.paragraphs[-1].paragraph_format.keep_with_next = True
-    document.add_heading("签核信息", level=1).paragraph_format.keep_with_next = True
-    document.add_paragraph("编制人：________　审核人：________　批准人：________").paragraph_format.keep_with_next = True
-    document.add_paragraph("数据截止日期（如适用，由编制人填写）：________")
 
 
 def _trial_table(document, headers, rows, widths):
@@ -206,20 +170,20 @@ class WordReportWriter:
                 document.add_paragraph(item.grade)
             else:
                 reading = document.add_paragraph()
-                reading.add_run(f"{compact_actual(item)} {item.unit}　")
+                reading.add_run(f"{compact_actual(item)} {display_unit(item.unit)}　")
                 grade = reading.add_run(item.grade)
                 grade.font.color.rgb = RGBColor.from_string(RESULT_INK[result_tone(item.grade)][1:])
                 grade.bold = True
                 grade.font.size = Pt(13)
             limits = item.limits_text()
             if limits:
-                document.add_paragraph(f"限额（{item.unit}）：{limits}")
+                document.add_paragraph(f"限额（{display_unit(item.unit)}）：{limits}")
             if gap := threshold_gap(item):
                 document.add_paragraph(gap)
             if not include_trace:
                 document.add_paragraph(f"{item.reference}　{item.basis}")
         if not include_trace:
-            return self._save(document, path)
+            return save_document(document, path)
         document.add_heading("附录　复核资料", level=1).paragraph_format.page_break_before = True
         _trial_report_inputs(document, snapshot)
         trace_fields = []
@@ -257,24 +221,20 @@ class WordReportWriter:
                 document.add_paragraph(f"{label}：{value}")
         for item in snapshot.results:
             if item.grade != "暂不能判定":
-                document.add_paragraph(f"{item.metric}判定用值：{item.actual} {item.unit}")
+                document.add_paragraph(f"{item.metric}判定用值：{item.actual} {display_unit(item.unit)}")
             if item.numeric_subprofile:
                 document.add_paragraph(f"{item.label} · {item.metric}数值子配置：{item.numeric_subprofile}")
-        return self._save(document, path)
+        return save_document(document, path)
 
     def write(self, view: ReportView | CementReportView, path: Path) -> Path:
         if isinstance(view, CementReportView):
-            from .cement_word_report import write_cement_report
-
-            return write_cement_report(view, path)
+            return write_sectioned_report(view, path)
         from docx import Document
         from docx.enum.table import WD_TABLE_ALIGNMENT
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         from docx.shared import Cm, Pt, RGBColor
         from docx.oxml.ns import qn
 
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
         document = Document()
         section = document.sections[0]
         section.top_margin = Cm(1.6)
@@ -345,6 +305,8 @@ class WordReportWriter:
 
         if view.gap:
             document.add_paragraph(view.gap)
+
+        document.add_paragraph(view.comparison)
         document.add_heading(view.headings[2], level=1)
         for line in view.explanation:
             _add_subscript(document.add_paragraph(), line)
@@ -360,17 +322,4 @@ class WordReportWriter:
         document.add_paragraph(view.mapping_adoption)
         add_report_signoff(document)
 
-        return self._save(document, path)
-
-    @staticmethod
-    def _save(document, path: Path) -> Path:
-        temporary: Path | None = None
-        try:
-            with tempfile.NamedTemporaryFile(prefix=f".{path.stem}-", suffix=".docx", dir=path.parent, delete=False) as handle:
-                temporary = Path(handle.name)
-            document.save(temporary)
-            os.replace(temporary, path)
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
-        return path
+        return save_document(document, path)

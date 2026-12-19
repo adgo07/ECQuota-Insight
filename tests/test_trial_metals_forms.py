@@ -12,10 +12,10 @@ from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
 
 from uebench.application.industry_benchmark import (
-    COAL, METALS, POWER_METALS, adapter_for, context_fields, load_rules, product_groups,
+    STANDARDS, adapter_for, context_fields, load_rules, product_groups,
 )
-from uebench.application.remaining_standards import METALS as REMAINING_METALS
 from uebench.domain.models import StandardDefinition
+from uebench.domain.nx15 import coal, metals, power_metals, remaining_metals
 from uebench.ui.industry_benchmark import IndustryDialog, ResultDialog
 
 
@@ -30,7 +30,10 @@ def _standard(sid):
     return StandardDefinition.model_validate_json(path.read_bytes())
 
 
-@pytest.mark.parametrize("sid", sorted(COAL | METALS | POWER_METALS | REMAINING_METALS))
+@pytest.mark.parametrize("sid", [
+    standard_id for standard_id in sorted(STANDARDS)
+    if adapter_for(standard_id) in (coal, metals, power_metals, remaining_metals)
+])
 def test_every_trial_group_has_consistent_editor_rules(sid):
     adapter = adapter_for(sid)
     groups = product_groups(load_rules(_standard(sid))[0])
@@ -63,13 +66,8 @@ def test_every_trial_group_has_consistent_editor_rules(sid):
             assert len(rules) == len(rows) and all(rule == rules[0] for rule in rules)
 
 
-@pytest.fixture(scope="module")
-def qt_application():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture
-def trial(qt_application, monkeypatch):
+def trial(qt_app, monkeypatch):
     from .test_industry_benchmark import fill_trial_identity
 
     records = []
@@ -83,7 +81,7 @@ def trial(qt_application, monkeypatch):
         dialogs.append(dialog)
         dialog.product.setCurrentIndex(dialog.product.findData(group))
         dialog.show()
-        qt_application.processEvents()
+        qt_app.processEvents()
         return dialog
 
     yield open_dialog, records

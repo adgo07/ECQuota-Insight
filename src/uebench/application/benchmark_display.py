@@ -1,12 +1,13 @@
 """对标快照的展示语义；只说明已保存的结论与限值。"""
 from decimal import Decimal, DecimalException, localcontext
 
+from uebench.application.scientific_symbols import display_unit
 from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 
 
 # 所有渠道的结论同时保留原有文字，色彩用于辅助扫读。
-RESULT_INK = {"achieved": "#175743", "graded": "#204D70", "exceeded": "#82391E", "neutral": "#334C62"}
-RESULT_FILL = {"achieved": "#E7F3EF", "graded": "#E8F1F8", "exceeded": "#FCF0EA", "neutral": "#EAF0F5"}
+RESULT_INK = {"achieved": "#175743", "graded": "#204D70", "third": "#805500", "exceeded": "#A6252C", "neutral": "#334C62"}
+RESULT_FILL = {"achieved": "#E7F3EF", "graded": "#E8F1F8", "third": "#FFF1CB", "exceeded": "#FCEBEC", "neutral": "#EAF0F5"}
 
 
 def result_tone(grade):
@@ -14,7 +15,9 @@ def result_tone(grade):
         return "exceeded"
     if grade == "1级" or grade.startswith("符合"):
         return "achieved"
-    if grade in {"2级", "3级"}:
+    if grade == "3级":
+        return "third"
+    if grade == "2级":
         return "graded"
     return "neutral"
 
@@ -44,6 +47,7 @@ def threshold_gap(item):
 
 
 def limit_difference(value, limit, label, unit):
+    unit = display_unit(unit)
     try:
         with localcontext(PROFILE.decimal_context()):
             actual, target = Decimal(value), Decimal(limit)

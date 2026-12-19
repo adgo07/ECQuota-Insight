@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import ast
 import hashlib
-import json
 import sqlite3
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
@@ -34,7 +33,6 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from uebench.domain.models import (
@@ -44,11 +42,10 @@ from uebench.domain.models import (
     IndicatorResult,
     InputMode,
     InputValue,
-    PublicationStatus,
     StandardDefinition,
 )
 from uebench.infrastructure import backup_paths
-from uebench.infrastructure.backup import BackupService
+from uebench.infrastructure.backup import BackupService, BackupValidationError
 from uebench.infrastructure.backup_paths import (
     PRE_MIGRATION_PREFIX,
     PRE_PACKAGE_PREFIX,
@@ -71,7 +68,7 @@ from uebench.infrastructure.repositories import (
     SqlStandardRepository,
 )
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 from .test_migration_backup import (
     HEAD,
     insert_standard_sql,
@@ -334,8 +331,30 @@ def test_reservation_fails_explicitly_when_every_name_is_occupied(tmp_path: Path
     assert occupied.read_bytes() == payload
 
 
+def test_reservation_is_bound_to_path_and_checked_before_publish(tmp_path, monkeypatch):
+    import zipfile
+
+    service = BackupService(*setup_database(tmp_path))
+    reserved = reserve_unique_backup_path(tmp_path, PRE_PACKAGE_PREFIX)
+    copied = tmp_path / "copied.uebackup"
+    copied.write_bytes(reserved.read_bytes())
+    with pytest.raises(BackupPathError):
+        service.create(copied, reserve=True)
+    write = zipfile.ZipFile.writestr
+
+    def overwrite_during_write(*args, **kwargs):
+        reserved.write_bytes(copied.read_bytes() + b"changed")
+        return write(*args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", overwrite_during_write)
+    with pytest.raises(BackupPathError):
+        service.create(reserved, reserve=True)
+    assert reserved.read_bytes() == copied.read_bytes() + b"changed"
+    assert not list(tmp_path.glob("*.partial"))
+
+
 def test_safety_write_path_refuses_an_unreserved_existing_path(tmp_path: Path) -> None:
-    """``create(..., reserve=True)`` 只接管本方法自己预订的 0 字节占位文件。"""
+    """``create(..., reserve=True)`` 只接管本方法自己预订的占位文件。"""
 
     paths, database, audit = setup_database(tmp_path)
     service = BackupService(paths, database, audit)
@@ -419,6 +438,52 @@ def test_two_consecutive_restores_never_destroy_the_first_safety_backup(tmp_path
         assert not any(name.startswith("standards/") for name in manifest["files"])
 
     database.dispose()
+
+
+def test_full_backup_can_replace_an_existing_archive_inside_a_backed_up_directory(tmp_path):
+    paths, database, audit = setup_database(tmp_path)
+    service = BackupService(paths, database, audit)
+    target = paths.logs / "manual.uebackup"
+    data = paths.logs / "app.txt"
+    data.write_bytes(b"first")
+    try:
+        service.create_full_environment(target)
+        data.write_bytes(b"second")
+        service.create_full_environment(target)
+
+        manifest = service.validate(target)
+        assert set(manifest["files"]) == {"uebench.sqlite3", "logs/app.txt"}
+        assert manifest["files"]["logs/app.txt"] == hashlib.sha256(b"second").hexdigest()
+    finally:
+        database.dispose()
+
+
+def test_failed_full_backup_keeps_previous_destination(tmp_path, monkeypatch):
+    paths, database, audit = setup_database(tmp_path)
+    service = BackupService(paths, database, audit)
+    target = service.create_full_environment(paths.backups / "manual.uebackup")
+    previous = target.read_bytes()
+    data = paths.logs / "app.txt"
+    data.write_bytes(b"log")
+    open_path = Path.open
+
+    def fail_on_application_data(path, *args, **kwargs):
+        if path == data:
+            raise OSError("读取应用数据失败")
+        return open_path(path, *args, **kwargs)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "open", fail_on_application_data)
+            with pytest.raises(OSError, match="读取应用数据失败"):
+                service.create_full_environment(target)
+        assert target.read_bytes() == previous
+        assert service.validate(target)["scope"] == "full-environment"
+        assert list(paths.backups.iterdir()) == [target]
+        with pytest.raises(BackupValidationError, match="数据库"):
+            service.create_full_environment(paths.database)
+    finally:
+        database.dispose()
 
 
 # ---------------------------------------------------------------------------

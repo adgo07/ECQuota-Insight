@@ -325,14 +325,24 @@ def test_golden_replay_reports_the_three_embedded_cases(cli_run: dict) -> None:
     assert trap["actual_grade"] != "LEVEL_1"
 
 
-def test_embedded_golden_revision_matches_adopted_metadata() -> None:
-    """打包内嵌案例的采用身份须与 Golden 元数据同步，数值期望独立保留。"""
+def test_embedded_golden_cases_match_adopted_fixture() -> None:
+    """冻结程序中的独立样本与 RS04 Golden 批准数据保持一致。"""
     adopted = json.loads(
         (ROOT / "tests/golden/gb29446_product_golden_v1.json").read_text(encoding="utf-8")
     )
     assert self_check_module.GOLDEN_ID == adopted["golden_id"]
     assert self_check_module.GOLDEN_VERSION == adopted["golden_version"]
     assert self_check_module.GOLDEN_RULE_REVISION == adopted["rule_revision"]
+    adopted_cases = {case["case_id"]: case for case in adopted["cases"]}
+    for case in self_check_module.GOLDEN_CASES:
+        source = adopted_cases[case["case_id"]]
+        assert case == {
+            "case_id": source["case_id"],
+            **source["inputs"],
+            "expected_k": source["expected"]["k"],
+            "expected_e_d": source["expected"]["e_d"],
+            "expected_grade": source["expected"]["grade"],
+        }
 
 
 def test_golden_replay_records_which_rule_was_evaluated(cli_run: dict) -> None:
@@ -356,19 +366,19 @@ def test_missing_standard_package_is_recorded_as_failure(tmp_path: Path) -> None
     """把解析到的标准包指向不存在的文件，检查项必须失败并写明原因。"""
     from uebench.bootstrap import create_context
     from uebench.infrastructure.logging import close_logging
-    from uebench.main import write_workbook_rows
+    from uebench.infrastructure.excel_template import write_gb29446_template_fields
 
     data_dir = tmp_path / "isolated-data"
     missing_package = tmp_path / "initial-standard-package-published.uebench"
 
     def context_factory(target: Path):
-        return create_context(target, public_key_path=PUBLIC_KEY)
+        return create_context(target, public_key_path=PUBLIC_KEY, enforce_standard_library_readiness=False)
 
     try:
         report = self_check_module.run_self_check(
             data_dir=data_dir,
             context_factory=context_factory,
-            workbook_writer=write_workbook_rows,
+            workbook_writer=write_gb29446_template_fields,
             package_path=missing_package,
         )
     finally:

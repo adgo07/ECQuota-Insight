@@ -6,7 +6,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from uebench.domain.models import StandardDefinition
 from uebench.infrastructure.packages import StandardPackageBuilder, StandardPackageError
-from .test_engine import make_standard
+from .support.standards import make_standard
 from .test_packages import make_service
 
 ROOT = Path(__file__).resolve().parents[1]

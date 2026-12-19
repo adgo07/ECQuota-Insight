@@ -7,7 +7,6 @@ from uebench.domain.nx15 import construction_products, materials, terminal
 from uebench.ui.industry_benchmark import IndustryDialog
 from uebench.ui.wheel_safe_combo import WheelSafeComboBox
 
-from .test_industry_desktop_flow import qt_application
 
 
 DEFINITIONS = Path(__file__).resolve().parents[1] / "data" / "definitions"

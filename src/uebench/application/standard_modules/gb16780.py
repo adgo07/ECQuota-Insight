@@ -1,7 +1,7 @@
 """GB 16780—2021 水泥分线试算及正式评价。"""
 
 from uebench.application import gb16780 as cement_records
-from uebench.application.gb29446 import recorded_period
+from uebench.application.reporting import saved_period
 from uebench.application.standard_record_operations import StandardRecordOperations
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
 from uebench.application.industry_benchmark import (
@@ -56,7 +56,7 @@ def assess(catalogue: StandardDefinition, request: EvaluationRequest) -> Industr
         numeric_behavior_version=result.numeric_behavior_version, build_identity=current_trial_build(),
         calculation_id=result.evaluation_id, evaluated_at=result.evaluated_at.isoformat(),
         organization=request.organization_name or "",
-        period=recorded_period(request.notes), group_key="cement-lines",
+        period=saved_period(request), group_key="cement-lines",
         edition_note=edition_notice(catalogue),
         rule_source="approved_cement",
         calculation_record={"request": request.model_dump(mode="json"), "result": result.model_dump(mode="json")},

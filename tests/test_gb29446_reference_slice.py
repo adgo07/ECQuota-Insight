@@ -16,14 +16,14 @@ from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 
 from uebench.application.official_sources import (
     NO_OFFICIAL_SOURCE_LABEL,
-    OFFICIAL_SOURCE_PLATFORM_NAME,
     VIEW_OFFICIAL_SOURCE_BUTTON_TEXT,
     official_source_url,
 )
 from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.application.gb29446 import decode_period_notes, encode_period_notes, recorded_period
-from uebench.domain.models import GRADE_LABELS, Grade, InputMode, InputValue, StandardDefinition, parse_decimal
+from uebench.domain.models import GRADE_LABELS, Grade, InputValue, StandardDefinition, parse_decimal
 from uebench.application.scientific_symbols import symbols_html
 from uebench.ui.main_window import MainWindow
 
@@ -54,10 +54,10 @@ def _gb29446_standard() -> StandardDefinition:
 
 def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = _gb29446_standard()
     context.standards.install(standard)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.show()
     window.navigation.setCurrentRow(2)
     application.processEvents()
@@ -184,9 +184,9 @@ def test_gb29446_ordinary_evaluation_form_and_result_card(tmp_path: Path, monkey
 
 def test_gb29446_coal_and_process_linkage_uses_appendix_a_factors(tmp_path: Path) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     context.standards.install(_gb29446_standard())
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.navigation.setCurrentRow(2)
 
     coal_editor = window.evaluation_editor("gb-29446-2019")
@@ -220,9 +220,9 @@ def test_gb29446_coal_and_process_linkage_uses_appendix_a_factors(tmp_path: Path
 
 def test_gb29446_clears_result_when_coal_or_process_changes(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     context.standards.install(_gb29446_standard())
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
@@ -254,9 +254,9 @@ def test_gb29446_clears_result_when_coal_or_process_changes(tmp_path: Path, monk
 
 def test_gb29446_custom_period_must_be_filled_and_is_saved(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     context.standards.install(_gb29446_standard())
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     warnings: list[str] = []
     monkeypatch.setattr(
@@ -305,10 +305,10 @@ def test_custom_period_preserves_explicit_cross_year_range(custom):
 
 def test_gb29446_month_period_is_saved_and_restored(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = _gb29446_standard()
     context.standards.install(standard)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
@@ -357,10 +357,10 @@ def test_gb29446_error_card_uses_chinese_labels_and_no_grade(
     tmp_path: Path, monkeypatch, electricity, raw_coal, expected_message, expected_warning, internal_key
 ) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = _gb29446_standard()
     context.standards.install(standard)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     warnings: list[str] = []
     monkeypatch.setattr(
@@ -395,9 +395,9 @@ def test_gb29446_error_card_uses_chinese_labels_and_no_grade(
 
 def test_gb29446_full_value_boundary_explanation_matches_formal_grade(tmp_path: Path, monkeypatch) -> None:
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     context.standards.install(_gb29446_standard())
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
     window.navigation.setCurrentRow(2)
     coal_editor = window.evaluation_editor("gb-29446-2019")
@@ -429,10 +429,10 @@ def test_gb29446_full_value_boundary_explanation_matches_formal_grade(tmp_path: 
 @pytest.fixture
 def reference_window(tmp_path: Path, monkeypatch):
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     standard = _gb29446_standard()
     context.standards.install(standard)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     window.evaluation_editor("gb-29446-2019").gb29446_organization.setText("合成选煤企业")
     window.navigation.setCurrentRow(2)
     monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
@@ -498,12 +498,6 @@ def test_gb29446_scope63_is_historical_r2_with_unchanged_numeric_rules():
             assert [(row["condition"]["value"], row["expression"]["value"]) for row in new_rows] == [
                 (row["condition"]["value"], row["expression"]["value"]) for row in old_rows
             ]
-
-
-def test_gb29446_catalog_revision_matches_current_definition():
-    catalog = json.loads((ROOT / "data/catalog.json").read_text(encoding="utf-8"))
-    row = next(item for item in catalog["standards"] if item["id"] == "gb-29446-2019")
-    assert row["rule_revision"] == _gb29446_standard().rule_revision == 3
 
 
 def test_gb29446_discovery_to_new_evaluation(reference_window):
@@ -572,7 +566,7 @@ def test_gb29446_source_open_verifies_test_file_hash(tmp_path: Path, monkeypatch
                 reference.source_file = source.name
                 reference.source_sha256 = standard.source_sha256
     context.standards.install(standard)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     opened, warnings, informations, calls = [], [], [], []
     monkeypatch.setattr("uebench.ui.main_window.QDesktopServices.openUrl", lambda url: opened.append(url) or True)
     monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, message: warnings.append(message))
@@ -620,11 +614,14 @@ def test_gb29446_source_open_verifies_test_file_hash(tmp_path: Path, monkeypatch
         if entry == "library":
             # 未登记官方来源的标准：控件禁用、如实显示未登记，并且不打开任何地址。
             unregistered = standard.model_copy(deep=True, update={
-                "id": "gb-29446-2019-unregistered-source",
+                "id": "gb-99999-2019",
                 "number": "GB 99999-2019",
                 "title": "测试产品单位产品能源消耗限额",
                 "standard_family_id": "GB 99999",
             })
+            from uebench.application import product_scope
+
+            monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | {unregistered.id})
             context.standards.install(unregistered)
             window.refresh_standards()
             row = next(

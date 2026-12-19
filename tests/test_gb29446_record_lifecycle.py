@@ -20,13 +20,13 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButto
 from uebench.application import evaluation_support
 from uebench.application.evaluation_support import FORMAL_EVALUATION_UNSUPPORTED_LABEL
 from uebench.application.official_sources import official_source_url
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EvaluationRequest, EvaluationResult, Grade, InputValue, StandardDefinition, StandardSelectionMode
 from uebench.application.gb29446 import encode_period_notes
 from uebench.ui.main_window import MainWindow
 from .test_gb29446 import _request
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/gb29446_record_r2.json"
@@ -74,19 +74,14 @@ def seed_legacy_record(context, request):
     return result
 
 
-@pytest.fixture(scope="module")
-def qt_app():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture
 def lifecycle(tmp_path, qt_app, monkeypatch):
-    context = create_context(tmp_path / "中文数据")
+    context = create_isolated_context(tmp_path / "中文数据")
     standard = standard_r2()
     context.standards.install(standard)
     request = request_r2(standard)
     result = context.application.evaluate(request)
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     monkeypatch.setattr(QMessageBox, "information", lambda *args: None)
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
     monkeypatch.setattr(QMessageBox, "critical", lambda *args: pytest.fail(str(args)))
@@ -414,9 +409,15 @@ def test_selected_export_and_delete_keep_correct_hidden_id(lifecycle, monkeypatc
     assert any(e.action == "EVALUATION_DELETE" and e.entity_id == result.evaluation_id for e in context.audit.list_recent())
 
 
-def test_future_preview_has_no_record_or_create_audit(lifecycle):
+def test_future_preview_has_no_record_or_create_audit(lifecycle, monkeypatch):
     context, window, request, result, standard = lifecycle
-    future = standard.model_copy(deep=True, update={"id": "future-preview", "effective_date": date(2099, 1, 1)})
+    from uebench.application import product_scope
+
+    future = standard.model_copy(deep=True, update={
+        "id": "gb-29446-2099", "number": "GB 29446-2099", "version": "2099",
+        "effective_date": date(2099, 1, 1),
+    })
+    monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | {future.id})
     context.standards.install(future)
     preview = request.model_copy(update={"standard_id": future.id, "selection_mode": StandardSelectionMode.FUTURE})
     before = context.application.count_evaluations()
@@ -484,7 +485,7 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
     assert coal_editor.gb29446_raw_coal.text() == "100"
     assert coal_editor.gb29446_coal_type.currentData() == request.product_id
     assert coal_editor.gb29446_process.currentData() == "重介"
-    assert coal_editor.gb29446_result_message.text() == "填写数据后计算"
+    assert coal_editor.gb29446_result_message.text() == "电量与原煤量已录入，等待计算。"
     if drift:
         assert len(notices) == 1
         assert all(part in notices[0][1] for part in ["规则修订 2", "规则修订 3", "原记录不会被修改"])
@@ -503,7 +504,7 @@ def test_based_on_record_fills_only_then_creates_new_record(lifecycle, monkeypat
     assert len(notices) == int(drift)
 
 
-def test_shared_based_on_record_entry_keeps_generic_standard(lifecycle, monkeypatch):
+def test_shared_based_on_record_entry_keeps_generic_standard(lifecycle, monkeypatch, synthetic_catalogue):
     """通用（非 GB29446）标准的「基于此记录重新评价」入口。
 
     RS05 §三 之后「基于此记录重新评价」属于正式评价入口：未纳入正式评价范围的通用
@@ -576,7 +577,11 @@ def test_backup_restore_preserves_old_r2_after_r3(lifecycle, tmp_path):
 def test_two_real_processes_restore_ui_then_create_b_without_drifting_a(tmp_path):
     env = os.environ.copy()
     env.update(UEBENCH_DATA_DIR=str(tmp_path / "跨进程中文数据"), PYTHONPATH=str(ROOT / "src") + os.pathsep + str(ROOT), QT_QPA_PLATFORM="offscreen", PYTHONIOENCODING="utf-8")
-    common = "from tests.test_gb29446_record_lifecycle import *\ncontext=create_context(enforce_standard_library_readiness=False)\n"
+    common = (
+        "from tests.test_gb29446_record_lifecycle import *\n"
+        "from uebench.bootstrap import create_context\n"
+        "context=create_context(enforce_standard_library_readiness=False)\n"
+    )
     process_a = common + '''
 standard=standard_r2()
 context.standards.install(standard)
@@ -600,7 +605,7 @@ assert any(s.evaluation_id==a["id"] for s in context.application.list_recent_eva
 loaded=context.application.get_evaluation(a["id"])
 assert normalized(loaded)==a["models"]
 app=QApplication.instance() or QApplication([])
-window=MainWindow(context)
+window=MainWindow(context.desktop)
 window.show()
 window.navigate("records")
 select_record(window,a["id"])

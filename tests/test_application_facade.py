@@ -6,7 +6,11 @@ from unittest.mock import Mock
 from uebench.application.facade import ApplicationFacade
 from uebench.domain.models import StandardSelectionMode
 
-from .test_engine import make_standard
+import pytest
+
+from .support.standards import make_standard
+
+pytestmark = pytest.mark.usefixtures("synthetic_catalogue")
 
 
 def _facade(*, package=None):

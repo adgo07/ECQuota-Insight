@@ -1,13 +1,30 @@
 from __future__ import annotations
 
-# Isolated test contexts intentionally bypass product-package readiness unless
-# an integration test opts in explicitly. Production create_context stays strict.
-import uebench.bootstrap as _bootstrap
+import os
 
-_production_create_context = _bootstrap.create_context
+import pytest
 
-def _create_isolated_test_context(*args, **kwargs):
-    kwargs.setdefault("enforce_standard_library_readiness", False)
-    return _production_create_context(*args, **kwargs)
 
-_bootstrap.create_context = _create_isolated_test_context
+@pytest.fixture(scope="module")
+def qt_app():
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(scope="module")
+def qt_application(qt_app):
+    from uebench.main import configure_application_font
+
+    configure_application_font(qt_app)
+    return qt_app
+
+
+@pytest.fixture
+def synthetic_catalogue(monkeypatch):
+    """仅为使用合成标准的应用测试注册虚拟目录，正式评价权限仍由各用例单独设置。"""
+    from uebench.application import product_scope
+
+    synthetic = {"gb-00000-2026", "gb-00001-2012", "gb-00003-2027", "gb-00004-2027", "gb-00005-2027", "gb-99999-2023"}
+    monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | synthetic)

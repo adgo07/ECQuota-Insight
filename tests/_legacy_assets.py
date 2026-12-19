@@ -124,7 +124,7 @@ def synthetic_legacy_library(
     from uebench.domain.models import PublicationStatus
     from uebench.infrastructure.packages import StandardPackageBuilder
 
-    from .test_engine import make_standard
+    from .support.standards import make_standard
 
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -191,7 +191,7 @@ def successor_library(
     from uebench.domain.models import PublicationStatus
     from uebench.infrastructure.packages import StandardPackageBuilder
 
-    from .test_engine import make_standard
+    from .support.standards import make_standard
 
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)

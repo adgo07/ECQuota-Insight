@@ -20,7 +20,7 @@ APPLICABLE = {
 }
 COMPLETE_GRADES = {Grade.LEVEL_1, Grade.LEVEL_2, Grade.LEVEL_3, Grade.NOT_QUALIFIED}
 APPROVED_RULE_SHA256 = "5c1c6a879cabc2ad7da64924dc564f084ff86ead8128ad08db31c2e25b98598c"
-RULE_UNAVAILABLE = "配套水泥规则须为已采用冻结映射 V1.2 的签名版本，请安装完整的配套软件。"
+RULE_UNAVAILABLE = "本机水泥规则缺失或版本不兼容，请安装完整的新版本。"
 
 
 def approved_rule_adopted(snapshot: StandardDefinition) -> bool:
@@ -47,7 +47,7 @@ class IncompleteCementEvaluationError(ValueError):
     def __init__(self, preview_result, problems):
         self.preview_result = preview_result
         self.problems = tuple(problems)
-        super().__init__("部分预览，尚未生成记录：" + "；".join(self.problems))
+        super().__init__("部分预览，未生成对标记录，不能作为正式评价结论。请核对：" + "；".join(self.problems))
 
 
 def completeness_problems(request, result, snapshot, *, require_period=True, historical_read=False):

@@ -74,16 +74,8 @@ Type: filesandordirs; Name: "{app}\模板"
 [Files]
 Source: "..\dist\UEBench\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#MyAppIcon}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\安装与快速开始.md"; DestDir: "{app}\文档"; Flags: ignoreversion
 Source: "..\docs\用户手册.md"; DestDir: "{app}\文档"; Flags: ignoreversion
-; The document file names carry the product version, so they are built from the
-; same macro that names the installer instead of being written out by hand.
-Source: "..\docs\安装与发布说明-{#MyAppVersion}.md"; DestDir: "{app}\文档"; Flags: ignoreversion
-Source: "..\docs\交付清单-{#MyAppVersion}.md"; DestDir: "{app}\文档"; Flags: ignoreversion
-Source: "..\README.md"; DestDir: "{app}\文档"; Flags: ignoreversion
-; Helper scripts come straight from scripts/ so building the installer does not
-; depend on the release directory having been assembled first.
-Source: "..\scripts\验收助手.ps1"; DestDir: "{app}\文档"; Flags: ignoreversion
-Source: "..\scripts\验收助手.cmd"; DestDir: "{app}\文档"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\uebench.ico"

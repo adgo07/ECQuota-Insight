@@ -5,7 +5,7 @@ import logging
 from collections.abc import Collection, Iterable
 from datetime import date
 from pathlib import Path
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
 
 from uebench.domain.models import (
     AuditEntry,
@@ -36,6 +36,9 @@ from .reporting import ReportView, CementReportView, build_report_view
 from .services import EvaluationRepository, EvaluationService, StandardCatalogService, StandardRepository
 from .package_reconciliation import PackageReconciliationService, ReconciliationOutcome
 from .package_updates import PackageDirectoryService, PackageScanItem
+
+if TYPE_CHECKING:
+    from .industry_benchmark import IndustrySnapshot
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +86,7 @@ class ApplicationFacade:
         catalogue_dir: Path | None = None,
         package_reconciliation_service: PackageReconciliationService | None = None,
         bundled_package_directory: Path | None = None,
+        read_database_revision: Callable[[], str | None] | None = None,
     ) -> None:
         self._evaluations = evaluations
         self._evaluation = evaluation_service
@@ -101,6 +105,13 @@ class ApplicationFacade:
         self._package_reconciliation: ReconciliationOutcome | None = None
         self._package_reconciliation_service = package_reconciliation_service
         self._bundled_package_directory = bundled_package_directory
+        self._read_database_revision = read_database_revision
+
+    def database_revision(self) -> str | None:
+        """读取供诊断显示的当前数据库版本。"""
+        if self._read_database_revision is None:
+            return None
+        return self._read_database_revision()
 
     def evaluate(self, request: EvaluationRequest) -> EvaluationResult:
         return self._evaluation.evaluate(request)
@@ -161,7 +172,7 @@ class ApplicationFacade:
         installed_ids: Collection[str] = (),
         standard_id: str | None = None,
     ) -> list[StandardDefinition]:
-        if self._catalogue_dir is None or not self._catalogue_dir.is_dir():
+        if self._catalogue_dir is None:
             return []
 
         paths = sorted(self._catalogue_dir.glob("*.json"))
@@ -174,6 +185,7 @@ class ApplicationFacade:
             definitions = resources_dir / "quota_previews"
             if not definitions.is_dir():
                 definitions = Path(__file__).resolve().parents[3] / "data" / "definitions"
+            paths.append(definitions / "gb-29435-2025.json")
             paths.extend(definitions / (sid + ".json") for sid in CATALOGUE_ONLY_IDS)
 
         loaded: list[StandardDefinition] = []
@@ -266,13 +278,19 @@ class ApplicationFacade:
     def get_report_view(self, evaluation_id: str) -> ReportView | CementReportView:
         loaded = self._evaluations.get(evaluation_id)
         if loaded is None:
-            raise LookupError("评价记录已删除或不存在。")
+            raise LookupError("对标记录已删除或不存在。")
         return build_report_view(*loaded)
 
     def export_word_report(self, evaluation_id: str, path: Path) -> Path:
         if self._word_report_writer is None:
             raise RuntimeError("Word报告服务未配置。")
         return self._word_report_writer.write(self.get_report_view(evaluation_id), path)
+
+    def write_industry(self, snapshot: IndustrySnapshot, path: Path, *, include_trace: bool = True) -> Path:
+        """把已生成的试算快照导出为 Word 报告。"""
+        if self._word_report_writer is None:
+            raise RuntimeError("Word报告服务未配置。")
+        return self._word_report_writer.write_industry(snapshot, path, include_trace=include_trace)
 
     def count_evaluations(self) -> int:
         return self._evaluations.count()
