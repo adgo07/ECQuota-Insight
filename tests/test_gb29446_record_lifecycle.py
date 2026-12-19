@@ -409,9 +409,15 @@ def test_selected_export_and_delete_keep_correct_hidden_id(lifecycle, monkeypatc
     assert any(e.action == "EVALUATION_DELETE" and e.entity_id == result.evaluation_id for e in context.audit.list_recent())
 
 
-def test_future_preview_has_no_record_or_create_audit(lifecycle):
+def test_future_preview_has_no_record_or_create_audit(lifecycle, monkeypatch):
     context, window, request, result, standard = lifecycle
-    future = standard.model_copy(deep=True, update={"id": "future-preview", "effective_date": date(2099, 1, 1)})
+    from uebench.application import product_scope
+
+    future = standard.model_copy(deep=True, update={
+        "id": "gb-29446-2099", "number": "GB 29446-2099", "version": "2099",
+        "effective_date": date(2099, 1, 1),
+    })
+    monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | {future.id})
     context.standards.install(future)
     preview = request.model_copy(update={"standard_id": future.id, "selection_mode": StandardSelectionMode.FUTURE})
     before = context.application.count_evaluations()

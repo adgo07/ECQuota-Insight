@@ -147,7 +147,11 @@ def test_new_trial_adapter_is_used_by_standard_library(desktop, desktop_context,
         "coke_rule_parameters": None,
         "supersedes": [],
     })
+    from uebench.application import product_scope
+
+    monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | {standard.id})
     desktop_context.standards.install(standard)
+    desktop.refresh_standards()
 
     class TrialDialog(QDialog):
         def __init__(self, selected_standard, writer, parent):
@@ -497,7 +501,9 @@ def test_home_starts_persistent_workbench_and_saves_exact_task(desktop, monkeypa
                 assert len(list(workbook["缺项清单"].values)) == 30
             finally:
                 workbook.close()
-            document = Document(BytesIO(archive.read("正式记录-0001.docx")))
+            filename, = [name for name in archive.namelist() if name.endswith(".docx")]
+            assert filename.startswith("DJ-") and "宁夏川北选煤有限公司" in filename
+            document = Document(BytesIO(archive.read(filename)))
             assert "未取得本批记录 29 项" in document.paragraphs[0].text
 
     def exercise(queue):

@@ -223,7 +223,7 @@ def test_mapping_confirmation_is_distinct_from_formal_software_support() -> None
     assert supports_formal_evaluation(_definition("gb-16780-2021"))
 
 
-def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
+def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules(synthetic_catalogue) -> None:
     coal_message = standard_confirmation_message(SUPPORTED_ID)
     assert "当前已实现的业务核算能力已通过验收" in coal_message
     assert "软件交付与环境验收尚未全部完成" in coal_message
@@ -234,7 +234,8 @@ def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
     assert "可按指标试算" in standard_confirmation_message(trial_id)
     assert "业务映射待确认" in standard_confirmation_message(trial_id)
     assert not supports_formal_evaluation(trial_id)
-    pending_message = standard_confirmation_message("gb-pending-2026")
+    assert "不属于单位产品能耗限额" in standard_confirmation_message("gb-pending-2026")
+    pending_message = standard_confirmation_message("gb-00000-2026")
     assert "不属于单位产品能耗限额" in standard_confirmation_message("gb-47834-2026")
     assert "业务映射待整理确认" in pending_message
     assert "旧规则未作为已验收依据" in pending_message

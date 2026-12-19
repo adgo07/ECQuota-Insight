@@ -132,7 +132,11 @@ def _install_library(context) -> None:
 
 
 @pytest.fixture()
-def installed_context(tmp_path: Path):
+def installed_context(tmp_path: Path, monkeypatch):
+    from uebench.application import product_scope
+
+    variants = {_unsupported_definition(i).id for i in (1, 2)}
+    monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | variants)
     context = create_isolated_context(tmp_path / "appdata", public_key_path=PUBLIC_KEY)
     _install_library(context)
     try:
@@ -162,7 +166,7 @@ def _library_row(window: MainWindow, standard_id: str) -> int:
 
 def _first_unsupported_id(window: MainWindow) -> str:
     for standard in window.context.application.list_library_standards():
-        if not supports_formal_evaluation(standard.id):
+        if standard.id == "gb-00001-2026" and not supports_formal_evaluation(standard.id):
             return standard.id
     pytest.fail("标准库中应至少存在一个未纳入正式评价范围的标准")
 

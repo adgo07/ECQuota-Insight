@@ -52,8 +52,8 @@ GB29446_DATA_ROWS: tuple[tuple[str, str], ...] = (
     (gb.FIELD_CUSTOM_PERIOD, "仅当核算周期为“自定义”时填写"),
     (gb.FIELD_COAL_TYPE, "下拉选择煤种"),
     (gb.FIELD_WASHING_PROCESS, "下拉选择选煤工艺；软件按煤种与工艺校验合法性"),
-    (gb.FIELD_ELECTRICITY, "文本格式，录入十进制字符串，例如 560 或 560.25；不要使用 Excel 公式或数值单元格"),
-    (gb.FIELD_RAW_COAL, "文本格式，录入十进制字符串，必须大于 0；不要使用 Excel 公式或数值单元格"),
+    (gb.FIELD_ELECTRICITY, f"必填，单位为千瓦时（{gb.UNIT_ELECTRICITY}）。填大于 0 的数，例如 560.25。"),
+    (gb.FIELD_RAW_COAL, f"必填，单位为吨（{gb.UNIT_RAW_COAL}）。填同一统计期内大于 0 的入选原煤量。"),
     (gb.FIELD_NOTES, "可选"),
 )
 GB29446_ROW_BY_FIELD = {label: row for row, (label, _) in enumerate(GB29446_DATA_ROWS, start=2)}
@@ -216,15 +216,17 @@ class WorkbookTemplateService:
         sheet["A1"].font = Font(size=16, bold=True, color="1F4E78")
         sheet.merge_cells("A1:D1")
         notes = [
-            "本模板只用于 GB 29446—2019 一次评价。模板版本、工作表名称和 _meta 内容不可修改。",
-            "请在“评价数据”表按字段填写；带下拉箭头的字段请使用下拉选择。",
-            f"{gb.FIELD_ELECTRICITY} 与 {gb.FIELD_RAW_COAL} 必须使用文本格式录入十进制字符串（例如 560、560.25、1e3）。",
-            "不要使用 Excel 公式或 XLSX 数值单元格填写正式数值；请把计算结果粘贴为文本值。",
-            "本表不提供折算系数 k、单位产品电耗 e_d 或等级判断；这些结果全部由软件按标准正式计算。",
-            "填写完成后在软件中选择该文件并点击校验，确认识别摘要后再提交评价。",
+            "本模板用于一次选煤评价。当前桌面版暂未开放表格导入，请在软件中完成正式评价。",
+            "在“评价数据”表的浅蓝色单元格中填写。请保留工作表名称、字段名称和模板版本。",
+            "评价日期、核算周期、煤种和选煤工艺均须填写。带下拉箭头的项目请从列表选择。",
+            "电力消耗量和入选原煤量必须来自同一统计期。先核对单位，填数时不要带单位或千位分隔符。",
+            "数值栏已设为文本，请直接键入，例如 560.25。不要粘贴公式或数值单元格。",
+            "若原表已自动舍入，请回到原始资料核实数值。仅修改单元格格式无法恢复丢失的数字。",
         ]
         for row, note in enumerate(notes, start=3):
-            sheet.cell(row=row, column=1, value=f"{row - 2}. {note}")
+            cell = sheet.cell(row=row, column=1, value=f"{row - 2}. {note}")
+            cell.alignment = Alignment(wrap_text=True, vertical="center")
+            sheet.row_dimensions[row].height = 40
         sheet.column_dimensions["A"].width = 96
 
     def _gb29446_data(self, sheet, standard: StandardDefinition) -> None:
@@ -237,45 +239,32 @@ class WorkbookTemplateService:
         # validates the coal/process combination against the definition.
         row_of = GB29446_ROW_BY_FIELD
 
-        period_validation = DataValidation(
-            type="list",
-            formula1='"' + ",".join(gb.GB29446_PERIOD_OPTIONS) + '"',
-            allow_blank=False,
-        )
-        sheet.add_data_validation(period_validation)
-        period_validation.add(sheet.cell(row=row_of[gb.FIELD_PERIOD], column=2))
-
-        coal_options = [
-            value
-            for level in standard.selection_schema
-            for product in standard.products
-            for key, value in product.selection_values.items()
-            if key == level.key
-        ]
-        coal_options = list(dict.fromkeys(coal_options))
-        if coal_options:
-            coal_validation = DataValidation(
-                type="list", formula1='"' + ",".join(coal_options) + '"', allow_blank=False
-            )
-            sheet.add_data_validation(coal_validation)
-            coal_validation.add(sheet.cell(row=row_of[gb.FIELD_COAL_TYPE], column=2))
-
-        process_options = gb29446_process_options(standard)
-        if process_options:
-            process_validation = DataValidation(
-                type="list",
-                formula1='"' + ",".join(process_options) + '"',
-                allow_blank=False,
-            )
-            sheet.add_data_validation(process_validation)
-            process_validation.add(sheet.cell(row=row_of[gb.FIELD_WASHING_PROCESS], column=2))
+        for label, options in (
+            (gb.FIELD_PERIOD, gb.GB29446_PERIOD_OPTIONS),
+            (gb.FIELD_COAL_TYPE, gb29446_coal_options(standard)),
+            (gb.FIELD_WASHING_PROCESS, gb29446_process_options(standard)),
+        ):
+            if options:
+                validation = DataValidation(
+                    type="list", formula1='"' + ",".join(options) + '"', allow_blank=False,
+                    showErrorMessage=True, errorStyle="stop", errorTitle=f"请核对{label}",
+                    error=f"请从下拉列表中选择{label}。",
+                )
+                sheet.add_data_validation(validation)
+                validation.add(sheet.cell(row=row_of[label], column=2))
 
         sheet.cell(row=row_of[gb.FIELD_EVALUATION_DATE], column=2).number_format = "yyyy-mm-dd"
         # Authoritative decimal fields plus free-text fields are text cells, so
         # Excel does not silently materialise a numeric cell.
         for label in GB29446_DECIMAL_FIELDS + GB29446_TEXT_FIELDS:
             sheet.cell(row=row_of[label], column=2).number_format = "@"
-        sheet.column_dimensions["A"].width = 30
+        sheet.freeze_panes = "B2"
+        for row in row_of.values():
+            sheet.row_dimensions[row].height = 42
+            sheet.cell(row, 2).fill = PatternFill("solid", fgColor="E5F3FF")
+            for cell in sheet[row]:
+                cell.alignment = Alignment(wrap_text=True, vertical="center")
+        sheet.column_dimensions["A"].width = 34
         sheet.column_dimensions["B"].width = 40
         sheet.column_dimensions["C"].width = 62
 

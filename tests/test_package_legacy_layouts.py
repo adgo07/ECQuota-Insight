@@ -437,7 +437,7 @@ def test_audit_details_are_the_verified_post_cleanup_counts(tmp_path: Path) -> N
 # ---------------------------------------------------------------------------
 
 
-def test_historical_evaluation_row_and_rule_snapshot_survive_the_cleanup(tmp_path: Path) -> None:
+def test_historical_evaluation_row_and_rule_snapshot_survive_the_cleanup(tmp_path: Path, synthetic_catalogue) -> None:
     """历史评价行 / 规则快照 / 已装定义 / 包历史在清理与升级后逐项完好。
 
     合成夹具的标准不在正式评价范围内（``SUPPORTED_EVALUATION_STANDARD_IDS`` 只有

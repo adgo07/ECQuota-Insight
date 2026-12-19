@@ -1171,7 +1171,8 @@ def test_export_preserves_full_boundary_value_and_literal_text(ctx, tmp_path):
     summary = workbook["对标结论"]
     assert summary["B6"].value == str(result.results[0].actual_value)
     assert summary["B6"].data_type == "s"
-    assert summary["I6"].value == "5"
+    assert summary["I6"].value == str(result.results[0].corrected_thresholds["LEVEL_1"])
+    assert Decimal(summary["I6"].value) == 5
     assert summary["G6"].value == "2级"
     assert workbook["评价信息"]["B5"].value == organization
     assert workbook["评价信息"]["B5"].data_type == "s"

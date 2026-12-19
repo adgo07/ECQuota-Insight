@@ -614,11 +614,14 @@ def test_gb29446_source_open_verifies_test_file_hash(tmp_path: Path, monkeypatch
         if entry == "library":
             # 未登记官方来源的标准：控件禁用、如实显示未登记，并且不打开任何地址。
             unregistered = standard.model_copy(deep=True, update={
-                "id": "gb-29446-2019-unregistered-source",
+                "id": "gb-99999-2019",
                 "number": "GB 99999-2019",
                 "title": "测试产品单位产品能源消耗限额",
                 "standard_family_id": "GB 99999",
             })
+            from uebench.application import product_scope
+
+            monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | {unregistered.id})
             context.standards.install(unregistered)
             window.refresh_standards()
             row = next(

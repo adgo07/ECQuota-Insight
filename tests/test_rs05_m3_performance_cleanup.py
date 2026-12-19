@@ -39,6 +39,15 @@ GB29446_ID = "gb-29446-2019"
 LIBRARY_SIZE = 6
 
 
+@pytest.fixture(autouse=True)
+def register_test_library(monkeypatch):
+    from uebench.application import product_scope
+
+    variants = {f"gb-0000{index}-2026" for index in range(1, LIBRARY_SIZE)}
+    variants.update({"gb-77777-2099", "gb-99999-2026"})
+    monkeypatch.setattr(product_scope, "CATALOGUE_IDS", product_scope.CATALOGUE_IDS | variants)
+
+
 def gb29446_definition() -> StandardDefinition:
     return StandardDefinition.model_validate_json(
         GB29446_DEFINITION.read_text(encoding="utf-8")
