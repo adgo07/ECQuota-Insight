@@ -10,7 +10,7 @@ from uebench.application import evaluation_support
 from uebench.application.facade import ApplicationFacade
 from uebench.application.industry_benchmark import load_rules
 from uebench.application.product_scope import OUTSIDE_SCOPE_MESSAGE, is_in_product_scope
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import EvaluationRequest, InputMode, StandardDefinition, StandardSelectionMode
 from uebench.infrastructure.database import ImportBatchRow
 from uebench.infrastructure.excel import STATUS_VALIDATED
@@ -50,9 +50,26 @@ def test_out_of_scope_classification_uses_title_and_national_number(number, titl
         load_rules(standard)
 
 
+@pytest.mark.parametrize(("identity", "number"), [
+    ("gb-47835-2026", "GB/T 47835-2026"),
+    ("gb-47835-2026", "ＧＢ／Ｔ 47835—2026"),
+    ("gb-47835-2026", "GB 47835-2025"),
+    ("gb-99999-2026", "GB 99999-2026"),
+    ("gb-99999-2026", "GB/T 99999-2026"),
+])
+def test_only_catalogued_mandatory_versions_are_independent_targets(identity, number):
+    from uebench.application.product_scope import is_trial_identity_in_product_scope
+
+    standard = _load("gb-47835-2026").model_copy(update={"id": identity, "number": number})
+    assert not is_in_product_scope(standard)
+    assert not is_trial_identity_in_product_scope(identity, number, standard.title, legacy_title=True)
+    with pytest.raises(ValueError, match="不属于单位产品能耗限额"):
+        load_rules(standard)
+
+
 @pytest.fixture
 def scope_context(tmp_path):
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     try:
         context.standards.install(_load(LEGACY_ID))
         context.standards.install(_load("gb-47835-2026"))

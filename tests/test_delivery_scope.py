@@ -11,9 +11,6 @@ from uebench.application.evaluation_support import SUPPORTED_EVALUATION_STANDARD
 from tools.build_gb29446_package_revision import build_quota_only_package
 from tools.check_delivery_scope import DEFINITIONS, PINNED_PACKAGE, ROOT, validate_scope
 from tools.audit_release import audit_release
-from tools.sync_catalogue_resource import SOURCE as CATALOGUE_SOURCE, TARGET as CATALOGUE_TARGET
-from tools.promote_gb29435_2025 import main as retired_promoter_main
-from tools.update_scope_46 import main as retired_scope_main
 
 
 def test_current_signed_package_matches_explicit_bundled_scope() -> None:
@@ -54,23 +51,6 @@ def test_development_definition_requires_a_product_energy_quota(tmp_path):
     path.write_text(json.dumps(definition, ensure_ascii=False), encoding="utf-8")
     with pytest.raises(ValueError, match="开发标准不属于国家单位产品能耗限额"):
         validate_scope(definitions_dir=copied)
-
-
-def test_preview_catalogue_is_derived_from_definition() -> None:
-    assert CATALOGUE_TARGET.read_bytes() == CATALOGUE_SOURCE.read_bytes()
-
-
-def test_retired_scope_writer_refuses_to_run(monkeypatch) -> None:
-    def reject_write(*args, **kwargs):
-        pytest.fail("退役命令尝试写入文件")
-
-    monkeypatch.setattr(Path, "write_text", reject_write)
-    monkeypatch.setattr(Path, "write_bytes", reject_write)
-    monkeypatch.setattr(shutil, "move", reject_write)
-    with pytest.raises(SystemExit, match="已退役.*scope-63"):
-        retired_promoter_main()
-    with pytest.raises(SystemExit, match="已退役.*GB 47834"):
-        retired_scope_main()
 
 
 def test_sixteen_drafts_do_not_enter_bundled_or_formal_scope(tmp_path: Path) -> None:

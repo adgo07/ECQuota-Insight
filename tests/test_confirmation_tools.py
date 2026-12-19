@@ -11,7 +11,7 @@ from tools.review_confirmed_rules import promote
 from tools.publish_confirmed_rules import validate_confirmation
 from tools.publish_confirmed_rules import main as legacy_publish_main
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 
 def _workbook(path: Path, indicator_id: str, conclusion: str = "同意发布") -> None:

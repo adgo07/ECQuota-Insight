@@ -1,4 +1,4 @@
-"""定位应用随附的已签名标准包和 Ed25519 公钥。"""
+"""定位应用随附的标准包、公钥和用户手册。"""
 
 from __future__ import annotations
 
@@ -68,4 +68,16 @@ def locate_public_key() -> Path | None:
     if root is not None:
         candidates.append(root.joinpath("src", *PACKAGED_RESOURCE_DIRECTORY) / PUBLIC_KEY_FILENAME)
     candidates.append(Path(__file__).resolve().with_name("resources") / PUBLIC_KEY_FILENAME)
+    return next((path for path in candidates if path.is_file()), None)
+
+
+def locate_user_manual() -> Path | None:
+    """返回安装版、便携版或源码对应的离线手册。"""
+    root = source_root()
+    if root is not None:
+        directories = [root / "docs"]
+    else:
+        directories = [Path(sys.executable).resolve().parent / "文档"]
+        directories.extend(bundle / "文档" for bundle in _packaged_resource_roots())
+    candidates = [directory / "用户手册.md" for directory in directories]
     return next((path for path in candidates if path.is_file()), None)

@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QHBoxLayout, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from uebench.application.scientific_symbols import display_unit
 from uebench.domain.coke_flows import (
     COMPONENTS, FUEL_IDS, REFERENCES, STEAM_IDS, CokeFlow, find_steam_node, verified_flow_reference_payload,
 )
@@ -158,7 +159,7 @@ class CokeFlowsForm(QWidget):
             combo.setAccessibleDescription("更改单位可能清空不再适用的实测系数或低位热值及其来源。")
         combo.setToolTip(combo.accessibleDescription())
         for label, value in options:
-            combo.addItem(label, value)
+            combo.addItem(display_unit(label) if col in (UNIT, COEFFICIENT_UNIT, HEAT_UNIT) else label, value)
         self.table.setCellWidget(row, col, combo)
         combo.currentIndexChanged.connect(callback)
         return combo

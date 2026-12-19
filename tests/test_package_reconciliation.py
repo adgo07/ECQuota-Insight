@@ -57,7 +57,7 @@ from uebench.infrastructure.packages import (
 )
 from uebench.main import reconcile_standard_package
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 try:  # 测试目录既可能是普通目录，也可能被当作包
     from _legacy_assets import (
@@ -1057,10 +1057,8 @@ def test_upgrade_preserves_saved_evaluation_snapshot(tmp_path: Path, ephemeral_k
             standard_number="GB 29446-2019",
             rule_revision=2,
         )
-        service = reconciler(context)
-
         old_directory = bundled_directory(tmp_path / "old", (old_package, old_package.name))
-        assert service.reconcile(old_directory).action is ReconciliationAction.INSTALL
+        assert context.application.reconcile_standard_library(old_directory).action is ReconciliationAction.INSTALL
         assert context.standards.get_published(GB29446).rule_revision == 1
 
         # r1 定义使用 direct_input_key = actual（合成夹具的指标输入键）。
@@ -1085,7 +1083,7 @@ def test_upgrade_preserves_saved_evaluation_snapshot(tmp_path: Path, ephemeral_k
         current_directory = bundled_directory(
             tmp_path / "current", (current_package, current_package.name)
         )
-        outcome = service.reconcile(current_directory)
+        outcome = context.application.reconcile_standard_library(current_directory)
         assert outcome.action is ReconciliationAction.UPGRADE
 
         # 新规则就位……

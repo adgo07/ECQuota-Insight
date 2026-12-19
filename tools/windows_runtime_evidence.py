@@ -10,10 +10,10 @@ Part B: deterministic LEGACY data directory (published package with GB29446 r1,
 
 Never touches the real %LOCALAPPDATA%\\UEBench.
 
-Path policy (AGENTS.md §1.1)
+Checkout paths (``--root``)
 ---------------------------
 Nothing here hardcodes one machine's absolute path.  The repository root defaults
-to this script's own parent directory and can be overridden with
+to the directory containing ``tools/`` and can be overridden with
 ``--root`` / ``UEBENCH_EVIDENCE_ROOT``, so the tool runs from any checkout.  The
 few inputs that genuinely live outside the checkout (the frozen payload, the
 superseded archive) are environment-overridable too.

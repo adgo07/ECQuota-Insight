@@ -17,14 +17,20 @@
 | 标准映射 | [映射总索引](standards/mappings/INDEX.md)、[目录与版本规范](standards/mappings/README.md) |
 | 治理基线 | [`PLATFORM_BASELINE.md`](PLATFORM_BASELINE.md)、[`platform-lock.json`](platform-lock.json) |
 
-## 当前开发源码 / Current Development Source
+## 使用软件
 
+- [安装与快速开始](docs/安装与快速开始.md)提供启动、升级、卸载与数据位置说明。
+- [用户手册](docs/用户手册.md)提供批量对标、单家正式评价、试算、导出和换机步骤。安装版的“文档”目录提供两份用户说明。
+
+## 当前开发源码
+
+- 开发、构建和维护验收见[仓库使用说明](docs/仓库使用说明.md)。
 - 以执行时实际 `main` SHA 为准；不要凭文档记忆 SHA。
 - 62 个版本均可录入已核定指标值。可直接使用的明细、单位、折标或分摊小计及工况条件按标准区分，见[指标试算输入与用例清单](docs/governance/指标试算输入与用例清单.md)。
-- **源码权威是 Git exact commit / release tag**；正式 Candidate 只有 `scripts/build_candidate.ps1` 一个构建入口（含严格全量测试与 Artifact Gate），普通 PR 不再触发完整候选构建。见 [仓库使用说明](docs/仓库使用说明.md)。
-- 普通用户无需管理标准包；标准库随完整软件版本配套更新。Excel Adapter 技术能力保留，Excel 正式用户流程暂缓开放。
+- 源码以 Git 精确提交或发布标签为准。`scripts/build_candidate.ps1` 是正式候选的构建入口，包含严格全量测试和工件检查。普通 PR 运行源码检查。
+- 标准库随完整软件版本配套更新。批量对标工作台支持 XLSX、CSV 和粘贴名单，部分业务列可从文件预填。按标准整表导入并生成正式评价的流程暂缓开放。
 - **RS05 当前阶段为 Product Simplification & Standard Library Pairing（IN PROGRESS）；不把旧 EXE / 安装包冒充为当前源码 Candidate，也不据此发布 0.2.0。**
-- 2026-10-27 [PR #33](https://github.com/adgo07/ECQuota-Insight/pull/33) 已按用户验收授权合并（`77665b87c9f1ff77c24d26fa5ffbd057c1d12cee`）：统一导航、选煤单页自动保存、历史只读分页详情、紧凑列表及官方地址请求反馈已进入 main。源码 UI 已有 Win11 原生 150% 证据；最终候选安装包、真实离线、125%／跨屏等仍待验证。当前操作见[用户手册](docs/用户手册.md)，证据与交付缺口见[RS05 执行报告](docs/governance/RS05_EXECUTION_REPORT.md)。UI 合并不等于产品发布。
+- 候选构建内容见[候选交付清单](docs/交付清单-0.2.0.md)，历史执行证据见[RS05 执行报告](docs/governance/RS05_EXECUTION_REPORT.md)。
 
 ### 上一正式发布物 / Previous Release
 
@@ -32,7 +38,7 @@
 - standard package `2026.09-published.2`
 
 > 这是历史已发布版本，**不代表当前 main 源码**。其构建时间早于当前 GB 29446 与 Numeric v1 源码变更，因此不能用于验证当前源码行为。
-> 交付物清单与历史哈希见 [`docs/交付清单.md`](docs/交付清单.md)、[`docs/安装发布说明.md`](docs/安装发布说明.md) 与 [`docs/验收记录.md`](docs/验收记录.md)（历史验收台账）。
+> 历史资产与哈希见[0.1.0 交付清单](docs/history/legacy/交付清单.md)、[0.1.0 安装发布说明](docs/history/legacy/安装发布说明.md)和[历史验收台账](docs/验收记录.md)。
 
 ## 开发启动
 
@@ -80,11 +86,6 @@ python -m venv .venv
 
 ## 阅读顺序
 
-1. `AGENTS.md`（执行治理）
-2. `TASK_STATE.md`（当前任务）
-3. `参考标准开发路线.md`（当前路线）
-4. `STANDARD_ISSUES_REGISTER.md`（标准问题）
-5. `platform-lock.json`（治理基线）
-6. 当前任务直接相关的代码 / 测试
+开发任务按[执行治理](AGENTS.md)查阅相关资料。做治理核对时，可运行 `python tools/repository_preflight.py`，先检查当前 Git 工作树身份。验证后可手动运行 `git fetch origin` 和 `git ls-remote --symref origin HEAD`，再用预检查查看本地 `main` 与已取得的 `origin/main` 的差异。
 
-Numeric 任务再读 `docs/统一判定规范.md`。历史资料（`docs/history/`、`docs/audits/`、`docs/验收记录.md`）按需读取，**不属于默认必读**。
+如需读取中央冻结文件，运行 `python tools/repository_preflight.py --central <已取得锁定提交的中央工作树>`，核对该中央工作树的 origin 和锁定提交中的冻结文件。预检查离线运行。

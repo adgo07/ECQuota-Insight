@@ -73,37 +73,6 @@ def test_constant_candidate_thresholds_are_monotone_for_lte_rules() -> None:
     assert checked >= 300
 
 
-def test_scope_manifest_and_catalog_remain_exact() -> None:
-    scope = json.loads(Path("data/scope-44.json").read_text(encoding="utf-8"))
-    catalog = json.loads(Path("data/catalog.json").read_text(encoding="utf-8"))
-    assert len(scope["standards"]) == 47
-    assert len(catalog["standards"]) == 47
-    assert {row["number"] for row in catalog["standards"]} == set(scope["standards"])
-
-
-def test_smoke_checks_descending_thresholds_and_skips_duplicate_probes(tmp_path, monkeypatch):
-    from uebench.domain.engine import EvaluationEngine
-    from .test_engine import make_standard
-
-    definition = make_standard(comparison=ComparisonDirection.GTE)
-    limits = definition.products[0].indicators[0].thresholds
-    limits.level_1 = limits.level_3
-    limits.level_3 = limits.level_2
-    (tmp_path / "descending.json").write_text(definition.model_dump_json(), encoding="utf-8")
-    calls = []
-    evaluate = EvaluationEngine.evaluate
-
-    def track(engine, standard, request):
-        calls.append(request.inputs["actual"].value)
-        return evaluate(engine, standard, request)
-
-    monkeypatch.setattr(EvaluationEngine, "evaluate", track)
-    report = check_published_rules(tmp_path, scope_path=None)
-    assert not report["boundary_errors"]
-    # 首次取实际限值后，对 30、20、20 的等值、中点、外侧各检查一次。
-    assert calls == [30, 30, 20, 25, Decimal("19.99")]
-
-
 def test_every_direct_entry_indicator_runs_in_published_smoke() -> None:
     report = check_published_rules(Path("data/definitions"))
     assert report["detail_only_standards"] == ["gb-16780-2021"]

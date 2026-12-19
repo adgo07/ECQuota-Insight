@@ -152,7 +152,7 @@ def promote(path: Path, data_dir: Path, *, apply: bool, scope_path: Path | None 
 def main() -> None:
     parser = argparse.ArgumentParser(description="核验确认表并将完整draft标准提升为reviewed（不生成标准包）")
     parser.add_argument("confirmation", type=Path)
-    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument("--data-dir", type=Path, required=True, help="包含历史确认表配套目录和定义的独立工作区")
     parser.add_argument("--scope", type=Path, help="当前范围清单；省略时优先使用data-dir下的scope-63.json或scope-44.json；不会默认使用历史scope-65.json")
     parser.add_argument("--apply", action="store_true", help="验证通过后实际写入reviewed状态")
     args = parser.parse_args()

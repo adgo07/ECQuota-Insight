@@ -58,6 +58,7 @@ from tools.build_legacy_0_1_0_fixture import (
     migrations_config,
 )
 from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import (
     EvaluationRequest,
     InputMode,
@@ -487,7 +488,7 @@ def test_new_gb29446_evaluation_works_after_upgrade(tmp_path: Path) -> None:
     root, manifest = build_legacy(tmp_path / "legacy-0.1.0")
     golden, case = golden_case()
 
-    context = create_context(root)
+    context = create_isolated_context(root)
     try:
         current = current_gb29446()
         # 0.1.0 留下的是第 1 版规则；0003 的新唯一索引允许同版本号的新修订并存，

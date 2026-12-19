@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, QPoint, QPointF
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QGroupBox, QFrame, QLabel
-from .test_ui_phase1 import window, fill_and_calculate
+from .test_ui_phase1 import window, fill_and_calculate, installed_context
 from .test_record_query_ui import records
 from uebench.application.official_sources import official_source_url
 
@@ -39,7 +39,12 @@ def test_actual_size_table_columns_and_context(records, size):
                 assert table.fontMetrics().horizontalAdvance(table.item(0, column).text()) + 16 <= table.columnWidth(column)
             assert table.font().pixelSize() == 13
         assert table.columnCount() == (5 if key == "standards" else 7)
-        assert all(table.item(0, i).text() for i in range(table.columnCount()))
+        if key == "records":
+            assert all(table.item(0, i).text() for i in range(6))
+            assert table.item(0, 6).text() == ""
+            assert table.cellWidget(0, 6).text() == "查看"
+        else:
+            assert all(table.item(0, i).text() for i in range(table.columnCount()))
     win.record_search.setText("企业")
     win._record_filters_changed()
     win._record_page = 2

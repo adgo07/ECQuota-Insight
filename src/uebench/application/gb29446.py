@@ -79,10 +79,6 @@ INPUT_RAW_COAL = "raw_coal_input"
 UNIT_ELECTRICITY = "kW·h"
 UNIT_RAW_COAL = "t"
 
-#: The workbook carries exactly one evaluation, so these are fixed.
-EXCEL_SELECTION_MODE_VALUE = "CURRENT"
-
-
 def valid_period_year(value: str) -> bool:
     return len(value) == 4 and value.isascii() and value.isdecimal() and int(value) > 0
 

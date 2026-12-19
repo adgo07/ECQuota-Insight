@@ -242,15 +242,10 @@ def test_confirmation_messages_do_not_promote_unreviewed_legacy_rules() -> None:
 
 
 def test_approved_mapping_registry_agrees_with_current_mapping_entrances() -> None:
-    """Compare the small registry with approved links, not whole Markdown prose.
-
-    An approved row added to INDEX must be registered here before the UI can
-    claim its mapping status. README's current-entry paragraph guards against
-    silently pointing the registry at a historical mapping.
-    """
+    """核对索引、标准入口和运行期确认登记指向同一份现行批准业务映射。"""
     index = ROOT / "standards" / "mappings" / "INDEX.md"
-    indexed_sources: dict[str, str] = {}
-    indexed_rows: dict[str, str] = {}
+    markdown_link = re.compile(r"\[[^\]]+\]\(([^)]+\.md)\)")
+    indexed_standards = set()
     for line in index.read_text(encoding="utf-8").splitlines():
         columns = [column.strip() for column in line.split("|")]
         if len(columns) < 6:
@@ -258,31 +253,40 @@ def test_approved_mapping_registry_agrees_with_current_mapping_entrances() -> No
         id_match = re.fullmatch(r"`(gb-[a-z0-9-]+)`", columns[2])
         if not id_match:
             continue
-        approved_link = re.search(r"\[[^\]]+\]\(([^)]+\.md)\)", columns[4])
-        if not approved_link:
+        approved_links = markdown_link.findall(columns[4])
+        if not approved_links:
             continue
+
         standard_id = id_match.group(1)
-        assert standard_id not in indexed_sources, f"重复的现行批准映射入口：{standard_id}"
-        source = (index.parent / approved_link.group(1)).resolve()
-        indexed_sources[standard_id] = source.relative_to(ROOT.resolve()).as_posix()
-        indexed_rows[standard_id] = line
-
-    assert indexed_sources, "INDEX 中应有现行批准映射入口"
-    assert set(indexed_sources) == set(_MAPPING_CONFIRMATIONS)
-    for standard_id, source in indexed_sources.items():
+        assert standard_id not in indexed_standards, f"重复的现行批准映射索引：{standard_id}"
+        indexed_standards.add(standard_id)
+        assert len(approved_links) == 1, (standard_id, approved_links)
+        source = (index.parent / approved_links[0]).resolve()
+        assert source.is_file(), source
         confirmation = mapping_confirmation(standard_id)
-        assert confirmation.confirmed and confirmation.source == source
-        assert confirmation.approved_on in indexed_rows[standard_id]
-        assert confirmation.version.split(" ", 1)[0] in indexed_rows[standard_id]
+        assert confirmation.confirmed
+        assert confirmation.source == source.relative_to(ROOT.resolve()).as_posix()
+        assert confirmation.approved_on in line
+        assert confirmation.version.split(" ", 1)[0] in line
 
-        readme = (ROOT / source).parent / "README.md"
+        entrances = markdown_link.findall(columns[3])
+        assert len(entrances) == 1, (standard_id, entrances)
+        readme = (index.parent / entrances[0]).resolve()
+        assert readme == source.parent / "README.md"
         readme_text = readme.read_text(encoding="utf-8")
         current_heading = "## 唯一现行批准映射"
         current_section = (
             readme_text.split(current_heading, 1)[1].split("## ", 1)[0]
             if current_heading in readme_text
-            else readme_text.split("## ", 1)[0]
+            else readme_text.partition("\n")[2].split("\n## ", 1)[0]
         )
-        assert Path(source).name in current_section
-        assert confirmation.approved_on in current_section
-        assert confirmation.version.split(" ", 1)[0] in current_section
+        entry = current_section.strip().split("\n\n", 1)[0]
+        local_links = [
+            target for link in markdown_link.findall(entry)
+            if (target := (readme.parent / link).resolve()).parent == readme.parent
+        ]
+        assert local_links == [source], (readme, local_links)
+        assert confirmation.approved_on in entry
+        assert confirmation.version.split(" ", 1)[0] in entry
+
+    assert indexed_standards == set(_MAPPING_CONFIRMATIONS)

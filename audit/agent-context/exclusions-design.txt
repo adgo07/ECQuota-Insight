@@ -1,0 +1,341 @@
+# path|source_lines|exclusion_reason
+docs/golden/GB16780_GOLDEN_CANDIDATES_V1.md|9,13|水泥独立手算候选的原始计量、公式与预期等级；作为样例证据。定位「水泥独立 Golden 候选 v1」
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md|7,9,11|焦炭定向 Golden 的手算、失败分支、缺失输入和局部预览验收；作为样本或当时范围证据。定位「平台 / Contract预检查与来源」
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md|50|焦炭定向 Golden 的手算、失败分支、缺失输入和局部预览验收；作为样本或当时范围证据。定位「全节点与全部相邻区间中点」
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md|69|焦炭定向 Golden 的手算、失败分支、缺失输入和局部预览验收；作为样本或当时范围证据。定位「独立组合Golden」
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md|73,78,81,82|焦炭定向 Golden 的手算、失败分支、缺失输入和局部预览验收；作为样本或当时范围证据。定位「未知、缺失与必要性」
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md|91|焦炭定向 Golden 的手算、失败分支、缺失输入和局部预览验收；作为样本或当时范围证据。定位「合成状态机范围说明」
+docs/golden/GB21342_ASSESSMENT_GOLDEN_CANDIDATES_20261112.md|95,96,97,102,105|焦炭定向 Golden 的手算、失败分支、缺失输入和局部预览验收；作为样本或当时范围证据。定位「Numeric与验证边界」
+docs/golden/GB21342_CORE_INDEPENDENT_GOLDEN_CANDIDATES_20261112.md|7|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/golden/GB21342_CORE_INDEPENDENT_GOLDEN_CANDIDATES_20261112.md|19,23|首块焦炭核心的公式、负值解释、特殊值与 trace 验收样本；作为既有预期和候选身份留档。定位「来源与预期独立性」
+docs/golden/GB21342_CORE_INDEPENDENT_GOLDEN_CANDIDATES_20261112.md|38,41,45,47|首块焦炭核心的公式、负值解释、特殊值与 trace 验收样本；作为既有预期和候选身份留档。定位「数值Golden候选」
+docs/golden/GB21342_CORE_INDEPENDENT_GOLDEN_CANDIDATES_20261112.md|54,60,62|首块焦炭核心的公式、负值解释、特殊值与 trace 验收样本；作为既有预期和候选身份留档。定位「非数值/拒绝候选」
+docs/golden/GB21342_CORE_INDEPENDENT_GOLDEN_CANDIDATES_20261112.md|66,67,68,69,70,72|首块焦炭核心的公式、负值解释、特殊值与 trace 验收样本；作为既有预期和候选身份留档。定位「Context及trace独立验收」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|71-78|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「2. 12 个正常案例为什么这样选」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|98-102|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「3. expected 如何手算」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|128,134-139|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「4. 冻结什么」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|153-155|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「5. 明确不冻结什么」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|172|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「7. Numeric v1 的角色（2026-10-11治理来源更新）」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|184,188,191-193|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「8. 安全语义案例」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|206|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「9. 四类 Gate」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|253,265-266|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「11.2 corrupted historical row 爆炸半径（登记为 RS05 Release Gate）」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|272|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「11.3 其他未覆盖」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|293-295|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「13. R1 返工记录（独立验收后）」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|316,318-321|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「Blocker 1 — Gate A 未保护声明的完整业务白名单」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|355|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「其他更正」
+docs/golden/GB29446_PRODUCT_GOLDEN_V1.md|366-369|选煤 Golden 的具体手算、结果/来源冻结白名单、既有测试与当轮返工结果；当前规范条款已单独摘出。定位「R1 后测试」
+docs/governance/62版试算表单逐项核查.md|34|62 版试算表单逐版计量边界与离屏验收结果，供核算核对和实施阅读。定位「煤炭、电力与金属试算表单审计」
+docs/governance/62版试算表单逐项核查.md|57,67|62 版试算表单逐版计量边界与离屏验收结果，供核算核对和实施阅读。定位「化工与化纤逐版本试算表单核查」
+docs/governance/62版试算表单逐项核查.md|71,75,82,83|62 版试算表单逐版计量边界与离屏验收结果，供核算核对和实施阅读。定位「建材、轻工与码头试算表单核查」
+docs/governance/CORE_DLL_DEDUP_EXECUTION_REPORT_20261006.md|11,15,16,19|2026-10-06 核心 DLL 去重的实际包差异、运行观察及当次授权，非后续清理授权。定位「1. 平台 / Contract 预检查」
+docs/governance/CORE_DLL_DEDUP_EXECUTION_REPORT_20261006.md|25|2026-10-06 核心 DLL 去重的实际包差异、运行观察及当次授权，非后续清理授权。定位「2. 实际实施」
+docs/governance/CORE_DLL_DEDUP_EXECUTION_REPORT_20261006.md|77-78|2026-10-06 核心 DLL 去重的实际包差异、运行观察及当次授权，非后续清理授权。定位「4. 验证与限制」
+docs/governance/CORE_DLL_DEDUP_EXECUTION_REPORT_20261006.md|85|2026-10-06 核心 DLL 去重的实际包差异、运行观察及当次授权，非后续清理授权。定位「5. 交付与恢复」
+docs/governance/CORE_DLL_DEDUP_EXECUTION_REPORT_20261006.md|96-101|2026-10-06 核心 DLL 去重的实际包差异、运行观察及当次授权，非后续清理授权。定位「6. 用户授权提交与 GitHub 重建」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|7,9,10,43,45,47,48,86|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|15,19|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「当前决定」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|26,28,29|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「当前验证」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|39|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「水泥熟料配比辅助输入与一致性校核」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|53,55,61|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「依据与行为」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|71,79|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「验证与边界」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|90,91,93,95|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「报告建议逐项核实」
+docs/governance/GB16780_CLINKER_RATIO_20261112.md|99|水泥配比的 Owner 业务决定、模式公式及其阶段复核，有效业务口径保留在专项资料。定位「本轮验证」
+docs/governance/GB16780_CONSOLIDATION_20261111.md|26,28,30,35,37,40|旧水泥 r2/r3 过渡、真实旧库、隔离开发前置与最终试验的历史链路。定位「后续阶段与当前边界」
+docs/governance/GB16780_SOURCE_REGRESSION_20261111.md|3|PR38 的源码回归快照与草稿交付记录；失效的仅选煤范围及签包待办保留在当时上下文。定位「水泥源码回归与草稿交付边界」
+docs/governance/GB16780_SOURCE_REGRESSION_20261111.md|7,9|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB16780_SOURCE_REGRESSION_20261111.md|13,25,27|PR38 的源码回归快照与草稿交付记录；失效的仅选煤范围及签包待办保留在当时上下文。定位「完整回归与原始失败证据」
+docs/governance/GB16780_SOURCE_REGRESSION_20261111.md|31|PR38 的源码回归快照与草稿交付记录；失效的仅选煤范围及签包待办保留在当时上下文。定位「Numeric adoption核验」
+docs/governance/GB16780_SOURCE_REGRESSION_20261111.md|41,48|PR38 的源码回归快照与草稿交付记录；失效的仅选煤范围及签包待办保留在当时上下文。定位「当前交付状态与OPEN」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|3,5|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「GB 16780—2021 水泥接入 Stage B 设计」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|12,17,18|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「1. 平台 / Contract 预检查」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|37,38,40|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「2. 已核差异与处置」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|46,48,54,55,62|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「3.1 请求」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|73|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「3.2 模式 / 适用矩阵」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|79|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「3.3 多线与共用量」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|100|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「4. Rule / Calculator 与依赖」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|119,121,123|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「5. 应用层预览与保存」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|135|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「6. 页面、标准库与Word」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|145,147,148,150,151,152,154,156,158|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「7. 独立 Golden 候选与边界门禁」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|162,168,174|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「8. 标准包与分段交付」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|178|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「2026-11-11 有限发布阶段隔离修订」
+docs/governance/GB16780_STAGE_B_DESIGN_20261111.md|183|水泥 Stage B 的专项输入、分摊、阈值、报告与历史版本规划，供维护与回归对照。定位「PR36/38整合后的当前身份」
+docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md|3|水泥 Stage C 核心首块的实现、定向回归和当轮未完成项。定位「水泥 Stage C 第1块：核心计算与独立 Golden」
+docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md|7,9|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md|15,16,17,18|水泥 Stage C 核心首块的实现、定向回归和当轮未完成项。定位「已完成的受测路径」
+docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md|33,35|水泥 Stage C 核心首块的实现、定向回归和当轮未完成项。定位「本地验证」
+docs/governance/GB16780_STAGE_C_CORE_REPORT_20261111.md|41,42,44|水泥 Stage C 核心首块的实现、定向回归和当轮未完成项。定位「明确未完成」
+docs/governance/GB16780_STAGE_C_PRODUCT_REPORT_20261111.md|9|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB16780_STAGE_C_PRODUCT_REPORT_20261111.md|14,16|水泥 Stage C 第二块的历史实现、隔离夹具、Word 证据与后续阶段待办。定位「已实现」
+docs/governance/GB16780_STAGE_C_PRODUCT_REPORT_20261111.md|35,43,47|水泥 Stage C 第二块的历史实现、隔离夹具、Word 证据与后续阶段待办。定位「原生验收夹具与Word证据」
+docs/governance/GB16780_STAGE_D_ACCEPTANCE.md|11,12|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台与 Contract 预检查」
+docs/governance/GB16780_STAGE_D_ACCEPTANCE.md|20|水泥 Stage D 的确切标准包兼容结论、实测源和当次合同检查。定位「配套签包与兼容」
+docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md|3|早期水泥未发布候选的有限例外、开发签包工具局部用法及待验状态，已由实际 Stage D 更新。定位「水泥未发布候选隔离与签包工具记录」
+docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md|7|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md|13,17,18,23,25|早期水泥未发布候选的有限例外、开发签包工具局部用法及待验状态，已由实际 Stage D 更新。定位「有限隔离决定与身份」
+docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md|29,31|早期水泥未发布候选的有限例外、开发签包工具局部用法及待验状态，已由实际 Stage D 更新。定位「最小签包工具支持」
+docs/governance/GB16780_UNPUBLISHED_CANDIDATE_20261111.md|37,38,41,44,46|早期水泥未发布候选的有限例外、开发签包工具局部用法及待验状态，已由实际 Stage D 更新。定位「定向结果与尚待条件」
+docs/governance/GB21342_ASSESSMENT_INDEPENDENT_ACCEPTANCE_20261112.md|3|焦炭判级及预览的独立验收数据和当时未开放的正式范围。定位「GB 21342—2025 完整判级独立验收记录」
+docs/governance/GB21342_ASSESSMENT_INDEPENDENT_ACCEPTANCE_20261112.md|7,15,17|焦炭判级及预览的独立验收数据和当时未开放的正式范围。定位「平台 / Contract预检查」
+docs/governance/GB21342_ASSESSMENT_INDEPENDENT_ACCEPTANCE_20261112.md|23|焦炭判级及预览的独立验收数据和当时未开放的正式范围。定位「独立预期来源」
+docs/governance/GB21342_ASSESSMENT_INDEPENDENT_ACCEPTANCE_20261112.md|45,46,47|焦炭判级及预览的独立验收数据和当时未开放的正式范围。定位「关键结论与边界」
+docs/governance/GB21342_ASSESSMENT_INDEPENDENT_ACCEPTANCE_20261112.md|55|焦炭判级及预览的独立验收数据和当时未开放的正式范围。定位「2026-11-17 PR40 合并前复验补录」
+docs/governance/GB21342_CORE_INDEPENDENT_ACCEPTANCE_20261112.md|3|焦炭核心入口的早期独立只读验收，记录数值探针及进程复验，不迁移旧范围。定位「GB 21342—2025 首块独立只读验收记录」
+docs/governance/GB21342_CORE_INDEPENDENT_ACCEPTANCE_20261112.md|11|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB21342_CORE_INDEPENDENT_ACCEPTANCE_20261112.md|23|焦炭核心入口的早期独立只读验收，记录数值探针及进程复验，不迁移旧范围。定位「独立方法与已执行结果」
+docs/governance/GB21342_CORE_INDEPENDENT_ACCEPTANCE_20261112.md|34|焦炭核心入口的早期独立只读验收，记录数值探针及进程复验，不迁移旧范围。定位「发现、修复与复验」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|7,8,10,11,87,91,93,94,98,100,102,111,139,166|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|19,25|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「四块进度与真实边界」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|41,52,54|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「独立验收入口」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|66,68,72|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「后续构建修复与全套执行边界」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|78|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「保留事项」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|121,122,123,125,127|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「实测证据及边界」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|131,133|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「构建源码CI最终核实」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|148,153|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「实施结果与当前验收边界」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|171,173|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「独立检查发现及收口」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|187|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「最终开发资产及机器检查」
+docs/governance/GB21342_PRODUCT_IMPLEMENTATION_20261117.md|191,199|焦炭开发包及构建身份、当次分工和 Office/原生观察，供复查确切资产与时点。定位「验证状态与未决边界」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|3|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「GB 21342—2025 接入设计与判级预览边界」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|9,13,15,211|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|24,25,27,29|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「现状与差异」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|71,73,75,77,79,83|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「当前完整判级预览链设计」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|93,94,95,97|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「已确认软件决定与其余待决候选」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|103,105|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「Application、Record与UI」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|109,111,113|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「验证与Golden候选」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|128,132|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「001判级验收案例（内部）」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|135|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「2026-11-17 产品接入方案续篇」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|141|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「本轮平台 / Contract 预检查」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|147|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「产品目标与实施边界」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|155,157,158,160,162,164|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「数据与页面方案」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|168,170,172,174|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「原始能流折标层」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|178,180,182,184,186|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「Application、规则与持久化方案」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|192,194,195,199|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「分块实施与验收出口」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|207|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「2026-11-17 完整功能实施方案」
+docs/governance/GB21342_STAGE_B_DESIGN_20261112.md|222,224,225,227,231|焦炭专项 Stage B 的具体标准输入、算法分支、用户裁决与历史实施计划，供该标准维护。定位「完整功能的可验收出口」
+docs/governance/GB21342_STAGE_C_ASSESSMENT_REPORT_20261112.md|9,11|焦炭局部 Stage C 实施结果、原文疑义及当时门禁身份，后由正式 Stage D 承接。定位「平台 / Contract预检查」
+docs/governance/GB21342_STAGE_C_ASSESSMENT_REPORT_20261112.md|15|焦炭局部 Stage C 实施结果、原文疑义及当时门禁身份，后由正式 Stage D 承接。定位「实现及真实调用边界」
+docs/governance/GB21342_STAGE_C_ASSESSMENT_REPORT_20261112.md|23,25|焦炭局部 Stage C 实施结果、原文疑义及当时门禁身份，后由正式 Stage D 承接。定位「判级与未定子项」
+docs/governance/GB21342_STAGE_C_ASSESSMENT_REPORT_20261112.md|33,36|焦炭局部 Stage C 实施结果、原文疑义及当时门禁身份，后由正式 Stage D 承接。定位「本地验证与独立验收」
+docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md|3|焦炭首块式（3）、26 调整、001 业务处理及原文事实的局部实施记录。定位「GB 21342—2025 首块核心实施记录」
+docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md|7,9|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md|13,15,21|焦炭首块式（3）、26 调整、001 业务处理及原文事实的局部实施记录。定位「实施范围」
+docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md|31,35|焦炭首块式（3）、26 调整、001 业务处理及原文事实的局部实施记录。定位「验证」
+docs/governance/GB21342_STAGE_C_CORE_REPORT_20261112.md|39,41,43|焦炭首块式（3）、26 调整、001 业务处理及原文事实的局部实施记录。定位「2026-11-12 Owner明确001软件决定后的同步」
+docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md|13,15|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台与 Contract 预检查」
+docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md|22|焦炭 Stage D 的批准采用事实与实际桌面验收记录。定位「已核实的结果」
+docs/governance/PACKAGING_SLIMMING_EXECUTION_REPORT_20261006.md|11,12,13|上一轮 PyInstaller 瘦身实测和优化建议，后续裁剪依据具体新包和批准范围。定位「1. 平台 / Contract 预检查」
+docs/governance/PACKAGING_SLIMMING_EXECUTION_REPORT_20261006.md|25,29|上一轮 PyInstaller 瘦身实测和优化建议，后续裁剪依据具体新包和批准范围。定位「2. 清理决定与实际修改」
+docs/governance/PACKAGING_SLIMMING_EXECUTION_REPORT_20261006.md|33,46,48|上一轮 PyInstaller 瘦身实测和优化建议，后续裁剪依据具体新包和批准范围。定位「3. 同环境实际构建对比」
+docs/governance/PACKAGING_SLIMMING_EXECUTION_REPORT_20261006.md|55,56,60|上一轮 PyInstaller 瘦身实测和优化建议，后续裁剪依据具体新包和批准范围。定位「4. 验证结果与限制」
+docs/governance/PACKAGING_SLIMMING_EXECUTION_REPORT_20261006.md|77,80,81,82,84,86,90,92|上一轮 PyInstaller 瘦身实测和优化建议，后续裁剪依据具体新包和批准范围。定位「5. 剩余体积与进一步建议」
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md|3|一次复制品裁剪试验、运行平台及未验证点的证据，旧副本路径不进现行 Agent 指令。定位「第二轮打包裁剪验证报告」
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md|8,10,11,12|一次复制品裁剪试验、运行平台及未验证点的证据，旧副本路径不进现行 Agent 指令。定位「1. 平台 / Contract 预检查」
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md|19|一次复制品裁剪试验、运行平台及未验证点的证据，旧副本路径不进现行 Agent 指令。定位「2. 验证方法与证据边界」
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md|31|一次复制品裁剪试验、运行平台及未验证点的证据，旧副本路径不进现行 Agent 指令。定位「验证工具本身的修正」
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md|47,49,51|一次复制品裁剪试验、运行平台及未验证点的证据，旧副本路径不进现行 Agent 指令。定位「3. 实测结果」
+docs/governance/PACKAGING_TRIM_VALIDATION_REPORT_20261006.md|91,97|一次复制品裁剪试验、运行平台及未验证点的证据，旧副本路径不进现行 Agent 指令。定位「6. 下一步与交付状态」
+docs/governance/RS03_EXECUTION_REPORT.md|3|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「ECQ-RS03 — GB29446 Excel Adapter Closure 执行报告」
+docs/governance/RS03_EXECUTION_REPORT.md|24,25,26,31|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「2. 平台 / Contract 预检查」
+docs/governance/RS03_EXECUTION_REPORT.md|45|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「3. Characterization — 修改前现状（before evidence）」
+docs/governance/RS03_EXECUTION_REPORT.md|56|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.1 RS03-A — Excel Profile 参数化」
+docs/governance/RS03_EXECUTION_REPORT.md|118,120-121,123|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.7 RS03-B — XLSX Decimal Ingress Contract」
+docs/governance/RS03_EXECUTION_REPORT.md|127|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.8 公式可靠拒绝」
+docs/governance/RS03_EXECUTION_REPORT.md|167|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.12 RS03-D — Source SHA 提交保护」
+docs/governance/RS03_EXECUTION_REPORT.md|184|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.13 修复 committed 卡死（LOCAL DEFECT）」
+docs/governance/RS03_EXECUTION_REPORT.md|202|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.15 Port 设计」
+docs/governance/RS03_EXECUTION_REPORT.md|206|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.16 Audit」
+docs/governance/RS03_EXECUTION_REPORT.md|214|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「4.17 校验结果 UI」
+docs/governance/RS03_EXECUTION_REPORT.md|249|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「5. 允许 / 禁止修改范围核对」
+docs/governance/RS03_EXECUTION_REPORT.md|291,296,300|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「CI 与旧 portable ZIP（证据更正）」
+docs/governance/RS03_EXECUTION_REPORT.md|343,344|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「关于 `test_portable_release_...` 的分类依据」
+docs/governance/RS03_EXECUTION_REPORT.md|352|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「6.1 独立验收后的返工（本 PR 第三个提交）」
+docs/governance/RS03_EXECUTION_REPORT.md|369|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「P1-a 正式提交可绕过修订 Gate —— 已修复」
+docs/governance/RS03_EXECUTION_REPORT.md|375|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「P1-b 真实额外列可通过结构校验 —— 已修复」
+docs/governance/RS03_EXECUTION_REPORT.md|418|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「修复」
+docs/governance/RS03_EXECUTION_REPORT.md|434,436|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「新增反例与正例测试」
+docs/governance/RS03_EXECUTION_REPORT.md|473|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「9. 剩余风险与 Deferred」
+docs/governance/RS03_EXECUTION_REPORT.md|484|RS03 Excel 的前后对照、既有实现及旧工件证据；正式链与数值入口以现行约束和代码为准。定位「10. 结论」
+docs/governance/RS05_EXECUTION_REPORT.md|5|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「ECQ-RS05 执行报告 — Windows V1 Release Candidate」
+docs/governance/RS05_EXECUTION_REPORT.md|34,35,36,37,38|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「2. 平台 / Contract 预检查」
+docs/governance/RS05_EXECUTION_REPORT.md|70,74-75|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「4. 单一版本源」
+docs/governance/RS05_EXECUTION_REPORT.md|90|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「5.1 统一标准规则确认表 → `LEGACY_REFERENCE_ONLY`」
+docs/governance/RS05_EXECUTION_REPORT.md|173-174|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「5.8 Excel 正式交付模板（无头、确定性）」
+docs/governance/RS05_EXECUTION_REPORT.md|183-186|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「5.9 Source Gate / Artifact Gate 分离」
+docs/governance/RS05_EXECUTION_REPORT.md|206-208,240,242-244,245-247|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「5.2A 方案 B：只替换 GB29446 定义的新正式标准包（已批准并执行）」
+docs/governance/RS05_EXECUTION_REPORT.md|322-324|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「7.1 literal full suite」
+docs/governance/RS05_EXECUTION_REPORT.md|373|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「7.4 打包后可执行自检（冻结 EXE）」
+docs/governance/RS05_EXECUTION_REPORT.md|448-452|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「9A.2 阶段状态词表扩展（`test_document_hygiene.py`）」
+docs/governance/RS05_EXECUTION_REPORT.md|488-493|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「9A.5 载荷中夹带 `migrations/**/__pycache__/*.pyc`（未修复，非阻塞）」
+docs/governance/RS05_EXECUTION_REPORT.md|543-546,554-555,557-560|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「9A.8 Source Gate 曾破坏已构建的 Candidate 产物（已修复）」
+docs/governance/RS05_EXECUTION_REPORT.md|580,585-588,591-594,595-597|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.1 启动期标准包对账（替代一次性初始化）」
+docs/governance/RS05_EXECUTION_REPORT.md|622-623,624|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.3 GB29446 规则不兼容 fail-fast」
+docs/governance/RS05_EXECUTION_REPORT.md|630,640-642,644-650,652-656|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.4 Candidate 身份与构建溯源」
+docs/governance/RS05_EXECUTION_REPORT.md|670-672,673-674,675-676|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.6 单一 ACTIVE Candidate」
+docs/governance/RS05_EXECUTION_REPORT.md|686|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.7 本轮 Gate」
+docs/governance/RS05_EXECUTION_REPORT.md|734-735|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.8 人工验收发现的两个真实缺陷（本轮修复）」
+docs/governance/RS05_EXECUTION_REPORT.md|803-806|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.9 发布溯源缺陷：身份声明未与真实来源闭合（已修复）」
+docs/governance/RS05_EXECUTION_REPORT.md|810-813|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「11.10 报告计数口径更正」
+docs/governance/RS05_EXECUTION_REPORT.md|830-831|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「10. 状态」
+docs/governance/RS05_EXECUTION_REPORT.md|842-843,847-850,854-856|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「10.1 Blocker 状态（截至 §11 这一轮）」
+docs/governance/RS05_EXECUTION_REPORT.md|860|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「Phase 7 收口进度（进行中，未验收）」
+docs/governance/RS05_EXECUTION_REPORT.md|874-875,876-877,882-883|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「新正式标准包（去 PDF，provenance-only）」
+docs/governance/RS05_EXECUTION_REPORT.md|896-901|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「尚未完成（因此本轮不构成完成报告）」
+docs/governance/RS05_EXECUTION_REPORT.md|910|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「独立验收结论」
+docs/governance/RS05_EXECUTION_REPORT.md|917-919,920-922|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「更正两处过强表述」
+docs/governance/RS05_EXECUTION_REPORT.md|929,930|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「三项 blocker 与修复」
+docs/governance/RS05_EXECUTION_REPORT.md|934,936-949|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「修复的独立复现证据（以真实当前标准包 + 隔离 SQLite + 归档旧包副本）」
+docs/governance/RS05_EXECUTION_REPORT.md|971|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「三项 blocker 修复完成（本轮）」
+docs/governance/RS05_EXECUTION_REPORT.md|1028|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「§五 发现并修复一个真实缺陷（此前会写入垃圾记录）」
+docs/governance/RS05_EXECUTION_REPORT.md|1048|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「2026-10-20 RS05 交付收口计划（当前；以下先记计划，不预写验收结果）」
+docs/governance/RS05_EXECUTION_REPORT.md|1054,1057,1128,1130,1183,1184,1185|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/RS05_EXECUTION_REPORT.md|1068,1069,1070,1072|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「并行任务、验收口径与依赖」
+docs/governance/RS05_EXECUTION_REPORT.md|1080,1081,1083,1085|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「剩余门禁矩阵（计划状态，待填实测结果）」
+docs/governance/RS05_EXECUTION_REPORT.md|1101|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「2026-10-20 本机执行结果（与上述计划分列）」
+docs/governance/RS05_EXECUTION_REPORT.md|1121|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「2026-10-23 标准确认状态与稳定启动入口（计划与阶段结果）」
+docs/governance/RS05_EXECUTION_REPORT.md|1137,1138|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「分工、预定通过条件与构建边界」
+docs/governance/RS05_EXECUTION_REPORT.md|1148,1151,1153|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「本轮阶段结果与仍待实测项」
+docs/governance/RS05_EXECUTION_REPORT.md|1165,1168,1170,1172|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「同日 PR #32 审查修正与 `rc-b102e36` 续验」
+docs/governance/RS05_EXECUTION_REPORT.md|1193|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「已有结果与证据边界」
+docs/governance/RS05_EXECUTION_REPORT.md|1201,1202,1207|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「最终候选待验矩阵（仅列待验，不预写通过）」
+docs/governance/RS05_EXECUTION_REPORT.md|1213|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「文档线验证」
+docs/governance/RS05_EXECUTION_REPORT.md|1217,1223,1228,1230|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「2026-10-27 rc-3bfbbeb 实包结果与提示修复衔接」
+docs/governance/RS05_EXECUTION_REPORT.md|1234,1238,1243,1249,1251,1254|RS05 分期构建、试验、失败、修复及当次发布决定；保留对应提交、候选和观察范围。定位「2026-10-28 rc-69562ee 定向复验与治理验收补录」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|31|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「1.1 方法」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|40,41,42|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「2. 分类定义（本次审计口径）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|68,71|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「4.1 旧标准包（standard packages）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|88|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「4.2 旧 reviewed 用户库 / `%LOCALAPPDATA%\UEBench`」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|94,106,108|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「4.3 0.1.0 / superseded Candidate 产物与发布路径」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|174,175,176,177,182,189|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「4.6 过时发布路径 / 退役打包输入」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|199,202,204,206|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「4.7 被更新的 Gate 取代的旧测试 / 脚本」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|216,218,228-229,233-235|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「4.8 工具 / 测试真正读取的文档」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|292,297,298,299,301-302,304-305|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「问题 3：哪些旧发布路径仍被活的脚本 / 测试引用（区别于 prose）？」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|327|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「问题 4：哪些文档被工具 / 测试真正解析或读取（path + 读取代码）？」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|339,340,343,344,346|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「6. 最锐利的风险（按严重度排序）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|353,355,358|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「7. 建议的处置顺序（仅建议，本审计不执行）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|385-391|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「8.2 归档不可用 + 无 `work/signing`（CI 等价；`G:\tmp` 中 HEAD 副本，`archive_root` 改指不存在路径）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|429-431|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「8.6 本次观察到的并发改动（不属于本审计结论）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|452,453,454,455|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「10.1 已删除（每项附「当前实现已覆盖同一职责」的证据）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|459,460|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「10.2 LEG-049 专项：为什么这 6 例可以删」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|473,474-475|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「10.3 参数化（未删除，按审计风险 6 修复）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|481,482,483|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「10.4 LEG-057 处置与 `scope-65` 决定」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|491,492,493,494|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「10.5 本轮明确**未**处置（留待归属方，避免跨工作流冲突）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|523|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「10.7 验证记录（本轮实测）」
+docs/governance/RS05_LEGACY_DEPENDENCY_AUDIT.md|527-532|旧依赖审计的数据、退役处置和历史建议，区分仍活引用、已删除及 Owner 取代的提案。定位「§11 与「fail-closed」相关的建议已被 Owner 决策取代」
+docs/governance/STANDARD_MAPPING_BATCH11_REPORT.md|7,9,11|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/STANDARD_MAPPING_BATCH11_REPORT.md|17|11 批真实映射资料核验、实施日期和产品归属，记录已发生的分工及对应测试。定位「交付与并行审查」
+docs/governance/STANDARD_MAPPING_BATCH11_REPORT.md|32|11 批真实映射资料核验、实施日期和产品归属，记录已发生的分工及对应测试。定位「源文件与版本」
+docs/governance/STANDARD_MAPPING_BATCH11_REPORT.md|48|11 批真实映射资料核验、实施日期和产品归属，记录已发生的分工及对应测试。定位「验证记录」
+docs/governance/STANDARD_MAPPING_LAYOUT_REPORT.md|11,15|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/STANDARD_MAPPING_LAYOUT_REPORT.md|23|映射目录布局迁移的实施记录；根 AGENTS 与目标映射目录提供现行入口。定位「完成内容」
+docs/governance/STANDARD_MAPPING_LAYOUT_REPORT.md|33|映射目录布局迁移的实施记录；根 AGENTS 与目标映射目录提供现行入口。定位「选煤映射补建结论」
+docs/governance/detail-audit/README.md|3|标准明细输入用户索引及停止自动判定的条件，供录入与条款核对。定位「62 个标准版本明细核算验收」
+docs/governance/detail-audit/README.md|19,25|标准明细输入用户索引及停止自动判定的条件，供录入与条款核对。定位「哪些条件需要直接填最终指标」
+docs/governance/detail-audit/README.md|29|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台与 Contract 预检查」
+docs/governance/detail-audit/chem.md|5|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/detail-audit/chem.md|24,28|化工各版本适用依据、定向用例、核定量和原文疑义，保留行业业务语境。定位「各版本明细实测」
+docs/governance/detail-audit/chem.md|33,37,39,40,41,42,43,44,45,46,47,48,49|化工各版本适用依据、定向用例、核定量和原文疑义，保留行业业务语境。定位「明细不可用和退回条件」
+docs/governance/detail-audit/chem.md|54|化工各版本适用依据、定向用例、核定量和原文疑义，保留行业业务语境。定位「差异及证据」
+docs/governance/detail-audit/materials.md|6|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台与 Contract 预检查」
+docs/governance/detail-audit/materials.md|24|建材等行业的原文/表格适用及外部核定边界，保留专业核对用途。定位「复核结果」
+docs/governance/detail-audit/materials.md|42,43,44|建材等行业的原文/表格适用及外部核定边界，保留专业核对用途。定位「核定分项或组别后可继续用明细」
+docs/governance/detail-audit/materials.md|49,52|建材等行业的原文/表格适用及外部核定边界，保留专业核对用途。定位「必须录入已核定的最终单位值」
+docs/governance/detail-audit/materials.md|56|建材等行业的原文/表格适用及外部核定边界，保留专业核对用途。定位「两种录入入口均须等待适用条件确认」
+docs/governance/detail-audit/metals.md|5|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台／Contract 预检查」
+docs/governance/detail-audit/metals.md|12|金属、电力等行业各版本的现有核算、阈值、外部核定条件与实测证据。定位「实测范围」
+docs/governance/detail-audit/metals.md|18,20,24,25,26,28,29,30,31,32,33,40,42,45,46|金属、电力等行业各版本的现有核算、阈值、外部核定条件与实测证据。定位「逐版本公式、修正和外部核定边界」
+docs/governance/evidence/rs05-acceptance-kit-20261021/README.md|3|2026-10-21 固定候选手工验收包的人用安装、升级、卸载和断网步骤，限该资产与隔离环境。定位「RS05 安装升级与环境手工验收包」
+docs/governance/evidence/rs05-acceptance-kit-20261021/README.md|23,24,25,27,29|2026-10-21 固定候选手工验收包的人用安装、升级、卸载和断网步骤，限该资产与隔离环境。定位「升级最短业务链」
+docs/governance/evidence/rs05-acceptance-kit-20261021/README.md|47|2026-10-21 固定候选手工验收包的人用安装、升级、卸载和断网步骤，限该资产与隔离环境。定位「断网最短业务链」
+docs/governance/evidence/rs05-acceptance-kit-20261021/README.md|52|2026-10-21 固定候选手工验收包的人用安装、升级、卸载和断网步骤，限该资产与隔离环境。定位「桌面环境最短检查」
+docs/governance/全范围能耗限额接入验收.md|15|全目录试算接入的机器回归数据与产品状态结论。定位「核算和使用」
+docs/governance/全范围能耗限额接入验收.md|69|全目录试算接入的机器回归数据与产品状态结论。定位「回归与 Windows 成品」
+docs/governance/宁夏产业15项验收.md|3|首批宁夏标准的选项、手算、阶段验收与数据保存边界记录。定位「宁夏产业15项标准接入与验收记录」
+docs/governance/宁夏产业15项验收.md|9,10|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/宁夏产业15项验收.md|15|首批宁夏标准的选项、手算、阶段验收与数据保存边界记录。定位「从原文到可执行功能」
+docs/governance/宁夏产业15项验收.md|31|首批宁夏标准的选项、手算、阶段验收与数据保存边界记录。定位「独立复核摘录」
+docs/governance/宁夏产业15项验收.md|47|首批宁夏标准的选项、手算、阶段验收与数据保存边界记录。定位「需集中裁决的口径」
+docs/governance/宁夏产业15项验收.md|62|首批宁夏标准的选项、手算、阶段验收与数据保存边界记录。定位「已验证的交互与交付边界」
+docs/governance/宁夏产业第二批15项验收.md|5|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/宁夏产业第二批15项验收.md|11|第二批宁夏标准的选项、台账、仍待裁决组合及局部验收范围。定位「选项与验收方法」
+docs/governance/宁夏产业第二批15项验收.md|40,42|第二批宁夏标准的选项、台账、仍待裁决组合及局部验收范围。定位「覆盖范围与需要裁决的情形」
+docs/governance/指标试算输入与用例清单.md|3|真实行业试算输入、映射、用例及现成离线复核方式的人读索引。定位「指标试算输入与用例清单」
+docs/governance/指标试算输入与用例清单.md|7,8|真实行业试算输入、映射、用例及现成离线复核方式的人读索引。定位「核验范围」
+docs/governance/指标试算输入与用例清单.md|44|真实行业试算输入、映射、用例及现成离线复核方式的人读索引。定位「离线复核」
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md|12,14|V3 实物交付补充验收的候选身份、运行方式、环境和历史缺项，不拿来补当前证据。定位「1. 平台 / Contract 预检查」
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md|45,49,51,53|V3 实物交付补充验收的候选身份、运行方式、环境和历史缺项，不拿来补当前证据。定位「3. 验收矩阵」
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md|63,65|V3 实物交付补充验收的候选身份、运行方式、环境和历史缺项，不拿来补当前证据。定位「5. 原 PR #28 增量复核边界」
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md|79|V3 实物交付补充验收的候选身份、运行方式、环境和历史缺项，不拿来补当前证据。定位「6.1 平台 / Contract 预检查」
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md|85|V3 实物交付补充验收的候选身份、运行方式、环境和历史缺项，不拿来补当前证据。定位「6.2 新 Candidate 身份与构建门禁」
+docs/governance/映射驱动单源规则与同源报告_V3_交付补充验收_20261018.md|96,100|V3 实物交付补充验收的候选身份、运行方式、环境和历史缺项，不拿来补当前证据。定位「6.3 新实物受影响流程」
+docs/governance/映射驱动单源规则与同源报告_V3_验收记录_20261018.md|12,13,14,15,18,20,21,24|V3 首次验收的实际工作树、原始回归与办公渲染证据，后轮以精确产物重验。定位「1. 平台 / Contract 预检查」
+docs/governance/映射驱动单源规则与同源报告_V3_验收记录_20261018.md|28,29|V3 首次验收的实际工作树、原始回归与办公渲染证据，后轮以精确产物重验。定位「2. 已完成内容」
+docs/governance/映射驱动单源规则与同源报告_V3_验收记录_20261018.md|48|V3 首次验收的实际工作树、原始回归与办公渲染证据，后轮以精确产物重验。定位「3. 规则和签名包身份」
+docs/governance/映射驱动单源规则与同源报告_V3_验收记录_20261018.md|75|V3 首次验收的实际工作树、原始回归与办公渲染证据，后轮以精确产物重验。定位「4. 独立验证」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|5|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「映射驱动单源规则与同源报告实施方案 V3」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|13|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「1. 本轮目标与明确边界」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|23,26,27,28,29,30|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「2. 平台 / Contract 预检查」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|66|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「4.2 共用内容」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|74,76,78|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「5. 唯一机器源与遗留标准隔离」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|88,92,95|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「6. 后续逐标准重建流程」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|125,127,131|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「9. 版本、签名、治理与交付」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|141,145|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「10. 并行实施组织与文件所有权」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|151,152|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「11. 验收门槛」
+docs/governance/映射驱动单源规则与同源报告实施方案_V3_20261018.md|166,168|V3 本次实施的分组任务、受控范围、旧身份和大纲；已提取的可重复规则另登记。定位「12. 交付记录与停止点」
+docs/governance/标准映射证据承接_20261128.md|23|将旧证据对齐现行映射与问题台账的承接记录。定位「五个标准映射草稿的证据承接」
+docs/governance/跨标准原文回归与软件复核.md|7|跨标准原文回归实际覆盖、历史问题去向与软件实现的对照。定位「复核依据与覆盖边界」
+docs/governance/跨标准原文回归与软件复核.md|18,21|跨标准原文回归实际覆盖、历史问题去向与软件实现的对照。定位「有数值或使用影响的修复」
+docs/governance/跨标准原文回归与软件复核.md|30|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/跨标准原文回归与软件复核.md|34|跨标准原文回归实际覆盖、历史问题去向与软件实现的对照。定位「集中审阅项」
+docs/governance/逐项原文回归索引.md|7|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台与 Contract 预检查」
+docs/governance/逐项原文回归索引.md|34|逐标准已用材料与原文回归证据的导航，供复核资料定位。定位「化工和煤炭 10 版」
+docs/governance/逐项原文回归索引.md|45,53|逐标准已用材料与原文回归证据的导航，供复核资料定位。定位「冶金和电力 10 版」
+docs/governance/首批标准模块接入与核验.md|5|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/governance/首批标准模块接入与核验.md|12,14|首批标准接入历史范围、特定实现与核验记录。定位「接入位置」
+docs/ui/UI_FAMILY_IMPLEMENTATION_20261028.md|10|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台 / Contract 预检查」
+docs/ui/UI_FAMILY_IMPLEMENTATION_20261028.md|18,20|2026-10-28 UI 家族迁移的具体尺寸、页面实现和当期结果。定位「改动」
+docs/ui/UI_FAMILY_IMPLEMENTATION_20261028.md|37-44,48|2026-10-28 UI 家族迁移的具体尺寸、页面实现和当期结果。定位「协调者待验收」
+docs/ui/UI_FAMILY_IMPLEMENTATION_20261028.md|57,63|2026-10-28 UI 家族迁移的具体尺寸、页面实现和当期结果。定位「2026-10-29 独立验收报告复核」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|6|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「2026-11-11 水泥源码候选实现（未正式开放）」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|11,28,30|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「2026-11-10 最新中央指南局部对齐（待独立验收）」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|43,44|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「1 分支、基线与平台 / Contract 预检查」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|56,61|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「2 第一阶段结果与改动文件」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|93,116|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「4 截图与隔离启动」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|122|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「5 检查点与剩余工作」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|169|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「7.1 授权顺序及范围」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|175,176,180,181|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「7.2 已完成行为与查询边界」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|209,211|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「7.3 最终代码测试证据」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|223,236-242|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「7.4 截图与原生检查」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|266|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「8 设计会话独立复核与 PR 交付（2026-10-27）」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|271,273,282,283,286,297|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「9 PR #33 独立验收后的本地返修（2026-10-27）」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|314|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「10 返修独立复验与交付授权（2026-10-27）」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|319,321,327,328,345,349,351|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「11 第二轮用户实测反馈与紧凑列表返修（2026-10-27）」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|364,366,374|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「11.1 长名称末行小范围收口」
+docs/ui/UI_IMPLEMENTATION_STATUS.md|378,384,386,390|逐轮 UI 实施状态、窗口证据、试验缺口和缺陷修复；仍以规格/验收清单为执行规则入口。定位「12 PR #33 已合并与 RS05 交付衔接（2026-10-27）」
+docs/ui/screenshots/batch-workbench/README.md|7|批量工作台截图索引、文件及捕获环境说明，供验收读图。定位「复现条件」
+docs/ui/screenshots/batch-workbench/README.md|14|批量工作台截图索引、文件及捕获环境说明，供验收读图。定位「判断与修改」
+docs/ui/screenshots/batch-workbench/README.md|34|此节给出对应任务的预检查和基线，Frozen 原条文或现行入口继续为权威。定位「平台与 Contract 预检查」
+docs/ui/screenshots/enterprise-review/README.md|8,9|企业台账截图索引、捕获路径和环境边界，供验收读图。定位「评价范围与平台预检查」
+docs/ui/screenshots/enterprise-review/README.md|16,17,19|企业台账截图索引、捕获路径和环境边界，供验收读图。定位「每轮判断与处理」
+docs/ui/screenshots/enterprise-review/README.md|44,46|企业台账截图索引、捕获路径和环境边界，供验收读图。定位「最终回归」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.html|27,44,60,67,81,85,86,90,124,140,165,175,190,205,255,262,278,282,285,286,287,289,291,296,300,312,327,346,388,389,391,392,393,394,415,420,421,449,474,495,508,539,556,564,568,579,580,585,605,636,637,643,644,663|2026-10-26 UI 人用 HTML 设计示意和演示代码；像素、标签、当时范围留设计资料。有 HTML 或代码的条目为该章的阅读/演示内容
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|5|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「能耗限额软件 UI 设计方案 V1」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|16,20,23|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「1.1 本次采用的版本」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|30,31,32|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「1.2 平台与 Contract 预检查」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|45,49|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「2.1 面向用户的开放范围」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|61,63,66|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「2.2 源码现状与目标差异」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|72,86,89|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「3 视觉语言与布局参数」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|112|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「4 页面导航与用户路径」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|120|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.1 首页」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|126,128,130,134|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.2 标准库列表」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|138,144|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.3 标准详情」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|150,154,157,164|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.4 新建对标」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|179,181|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「计算与结果状态」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|185,187,189,191|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.5 对标记录列表」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|206|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.6 对标记录详情」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|216,218|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「5.8 设置与系统反馈」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|227|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「6 搜索与异常反馈」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|237,245|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「7 窗口与 DPI 适配」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|253,259|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「8.1 对统一方案的短差异表」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|266,268,269,273,275|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「8.2 实现落点」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|281|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「9 实施顺序与验收」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|289,298,300|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「9.1 关键验证动作」
+docs/ui/能耗限额软件_UI设计方案_V1_20261026.md|307,308|2026-10-26 UI 人用设计方案；历史范围、版式建议和交互细节供人读，中央当前指南及 Approved 业务规则继续有效。定位「10 来源与追溯」

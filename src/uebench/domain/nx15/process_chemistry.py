@@ -6,6 +6,7 @@ from decimal import Decimal, localcontext
 
 from ..models import parse_decimal
 from ..numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1
+from .validation import require_positive
 
 _CAUSTIC_MINIMUM = {
     "caustic-liquid-30": Decimal("30"),
@@ -165,7 +166,7 @@ def normalize_detail(standard_id: str, row_key: str, detail: Mapping) -> Mapping
         return detail
     if parse_decimal(detail["upstream_net"], field_name="氯乙烯生产用能") != 0:
         raise ValueError("单体法生产界区从氯乙烯进入聚合单元开始，不能计入氯乙烯生产用能")
-    total = _positive(parse_decimal(detail["total_output"], field_name="全部合格产量"), "全部合格产量")
+    total = require_positive(parse_decimal(detail["total_output"], field_name="全部合格产量"), "全部合格产量")
     if parse_decimal(detail["output"], field_name=_PVC_OUTPUT[1]) > total:
         raise ValueError("该型号的合格产量不可大于对应合格总产量")
     return {"downstream_net": detail["downstream_net"], "output": detail["output"]}
@@ -210,16 +211,10 @@ def validate_group(standard_id: str, entries: Mapping[str, Mapping]) -> None:
             raise ValueError(f"两项指标的{labels[key]}须一致")
 
 
-def _positive(value: Decimal, label: str) -> Decimal:
-    if value <= 0:
-        raise ValueError(f"{label}须大于0")
-    return value
-
-
 def _specific(numerator: Decimal, denominator: Decimal, label: str = "合格产量") -> Decimal:
     if numerator < 0:
         raise ValueError("核算结果为负值，请核对统计边界、计量方向和外供扣除")
-    return numerator / _positive(denominator, label)
+    return numerator / require_positive(denominator, label)
 
 
 def _weighted_output(numbers: Mapping[str, Decimal], factors: Mapping[str, str]) -> Decimal:
@@ -234,7 +229,7 @@ def _allocated_energy(row_key: str, numbers: Mapping[str, Decimal]) -> Decimal:
         if not minimum <= concentration <= Decimal(100):
             raise ValueError(f"所选规格的合格烧碱质量分数须在{minimum}%至100%之间")
         product = product * concentration / Decimal(100)
-    total_output = _positive(numbers["total_output"], "全部合格产量")
+    total_output = require_positive(numbers["total_output"], "全部合格产量")
     if product > total_output:
         raise ValueError("该规格或型号的合格产量不可大于对应合格总产量，请核对两者的统计范围")
     share = product / total_output
@@ -250,7 +245,7 @@ def _carbide_energy(row_key: str, numbers: Mapping[str, Decimal]) -> Decimal:
         raise ValueError("氧化钙原料总钙平均质量分数须在0%至100%之间")
     lower, upper = Decimal("88.5"), Decimal("90.5")
     calcium = min(max(calcium, lower), upper)
-    corrected = numbers["electricity"] / _positive(output, "电石折标产量") + (calcium - upper) * Decimal(30)
+    corrected = numbers["electricity"] / require_positive(output, "电石折标产量") + (calcium - upper) * Decimal(30)
     if corrected < 0:
         raise ValueError("修正后电炉电耗为负值，请核对电量、产量和总钙含量")
     return corrected

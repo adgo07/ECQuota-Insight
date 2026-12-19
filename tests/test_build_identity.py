@@ -217,18 +217,18 @@ def test_window_diagnostics_report_contains_live_facts_without_private_keys(
     from PySide6.QtWidgets import QApplication
 
     from uebench import __version__
-    from uebench.bootstrap import create_context
+    from tests.support.contexts import create_isolated_context
     from uebench.domain.models import StandardDefinition
     from uebench.ui.main_window import MainWindow
 
     application = QApplication.instance() or QApplication([])
-    context = create_context(tmp_path / "appdata")
+    context = create_isolated_context(tmp_path / "appdata")
     definition = StandardDefinition.model_validate_json(
         DEFINITION_PATH.read_text(encoding="utf-8")
     )
     context.standards.install(definition)
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         text = window.diagnostics_report()
 
@@ -355,7 +355,7 @@ def test_window_keeps_package_details_advanced_and_blocks_new_evaluations(tmp_pa
     context.package_reconciliation._last_outcome = outcome
     context.application.record_package_reconciliation(outcome)
 
-    window = MainWindow(context)
+    window = MainWindow(context.desktop)
     try:
         assert window.context.application.formal_evaluation_block_message() == FORMAL_EVALUATION_MISMATCH_MESSAGE
         assert window.home_compatibility_notice.text() == FORMAL_EVALUATION_MISMATCH_MESSAGE

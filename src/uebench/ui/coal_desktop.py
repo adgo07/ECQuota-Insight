@@ -184,10 +184,13 @@ class CoalWidgets:
         self.gb29446_metrics.setLayout(metrics)
         gb29446_layout.addWidget(self.gb29446_metrics)
         self.gb29446_metrics.hide()
+        self.gb29446_next_company = QPushButton("评价下一家选煤企业")
+        self.gb29446_next_company.hide()
+        self.gb29446_next_company.setProperty("role", "primary")
         self.gb29446_view_record = QPushButton("查看对标记录")
-        self.gb29446_view_record.setProperty("role", "primary")
+        self.gb29446_view_record.setProperty("role", "secondary")
         self.gb29446_view_record.setEnabled(False)
-        self.gb29446_export_word = QPushButton("导出Word报告")
+        self.gb29446_export_word = QPushButton("导出报告（Word）")
         self.gb29446_export_word.setObjectName("gb29446ExportWordButton")
         self.gb29446_export_word.setEnabled(False)
         self.gb29446_result_message = QLabel("尚未计算")
@@ -221,12 +224,21 @@ class CoalWidgets:
         )
         gb_form.addRow(self.gb29446_scope_toggle)
         gb_form.addRow(self.gb29446_scope_details)
+        self.gb29446_details_toggle = QPushButton("展开计算过程与条款依据")
+        self.gb29446_details_toggle.setCheckable(True)
+        self.gb29446_details_toggle.hide()
+        self.gb29446_details_toggle.toggled.connect(self.toggle_result_details)
+        self.gb29446_precision = QLabel()
+        self.gb29446_precision.setWordWrap(True)
+        gb29446_layout.addWidget(self.gb29446_precision)
+        gb29446_layout.addWidget(self.gb29446_details_toggle)
         gb29446_layout.addWidget(self.gb29446_explanation)
         gb29446_layout.addWidget(self.gb29446_basis)
         result_actions = QHBoxLayout()
         result_actions.addStretch()
         result_actions.addWidget(self.gb29446_view_record)
         result_actions.addWidget(self.gb29446_export_word)
+        result_actions.addWidget(self.gb29446_next_company)
         gb29446_layout.addLayout(result_actions)
         self.gb29446_result_card.setStyleSheet("QFrame#card, QWidget#coreMetric, QWidget#coreMetrics { background: transparent; border: none; }")
 
@@ -317,7 +329,6 @@ def warning_for_display(
 
 
 class CoalEditor(CoalWidgets, EvaluationEditor):
-    save_notice = "计算成功后自动生成一条对标记录"
     repeat_after_save = True
     refresh_readiness_on_input = False
     calculate_label_after_save = "重新计算并生成新记录"
@@ -325,7 +336,9 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
     def __init__(self):
         CoalWidgets.__init__(self)
         EvaluationEditor.__init__(self)
+        self.gb29446_next_company.clicked.connect(self.start_next_company)
         self.form = self.gb29446_form_container
+        self.year_input = self.gb29446_year
         self.result_section = self.gb29446_result_section
         self.view_record = self.gb29446_view_record
         self.export_word = self.gb29446_export_word
@@ -341,6 +354,21 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         self.gb29446_coal_type.currentIndexChanged.connect(self._emit_changed)
         self.gb29446_process.currentIndexChanged.connect(self._gb29446_process_changed)
         self.gb29446_process.currentIndexChanged.connect(self._emit_changed)
+
+    def toggle_result_details(self, expanded):
+        self.gb29446_explanation.setVisible(expanded)
+        self.gb29446_basis.setVisible(expanded)
+        self.gb29446_details_toggle.setText("收起计算过程与条款依据" if expanded else "展开计算过程与条款依据")
+
+    def start_next_company(self):
+        if self.saved_id is None:
+            return
+        for field in (self.gb29446_organization, self.gb29446_electricity,
+                      self.gb29446_raw_coal, self.gb29446_notes):
+            field.clear()
+        self.activate(self.current_standard)
+        self.gb29446_organization.setFocus()
+        self.scroll.ensureWidgetVisible(self.gb29446_organization)
 
     def _emit_changed(self, *_args):
         self.form.changed.emit()
@@ -372,11 +400,12 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             self.gb29446_coal_type.setCurrentIndex(index)
 
     def invalidate(self):
+        self.gb29446_next_company.hide()
         had_result = self.saved_id is not None or self._result_invalidated
         self.clear_result()
         if had_result:
             self._result_invalidated = True
-            self.gb29446_result_message.setText("数据已修改，请重新计算")
+            self.gb29446_result_message.setText(self.stale_notice)
         return self.selected_product_id()
 
     def load_request(self, request):
@@ -540,13 +569,23 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
 
     def clear_result(self) -> None:
         self.coal_limits.clear()
+
+        self.gb29446_next_company.hide()
+        self.gb29446_precision.clear()
+        self.gb29446_precision.hide()
+        self.gb29446_details_toggle.setChecked(False)
+        self.gb29446_details_toggle.hide()
         self._result_invalidated = False
         self.gb29446_field_error.clear()
         self.set_saved()
         self.gb29446_metrics.hide()
         self.gb29446_result_ed.setText("— kW·h/t")
         self.gb29446_result_grade.setText("—")
-        self.gb29446_result_message.setText("填写数据后计算")
+        has_quantities = all(field.text().strip() for field in
+                             (self.gb29446_electricity, self.gb29446_raw_coal))
+        self.gb29446_result_message.setText(
+            "电量与原煤量已录入，等待计算。" if has_quantities else "请录入选煤用电量和入选原煤量。"
+        )
         self.gb29446_explanation.clear()
         self.gb29446_basis.clear()
         self.gb29446_explanation.hide()
@@ -676,18 +715,27 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         except Exception:
             _LOGGER.exception("选煤结果共享视图生成失败：%s", result.evaluation_id)
             self.gb29446_export_word.setEnabled(False)
-            self.gb29446_result_message.setText("结果展示未完成；已保存的评价记录未被修改。")
+            self.gb29446_result_message.setText("结果暂未显示，请查看对标记录。" if self.saved_id else "预览结果暂未显示。")
             return False
         self.gb29446_result_ed.setText(f"{view.actual.value} {view.actual.unit}")
         limits = "　·　".join(f"{t.label} {t.value}" for t in view.thresholds)
         self.coal_limits.setText(f"{limits} {view.actual.unit}" + (f"\n{view.gap}" if view.gap else ""))
         self.gb29446_metrics.show()
+        self.gb29446_next_company.setVisible(self.saved_id is not None)
         self.gb29446_result_grade.setText(view.grade.value)
         self.gb29446_result_grade.setStyleSheet(f"color: {RESULT_INK[result_tone(view.grade.value)]};")
         self.gb29446_result_message.setText("已生成对标记录。" if self.saved_id else "尚未实施标准预览，未生成对标记录。")
         check = quantity_check(item.actual_value, item.corrected_thresholds.values(), item.unit, COAL_CHECK)
+        limit_band = "　｜　".join(f"{field.label.removesuffix('上限')} ≤ {field.value}" for field in view.thresholds)
+        self.gb29446_precision.setText(
+            f"{request.organization_name or '未填写企业名称'}　·　判级采用完整值 {view.actual_full_value} {item.unit}\n"
+            f"{limit_band} {item.unit}\n{view.comparison}　{view.basis[0] if view.basis else ''}")
+        self.gb29446_precision.setTextFormat(Qt.TextFormat.PlainText)
+        self.gb29446_precision.show()
         self.gb29446_explanation.setText(_rich_text("\n".join(filter(None, (check, *view.explanation, *view.warnings)))))
-        self.gb29446_explanation.show()
+        self.gb29446_details_toggle.show()
+        self.gb29446_details_toggle.setChecked(bool(check or view.warnings))
+        self.toggle_result_details(self.gb29446_details_toggle.isChecked())
         self.gb29446_basis.setText("\n".join(view.basis))
         self.gb29446_scope_details.setText(view.scope.value)
         return True
@@ -721,7 +769,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
         reason = self._incompatibility_reason(application, standard)
         if reason is not None:
             self.gb29446_result_message.setText(reason)
-            self.gb29446_explanation.setText("当前标准规则不能用于正式评价，因此未执行计算，也未生成评价记录。")
+            self.gb29446_explanation.setText("当前标准规则无法用于正式评价，未生成对标记录。")
             QMessageBox.warning(parent, "标准规则不兼容", reason)
             return None
         try:
@@ -770,7 +818,7 @@ class CoalEditor(CoalWidgets, EvaluationEditor):
             )
             QMessageBox.warning(
                 parent, "结果展示未完成",
-                "评价记录已保存，但结果展示未完成；请在评价记录中查看，必要时联系技术支持。"
+                "对标记录已保存，请在「对标记录」中查看结果。"
                 if not is_preview else "预览结果展示未完成，请重试。",
             )
             return None
@@ -826,7 +874,7 @@ def coal_history_html(loaded, view):
 
     request, result, _ = loaded
     basic = history_basics(request, result)
-    grade_basis = [*(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
+    grade_basis = [view.comparison, *(f"{f.label}：{f.value} {f.unit}" for f in view.thresholds), *view.explanation, *view.warnings]
     if view.gap:
         grade_basis.append(view.gap)
     fields = (view.enterprise_type, view.process_type, view.electricity, view.raw_coal, view.factor)

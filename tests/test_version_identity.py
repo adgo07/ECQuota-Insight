@@ -5,7 +5,11 @@ from datetime import date
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import EvaluationRequest, InputMode, InputValue
 
-from .test_engine import make_standard
+import pytest
+
+from .support.standards import make_standard
+
+pytestmark = pytest.mark.usefixtures("synthetic_catalogue")
 
 
 def test_legacy_standard_derives_stable_family_id() -> None:

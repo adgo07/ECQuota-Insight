@@ -6,6 +6,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
 from ..models import parse_decimal
 from ..numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
+from .validation import require_positive
 
 _HEAVY = "gb-25323-2023"
 _CONCENTRATE = "gb-29145-2023"
@@ -179,7 +180,7 @@ def fields(standard_id: str, row_key: str) -> list[tuple[str, str]]:
 
 def _validate_gold_factor(raw):
     value = parse_decimal(raw, field_name="附录系数之和")
-    _positive(1 + value, "1 加附录系数之和")
+    require_positive(1 + value, "1 加附录系数之和")
 
 
 def _validate_phosphorus_fraction(raw):
@@ -225,16 +226,10 @@ def _read(values: Mapping[str, str], key: str, label: str, *, allow_negative=Fal
     return number
 
 
-def _positive(value: Decimal, label: str) -> Decimal:
-    if value <= 0:
-        raise ValueError(f"{label}须大于0")
-    return value
-
-
 def _specific(numerator: Decimal, output: Decimal) -> Decimal:
     if numerator < 0:
         raise ValueError("净能耗为负值，请核对统计边界与外供扣除")
-    return numerator / _positive(output, "计算所用产量或折算产量")
+    return numerator / require_positive(output, "计算所用产量或折算产量")
 
 
 def evaluated_limits(standard_id, row_key, limits, conditions):
@@ -258,7 +253,7 @@ def evaluated_limits(standard_id, row_key, limits, conditions):
         if standard_id == _TITANIUM and row_key in _TITANIUM_MIXED:
             _, _, second_limits = _TITANIUM_MIXED[row_key]
             first, second = values["output_base"], values["output_other"]
-            total = _positive(first + second, "两类合格品总产量")
+            total = require_positive(first + second, "两类合格品总产量")
             return [(a * first + b * second) / total for a, b in zip(limits, second_limits, strict=True)]
         if standard_id == _POLYSILICON_GERMANIUM and row_key.startswith("polysilicon-"):
             if values["purchased_core"] not in (0, 1):
@@ -322,7 +317,7 @@ def _phosphorus(numbers: Mapping[str, Decimal]) -> Decimal:
     if furnace < 0:
         raise ValueError("修正电炉折标量为负值，请核对炉料组成、产量及电炉电量")
     energy = numbers["carbon"] + furnace + numbers["other"] + numbers["allocated"] - numbers["export"]
-    return _specific(energy, _positive(output, "扣除外购泥磷后的黄磷折合产量"))
+    return _specific(energy, require_positive(output, "扣除外购泥磷后的黄磷折合产量"))
 
 
 def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Decimal:
@@ -339,9 +334,9 @@ def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Deci
             return _phosphorus(numbers)
         energy = numbers["energy"] - numbers.get("export", Decimal(0))
         if standard_id == _CRYSTAL and row_key == "single-crystal-wafer":
-            output = _positive(_wafer_output(numbers), "所有规格合计的可比硅片产量")
+            output = require_positive(_wafer_output(numbers), "所有规格合计的可比硅片产量")
             return _specific(energy, output)
-        output = _positive(numbers["output"], dict(required)["output"])
+        output = require_positive(numbers["output"], dict(required)["output"])
         if standard_id == _RARE_EARTH_2012:
             energy += numbers["allocated"]
         if standard_id == _POLYSILICON_GERMANIUM_2022 and row_key == "polysilicon-trichlorosilane":
@@ -366,6 +361,6 @@ def calculate(standard_id: str, row_key: str, values: Mapping[str, str]) -> Deci
                     raise ValueError("铸锭方式须为1（人工）或2（全自动设备）")
                 output *= Decimal("1.10") if numbers["casting"] == 2 else Decimal(1)
             else:
-                factor = _positive(1 + numbers["factor_sum"], "1加附录系数之和")
+                factor = require_positive(1 + numbers["factor_sum"], "1加附录系数之和")
                 output *= factor
         return _specific(energy, output)

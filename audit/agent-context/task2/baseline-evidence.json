@@ -1,0 +1,59 @@
+{
+  "baseline_commit": "fc462c74a155e5695da9169c704c36e11bbe9251",
+  "reference_expression": "csv.reader(io.StringIO(text), delimiter=delimiter, strict=True)",
+  "baseline": {
+    "unclosed_quote_rejected": {
+      "passed": false,
+      "detail": "AssertionError: 坏引号已导入，企业名称 ['甲', '乙,水泥\\n丙,焦化']"
+    },
+    "text_after_quote_rejected": {
+      "passed": false,
+      "detail": "AssertionError: 坏引号已导入，企业名称 ['甲x']"
+    },
+    "existing_roster_preserved": {
+      "passed": false,
+      "detail": "AssertionError: 坏文件改变了既有名单"
+    },
+    "quoted_comma_roundtrip": {
+      "passed": true
+    },
+    "doubled_quote_roundtrip": {
+      "passed": true
+    },
+    "multiline_roundtrip": {
+      "passed": true
+    },
+    "tab_paste_roundtrip": {
+      "passed": true
+    },
+    "gb18030_roundtrip": {
+      "passed": true
+    }
+  },
+  "reference": {
+    "unclosed_quote_rejected": {
+      "passed": true
+    },
+    "text_after_quote_rejected": {
+      "passed": true
+    },
+    "existing_roster_preserved": {
+      "passed": true
+    },
+    "quoted_comma_roundtrip": {
+      "passed": true
+    },
+    "doubled_quote_roundtrip": {
+      "passed": true
+    },
+    "multiline_roundtrip": {
+      "passed": true
+    },
+    "tab_paste_roundtrip": {
+      "passed": true
+    },
+    "gb18030_roundtrip": {
+      "passed": true
+    }
+  }
+}

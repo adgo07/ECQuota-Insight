@@ -43,6 +43,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 
 from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.models import (
     EvaluationRequest,
     InputMode,
@@ -447,7 +448,7 @@ def test_historical_evaluation_row_and_rule_snapshot_survive_the_cleanup(tmp_pat
     """
     work = tmp_path / "work"
     library = synthetic_legacy_library(work)
-    context = create_context(tmp_path / "appdata", public_key_path=library.public_key_path)
+    context = create_isolated_context(tmp_path / "appdata", public_key_path=library.public_key_path)
     try:
         from uebench.infrastructure.repositories import (
             AuditRepository as _AuditRepository,

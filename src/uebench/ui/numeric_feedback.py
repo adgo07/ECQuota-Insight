@@ -3,8 +3,8 @@ import re
 from decimal import localcontext
 
 from PySide6.QtCore import QPersistentModelIndex, QSignalBlocker, Qt
-from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QLabel, QLineEdit, QStyledItemDelegate, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QPainter, QPalette
+from PySide6.QtWidgets import QLabel, QLineEdit, QStyle, QStyleOptionFrame, QStyledItemDelegate, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
 from uebench.domain.models import parse_decimal
@@ -14,6 +14,17 @@ from uebench.domain.numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1 as PROFILE
 _PARTIAL_DECIMAL = re.compile(r"[+-]?\.?|[+-]?(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?")
 _ERROR_COLOR = "#A6252C"
 _EDITOR_ERROR_STYLE = f"QLineEdit {{ border-color: {_ERROR_COLOR}; }}"
+
+
+def grouped_decimal_text(text):
+    """为普通十进制的整数部分分组；保留符号、小数尾零和用户的实际输入。"""
+    match = re.fullmatch(r"([+-]?)([0-9]{4,})(\.[0-9]*)?", text)
+    if not match:
+        return text
+    sign, integer, fraction = match.groups()
+    first = len(integer) % 3 or 3
+    groups = [integer[:first], *(integer[i:i+3] for i in range(first, len(integer), 3))]
+    return sign + ",".join(groups) + (fraction or "")
 
 
 def decimal_error(text, label, *, domain=None, minimum=None, maximum=None, integral=False, decimal_places=None, editing=False):
@@ -133,6 +144,23 @@ class DecimalField(QLineEdit):
         self.refresh_feedback(complete=True)
         return self.error_label.text()
 
+    def paintEvent(self, event):
+        raw = self.text()
+        shown = grouped_decimal_text(raw) if not self.hasFocus() and not self._series else raw
+        if shown == raw or self.echoMode() != QLineEdit.EchoMode.Normal:
+            return super().paintEvent(event)
+        # 绘制只读外观；QLineEdit.text()、信号、剪贴板与提交过程仍使用原文。
+        option = QStyleOptionFrame()
+        self.initStyleOption(option)
+        painter = QPainter(self)
+        self.style().drawPrimitive(QStyle.PrimitiveElement.PE_PanelLineEdit, option, painter, self)
+        rect = self.style().subElementRect(QStyle.SubElement.SE_LineEditContents, option, self)
+        rect = rect.marginsRemoved(self.textMargins()).adjusted(2, 0, -2, 0)
+        painter.setPen(option.palette.color(QPalette.ColorRole.Text))
+        shown = option.fontMetrics.elidedText(shown, Qt.TextElideMode.ElideRight, rect.width())
+        painter.drawText(rect, self.alignment() | Qt.AlignmentFlag.AlignVCenter, shown)
+        painter.end()
+
     def focusOutEvent(self, event):
         super().focusOutEvent(event)
         self.refresh_feedback(complete=True)
@@ -149,6 +177,9 @@ class _DecimalTableFeedback(QStyledItemDelegate):
         table.itemChanged.connect(self.refresh)
         table.model().rowsRemoved.connect(self.refresh)
         table.model().modelReset.connect(self.refresh)
+
+    def displayText(self, value, locale):
+        return grouped_decimal_text(super().displayText(value, locale))
 
     def _label(self, row, column):
         return f"{self.context}第 {row + 1} 行 · {self.table.horizontalHeaderItem(column).text()}"

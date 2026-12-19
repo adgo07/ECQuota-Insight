@@ -10,6 +10,7 @@ import pytest
 from tests.test_industry_audit_contract import definition
 from tests.test_new_2026_rules import load as load_original_rule
 from uebench.domain.engine import EvaluationEngine
+from uebench.domain.grading import grade_value
 from uebench.domain.models import EvaluationRequest, Grade, InputMode, InputValue, PublicationStatus
 
 
@@ -58,14 +59,14 @@ def test_reference_row_and_boundaries(number, product_id, unit, limits, kind):
         # 表1现有企业只对限定值、表2新建只对准入值、表3先进对标只对先进值。
         for i, threshold in enumerate(baseline, 1):
             applicable = {f"LEVEL_{i}": threshold}
-            assert EvaluationEngine._grade(threshold, applicable, indicator.comparison) != Grade.NOT_QUALIFIED
-            assert EvaluationEngine._grade(threshold + delta, applicable, indicator.comparison) == Grade.NOT_QUALIFIED
+            assert grade_value(threshold, applicable, indicator.comparison) != Grade.NOT_QUALIFIED
+            assert grade_value(threshold + delta, applicable, indicator.comparison) == Grade.NOT_QUALIFIED
         return
     for i, threshold in enumerate(baseline, 1):
         for actual, expected in [(threshold, Grade(f"LEVEL_{i}")),
                                  (threshold + delta, Grade(f"LEVEL_{i+1}") if i < 3 else Grade.NOT_QUALIFIED)]:
             if std.publication_status != PublicationStatus.PUBLISHED:
-                assert EvaluationEngine._grade(actual, source_limits, indicator.comparison) == expected
+                assert grade_value(actual, source_limits, indicator.comparison) == expected
                 continue
             inputs = {indicator.direct_input_key: InputValue(value=actual, unit=unit)}
             if number == "29141-2024":

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from tools.build_catalog import standard_family_id, standard_version
-from .test_engine import make_standard
+from .support.standards import make_standard
 from tools.normalize_standard_identity import IdentityError, normalize_catalog, normalize_root, resolve_family_id
 
 

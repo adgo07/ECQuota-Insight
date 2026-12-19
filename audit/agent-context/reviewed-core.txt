@@ -1,0 +1,35 @@
+AGENTS.md|69-77|DUPLICATE|ENFORCED|代码块重复 Numeric 表示、精度、舍入和比较默认|src/uebench/domain/numeric.py; tests/conformance/numeric/test_ecquota_numeric_v1.py|每项同段业务控制已逐条登记，额外定位围栏不增加新语义
+AGENTS.md|298-303|DUPLICATE|PARTIAL|Stage A-B-C-D 顺序在本节代码块再次列明|AGENTS.md:292-302; standards/mappings/README.md:79-84|状态证据与阶段判断不同于文件目录的形式完整性
+AGENTS.md|316|DUPLICATE|HUMAN|仅链接中央标准开发指南，避免本地复制其规则|AGENTS.md:292-294|重复导航可缩短
+PLATFORM_BASELINE.md|14|DUPLICATE|PARTIAL|仅治理锁文件显式采用的中央版本|platform-lock.json; AGENTS.md:223-231|正式权威锁定和查阅行为分开
+PLATFORM_BASELINE.md|49,59|MECHANIZABLE|ENFORCED|保留历史行为标记与兼容性，不重新计算旧记录|tests/pilots/numeric/test_qzc_n01_a.py; tests/test_trial_provenance.py:122-174; tests/test_gb29446_record_lifecycle.py|兼容旧 JSON 的过渡输入有回归证明
+README.md|45|MECHANIZABLE|ENFORCED|主线启动器 precheck 核对 main 工作树和最近已取远端提交|start-main.cmd; tests/test_windows_main_launcher.py|调用方式留用户说明，切向基线守卫不等于普通 Agent 写入前置
+README.md|66|DUPLICATE|HUMAN|数值语义引用单一判定规范|docs/统一判定规范.md|规程留按需入口
+HANDOFF.md|195-196|DUPLICATE|PARTIAL|历史 ROUND6 属于旧软件缺陷，RS04 Golden 应与旧标准条目解耦|docs/统一判定规范.md:182-197; tests/test_gb29446_product_golden.py:433-485|这是历史结项及证据入口，与现行标准问题判断区分
+TASK_STATE.md|100-104|DUPLICATE|HUMAN|参考标准闭环采用唯一总体路线与当前任务|参考标准开发路线.md:108-120; 参考标准开发路线.md:458-473|维护当前分工；此行日期状态不可据此变更正式范围
+TASK_STATE.md|204,239-240|DUPLICATE|ENFORCED|不恢复已移除的全局 ROUND6；按问题台账现行定位核查标准疑义|docs/统一判定规范.md:59-82; STANDARD_ISSUES_REGISTER.md:35-42; tests/conformance/numeric/test_ecquota_numeric_v1.py|保留跨界入口，不重创失效问题号
+TASK_STATE.md|269-271|MECHANIZABLE|PARTIAL|正式候选按干净源码和实际包身份验收|scripts/build_candidate.ps1; tests/test_candidate_identity.py|日期报告内旧环境证据仍只归原候选
+ docs/仓库使用说明.md|20|JUDGMENT|PARTIAL|标准原文、签名私钥及运行数据库不进发行和仓库，官方原文走已登记 URL|tests/test_package_source_free.py; tests/test_release_source.py; tests/test_official_sources.py; .gitignore|安装包有部分禁止项检查，资料保管及发布授权仍是维护者责任
+ docs/仓库使用说明.md|74-76|DUPLICATE|ENFORCED|全量、Numeric adoption、N01-A gate 的职责表重复|.github/workflows/pull-request-gate.yml; .github/workflows/numeric-v1-adoption.yml; .github/workflows/qzc-n01-a.yml|供开发者查询保留，自动门禁按源配置验收
+ docs/统一判定规范.md|9|JUDGMENT|HUMAN|正式 Rule 或原文的特定要求有证据时单独表达；历史程序行为不是业务依据|PLATFORM_BASELINE.md:103-110; AGENTS.md:87-97|规范作为下游人读依据保留
+ docs/统一判定规范.md|174-180,184|DUPLICATE|ENFORCED|选煤历史行为标记与正式 Profile 分离；无标准 ROUND6 要求|src/uebench/domain/numeric.py; tests/pilots/numeric/test_qzc_n01_a.py|标准事实、迁移旧值案例保留，Agent 不重复常量
+standards/mappings/README.md|3,44|JUDGMENT|HUMAN|冻结业务映射、软件支持状态、合同冻结和运行 JSON 各自表达|data/delivery-scope.json; platform-lock.json; tests/test_evaluation_support.py:205-265|业务映射仍是规则核对依据，不能作为运行时解析输入
+standards/development/GB16780-2021/README.md|5|JUDGMENT|PARTIAL|水泥后续变更遵从 V1.2 原批准，生产规则单份，历史 r1/r2 专用于读取核验|data/definitions/gb-16780-2021.json; tests/test_gb16780_package_sources.py; tests/test_cement_history.py|签包、历史记录与规范各有独立角色
+参考标准开发路线.md|170-176|JUDGMENT|PARTIAL|完成状态要求当前所指版本的可核对证据|tests/test_document_hygiene.py:29-55|技术只能比较状态；证据充分度仍应审查
+参考标准开发路线.md|230-261|MECHANIZABLE|ENFORCED|RS01 从标准发现、选择、业务字段到等级、计算/标准依据，并覆盖非法输入和全值边界|tests/test_gb29446_reference_slice.py; tests/conformance/numeric/test_ecquota_numeric_v1.py|真实用例比重复提示有效；原文适用和输入口径仍由映射定义
+参考标准开发路线.md|263-265|JUDGMENT|HUMAN|GB29446 业务能力通过不等于产品整版发布完成|TASK_STATE.md:3-24; docs/仓库使用说明.md:63-68|证据范围与发布授权需保持
+参考标准开发路线.md|283-304|MECHANIZABLE|PARTIAL|RS02 正式保存拆分回读/重开/重新评价；保轨迹、仅用户正式计算时另存，改输入清旧结果|tests/test_gb29446_record_lifecycle.py; tests/test_gb29446_ui_validation.py; tests/test_ui_release_scope.py|业务操作有自动证据，页面取舍由实际任务决定
+参考标准开发路线.md|318-320,322-347|MECHANIZABLE|ENFORCED|RS03 Excel 作 Adapter，拒绝本选煤模板的数值单元格和公式，同输入与 GUI 共享正式结果|src/uebench/infrastructure/excel.py; tests/test_gb29446_excel_adapter.py; tests/test_gb29446_product_golden.py|签包未随新版工作簿，技术能力回归仍可运行
+参考标准开发路线.md|374-394|MECHANIZABLE|PARTIAL|RS04 四项 gate 和两煤种、工艺、等级、边界、异常的独立业务投影|tests/test_gb29446_product_golden.py; tests/golden/gb29446_product_golden_v1.json|历史用词已更新，不能将旧“超出3级”作为现行原文
+参考标准开发路线.md|431,435|MECHANIZABLE|ENFORCED|Windows Candidate 由精确干净提交、源码/工件 gate、自检分别举证|scripts/build_candidate.ps1; tests/test_candidate_identity.py; tests/test_release_artifacts.py|候选身份有机械校验；实际实机证据不属于 CI 自动声明
+参考标准开发路线.md|433,435|JUDGMENT|HUMAN|RS05 聚焦批准术语与 Word 同源，保持既有业务/平台边界；合并或候选不替代发布验收|docs/governance/RS05_EXECUTION_REPORT.md; TASK_STATE.md:3-24|授权、安装验收和是否发布由明确证据决定
+参考标准开发路线.md|443-454|JUDGMENT|HUMAN|RS06 按中央阶段验证架构可扩展，不借机重写整个产品|AGENTS.md:292-314; tests/test_architecture_boundaries.py|阶段说明仍作为路线独立保留
+参考标准开发路线.md|548|MECHANIZABLE|PARTIAL|历史记录时间显示走统一口径|tests/test_datetime_presentation.py; tests/test_ui_release_scope.py|验证显示和现有时区，用户手册及保存语义保留
+.github/workflows/windows-formal-release.yml|136|MECHANIZABLE|ENFORCED|发布安装目录遇 PDF 停止|tests/test_release_artifacts.py; tools/audit_release.py|此处是实际执行 gate
+.github/workflows/windows-release-candidate.yml|200,303|MECHANIZABLE|ENFORCED|候选标记必须干净，诊断构建唯一安装器|tests/test_candidate_identity.py; tests/test_candidate_self_check_runner.py|具体流程证据不等于所有 Windows 环境都实测
+scripts/build_candidate.ps1|121-130,174,259,393-403|MECHANIZABLE|ENFORCED|候选和正式参数互斥、输出目录受限、写入溯源；脏实验不产生有效 ACTIVE 标记|tests/test_candidate_identity.py; tests/test_build_info_provenance.py; tests/test_release_artifacts.py|保留真正构建护栏，说明不作为独立 Agent 规范
+src/uebench/application/official_sources.py|1-67|MECHANIZABLE|ENFORCED|应用只按预登记官方原文 URL，缺项禁用，不分发、检索或保存标准 PDF|tests/test_official_sources.py; tests/test_package_source_free.py; tests/test_ui_release_scope.py|生产模块文档字符串有界面事实，不需再进初始 Agent 上下文
+ tests/test_document_hygiene.py|97|DUPLICATE|OBSOLETE|测试只断言 AGENTS 固定阅读顺序标题，并不验证实际访问|tests/test_document_hygiene.py:96-103|删无行为价值的文本形状测试，保留用户说明和状态一致性测试
+uebench.spec|7-10|MECHANIZABLE|ENFORCED|不在 payload 根部重复制 Qt 与 shiboken DLL|tests/test_release_source.py:223-260|构建配置、hook 和资源行为保留
+参考标准开发路线.md|198|DUPLICATE|ENFORCED|Numeric v1 已取消全局 ROUND6，正式不重设默认比较|docs/统一判定规范.md:59-82; tests/conformance/numeric/test_ecquota_numeric_v1.py|路线保留完成状态与定位即可
+参考标准开发路线.md|543-546|DUPLICATE|ENFORCED|配套资产不分发或保存标准 PDF；普通 UI 经已登记官方页，缺少地址时禁用|src/uebench/application/official_sources.py; tests/test_official_sources.py; tests/test_package_source_free.py; tests/test_ui_release_scope.py|发布约束和用户操作说明各保留实际入口

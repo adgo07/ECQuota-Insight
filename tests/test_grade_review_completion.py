@@ -12,7 +12,7 @@ from uebench.ui.standard_ui import evaluation_editors
 from uebench.ui.main_window import MainWindow
 from uebench.application.backup_errors import BackupValidationError
 from .test_management_records import snapshot
-from .test_ui_phase1 import window, fill_and_calculate
+from .test_ui_phase1 import installed_context, window, fill_and_calculate
 
 
 @pytest.fixture

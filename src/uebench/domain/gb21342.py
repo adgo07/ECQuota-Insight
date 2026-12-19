@@ -8,8 +8,7 @@ from decimal import (
 )
 from enum import StrEnum
 
-from .models import parse_decimal
-from .models import Grade
+from .models import Grade, parse_decimal
 from .coke_rules import (require_parameters, ASSESSMENT_CALCULATOR_VERSION,
                          ASSESSMENT_RULE_REVISION, ASSESSMENT_NUMERIC_BEHAVIOR_VERSION)
 from .numeric import ECQUOTA_DECIMAL_FULL_VALUE_V1, NumericProfile
@@ -177,12 +176,6 @@ def calculate_energy(
         inputs, net, actual, adjustment, evaluation, status, tuple(warnings), tuple(trace),
         profile, profile.numeric_contract_version, profile.numeric_profile_id,
     )
-
-
-# 兼容只读调用者；计算真值从同一版本化参数声明取得。
-from .coke_rules import _ASSESSMENT
-VOLATILE_TABLES = {key: tuple((int(x), y) for x, y in value["volatile"])
-                   for key, value in _ASSESSMENT["ovens"].items()}
 
 
 def _optional_number(value, label):

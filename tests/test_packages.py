@@ -15,7 +15,7 @@ from uebench.infrastructure.paths import AppPaths
 from uebench.infrastructure.repositories import AuditRepository, SqlStandardRepository
 from uebench.domain.models import PublicationStatus, StandardDefinition, StandardSelectionMode
 
-from .test_engine import make_standard
+from .support.standards import make_standard
 
 
 def make_service(tmp_path: Path, private_key: Ed25519PrivateKey):

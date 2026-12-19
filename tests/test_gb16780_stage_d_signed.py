@@ -22,7 +22,7 @@ from uebench.main import reconcile_standard_package
 from uebench.ui.main_window import create_main_window
 
 from .test_gb16780_core import golden_request, put, zero_request
-from .test_industry_desktop_flow import _click, qt_application
+from .support.desktop import _click
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,7 +81,7 @@ def test_signed_cement_uses_same_r3_for_multiline_trial_formal_and_history(qt_ap
         assert trial.rule_revision == APPROVED_RULE_SHA256
         assert context.application.count_evaluations() == 0
 
-        window = create_main_window(context)
+        window = create_main_window(context.desktop)
         try:
             window.show()
             QApplication.processEvents()

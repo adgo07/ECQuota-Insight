@@ -701,7 +701,7 @@ def test_shipped_documents_describe_the_actual_standard_package_and_scope(
             for path in archive.namelist()
         )
 
-    for name in (names["release_notes"], names["delivery_list"], "用户手册.md"):
+    for name in (names["release_notes"], "用户手册.md"):
         document = (artifact_dir / name).read_text(encoding="utf-8")
         assert set(re.findall(r"\b\d{4}\.\d{2}-published\.\d+\b", document)) == {manifest["data_version"]}, name
         assert set(re.findall(r"\b(\d+)\s*项标准", document)) == {str(manifest["standard_count"])}, name
@@ -710,6 +710,8 @@ def test_shipped_documents_describe_the_actual_standard_package_and_scope(
         assert f"{trial_count} 个" in document, name
         assert all(number in document for number in formal_numbers), name
         assert "47834" not in document and "设备能效目录参考" not in document, name
+
+    for name in (names["release_notes"], names["delivery_list"], "用户手册.md", "安装与快速开始.md"):
         assert (artifact_dir / name).read_bytes() == (ROOT / "docs" / name).read_bytes(), name
 
 

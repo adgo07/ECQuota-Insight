@@ -1,0 +1,43 @@
+[
+  {
+    "log": "m47.jsonl",
+    "raw_sha256": "aa31d4c04d7bcef153f0d57882dc1eab8686b95cba35c3f66176980c12d77b63",
+    "operations": [
+      {
+        "op": "start",
+        "ok": true,
+        "sha256": "ce77a63209686a9cf6840354436a441b0c0bdc88d2cf519ba489376798fbdde0"
+      }
+    ],
+    "scored": false
+  },
+  {
+    "log": "r59-before-broker-fix.jsonl",
+    "raw_sha256": "91fdb946d6506a0614c68ce51e3269494487ba4208be90aef8b1878caa24629e",
+    "operations": [
+      {
+        "op": "start",
+        "ok": true,
+        "sha256": "a13518ee875e2c79083981d257a4158e822ba5971cb721b5f882d8e1ffa7f2d9"
+      }
+    ],
+    "scored": false
+  },
+  {
+    "log": "r59.jsonl",
+    "raw_sha256": "f6c3481845e0e54079b5bbde59afaa439d9907b780f697a523f8be1a3f70bcac",
+    "operations": [
+      {
+        "op": "start",
+        "ok": true,
+        "sha256": "a13518ee875e2c79083981d257a4158e822ba5971cb721b5f882d8e1ffa7f2d9"
+      },
+      {
+        "op": "list",
+        "ok": true,
+        "sha256": "52dc1f064ab860c797865f4ea1309a1a18577b6e7708c3f119cf914679f47fcc"
+      }
+    ],
+    "scored": false
+  }
+]

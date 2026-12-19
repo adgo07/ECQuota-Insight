@@ -18,7 +18,7 @@
 | 按指标试算 | 62 个标准版本，水泥另有分线试算 |
 | 桌面目录 | 65 个标准版本 |
 | 配套签名包 | `2026.11-published.3`，47 项标准、744 条规则 |
-| Excel | 企业对标台账可导出汇总表。正式表格导入与评价流程暂缓 |
+| 企业批次与汇总 | 批量对标工作台支持 XLSX、CSV 和粘贴名单。企业汇总台账可导出 Excel 汇总表和 Word。标准模板整表导入并计算暂缓 |
 | 交付 | Windows 候选，0.2.0 尚未正式发布 |
 
 RS05 继续收口 Windows 交付环境，参考标准产品闭环仍为 PARTIAL。RS06 的水泥已通过 Windows Stage D，整体阶段保持 IN PROGRESS。对应业务证据见[水泥验收记录](docs/governance/GB16780_STAGE_D_ACCEPTANCE.md)和[焦炭验收记录](docs/governance/GB21342_STAGE_D_ACCEPTANCE_20261118.md)。正式评价门禁见[交付范围](data/delivery-scope.json)，配套包身份见[签包 PIN](release/standard-packages/PIN.json)。
@@ -94,7 +94,7 @@ RS05 仍 IN PROGRESS、Reference Standard Product Closure 仍 PARTIAL、0.2.0 NO
 | 中央治理仓 | `https://github.com/adgo07/Qingzhou-contracts.git` |
 | 默认分支 | `main` |
 
-本地绝对路径只是当前运行环境，**不是仓库身份**。开工前必须实际执行 `git rev-parse --show-toplevel`、`git remote get-url origin`、`git branch --show-current`、`git rev-parse HEAD`、`git status --short`、`git fetch origin`，并确认 `origin` 与上述 Canonical repository 一致；不一致必须 `BLOCKED`。
+开工前按[仓库预检查](README.md#阅读顺序)核对仓库身份与远端基线。
 
 ## 2. 当前产品范围
 
@@ -106,11 +106,8 @@ Windows 目录的 65 个标准版本均有计算入口。正式评价、指标�
 |---|---|
 | 上一正式发布物基线 | `main` 上的历史发布（`UEBench 0.1.0` / standard package `2026.09-published.2`） |
 | **当前开发源码** | 以执行时实际 `main` SHA 为准；不要凭本文档记忆 SHA |
-| 中央锁定 SHA | `ee5feb0cc34dbd99790500fadd0c4c932e202a20`（见 `platform-lock.json`，`auto_follow_main: false`） |
-| Frozen Contract | Architecture V2.1；Numeric Contract v1；Numeric Profiles v1；Numeric Conformance Vector v1 |
-| DRAFT（未采用） | Unit Contract；Module/Capability Contract；Workspace/Attempt/Record/Result Contract；qzpack Contract |
 
-按当前治理规则，内部开发**不再**把"负责人手工逐字核对 64 位 SHA"当作日常 Gate；以脚本 / CI / release audit 输出为准。
+冻结基线、采用状态和登记偏差见[平台基线](PLATFORM_BASELINE.md)和[锁定文件](platform-lock.json)。
 
 ## 4. Reference Standard
 
@@ -162,7 +159,7 @@ C-DEF-001／002 两处提示问题已由审核源码 `96aa3cb0b69e55c069dc692c8d
 - authoritative XLSX 数值若被 openpyxl 物化为 Python `float` 必须拒绝；模板正式数值列使用文本十进制输入。中央统一 lossless XLSX scheme 仍 OPEN（`D-ECQ-006`）。
 
 > **不要再重新设计 ROUND6。** Numeric v1 已完成。
-> Numeric 相关任务才需读取 `docs/统一判定规范.md` 与 `docs/governance/NUMERIC_V1_ADOPTION_REPORT.md`。
+> 涉及能耗核算、物性折标或判级时，按需查阅[统一判定规范](docs/统一判定规范.md)。Numeric v1 采用的历史证据见[采用记录](docs/governance/NUMERIC_V1_ADOPTION_REPORT.md)。
 
 ## 6. 当前产品能力
 

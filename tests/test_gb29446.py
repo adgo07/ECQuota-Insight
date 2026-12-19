@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from uebench.bootstrap import create_context
+from tests.support.contexts import create_isolated_context
 from uebench.domain.engine import EvaluationEngine
 from uebench.domain.models import (
     EvaluationRequest,
@@ -266,7 +266,7 @@ def test_source_references_cover_limits_formula_and_appendix_a(standard):
 
 
 def test_result_and_request_survive_save_and_read(tmp_path: Path, standard):
-    context = create_context(tmp_path / "isolated-data")
+    context = create_isolated_context(tmp_path / "isolated-data")
     try:
         context.standards.install(standard)
         request = _request(standard, "炼焦煤", process="重介", electricity="560", raw_coal="100")

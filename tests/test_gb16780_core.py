@@ -163,7 +163,7 @@ def test_double_correction_10470_not_10500_and_pressure_end_to_end(standard):
     base_times_k = threshold.level_3.args[0]
     assert base_times_k.op == "multiply" and base_times_k.args[0].value == "94"
     assert base_times_k.args[1].input_key == "calculated.K"
-    limits = engine._evaluate_threshold_set(threshold, EvaluationContext({"calculated.K": Decimal("1.05"), "cement.clinker_percent": Decimal(80)}, {}), [], "fixture")
+    limits = engine.evaluate_threshold_set(threshold, EvaluationContext({"calculated.K": Decimal("1.05"), "cement.clinker_percent": Decimal(80)}, {}), [], "fixture")
     assert list(limits.values()) == [Decimal("85.50"), Decimal("92.75"), Decimal("104.70")]
     request = golden_request()
     put(request.cement_lines[0], "site.altitude_m", "2000")

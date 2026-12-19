@@ -1,15 +1,18 @@
 """水泥原始明细表单；熟料配比辅助输入复用Domain。"""
+from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from uuid import uuid4
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QLineEdit,
     QPushButton, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView,
-    QListWidget, QListWidgetItem, QAbstractItemView, QMessageBox,
+    QListWidget, QListWidgetItem, QAbstractItemView, QMessageBox, QScrollArea,
 )
 from uebench.application.scientific_symbols import symbols_html
-from .numeric_feedback import DecimalField, bind_decimal_columns
+from .numeric_feedback import DecimalField, bind_decimal_columns, decimal_error
+from uebench.application.reporting import _display_two_places
 from .wheel_safe_combo import WheelSafeComboBox as QComboBox
 from uebench.application.gb16780 import MODE_LABELS
 from uebench.application.gb29446 import (
@@ -28,6 +31,25 @@ def mode_keys(mode):
     if mode == "purchased_clinker_grinding":
         return {"cement.production_t", "cement.preparation_electricity_kwh"}
     return {k for k in INPUTS if not (mode == "clinker_only" and k.startswith("cement."))}
+
+
+@dataclass
+class FormIssue:
+    group: str
+    message: str
+    field: QWidget
+    cell: tuple[int, int] | None = None
+
+    def focus(self):
+        if self.cell is not None:
+            self.field.setCurrentCell(*self.cell)
+        self.field.setFocus(Qt.FocusReason.OtherFocusReason)
+        parent = self.field.parentWidget()
+        while parent is not None:
+            if isinstance(parent, QScrollArea):
+                parent.ensureWidgetVisible(self.field, 12, 50)
+                break
+            parent = parent.parentWidget()
 
 
 class FieldGroup(QGroupBox):
@@ -111,6 +133,7 @@ class FuelTable(QWidget):
         remove.setToolTip("删除所选行的全部数据。")
         remove.setEnabled(False)
         self.table.currentCellChanged.connect(lambda row, *_: remove.setEnabled(row >= 0))
+        self.add_button = add
         add.clicked.connect(lambda: self.add())
         remove.clicked.connect(self.remove)
         actions.addWidget(add)
@@ -136,6 +159,18 @@ class FuelTable(QWidget):
             self.table.removeRow(row)
             self.changed.emit()
 
+    def issues(self, group, *, required):
+        if required and self.table.rowCount() == 0:
+            yield FormIssue(group, "缺少原始燃料明细；本期为零时请填写零用量。", self.add_button)
+        for row in range(self.table.rowCount()):
+            for col, domain in ((1, "nonnegative"), (2, "positive")):
+                item = self.table.item(row, col)
+                value = item.text().strip() if item else ""
+                label = f"燃料第 {row + 1} 行 · {self.table.horizontalHeaderItem(col).text()}"
+                message = decimal_error(value, label, domain=domain) if value else f"缺少{label}"
+                if message:
+                    yield FormIssue(group, message, self.table, (row, col))
+
     def collect(self):
         result = []
         for row in range(self.table.rowCount()):
@@ -155,6 +190,7 @@ class CementLineForm(QWidget):
         super().__init__()
         self.line_id = line_id or uuid4().hex
         self._loading = False
+        self._ratio_value = None
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
         header = QGridLayout()
@@ -235,18 +271,22 @@ class CementLineForm(QWidget):
         field = self.fields["cement.clinker_percent"]
         field.setReadOnly(True)
         notice = ""
+        self._ratio_value = None
         if applicable:
             inputs = {k: InputValue(value=self.fields[k].text().strip(), unit=INPUTS[k][1])
                       for k in ("cement.production_t", "cement.clinker_consumption_t")}
             text = ""
             if all(value.value for value in inputs.values()):
                 try:
-                    text = str(clinker_ratio(inputs))
+                    self._ratio_value = clinker_ratio(inputs)
+                    text = _display_two_places(self._ratio_value)
                 except NodeError as exc:
                     notice = str(exc)
             field.blockSignals(True)
             field.setText(text)
             field.blockSignals(False)
+        field.setToolTip(f"完整计算值：{self._ratio_value} %" if self._ratio_value is not None
+                         else "按生产水泥消耗的熟料总量 ÷ 水泥总产量 × 100 计算。")
         self.ratio_notice.setText(symbols_html(notice))
         self.ratio_notice.setTextFormat(Qt.TextFormat.RichText)
         self.ratio_notice.setVisible(bool(notice))
@@ -255,10 +295,13 @@ class CementLineForm(QWidget):
 
     def collect(self):
         mode = self.mode.currentData()
+        inputs = {key: InputValue(value=self.fields[key].text().strip(), unit=INPUTS[key][1])
+                  for key in mode_keys(mode) if key != "cement.clinker_percent" and self.fields[key].text().strip()}
+        if self._ratio_value is not None:
+            inputs["cement.clinker_percent"] = InputValue(value=str(self._ratio_value), unit="%")
         return CementLineInput(line_id=self.line_id, line_name=self.name.text().strip() or "生产线",
             production_mode=mode, clinker_ratio_mode="automatic",
-            inputs={k: InputValue(value=self.fields[k].text().strip(), unit=INPUTS[k][1])
-                for k in mode_keys(mode) if self.fields[k].text().strip()},
+            inputs=inputs,
             fuels=self.fuels.collect() if mode != "purchased_clinker_grinding" else [])
 
     def load(self, line):
@@ -409,6 +452,7 @@ class CementForm(QWidget):
         self.shared_container = QVBoxLayout()
         body.addLayout(self.line_container)
         add = QPushButton("添加生产线")
+        self.add_line_button = add
         add.clicked.connect(lambda: self.add_line())
         body.addWidget(add, 0, Qt.AlignmentFlag.AlignLeft)
         body.addLayout(self.shared_container)
@@ -468,6 +512,49 @@ class CementForm(QWidget):
         self.shared_container.removeWidget(widget)
         widget.deleteLater()
         self.changed.emit()
+
+    def validation_issues(self):
+        """定位当前表单适用输入；完整性和正式判级仍以应用层为准。"""
+        if not self.organization.text().strip():
+            yield FormIssue("基本信息", "请填写企业名称。", self.organization)
+        if not valid_period_year(self.year.text().strip()):
+            yield FormIssue("基本信息", "请填写四位统计年度。", self.year)
+        if self.period.currentText() == "自定义" and not self.custom_period.text().strip():
+            yield FormIssue("基本信息", "请填写自定义统计期。", self.custom_period)
+        if not self.lines:
+            yield FormIssue("生产线", "请至少添加一条生产线。", self.add_line_button)
+        shared_fuel_lines = set()
+        for index, shared in enumerate(self.shared, 1):
+            group = f"共用系统 {index} · {shared.target.currentText()}"
+            selected = [shared.participants.item(i).data(Qt.ItemDataRole.UserRole)
+                        for i in range(shared.participants.count())
+                        if shared.participants.item(i).checkState() == Qt.CheckState.Checked]
+            if not selected:
+                yield FormIssue(group, "请选择参与分摊的生产线。", shared.participants)
+            if shared.target.currentData() == "clinker_fuel":
+                shared_fuel_lines.update(selected)
+                yield from shared.fuels.issues(group, required=True)
+            elif message := shared.amount.check_on_submit():
+                yield FormIssue(group, message, shared.amount)
+        for line in self.lines:
+            name = line.name.text().strip() or "生产线"
+            for group in line.groups:
+                for key, field in group.fields.items():
+                    if key not in group.active or field.isReadOnly():
+                        continue
+                    if key == "site.pressure_pa":
+                        altitude = line.fields["site.altitude_m"]
+                        requires_pressure = False
+                        if altitude.text().strip() and not altitude.validate_value(altitude.text()):
+                            requires_pressure = Decimal(altitude.text().strip()) > 1500
+                        field.required = requires_pressure
+                        if not requires_pressure:
+                            field.refresh_feedback(complete=True)
+                            continue
+                    if message := field.check_on_submit():
+                        yield FormIssue(f"{name} · {group.title()}", message, field)
+            if line.mode.currentData() != "purchased_clinker_grinding":
+                yield from line.fuels.issues(f"{name} · 原始燃料", required=line.line_id not in shared_fuel_lines)
 
     def collect(self, selection_mode):
         organization = self.organization.text().strip()

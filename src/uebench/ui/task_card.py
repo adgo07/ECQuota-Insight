@@ -17,7 +17,7 @@ class IconLabel(QLabel):
 
 
 class TaskCard(QPushButton):
-    def __init__(self, title, icon, *, emphasized=False):
+    def __init__(self, title, icon, *, emphasized=False, detail=""):
         super().__init__()
         self.setAccessibleName(title)
         self.setProperty("role", "task")
@@ -33,8 +33,15 @@ class TaskCard(QPushButton):
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             label.setWordWrap(True)
             body.addWidget(label)
+        if detail:
+            caption = QLabel(detail)
+            caption.setWordWrap(True)
+            caption.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            caption.setStyleSheet("color: #D9EBF7;" if emphasized else "color: #466078;")
+            body.addWidget(caption)
+            self.setAccessibleDescription(detail)
         body.addStretch()
-        self.setMinimumHeight(172)
+        self.setMinimumHeight(132)
 
 
 class TaskCardGrid(QWidget):

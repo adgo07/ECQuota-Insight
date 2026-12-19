@@ -3,36 +3,15 @@ from dataclasses import dataclass
 from decimal import Decimal, DecimalException, localcontext
 
 from .gb21342 import CokeEnergyInput, CokeCalculationError, LABELS, _optional_number, _declared_context
-from .coke_reference import SATURATED_STEAM, SUPERHEATED_STEAM
+from .coke_reference import (
+    FUEL_IDS as FUEL_IDS,
+    REFERENCES as REFERENCES,
+    STEAM_IDS as STEAM_IDS,
+    verified_flow_reference_payload as verified_flow_reference_payload,
+)
 
 FLOW_VERSION = "gb21342-flows-v2"
 COMPONENTS = tuple(key for key in LABELS if key != "dry_coke_output_t")
-# 附录A.1/A.2、B.1原表系数，不从平均热值反算。
-# 气种005未决，不登记驰/弛放气自动别名。
-_REFERENCE_ROWS = {
-    "dry_clean_coal": ("干洗精煤", "kg", "1.0143", "A.1"),
-    "dry_coke": ("干全焦", "kg", "0.9714", "A.1"),
-    "coal_tar": ("高温煤焦油（干基）", "kg", "1.2857", "A.1"),
-    "crude_benzene": ("粗苯", "kg", "1.4286", "A.1"),
-    "coke_oven_gas": ("焦炉煤气", "m³", "0.5714", "A.1"),
-    "blast_furnace_gas": ("高炉煤气", "m³", "0.1286", "A.1"),
-    "converter_gas": ("转炉煤气", "m³", "0.2500", "A.1"),
-    "natural_gas": ("天然气", "m³", "1.3300", "A.1"),
-    "diesel": ("柴油", "kg", "1.4571", "A.1"),
-    "gasoline": ("汽油", "kg", "1.4714", "A.1"),
-    "electricity": ("电力（当量值）", "kWh", "0.1229", "A.2"),
-    "heat": ("热力（当量值）", "MJ", "0.03412", "A.2"),
-    "fresh_water": ("新水", "t", "0.2571", "B.1"),
-    "soft_water": ("软化水", "t", "0.4857", "B.1"),
-    "compressed_air": ("压缩空气", "m³", "0.0400", "B.1"),
-    "oxygen": ("氧气", "m³", "0.4000", "B.1"),
-    "nitrogen_byproduct": ("氮气（做副产品）", "m³", "0.4000", "B.1"),
-    "nitrogen_main": ("氮气（做主产品）", "m³", "0.6714", "B.1"),
-}
-
-
-# 当前界面展示字典可独立演进；严格参数校验使用固定版本的声明。
-REFERENCES = dict(_REFERENCE_ROWS)
 
 
 @dataclass(frozen=True)
@@ -77,31 +56,6 @@ class CokeFlowResult:
             raise CokeCalculationError("能流分量待确定：" + "、".join(missing))
         return CokeEnergyInput(**self.totals, dry_coke_output_t=dry_coke_output_t,
                                external_services_status=external_services_status)
-
-
-FUEL_IDS = frozenset({"coal_tar", "crude_benzene", "coke_oven_gas", "blast_furnace_gas", "converter_gas", "natural_gas", "diesel", "gasoline", "other_fuel"})
-STEAM_IDS = frozenset({"saturated_steam", "superheated_steam"})
-
-
-def verified_flow_reference_payload():
-    """已核实、严格版本绑定的参数；不把实时Markdown作为规则源。"""
-    return {
-        "version": "gb21342-flow-reference-v1",
-        "standard_coal_heat_kj_per_kgce": "29307.6",
-        "heat_basis": "GB/T 2589—2020 §8.2，国际蒸汽表卡；收到基低位发热量",
-        "steam_basis": "GB 21342—2025 §6.1.2.1，蒸汽热焓；不自动扣给水焓",
-        "source_sha256": {
-            "GB21342-2025": "00fcc51c02c6d73d39bcab3103227fca2ee93841abce45d1576edaeba25595a0",
-            "GBT2589-2020": "984549542768ee2566997a28642af56c3ea76a67e3dab0a62821048ed6bb3f05",
-            "GBT12723-2024": "ee3123197ed101c9c1fe83f01595feb43be7532656e979c3c0597b0232aa48c7",
-        },
-        "priority": "fixed-dry-coal-coke;exclusive-effective-coefficient-or-measured-q-or-h;reference-fallback",
-        "references": {key: list(value) for key, value in _REFERENCE_ROWS.items()},
-        "saturated_steam": [list(row) for row in SATURATED_STEAM],
-        "superheated_steam": [list(row) for row in SUPERHEATED_STEAM],
-        "unit_conversions": [["t", "kg", "1000"], ["kg", "t", "0.001"], ["tce", "kgce", "1000"], ["MWh", "kWh", "1000"], ["GJ", "MJ", "1000"]],
-        "fuel_ids": sorted(FUEL_IDS), "steam_ids": sorted(STEAM_IDS),
-    }
 
 
 def _conversion(unit, base, parameters):

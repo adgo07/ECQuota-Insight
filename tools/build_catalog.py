@@ -213,7 +213,7 @@ def main() -> None:
     parser.add_argument("catalog", type=Path)
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("output_dir", type=Path)
-    parser.add_argument("--scope", type=Path, help="可选范围 JSON；本项目当前范围为46项")
+    parser.add_argument("--scope", type=Path, help="可选范围 JSON，使用 standards 列表")
     args = parser.parse_args()
     build(args.catalog.resolve(), args.source_dir.resolve(), args.output_dir.resolve(), args.scope.resolve() if args.scope else None)
 
